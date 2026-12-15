@@ -51,6 +51,11 @@ jobs:
       !contains(github.event.pull_request.title, '[ci skip]')
 
     uses: ./.github/workflows/build.yml
+    with:
+      # Fork only: this fork has no SonarQube token or Apple signing, so it
+      # runs just lint and tests here (no SonarQube scan, no app builds).
+      # Its Windows installer comes from fork-release.yml.
+      quality-only: ${{ github.repository != 'sircharlo/meeting-media-manager' }}
     secrets:
       APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
       APPLE_ID: ${{ secrets.APPLE_ID }}
