@@ -8,11 +8,8 @@ import {
   getFileNameMaskFromPubMediaId,
   isAudio,
   isExpectedMediaAccessError,
-<<<<<<< HEAD
-  isGpuDecodeError,
-=======
   isFirstOrLastMeetingSong,
->>>>>>> 1c2114189 (feat(obs): go back to Stage for the prayer, and cut to images / fade to videos)
+  isGpuDecodeError,
   isHeic,
   isImage,
   isJwPlaylist,
