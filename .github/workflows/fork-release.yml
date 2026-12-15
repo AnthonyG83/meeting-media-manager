@@ -1,6 +1,6 @@
 name: Fork Release (Windows)
 
-# Builds this fork's Windows installer (with the timer remote controls) and
+# Builds this fork's Windows installer (with its OBS changes) and
 # uploads it to a DRAFT GitHub release in this repository. Installed copies of
 # this fork update from this repository's releases (see UPDATES_OWNER in
 # quasar.config.ts), and they ignore drafts: nothing updates until you open the

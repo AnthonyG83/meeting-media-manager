@@ -49,7 +49,7 @@ const ENABLE_SOURCE_MAPS = !!SENTRY_AUTH_TOKEN && !IS_TEST;
 
 const repoURL = repository.url.replace('.git', '');
 
-// Fork: this fork's builds carry the timer remote controls, which the official
+// Fork: this fork's builds carry its own OBS changes, which the official
 // releases don't, so they update from this fork's own GitHub releases instead
 // of sircharlo's (an official update would otherwise replace the build and
 // remove them). Announcements, memorials and release notes still come from
