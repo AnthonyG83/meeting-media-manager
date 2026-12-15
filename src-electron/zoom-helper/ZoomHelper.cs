@@ -141,6 +141,7 @@ namespace M3.ZoomHelper
         public const uint WmMouseMove = 0x0200;
         public const uint WmLButtonDown = 0x0201;
         public const uint WmLButtonUp = 0x0202;
+        public const uint WmLButtonDblClk = 0x0203;
         public const uint WmMouseWheel = 0x020A;
         public const int MkLButton = 0x0001;
         public const uint CwpSkipInvisible = 0x0001;
@@ -208,6 +209,8 @@ namespace M3.ZoomHelper
         public static readonly IntPtr HwndTopmost = new IntPtr(-1);
         public static readonly IntPtr HwndNoTopmost = new IntPtr(-2);
         public const uint GaRoot = 2;
+        public const int GwlStyle = -16;
+        public const int WsCaption = 0x00C00000;
         public const int GwlExStyle = -20;
         public const int WsExTopmost = 0x0008;
         public const uint SwpNoSize = 0x0001;
@@ -228,6 +231,7 @@ namespace M3.ZoomHelper
         public const int BoundingRectangleProperty = 30001;
         public const int ButtonType = 50000;
         public const int CheckBoxType = 50002;
+        public const int EditType = 50004;
         public const int ListItemType = 50007;
         public const int ListType = 50008;
         public const int MenuItemType = 50011;
@@ -322,7 +326,14 @@ namespace M3.ZoomHelper
         public static string MicOn;
         public static string MicOff;
         public static string JoinAudio;
+        /// <summary>The Participants button's own name, as last found in the
+        /// toolbar or picked by the user.</summary>
         public static string Participants;
+        /// <summary>The participants panel's title ("Participants" in
+        /// "Participants (5)"), which is also what Zoom calls its entry in
+        /// "More", where the toolbar's button can read otherwise (see
+        /// Helper.IsParticipantsName).</summary>
+        public static string ParticipantsPanel;
         public static string MuteAll;
         public static string StopShare;
         public static readonly Dictionary<string, object> Learned = new Dictionary<string, object>();
@@ -336,6 +347,7 @@ namespace M3.ZoomHelper
             MicOff = Get(titles, "micOff");
             JoinAudio = Get(titles, "joinAudio");
             Participants = Get(titles, "participants");
+            ParticipantsPanel = Get(titles, "participantsPanel");
             MuteAll = Get(titles, "muteAll");
             StopShare = Get(titles, "stopShare");
         }
@@ -353,7 +365,8 @@ namespace M3.ZoomHelper
             return new Dictionary<string, object>
             {
                 { "joinAudio", JoinAudio }, { "micOff", MicOff }, { "micOn", MicOn },
-                { "muteAll", MuteAll }, { "participants", Participants }, { "stopShare", StopShare },
+                { "muteAll", MuteAll }, { "participants", Participants },
+                { "participantsPanel", ParticipantsPanel }, { "stopShare", StopShare },
             };
         }
 
@@ -365,6 +378,7 @@ namespace M3.ZoomHelper
             {
                 case "joinAudio": if (JoinAudio == title) return; JoinAudio = title; break;
                 case "participants": if (Participants == title) return; Participants = title; break;
+                case "participantsPanel": if (ParticipantsPanel == title) return; ParticipantsPanel = title; break;
                 case "muteAll": if (MuteAll == title) return; MuteAll = title; break;
                 case "stopShare": if (StopShare == title) return; StopShare = title; break;
                 default: return;
@@ -500,6 +514,7 @@ namespace M3.ZoomHelper
         const string HotkeyVideo = "Alt+V";
         const string HotkeyMuteAll = "Alt+M";
         const string HotkeyParticipants = "Alt+U";
+        const string HotkeyShare = "Alt+S";
         // Zoom's default for its plain Raise hand/Lower hand button, which it
         // shows instead of the Reactions button on accounts without reactions.
         const string HotkeyRaiseHand = "Alt+Y";
@@ -911,6 +926,21 @@ namespace M3.ZoomHelper
             }
         }
 
+        /// <summary>Whether a tab (or a list entry) is the selected one. False
+        /// if it can't say.</summary>
+        static bool IsSelected(El element)
+        {
+            try
+            {
+                var pattern = element.Raw.GetCurrentPattern(Uia.SelectionItemPattern) as IUIAutomationSelectionItemPattern;
+                return pattern != null && pattern.CurrentIsSelected != 0;
+            }
+            catch (Exception)
+            {
+                return false; // the element went away
+            }
+        }
+
         /// <summary>Brings a control into view without the mouse wheel, when it
         /// supports it.</summary>
         static bool TryScrollIntoView(El element)
@@ -1048,24 +1078,67 @@ namespace M3.ZoomHelper
         // --- Dialogs and menus -------------------------------------------------
 
         /// <summary>A dialog's main action button: the tallest below the
-        /// title bar, the widest among equals. Not the largest by area: the
-        /// join-audio dialog's "Test speaker and microphone" link is a wide,
-        /// flat button that outgrows "Join with computer audio" in some
-        /// languages (Korean).</summary>
+        /// title bar, the rightmost among those about as tall. Not the largest
+        /// by area: the join-audio dialog's "Test speaker and microphone" link
+        /// is a wide, flat button that outgrows "Join with computer audio" in
+        /// some languages (Korean). Nor the widest: while someone is in by
+        /// phone, that dialog has "Already joined by phone" to the left of
+        /// "Join with computer audio", as big and as long in some languages.</summary>
         static El MainActionButton(El dialog)
         {
             var top = dialog.Raw.CurrentBoundingRectangle.top;
-            El best = null;
+            var buttons = new List<El>();
+            var tallest = 0;
             foreach (var button in Uia.Descendants(dialog, Uia.ButtonType))
             {
                 if (button.Rect.top < top + 48) continue; // title bar: Close
-                var height = button.Rect.bottom - button.Rect.top;
-                var width = button.Rect.right - button.Rect.left;
-                var bestHeight = best == null ? -1 : best.Rect.bottom - best.Rect.top;
-                var bestWidth = best == null ? -1 : best.Rect.right - best.Rect.left;
-                if (height > bestHeight || (height == bestHeight && width > bestWidth)) best = button;
+                buttons.Add(button);
+                tallest = Math.Max(tallest, button.Rect.bottom - button.Rect.top);
+            }
+            El best = null;
+            foreach (var button in buttons)
+            {
+                // About as tall: at least three quarters of the tallest, at any
+                // display scale (the links are half as tall).
+                if ((button.Rect.bottom - button.Rect.top) * 4 < tallest * 3) continue;
+                if (best == null || button.Rect.left > best.Rect.left) best = button;
             }
             return best;
+        }
+
+        /// <summary>The join-audio dialog's "Join with computer audio" button,
+        /// on its own tab when the meeting can also be joined by phone ("Phone
+        /// call", "Computer audio"). Zoom opens the dialog on "Phone call"
+        /// while someone who dialed in isn't matched with a participant yet,
+        /// and that tab only has the dial-in details (#11181). Zoom puts
+        /// "Computer audio" last, so the tabs are tried from there, up to one
+        /// that shows a new main button and no input field: a "Call me" tab,
+        /// which would have Zoom phone someone, has one for the number. Null
+        /// if no tab has that button.</summary>
+        static El ComputerAudioButton(El dialog)
+        {
+            var tabs = Uia.Descendants(dialog, Uia.TabItemType);
+            if (tabs.Count == 0) return MainActionButton(dialog);
+            tabs.Sort((a, b) => b.Rect.left.CompareTo(a.Rect.left));
+            foreach (var tab in tabs)
+            {
+                // Zoom swaps a tab's content in a moment after selecting it: a
+                // main button the previous tab had doesn't count.
+                string previousName = null;
+                if (!IsSelected(tab))
+                {
+                    var previous = MainActionButton(dialog);
+                    if (previous != null) previousName = previous.Name;
+                    if (!TrySelect(tab)) Press(tab);
+                }
+                El button = null;
+                if (WaitUntil(() =>
+                {
+                    button = MainActionButton(dialog);
+                    return button != null && button.Name != previousName && Uia.Descendants(dialog, Uia.EditType).Count == 0;
+                }, 2000)) return button;
+            }
+            return null;
         }
 
         /// <summary>A dialog's action buttons (e.g. Yes, No), left to right: the
@@ -1118,13 +1191,17 @@ namespace M3.ZoomHelper
         /// keeps a hidden spare) that holds the toolbar. Zoom hides its toolbar
         /// a few seconds after the mouse stops moving over it, and a hidden
         /// toolbar vanishes from UI Automation too, but it stays a child window
-        /// of the meeting's (see MeetingWindowHandles). With Zoom's "Use dual
-        /// monitors" on, the other one, often the bigger, is its second window.
-        /// A minimized meeting window still counts (Focus brings it back).</summary>
+        /// of the meeting's (see MeetingWindowHandles). With Zoom's "Dual
+        /// window" on ("Use dual monitors" in older versions), the other one,
+        /// often the bigger, is its second window, never the meeting window,
+        /// even while sharing hides the latter (see IsSecondWindow). A
+        /// minimized meeting window still counts (Focus brings it back).</summary>
         static El FindMeetingWindow()
         {
+            var withToolbar = MeetingWindowsWithToolbar();
             foreach (var handle in MeetingWindowHandles())
             {
+                if (IsSecondWindow(handle, withToolbar)) continue;
                 try
                 {
                     var window = Uia.FromHandle(handle);
@@ -1462,7 +1539,7 @@ namespace M3.ZoomHelper
             }, 5000);
             if (dialog != null)
             {
-                var button = MainActionButton(dialog);
+                var button = ComputerAudioButton(dialog);
                 if (button == null) throw new ZoomActionError("join-audio-button-not-found");
                 Press(button);
                 Known.Learn("joinAudio", nameBefore);
@@ -1720,6 +1797,26 @@ namespace M3.ZoomHelper
             return RequireMeetingWindow();
         }
 
+        /// <summary>Where the raised hands are read: as for the other
+        /// participants actions (see RequireParticipantsWindow), except while
+        /// sharing hides the meeting window, list included. The list is read
+        /// in its own window then, opened from the share toolbar when it isn't
+        /// (Zoom closes it when a share starts or stops), never by bringing
+        /// the meeting window back over what's shared.</summary>
+        static El HandsWindow()
+        {
+            if (FindMeetingWindow() != null || !IsSharing()) return RequireParticipantsWindow();
+            ShareParticipants();
+            El list = null;
+            WaitUntil(() =>
+            {
+                list = PoppedOutPanel();
+                return list != null;
+            }, 2000);
+            if (list == null) throw new ZoomActionError("participants-panel-not-opened");
+            return list;
+        }
+
         /// <summary>The participants panel's heading ("Participants (3)"): the
         /// text with a count in brackets that isn't part of a list (waiting
         /// room section headers are), or the title of the panel's own window
@@ -1860,8 +1957,10 @@ namespace M3.ZoomHelper
         /// <summary>Presses the toolbar's Participants button: known by its
         /// learned name or Zoom's Alt+U shortcut, in the toolbar or in "More"
         /// (which opens the panel straight away). False if it's nowhere to
-        /// be found.</summary>
-        static bool PressParticipantsButton(El window)
+        /// be found. `quiet` (M3's every-second reading of raised hands)
+        /// doesn't open "More" again for a while once it had no entry by the
+        /// names known: it would flash over the meeting every second.</summary>
+        static bool PressParticipantsButton(El window, bool quiet = false)
         {
             var buttons = ToolbarButtons(window);
             var names = new List<string>();
@@ -1872,45 +1971,80 @@ namespace M3.ZoomHelper
                 Press(buttons[index]);
                 return true;
             }
-            if (string.IsNullOrEmpty(Known.Participants)) return false;
+            if (string.IsNullOrEmpty(Known.Participants) && string.IsNullOrEmpty(Known.ParticipantsPanel)) return false;
+            var known = Known.Participants + "\n" + Known.ParticipantsPanel;
+            if (quiet && known == moreMissedFor && DateTime.UtcNow < moreMissedUntil) return false;
             var grid = OpenMoreGrid(window);
             if (grid == null) return false;
-            foreach (var entry in GridEntries(grid))
+            var entries = GridEntries(grid);
+            var titles = new List<string>(entries.Keys);
+            var entry = FindParticipantsEntry(titles);
+            if (entry < 0)
             {
-                if (!IsParticipantsName(entry.Key, Known.Participants)) continue;
-                Press(entry.Value);
-                return true;
+                CloseAll(MoreGridClass);
+                moreMissedFor = known;
+                moreMissedUntil = DateTime.UtcNow.AddMinutes(MoreMissQuietMinutes);
+                return false;
             }
-            CloseAll(MoreGridClass);
-            return false;
+            moreMissedFor = null;
+            Press(entries[titles[entry]]);
+            return true;
         }
 
-        /// <summary>Whether a control's name is the Participants button's,
-        /// whatever its case: French Zoom 7.2 starts it with a capital only
-        /// while the panel is open ("Participant·es, fermer le panneau, …"
-        /// then, "participant·es, ouvrir le panneau, …" once
-        /// closed).</summary>
-        static bool IsParticipantsName(string name, string title)
+        // The names "More" last had no Participants entry by, and until when
+        // the quiet reading of raised hands leaves it shut for them (see
+        // PressParticipantsButton). The helper runs for as long as M3 does.
+        static string moreMissedFor;
+        static DateTime moreMissedUntil;
+        const int MoreMissQuietMinutes = 5;
+
+        /// <summary>Whether a control's name is Participants: the toolbar
+        /// button's as learned, or the panel's title, whatever its case.
+        /// Zoom 7.2 doesn't name them alike: in French, "Participants" (the
+        /// panel's title, and its entry in "More") once Zoom moved the
+        /// button there, but "Participant·es, fermer le panneau, …" in the
+        /// toolbar, which starts with a capital only while the panel is open
+        /// ("participant·es, ouvrir le panneau, …" once closed). Zoom moves
+        /// the button between the toolbar and "More" as it's used, so
+        /// learning one name must never lose the other: the setup
+        /// assistant's checks found the toolbar's, then couldn't reopen the
+        /// panel from "More" by it, and asked the user which entry it was,
+        /// over and over.</summary>
+        static bool IsParticipantsName(string name)
+        {
+            return SameTitle(name, Known.Participants) || SameTitle(name, Known.ParticipantsPanel);
+        }
+
+        static bool SameTitle(string name, string title)
         {
             return !string.IsNullOrEmpty(title) && string.Equals(name, title, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>Which of the toolbar's buttons (their names, left to
-        /// right) is Participants: the one with Zoom's Alt+U, else the one
-        /// named as learned (whatever its case, see IsParticipantsName); its
-        /// name is learned when new. -1 if none is.</summary>
+        /// right) is Participants: the one with Zoom's Alt+U, else one named
+        /// as learned (see IsParticipantsName); its name is learned when new.
+        /// -1 if none is.</summary>
         public static int FindParticipantsButton(IList<string> names)
         {
             var index = -1;
             for (var i = 0; i < names.Count; i++)
                 if (HasHotkey(names[i], HotkeyParticipants)) index = i;
-            var known = Known.Participants;
             for (var i = 0; index < 0 && i < names.Count; i++)
-                if (IsParticipantsName(FirstSegment(names[i]), known)) index = i;
+                if (IsParticipantsName(FirstSegment(names[i]))) index = i;
             if (index < 0) return index;
             var name = FirstSegment(names[index]);
-            if (!IsParticipantsName(name, known)) Known.Learn("participants", name);
+            if (!SameTitle(name, Known.Participants)) Known.Learn("participants", name);
             return index;
+        }
+
+        /// <summary>Which of the "More" grid's entries (their titles, see
+        /// GridEntries) is Participants, by either name it's known by (see
+        /// IsParticipantsName). -1 if none is.</summary>
+        public static int FindParticipantsEntry(IList<string> titles)
+        {
+            for (var i = 0; i < titles.Count; i++)
+                if (IsParticipantsName(titles[i])) return i;
+            return -1;
         }
 
         /// <summary>For the setup assistant's check (`reopen`): closes the
@@ -1928,26 +2062,36 @@ namespace M3.ZoomHelper
         static void CloseParticipantsPanelFirst(El window)
         {
             if (!ParticipantsPanelOpen(window) || PoppedOutPanel() != null) return;
+            // Its title, to find it in "More" by, should Zoom move its button
+            // there on closing.
+            LearnParticipantsNames(window);
             var before = ZoomWindows();
             if (!PressParticipantsButton(window)) throw new ZoomActionError("participants-button-not-found");
-            if (WaitUntil(() => !ParticipantsPanelOpen(window), 5000)) return;
+            if (WaitUntil(() => !ParticipantsPanelOpen(window), 5000))
+            {
+                // The meeting window narrows as the panel closes, and Zoom
+                // closes the menus open while it does: "More" would close
+                // under the press that reopens the panel.
+                Thread.Sleep(PanelSettleMs);
+                return;
+            }
             DismissNewWindows(before);
             throw new ZoomActionError("participants-panel-not-closed");
         }
 
+        const int PanelSettleMs = 500;
+
         /// <summary>Remembers the open participants panel's title
-        /// ("Participants" in "Participants (5)") as the Participants button's
-        /// name, only while none is known: the panel may have been opened by
-        /// hand. The button isn't always named like the panel (in French
-        /// Zoom 7.2, "participant·es, ouvrir le panneau, …" above a
-        /// "Participants (5)" heading), so the name it was found by, or the
-        /// one the user picked in the setup assistant, stays: replaced by the
-        /// heading's, the button was found only by Zoom's Alt+U from then on,
-        /// and not at all once that shortcut was changed (MMM-V2-3MJ).</summary>
+        /// ("Participants" in "Participants (5)"), which is also its entry's
+        /// in "More" (see IsParticipantsName): the panel may have been opened
+        /// by hand. It's kept apart from the button's name, which can read
+        /// otherwise (in French Zoom 7.2, "participant·es, ouvrir le panneau,
+        /// …" above a "Participants (5)" heading): replaced by the heading's,
+        /// the button was found only by Zoom's Alt+U from then on, and not at
+        /// all once that shortcut was changed (MMM-V2-3MJ).</summary>
         public static void LearnPanelHeading(string heading)
         {
-            if (!string.IsNullOrEmpty(Known.Participants)) return;
-            Known.Learn("participants", CountedTitle.Match(heading ?? "").Groups[1].Value.Trim());
+            Known.Learn("participantsPanel", CountedTitle.Match(heading ?? "").Groups[1].Value.Trim());
         }
 
         /// <summary>Remembers what the open participants panel shows: its
@@ -1955,30 +2099,44 @@ namespace M3.ZoomHelper
         /// name.</summary>
         static void LearnParticipantsNames(El window)
         {
-            var heading = ParticipantsHeading(window);
-            if (heading != null) LearnPanelHeading(heading.Name);
+            LearnPanelTitle(window);
             MuteAllButton(window);
         }
 
+        static void LearnPanelTitle(El window)
+        {
+            var heading = ParticipantsHeading(window);
+            if (heading != null) LearnPanelHeading(heading.Name);
+        }
+
         /// <summary>Opens the participants panel, through its button (see
-        /// PressParticipantsButton) or else Zoom's Alt+U. When neither works,
-        /// M3 asks the user which entry it is (participants-button-not-found),
-        /// as it does for Share; a button that was found but opened no panel
-        /// is participants-panel-not-opened.</summary>
-        static void OpenParticipantsPanel(El window)
+        /// PressParticipantsButton) or else Zoom's Alt+U (`typeKeys`), typed
+        /// only once the meeting window is really in front: it would go to
+        /// whatever else is. When neither works, M3 asks the user which entry
+        /// it is (participants-button-not-found), as it does for Share; a
+        /// button that was found but opened no panel is
+        /// participants-panel-not-opened.</summary>
+        static void OpenParticipantsPanel(El window, bool typeKeys = true)
         {
             if (!ParticipantsPanelOpen(window))
             {
-                var pressed = PressParticipantsButton(window);
-                if (!pressed)
-                {
-                    Focus(window);
-                    AltKey('U');
-                }
+                var pressed = PressParticipantsButton(window, !typeKeys);
+                if (!pressed && !(typeKeys && TypeParticipantsShortcut(window)))
+                    throw new ZoomActionError("participants-button-not-found");
                 if (!WaitUntil(() => ParticipantsPanelOpen(window), 5000))
                     throw new ZoomActionError(pressed ? "participants-panel-not-opened" : "participants-button-not-found");
             }
             LearnParticipantsNames(window);
+        }
+
+        /// <summary>Types Zoom's Alt+U into the meeting window, once it's in
+        /// front and no key is held. False, typing nothing, if it isn't.</summary>
+        static bool TypeParticipantsShortcut(El window)
+        {
+            Focus(window);
+            if (Native.GetForegroundWindow() != HandleOf(window) || ModifierHeld()) return false;
+            AltKey('U');
+            return true;
         }
 
         public static Dictionary<string, object> MuteAll(bool allowSelfUnmute)
@@ -2038,16 +2196,24 @@ namespace M3.ZoomHelper
         /// someone is waiting; the waiting room is then the first section.</summary>
         static List<Row> ParticipantRows(El window)
         {
-            var result = new List<Row>();
             var list = ParticipantsList(window);
-            if (list == null) return result;
-            var rows = Uia.Descendants(list, Uia.ListItemType);
+            if (list == null) return new List<Row>();
+            return RowsOf(Uia.Descendants(list, Uia.ListItemType), null);
+        }
+
+        /// <summary>The rows of the list's items (see ParticipantRows). With
+        /// `withWord`, only those whose details have that word, the others
+        /// left out before their name is read (one look into the row each).</summary>
+        static List<Row> RowsOf(List<El> rows, string withWord)
+        {
+            var result = new List<Row>();
             var headers = new List<int>();
             for (int i = 0; i < rows.Count; i++)
                 if (SectionHeader.IsMatch(SplitSegments(rows[i].Name)[0])) headers.Add(i);
             for (int i = 0; i < rows.Count; i++)
             {
                 if (headers.Contains(i)) continue;
+                if (withWord != null && !HasWord(rows[i].Name, withWord)) continue;
                 var section = headers.Count >= 2 && headers[0] < i && i < headers[1] ? "waiting" : "meeting";
                 var texts = Named(Uia.Descendants(rows[i], Uia.TextType));
                 result.Add(new Row
@@ -2454,11 +2620,24 @@ namespace M3.ZoomHelper
                 : ChangedGridEntry(window, entriesBefore);
         }
 
-        static El ToolbarButtonAt(El window, El before)
+        /// <summary>The toolbar button where `before` was. Not at the very same
+        /// pixel: Zoom sizes a button to its label, so a renamed one ("Lever
+        /// la main" to "Baisser la main" in 7.2.5) moves its neighbours and
+        /// itself by a few pixels. The one whose middle is nearest, within
+        /// half of `before`'s width; null if none is.</summary>
+        static El ToolbarButtonNear(El window, El before)
         {
+            El nearest = null;
+            var best = (before.Rect.right - before.Rect.left) / 2;
             foreach (var button in ToolbarButtons(window))
-                if (button.Rect.left == before.Rect.left && button.Rect.top == before.Rect.top) return button;
-            return null;
+            {
+                if (Math.Abs(button.Rect.top - before.Rect.top) > RowTolerance) continue;
+                var distance = Math.Abs(button.CenterX - before.CenterX);
+                if (distance > best) continue;
+                best = distance;
+                nearest = button;
+            }
+            return nearest;
         }
 
         static string ChangedToolbarTitle(El window, El pressed)
@@ -2467,7 +2646,7 @@ namespace M3.ZoomHelper
             string title = null;
             WaitUntil(() =>
             {
-                var button = ToolbarButtonAt(window, pressed);
+                var button = ToolbarButtonNear(window, pressed);
                 title = button == null ? null : FirstSegment(button.Name);
                 return !string.IsNullOrEmpty(title) && title != was;
             }, 3000);
@@ -2839,12 +3018,77 @@ namespace M3.ZoomHelper
         public static Dictionary<string, object> RaisedHands(string phrase)
         {
             if (string.IsNullOrEmpty(phrase)) throw new ZoomActionError("hand-phrase-not-learned");
-            var window = RequireParticipantsWindow();
-            OpenParticipantsPanel(window);
             var names = new List<object>();
-            foreach (var row in ParticipantRows(window))
-                if (row.Section == "meeting" && HasWord(row.Details, phrase) && !names.Contains(row.Name)) names.Add(row.Name);
+            foreach (var row in RowsOf(HandsListRows(), phrase))
+                if (row.Section == "meeting" && !names.Contains(row.Name)) names.Add(row.Name);
             return new Dictionary<string, object> { { "raisedHands", names } };
+        }
+
+        // The participants list read last time, and the window it's in (the
+        // meeting window, or the list's own): M3 reads raised hands every
+        // second, and finding the list takes several looks through Zoom's
+        // whole window (about 0.1 s each, Zoom busy answering meanwhile),
+        // while reading a list already found takes about 0.01 s.
+        static El handsList;
+        static IntPtr handsListHost = IntPtr.Zero;
+
+        /// <summary>The window the participants list is read in now, by
+        /// window handles alone: the list's own window when there is one
+        /// (popped out, or opened while sharing), else the meeting window
+        /// (the one with Zoom's toolbar, see MeetingWindowHandles) when it
+        /// shows. Zero when neither does (a share starting, say).</summary>
+        static IntPtr HandsHost()
+        {
+            var popped = TopWindows(PoppedOutPanelClass, true);
+            if (popped.Count > 0) return popped[0];
+            foreach (var handle in MeetingWindowHandles())
+                if (HasChildWindow(handle, ControlPanelClass)) return handle;
+            return IntPtr.Zero;
+        }
+
+        /// <summary>Whether the element still shows (a list Zoom hid with its
+        /// panel can still answer): its size as of now, not as found.</summary>
+        static bool OnScreen(El element)
+        {
+            try
+            {
+                var rect = element.Raw.CurrentBoundingRectangle;
+                return rect.right > rect.left && rect.bottom > rect.top && element.Raw.CurrentIsOffscreen == 0;
+            }
+            catch (Exception)
+            {
+                return false; // gone
+            }
+        }
+
+        /// <summary>The participants list's rows: from the list read last
+        /// time while it's still in the same window and still there (you're
+        /// in the meeting yourself, so it's never empty), else found again,
+        /// opening the panel, or the list's own window while sharing, as
+        /// needed (see HandsWindow).</summary>
+        static List<El> HandsListRows()
+        {
+            var host = HandsHost();
+            if (handsList != null && host != IntPtr.Zero && host == handsListHost && OnScreen(handsList))
+            {
+                var rows = Uia.Descendants(handsList, Uia.ListItemType);
+                if (rows.Count > 0) return rows;
+            }
+            handsList = null;
+            var window = HandsWindow();
+            // M3 reads hands every second, while the user works in other
+            // windows: it opens the panel only by a button it knows, never by
+            // typing Zoom's Alt+U into whatever is in front. An open panel is
+            // read as it is, its title learned (to find it in "More" by,
+            // should the user open it by hand): its buttons' names were
+            // learned when it was opened.
+            if (!ParticipantsPanelOpen(window)) OpenParticipantsPanel(window, false);
+            else LearnPanelTitle(window);
+            var list = ParticipantsList(window);
+            if (list == null) return new List<El>();
+            handsList = list;
+            handsListHost = HandsHost();
+            return Uia.Descendants(list, Uia.ListItemType);
         }
 
         /// <summary>Mutes (on = false) or unmutes (on = true) one participant
@@ -3090,18 +3334,46 @@ namespace M3.ZoomHelper
             return new Dictionary<string, object> { { "entries", entries }, { "moreEntries", moreEntries } };
         }
 
+        /// <summary>The toolbar's Share button, before its name is learned: the
+        /// one whose name has Zoom's Share shortcut, which Zoom adds in every
+        /// language ("Partager, Alt+S", "Поделиться, Alt+S"). -1 if none has
+        /// it (the user moved it, or a narrow toolbar keeps Share in "More",
+        /// whose entries don't show shortcuts).</summary>
+        public static int FindShareButton(IList<string> names)
+        {
+            for (var i = 0; i < names.Count; i++)
+                if (HasHotkey(names[i], HotkeyShare)) return i;
+            return -1;
+        }
+
         /// <summary>Opens the share picker: "open" if one already was, else how
-        /// Share was pressed ("toolbar", "more" or "shortcut").</summary>
+        /// Share was pressed ("toolbar", "toolbar-shortcut", "more", or
+        /// "shortcut", typed, with "-not-in-front" if Zoom wasn't in front to
+        /// get it).</summary>
         static string OpenSharePicker(El window, string shareTitle)
         {
             if (TopWindows(SharePickerClass, true).Count > 0) return "open";
             var wanted = FirstSegment(shareTitle);
             if (wanted.Length == 0)
             {
-                // Nothing captured: try Zoom's default share shortcut, Alt+S.
+                // Nothing captured: the button with Zoom's Share shortcut,
+                // pressed, which needs no focus. Typing the shortcut does, and
+                // Windows can keep Zoom from coming to the front: the keys then
+                // go to another window (MMM-V2-3NC: typed twice, and Zoom
+                // opened nothing).
+                var buttons = ToolbarButtons(window);
+                var names = new List<string>();
+                foreach (var button in buttons) names.Add(button.Name);
+                var share = FindShareButton(names);
+                if (share >= 0)
+                {
+                    Press(buttons[share]);
+                    return "toolbar-shortcut";
+                }
                 Focus(window);
+                var inFront = Native.GetForegroundWindow() == window.Raw.CurrentNativeWindowHandle;
                 AltKey('S');
-                return "shortcut";
+                return inFront ? "shortcut" : "shortcut-not-in-front";
             }
             foreach (var button in ToolbarButtons(window))
             {
@@ -3564,22 +3836,27 @@ namespace M3.ZoomHelper
         /// <summary>Switches a two-state toolbar button (the microphone or the
         /// camera) once and reports its name before and after, so the setup
         /// assistant can learn both names (they're only shown in the user's
-        /// Zoom language).</summary>
+        /// Zoom language). The new name counts once read twice in a row: one
+        /// Zoom shows only while it switches, kept as the button's, would
+        /// leave its state unreadable from then on.</summary>
         static Dictionary<string, object> ToggleButton(Func<El> find, string what)
         {
             var button = find();
             if (button == null) throw new ZoomActionError(what + "-button-not-found");
             var before = FirstSegment(button.Name);
             Press(button);
-            string after = null;
+            string read = null;
+            string previous = null;
             var changed = WaitUntil(() =>
             {
+                previous = read;
                 var latest = find();
-                after = latest == null ? null : FirstSegment(latest.Name);
-                return after != null && after != before;
+                read = latest == null ? null : FirstSegment(latest.Name);
+                return read != null && read != before && read == previous;
             }, WaitTimeoutMs);
-            if (!changed) throw new ZoomActionError(what + "-not-changed");
-            return new Dictionary<string, object> { { "after", after }, { "before", before } };
+            // What was read, for the report: the same name, or no button.
+            if (!changed) throw new ZoomActionError(what + "-not-changed:" + before + " -> " + (read ?? "no button"));
+            return new Dictionary<string, object> { { "after", read }, { "before", before } };
         }
 
         public static Dictionary<string, object> ToggleVideo()
@@ -3666,7 +3943,9 @@ namespace M3.ZoomHelper
         /// (the one with the toolbar, not minimized, else the biggest), then,
         /// with Zoom's "Use dual monitors" on, its second window (the shared
         /// screen or the speaker). Win32 only, for the frequent layout checks;
-        /// actions go by FindMeetingWindow.</summary>
+        /// actions go by FindMeetingWindow. Which is which: see
+        /// VisibleMeetingWindows (while sharing, the first may be the second
+        /// window).</summary>
         static List<IntPtr> MeetingWindowHandles()
         {
             var handles = TopWindows(MeetingWindowClass, true);
@@ -3681,6 +3960,46 @@ namespace M3.ZoomHelper
             }
             handles.Sort((a, b) => scores[b].CompareTo(scores[a]));
             return handles;
+        }
+
+        /// <summary>The meeting-class windows, shown or hidden, that hold the
+        /// toolbar: the meeting window and Zoom's hidden spare. Zoom's second
+        /// window never does.</summary>
+        static List<IntPtr> MeetingWindowsWithToolbar()
+        {
+            return TopWindows(MeetingWindowClass, false).FindAll(handle => HasChildWindow(handle, ControlPanelClass));
+        }
+
+        /// <summary>Whether a meeting-class window is Zoom's second window
+        /// ("Dual window"): it has no toolbar, while another one does. Sharing
+        /// hides the meeting window but leaves the second one up (Zoom
+        /// 7.2.5), which then mustn't be taken for the meeting: its toolbar
+        /// isn't there (the share toolbar is the one to use), and the window
+        /// layout would move it to the meeting's spot. While no meeting-class
+        /// window has a toolbar at all, none is told apart: the first one goes
+        /// for the meeting, as before.</summary>
+        static bool IsSecondWindow(IntPtr handle, List<IntPtr> withToolbar)
+        {
+            return withToolbar.Count > 0 && !withToolbar.Contains(handle);
+        }
+
+        /// <summary>Zoom's visible meeting window and second window (see
+        /// IsSecondWindow); IntPtr.Zero for either one that isn't up, such as
+        /// the meeting window while sharing hides it.</summary>
+        static void VisibleMeetingWindows(out IntPtr meeting, out IntPtr second)
+        {
+            meeting = IntPtr.Zero;
+            second = IntPtr.Zero;
+            var withToolbar = MeetingWindowsWithToolbar();
+            foreach (var handle in MeetingWindowHandles())
+            {
+                if (!IsSecondWindow(handle, withToolbar))
+                {
+                    if (meeting == IntPtr.Zero) meeting = handle;
+                    else if (withToolbar.Count == 0 && second == IntPtr.Zero) second = handle;
+                }
+                else if (second == IntPtr.Zero) second = handle;
+            }
         }
 
         static bool HasChildWindow(IntPtr parent, string className)
@@ -3814,16 +4133,17 @@ namespace M3.ZoomHelper
         static Dictionary<string, object> WindowLayout()
         {
             MoveWatch.Start(MeetingWindowClass, PoppedOutPanelClass);
-            var handles = MeetingWindowHandles();
+            IntPtr meeting, second;
+            VisibleMeetingWindows(out meeting, out second);
             var lists = TopWindows(PoppedOutPanelClass, true);
             var layout = new Dictionary<string, object>
             {
-                { "meeting", handles.Count > 0 ? LayoutState(handles[0]) : null },
+                { "meeting", meeting != IntPtr.Zero ? LayoutState(meeting) : null },
                 { "miniView", InMiniView() },
                 // The participants list in a window of its own: while sharing
                 // (see ShareParticipants), or for good once popped out.
                 { "participants", lists.Count > 0 ? LayoutState(lists[0]) : null },
-                { "second", handles.Count > 1 ? LayoutState(handles[1]) : null },
+                { "second", second != IntPtr.Zero ? LayoutState(second) : null },
                 { "sharing", IsSharing() },
                 { "userMovedListMsAgo", MoveWatch.MillisecondsSinceMove(PoppedOutPanelClass) },
                 { "userMovedMsAgo", MoveWatch.MillisecondsSinceMove(MeetingWindowClass) },
@@ -3928,31 +4248,168 @@ namespace M3.ZoomHelper
             if (m3 != IntPtr.Zero && !Native.IsWindow(m3)) m3 = IntPtr.Zero;
             var snap = GetString(request, "snap");
 
-            var handles = MeetingWindowHandles();
+            IntPtr meeting, second;
+            VisibleMeetingWindows(out meeting, out second);
             var lists = TopWindows(PoppedOutPanelClass, true);
-            if (handles.Count == 0 && (zoomTarget.HasValue || lists.Count == 0)) throw new ZoomActionError("meeting-not-found");
+            // While sharing hides the meeting window, there's no meeting window
+            // to place (the second one isn't it).
+            if (zoomTarget.HasValue && meeting == IntPtr.Zero) throw new ZoomActionError("meeting-not-found");
+            if (meeting == IntPtr.Zero && second == IntPtr.Zero && lists.Count == 0) throw new ZoomActionError("meeting-not-found");
 
             var snapped = false;
             if ((snap == "zoom-left" || snap == "zoom-right") && zoomTarget.HasValue && m3 != IntPtr.Zero)
             {
                 var zoomLeft = snap == "zoom-left";
-                snapped = SnapWithWindows(handles[0], zoomTarget.Value, zoomLeft) &&
+                snapped = SnapWithWindows(meeting, zoomTarget.Value, zoomLeft) &&
                     SnapWithWindows(m3, m3Target.Value, !zoomLeft);
             }
             var placed = new Dictionary<string, object> { { "snapped", snapped } };
-            if (zoomTarget.HasValue) placed["zoom"] = RectReply(PlaceWindow(handles[0], zoomTarget.Value, true));
+            if (zoomTarget.HasValue) placed["zoom"] = RectReply(PlaceWindow(meeting, zoomTarget.Value, true));
             if (m3 != IntPtr.Zero) placed["m3"] = RectReply(PlaceWindow(m3, m3Target.Value, true));
-            if (secondTarget.HasValue && handles.Count > 1) placed["second"] = RectReply(PlaceWindow(handles[1], secondTarget.Value));
+            if (secondTarget.HasValue && second != IntPtr.Zero) placed["second"] = RectReply(PlaceWindow(second, secondTarget.Value));
             if (listTarget.HasValue && lists.Count > 0) placed["participants"] = RectReply(PlaceWindow(lists[0], listTarget.Value, true));
             return new Dictionary<string, object> { { "placed", placed } };
+        }
+
+        // --- Zoom's second window on the TV -------------------------------------
+
+        /// <summary>The whole screen a rectangle is on: Electron's bounds of
+        /// the media window's screen, converted to physical pixels, can be a
+        /// pixel or two off at some scalings.</summary>
+        static Native.Rect ScreenAt(Native.Rect rect)
+        {
+            var info = new Native.MonitorInfo { Size = Marshal.SizeOf(typeof(Native.MonitorInfo)) };
+            var monitor = Native.MonitorFromRect(ref rect, Native.MonitorDefaultToNearest);
+            if (monitor == IntPtr.Zero || !Native.GetMonitorInfo(monitor, ref info)) throw new ZoomActionError("screen-not-found");
+            return info.Monitor;
+        }
+
+        static bool HasTitleBar(IntPtr handle)
+        {
+            return (Native.GetWindowLong(handle, Native.GwlStyle) & Native.WsCaption) == Native.WsCaption;
+        }
+
+        /// <summary>Whether one of Zoom's meeting windows is full screen on
+        /// a screen: it covers it, taskbar included, without its title bar,
+        /// which Zoom takes away in full screen (Zoom 7.2.1), while a window
+        /// only sized to the screen (by M3's window layout, say) keeps
+        /// it.</summary>
+        static bool IsFullScreenOn(IntPtr handle, Native.Rect screen)
+        {
+            return !HasTitleBar(handle) && SameRect(VisibleFrame(handle), screen, 1);
+        }
+
+        static bool IsOnScreen(IntPtr handle, Native.Rect screen)
+        {
+            var monitor = MonitorOf(handle);
+            return monitor.HasValue && SameRect(monitor.Value.Monitor, screen, 1);
+        }
+
+        /// <summary>A rectangle in the middle of a screen, a fraction of its
+        /// size (well over Zoom's minimum size on any TV).</summary>
+        static Native.Rect MiddleOf(Native.Rect screen, double fraction)
+        {
+            int width = (int)((screen.Right - screen.Left) * fraction);
+            int height = (int)((screen.Bottom - screen.Top) * fraction);
+            int left = screen.Left + (screen.Right - screen.Left - width) / 2;
+            int top = screen.Top + (screen.Bottom - screen.Top - height) / 2;
+            return new Native.Rect { Left = left, Top = top, Right = left + width, Bottom = top + height };
+        }
+
+        /// <summary>Double-clicks the middle of one of Zoom's meeting
+        /// windows, which puts it full screen, or back in a window. The
+        /// double-click is sent to the window first, without the mouse; only
+        /// if Zoom ignores that (`done` still false a moment later) is it
+        /// really double-clicked there, lifted above M3's media window, the
+        /// mouse put back afterwards (see RunRestoringInput), and not while
+        /// a modifier key is held (which would change what the click does),
+        /// nor with `postedOnly`. Returns how it worked ("posted" or "click"),
+        /// or null.</summary>
+        static string DoubleClickMiddle(IntPtr handle, Func<bool> done, bool postedOnly = false)
+        {
+            var frame = VisibleFrame(handle);
+            int x = (frame.Left + frame.Right) / 2, y = (frame.Top + frame.Bottom) / 2;
+            var target = ChildWindowAt(handle, x, y);
+            var point = ClientPoint(target, x, y);
+            Native.PostMessage(target, Native.WmMouseMove, IntPtr.Zero, point);
+            Native.PostMessage(target, Native.WmLButtonDown, new IntPtr(Native.MkLButton), point);
+            Native.PostMessage(target, Native.WmLButtonUp, IntPtr.Zero, point);
+            Native.PostMessage(target, Native.WmLButtonDblClk, new IntPtr(Native.MkLButton), point);
+            Native.PostMessage(target, Native.WmLButtonUp, IntPtr.Zero, point);
+            if (WaitUntil(done, 2000)) return "posted";
+            if (postedOnly || ModifierHeld()) return null;
+            Lifted(handle, () =>
+            {
+                MoveCursor(x, y);
+                Thread.Sleep(50);
+                for (int click = 0; click < 2; click++)
+                {
+                    Native.mouse_event(Native.MouseLeftDown, 0, 0, 0, UIntPtr.Zero);
+                    Native.mouse_event(Native.MouseLeftUp, 0, 0, 0, UIntPtr.Zero);
+                }
+                return true;
+            });
+            return WaitUntil(done, 2500) ? "click" : null;
+        }
+
+        static Dictionary<string, object> SecondWindowReply(IntPtr handle, Native.Rect screen, string before, string via)
+        {
+            var reply = new Dictionary<string, object>
+            {
+                { "before", before },
+                { "frame", RectReply(VisibleFrame(handle)) },
+                { "fullScreen", IsFullScreenOn(handle, screen) },
+                { "via", via },
+            };
+            return new Dictionary<string, object> { { "secondWindow", reply } };
+        }
+
+        /// <summary>Puts Zoom's second window (with Zoom's "Dual window"
+        /// meeting view on, "Use dual monitors" in older versions: the
+        /// speaker or what's shared) full screen on the screen asked for, M3's
+        /// media window's (the TV), where hiding the media window shows it.
+        /// Zoom goes full screen, on the screen the window is on, by a
+        /// double-click in it, and back by another (Zoom 7.2.1 takes one sent
+        /// to its second window, even under M3's media window): a window full
+        /// screen on another screen is first double-clicked back there, then
+        /// moved to the TV and double-clicked full screen. One full screen on
+        /// the TV already is left as it is. With `postedOnly`, the mouse is
+        /// never used, should Zoom ignore the double-clicks sent to it (M3
+        /// putting the window back during the meeting, unasked). Replies where
+        /// it was, and whether it now is full screen on the TV.</summary>
+        public static Dictionary<string, object> SecondWindowFullScreen(Dictionary<string, object> request)
+        {
+            var requested = GetRect(request, "screen");
+            if (!requested.HasValue) throw new ZoomActionError("invalid-request");
+            var postedOnly = GetBool(request, "postedOnly");
+            var screen = ScreenAt(requested.Value);
+            // While sharing, Zoom moves its second window around by itself
+            // (and puts it back once sharing stops: Zoom 7.2.5).
+            if (IsSharing()) throw new ZoomActionError("sharing");
+            IntPtr meeting, second;
+            VisibleMeetingWindows(out meeting, out second);
+            if (meeting == IntPtr.Zero && second == IntPtr.Zero) throw new ZoomActionError(InMiniView() ? "mini-view" : "meeting-not-found");
+            if (second == IntPtr.Zero) throw new ZoomActionError("second-window-not-found");
+            if (IsFullScreenOn(second, screen)) return SecondWindowReply(second, screen, "full-screen", "already");
+            var before = "windowed";
+            var monitor = MonitorOf(second);
+            if (monitor.HasValue && IsFullScreenOn(second, monitor.Value.Monitor))
+            {
+                before = "elsewhere";
+                if (DoubleClickMiddle(second, () => HasTitleBar(second), postedOnly) == null)
+                    return SecondWindowReply(second, screen, before, null);
+            }
+            if (Native.IsIconic(second) || !IsOnScreen(second, screen)) PlaceWindow(second, MiddleOf(screen, 0.8));
+            var via = DoubleClickMiddle(second, () => IsFullScreenOn(second, screen), postedOnly);
+            return SecondWindowReply(second, screen, before, via);
         }
 
         /// <summary>While sharing, Zoom hides its meeting window, participants
         /// list included (and showing it again by hand only shows it blank):
         /// this opens the list in a window of its own instead, through the
-        /// share toolbar's Participants button, known by Zoom's Alt+U or the
-        /// name learned for the toolbar's. Zoom closes that window once
-        /// sharing stops. Replies whether it was opened (false: already open).</summary>
+        /// share toolbar's Participants button, known by Zoom's Alt+U or a
+        /// name learned for it (see IsParticipantsName). Zoom closes that
+        /// window once sharing stops. Replies whether it was opened (false: already open).</summary>
         public static Dictionary<string, object> ShareParticipants()
         {
             if (TopWindows(PoppedOutPanelClass, true).Count > 0) return Changed(false);
@@ -3960,7 +4417,8 @@ namespace M3.ZoomHelper
             El button = null;
             foreach (var candidate in buttons)
                 if (HasHotkey(candidate.Name, HotkeyParticipants)) button = candidate;
-            if (button == null) button = ByName(buttons, Known.Participants);
+            foreach (var candidate in buttons)
+                if (button == null && IsParticipantsName(FirstSegment(candidate.Name))) button = candidate;
             if (button == null) throw new ZoomActionError("participants-button-not-found");
             Press(button);
             if (WaitForWindow(PoppedOutPanelClass, 4000) == null) throw new ZoomActionError("participants-panel-not-opened");
@@ -4156,13 +4614,15 @@ namespace M3.ZoomHelper
         // notices (the "talking while muted" prompt, and the "note taking is
         // now available" notice that closes itself after 30 seconds) and its
         // meeting notices (the "your volume is low" strip, with its "Increase
-        // volume" and "Close" buttons), none of which blocks anything.
+        // volume" and "Close" buttons) and the "Lower hand" pill it floats
+        // above its toolbar while the host's hand is up (7.2.5), none of which
+        // blocks anything.
         static readonly string[] ZoomMainWindowClasses =
         {
             MeetingWindowClass, FloatVideoClass, PoppedOutPanelClass, ShareToolbarClass, AnnotationLayerClass,
             AnnotateButtonClass, "ZPPTMainFrmWndClassEx", "ZPToolBarParentWndClass",
             "ZoomShadowFrameClass", "VideoFrameWndClass", "DsToast", "CVoiceActivityDetectedDlgCls",
-            "zMeetingNotificationWndClass",
+            "zMeetingNotificationWndClass", "ZPReactionAwarenessWndClass",
         };
 
         /// <summary>Whether a window is one of Zoom's own rather than a dialog
@@ -4687,6 +5147,7 @@ namespace M3.ZoomHelper
                     return TestSharePicker(GetString(request, "windowTitle") ?? "", GetString(request, "shareButtonTitle"));
                 case "window-layout": return WindowLayout();
                 case "place-windows": return PlaceWindows(request);
+                case "second-window-full-screen": return SecondWindowFullScreen(request);
                 case "share-participants": return ShareParticipants();
                 default: throw new ZoomActionError("unknown-command");
             }

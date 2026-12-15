@@ -52,11 +52,13 @@ M³ samodejno organizira multimedijsko vsebino glede na vrsto shoda in razdelek:
 - **Deli shodov** - multimedijska vsebina je razvrščena po delih shoda (javni govor, Zakladi iz Božje Besede itd.).
 - **Deli po meri** - ustvarite lahko dele po meri za dodatne multimedijsko vsebino, če na določen dan ni načrtovan noben shod.
 - **Ročno razvrščanje** – Povleci multimedijske elemente v želeni vrstni red ali po potrebi ponastavi vrstni red
+- **Razveljavljanje sprememb** – V nastavitvah vklopi **Razveljavi spremembe na seznamu multimedijske vsebine**, da lahko skrivanje, brisanje ali premikanje multimedijske vsebine razveljaviš z gumbom **Razveljavi**, ki ga M³ prikaže za nekaj sekund, ali s Ctrl+Z (Cmd+Z na Macu)
 - **Ponavljajoče predvajanje** – Ponavljaj posamezen multimedijski element v zanki ali ponavljaj vse elemente v razdelku, dokler predvajanje ni ročno ustavljeno
+- **Opombe za upravljavca** – Ko je v nastavitvah vklopljena možnost **Opombe k multimedijskim datotekam**, lahko multimedijski datoteki iz njenega menija dodaš kratko opombo, na primer besedo, ki jo bo govornik izrekel, ko bo čas, da datoteko prikažeš. Opomba je prikazana pod imenom datoteke, samo v M³: poslušalci je nikoli ne vidijo
 
 ### Skriti in manjkajoči multimedijski elementi {#hidden-and-missing-media}
 
-Multimedijski elementi so lahko skriti s seznama shoda, ne da bi se izbrisale samodejno prenesene datoteke. Če so bili elementi pomotoma skriti, uporabi možnost **Prikaži skrito multimedijsko vsebino** za izbrani dan.
+Multimedijski elementi so lahko skriti s seznama shoda, ne da bi se izbrisale samodejno prenesene datoteke. Če so bili elementi pomotoma skriti, uporabi možnost **Prikaži skrito multimedijsko vsebino** za izbrani dan ali pa skrivanje takoj razveljavi, če je vklopljena možnost **Razveljavi spremembe na seznamu multimedijske vsebine**.
 
 Če M³ poroča o manjkajočih multimedijskih elementih, najprej preveri, ali naj bi element postal na voljo, ko se bo približal datum shoda. Manjkajoči element lahko dodaš tudi ročno z menijem **Dodaj multimedijo** ali tako, da ga povlečeš v seznam multimedijskih elementov.
 
@@ -83,30 +85,52 @@ Multimedijski predvajalnik omogoča celovito upravljanje:
 
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
-- **Povečava/Premik pogleda** – Drži Ctrl ali Shift in uporabi kolešček miške ali pa na sledilni ploščici približaj/prilagodi s kretnjo, da povečaš pogled, nato pa za premik pogleda (pri slikah) povleci z miško.
+- **Povečava/Premik pogleda** – Drži Ctrl ali Shift in uporabi kolešček miške ali pa na sledilni ploščici približaj/prilagodi s kretnjo, da povečaš pogled, nato pa za premik pogleda povleci z miško (pri slikah; za premikanje v ravni črti glej [Povečevanje in premikanje](#zoom-pan))
 - **Predogled v živo** – Ko je to omogočeno, se v glavnem oknu aplikacije prikaže predogled občinskega multimedijskega okna
 - **Hitrost predvajanja** – Ko je v nastavitvah to omogočeno, lahko iz kontekstnega menija multimedijskega elementa prilagodiš hitrost predvajanja zvoka in videa
 
 ### Napredne možnosti predvajanja multimedijske vsebine {#advanced-presentation}
 
-#### Povečevanje in premikanje {#custom-timing}
+#### Čas predvajanja po meri {#custom-timing}
 
-Nastavi začetni in končni čas predvajanja multimedijske vsebine:
+Nastavi začetni in končni čas predvajanja videoposnetkov in zvočnih datotek, da se na zaslonu predvaja samo njihov del. To narediš v pogledu za pripravo (glej [Priprava multimedijske vsebine pred prikazom](#prepare-media)):
 
-<!-- 1. Right-click on a media item
-2. Select "Edit Timing" -->
+1. Klikni na trajanje v zgornjem levem kotu sličice elementa ali v njegovem meniju izberi **Pripravi**
+2. Nastavi začetek in konec: povleci ročici zelenega traku, vnesi čas ali pojdi na pravo sličico in klikni **Začetek tukaj** ali **Konec tukaj**
+3. Zapri pogled. Spremembe veljajo takoj: **Razveljavi spremembe** vrne, kar je imel element ob odprtju pogleda, **Ponastavi** pa znova predvaja celotno datoteko
 
-1. Klikni na trajanje videa v zgornjem levem kotu njegove sličice
-2. Nastavi začetni in končni čas
-3. Shrani spremembe
+Trajanje na sličici nato prikazuje začetni in končni čas.
 
 #### Povečevanje in premikanje {#zoom-pan}
 
-Za slike in videoposnetke:
+Za slike:
 
 - **Povečaj/Pomanjšaj** – Drži Ctrl ali Shift in uporabi kolešček miške, približaj/prilagodi na sledilni ploščici ali uporabi kontrolnike za povečavo na sličici.
 - **Premik pogleda** – Ko je slika povečana, klikni in povleci sličico, da premakneš sliko po prostoru (preostanek vrstice povleci, če želiš spremeniti vrstni red elementa)
+- **Premikanje v ravni črti** – Če želiš povečano sliko premakniti točno vodoravno ali navpično, vklopi eno ali obe od teh nastavitev v razdelku Vmesnik in bližnjice:
+  - [**Drži Shift, da povečane slike premikaš v ravni črti**](/settings-guide#enable-image-pan-axis-lock): drži Shift, medtem ko vlečeš sličico, in slika se premika samo v smeri, v katero jo najbolj vlečeš
+  - [**Prikaži puščice na povečanih slikah**](/settings-guide#show-image-pan-buttons): ko s kazalcem pokažeš na sličico, se v njenem zgornjem desnem kotu prikažejo puščice. Klikni eno od njih, da se malo premakneš v tisto smer, ali jo pridrži, da se premikaš neprekinjeno
 - **Ponastavi povečavo** - Klikni, da se vrneš na prvotno povečavo
+
+#### Priprava multimedijske vsebine pred prikazom {#prepare-media}
+
+Videoposnetek, zvočno datoteko ali sliko lahko pripraviš v glavnem oknu, preden jo kdo vidi. V meniju elementa (gumb **…** ali desni klik nanj) izberi **Pripravi** ali klikni na trajanje na njegovi sličici. Pogled, ki se odpre, je označen z napisom **Ni v živo** in zelenim črtkanim okvirjem: nič iz njega ne pride na multimedijski zaslon, videoposnetki pa se v njem predvajajo brez zvoka.
+
+Za videoposnetke in zvočne datoteke:
+
+- **Časovni trak** – Povleci ga, da najdeš določen trenutek
+- **Prejšnja/naslednja sličica** – S puščičnima gumboma ali tipkama **←** in **→** se premikaj za eno sličico nazaj ali naprej (drži **Shift**, da se premakneš za eno sekundo). Pri zvočnih datotekah se namesto tega premikaš po malem
+- **Zeleni trak** – Del, ki se predvaja na zaslonu. Povleci njegovi ročici, da premakneš začetek ali konec, posnetek pa pokaže, kje sta. Ročica, ki je v fokusu, se s **←** in **→** premakne za eno sličico (s **Shift** za eno sekundo)
+- **Začetek tukaj / Konec tukaj** – Trenutni položaj postane mesto, kjer se predvajanje na zaslonu začne ali konča
+- **Polji Začetek in Konec** – Vnesi natančen čas, na primer `1:05.5` (ali `65.5` sekunde), nato pritisni **Enter**. Če je začetek za koncem, se predvaja do konca datoteke, če je konec pred začetkom, pa od začetka. Čas, ki ga posnetek ne more imeti, se vrne na prejšnjo vrednost
+- **Trajanje** – Kako dolgo se posnetek predvaja na zaslonu. **Ponastavi** znova predvaja celotno datoteko
+- **Hitrost sličic** – Dokler se videoposnetek v tem pogledu ne predvaja vsaj nekaj trenutkov, M³ privzame, da ima 24 sličic na sekundo. Če ga na kratko predvajaš, se gumba za sličice premikata natanko za eno njegovo sličico
+
+Spremembe veljajo takoj, trajanje na sličici pa se sproti posodablja. **Razveljavi spremembe** vrne začetek, konec, povečavo in premik pogleda, ki jih je imel element ob odprtju pogleda. Če datoteka manjka, lahko njen začetek in konec še vedno nastaviš, tako da ju vneseš ali uporabiš zeleni trak.
+
+Sliko povečaj s koleščkom miške, s kretnjo na sledilni ploščici ali z gumboma za povečavo, za premik pa jo povleci. Sličica slike se sproti posodablja, ko je slika prikazana, pa tudi multimedijski zaslon. Če so vklopljene nastavitve za premikanje povečanih slik v ravni črti (glej [Povečevanje in premikanje](#zoom-pan)), se puščice tudi tukaj prikažejo v zgornjem desnem kotu povečane slike, če pa med vlečenjem držiš Shift, se slika premika samo vodoravno ali navpično.
+
+**Prikaži na zaslonu** zapre pogled in prikaže element, tako kot njegov gumb za predvajanje. Ta gumb ni na voljo, medtem ko se predvaja videoposnetek ali zvočna datoteka: najprej ga ustavi. Elementa, ki je trenutno na zaslonu, ni mogoče pripraviti, ker bi bile njegove spremembe takoj vidne.
 
 #### Bližnjice na tipkovnici {#user-guide-keyboard-shortcuts}
 
@@ -154,6 +178,10 @@ Ko je časovnik shoda omogočen, lahko M³ prikaže ločeno okno časovnika za m
 
 Pojavno okno časovnika v orodni vrstici prikaže točke izbranega dne shoda. Pri shodih med tednom izberi, koliko točk Izurimo se v oznanjevanju in Krščansko življenje je na sporedu; minute posameznega dela se razdelijo enakomerno, vsako točko pa je nato mogoče prosto prilagajati z gumboma + in − ali s klikom na točko. Vsako točko je mogoče nastaviti na poljubno število minut, tudi na 0, če jo želiš preskočiti. Opozorilna ikona označi razdelke, pri katerih se trajanja točk ne ujemajo z dodeljenim časom, vendar se nič ne popravi samo od sebe.
 
+Če število točk še ni izbrano, ko se začne točka shoda med tednom, M³ najprej vpraša zanj, enkrat za vsak shod. Čas točke se meri od trenutka, ko se je začela, tudi medtem ko M³ sprašuje.
+
+Ko je [**Ločeno meri čas za nasvete**](/settings-guide#timer-separate-counsel) vklopljeno, je minuta nasvetov po branju Svetega pisma in vsaki točki v delu Izurimo se v oznanjevanju navedena pod to točko in se meri ločeno, da predsedujoči vidi, koliko je še ostalo.
+
 **Prilagojene točke** je mogoče dodati na kateri koli dan — za poročila Vodstvenega organa, posebne programe ali kar koli drugega, kar ni na rednem razporedu. Na dneve brez shoda časovnik začne z eno prilagojeno točko na vsak razdelek s prilagojeno multimedijsko vsebino.
 
 Število točk, spremenjene dolžine točk, prilagojene točke in zabeleženi časi se shranijo za vsak dan posebej, zato se ohranijo tudi po ponovnem zagonu M³ in se nikoli ne pomešajo z drugimi shodi. Zabeležene čase posameznega dne je mogoče izbrisati naenkrat z možnostjo »Ponastavi vse časovne meritve za ta dan«, časovno poročilo v obliki PDF pa je mogoče izvoziti kadar koli.
@@ -164,7 +192,7 @@ Gumb **Opozorilo glede dvignjene roke** v pojavnem oknu časovnika prikaže veli
 
 #### Časovnik na tablici {#user-guide-timer-remote}
 
-Neobvezni [oddaljeni časovnik](/settings-guide#timer-remote) streže kopijo prikaza časovnika kot spletno stran v vašem lokalnem omrežju. Odpri naslov, prikazan v pojavnem oknu časovnika, v brskalniku tablice ali telefona na govorniškem pultu, in govornik bo preostali čas videl zasebno, medtem ko vse kontrole ostanejo v M³. Njegov izbirni osrednji prikaz prikazuje čas v krogu napredka, ob njem pa so našteta imena udeležencev Zooma, ki so dvignili roko. Stran tudi ohranja zaslon tablice buden, dokler je odprta, da se med delom ne zaklene.
+Neobvezni [oddaljeni prikaz](/settings-guide#remote-view) na tablici ali telefonu na govorniškem pultu prikazuje časovnik, odštevanje do začetka shoda, dvignjene roke v Zoomu in, v različici beta, slike in videoposnetke, ki jih prikazuje multimedijsko okno, tako da govornik preostali čas vidi zasebno, vse kontrole pa ostanejo v M³. Napravo seznani samo enkrat: skeniraj kodo QR, ki jo prikaže M³, ali vnesi prikazano kodo. Gumb oddaljenega prikaza v orodni vrstici odpre njegovo pojavno okno, M³ pa ga pred shodi odpre sam, dokler se ne poveže seznanjena naprava. Njegov osrednji prikaz prikazuje čas v krogu napredka, ob njem pa so našteta imena udeležencev Zooma, ki so dvignili roko. Stran tudi ohranja zaslon tablice buden, dokler je odprta, da se med delom ne zaklene.
 
 #### Hiter dostop {#user-guide-timer-quick-access}
 
@@ -412,7 +440,7 @@ Nastavi lastne bližnjice na tipkovnici za učinkovitejše upravljanje:
 - Zmanjšaj največjo ločljivost
 - Počisti stare predpomnjene datoteke
 - Preveri razpoložljiv prostor na disku
-- Če aplikacija prikazuje grafične napake ali se sesuva, poskusi onemogočiti strojno pospeševanje in znova zaženi M³
+- Če aplikacija kaže grafične napake ali se sesuva, izberi drug način v [**Grafično pospeševanje**](/settings-guide#disable-hardware-acceleration) in znova zaženi M³
 
 #### Težave z jezikom {#user-guide-language-issues}
 

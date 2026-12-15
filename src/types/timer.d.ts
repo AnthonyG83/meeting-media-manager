@@ -20,7 +20,14 @@ export type BuiltInMeetingPart =
   | 'public-talk'
   | 'song-and-optional-prayer'
   | 'treasures'
-  | 'wt';
+  | 'wt'
+  | CounselMeetingPart;
+
+/**
+ * The minute of counsel after a student part, timed as a part of its own
+ * when the timerSeparateCounsel setting is on.
+ */
+export type CounselMeetingPart = `counsel-${StudentMeetingPart}`;
 
 export type CustomMeetingPart = `custom-${string}`;
 
@@ -48,6 +55,10 @@ export interface MeetingPartTimings {
   endTime: null | number;
   startTime: null | number;
 }
+
+/** The parts a student gives, each followed by a minute of counsel. */
+export type StudentMeetingPart =
+  'ayfm-1' | 'ayfm-2' | 'ayfm-3' | 'ayfm-4' | 'ayfm-5' | 'bible-reading';
 
 export type TimerCountdownDisplay =
   'analog' | 'analog-clock' | 'analog-digital' | 'digital';
@@ -85,11 +96,6 @@ export interface TimerData {
   timerOvertimeTextColor?: string;
   /** The planned length of the part being timed, in both timer modes. */
   timerPartTargetSeconds?: number;
-  /** Set by the main process: the page may send commands (with the PIN). */
-  timerRemoteControlAllowed?: boolean;
-  timerRemoteFocusLayout?: boolean;
-  /** The day's parts, for the remote's part list (the remote only). */
-  timerRemoteParts?: TimerRemotePart[];
   timerTextColor?: string;
   timerTextSize?: string;
   timerTimeOfDayDisplay?: TimerTimeOfDayDisplay;
@@ -101,19 +107,6 @@ export interface TimerData {
 export interface TimerPartCounts {
   ayfm: number;
   lac: number;
-}
-
-/** One part in the timer remote's list. */
-export interface TimerRemotePart {
-  current: boolean;
-  /** The part has been timed. */
-  done: boolean;
-  label: string;
-  /** The planned length. */
-  minutes: number;
-  /** The part "Start" would time next. */
-  next: boolean;
-  value: string;
 }
 
 export type TimerTimeOfDayDisplay = 'analog' | 'analog-digital' | 'digital';

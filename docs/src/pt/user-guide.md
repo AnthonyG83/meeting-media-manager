@@ -52,11 +52,13 @@ O M³ organiza automaticamente a mídia por tipo de reunião e por seção:
 - **Seções da reunião** - A mídia é agrupada pelas partes da reunião (Discurso público, Tesouros da Palavra de Deus etc.)
 - **Seções personalizadas** - Você pode criar seções personalizadas para mídia adicional se não houver reunião programada nesse dia
 - **Classificação manual** - Arraste os itens de mídia para a ordem que você precisa, ou redefina a ordem quando necessário
+- **Desfazer** - Ative a opção **Desfazer alterações na lista de mídias** nas configurações para desfazer a ação de ocultar, excluir ou mover mídias, com o botão **Desfazer** que o M³ mostra por alguns segundos ou com Ctrl+Z (Cmd+Z no Mac)
 - **Reprodução repetida** - Repita um único item de mídia ou repita cada item em uma seção até que a reprodução seja parada manualmente
+- **Notas para o operador** - Com a opção **Notas nos itens de mídia** ativada nas Configurações, adicione uma nota curta a um item de mídia pelo menu dele, como a palavra que o orador vai dizer quando for a hora de mostrá-lo. A nota aparece abaixo do nome do item, apenas no M³: a assistência nunca a vê
 
 ### Mídia oculta e ausente {#hidden-and-missing-media}
 
-A mídia pode ser ocultada da lista de mídia da reunião sem excluir os arquivos baixados automaticamente. Se alguma mídia for ocultada por engano, use **Mostrar mídia oculta** no dia selecionado.
+A mídia pode ser ocultada da lista de mídia da reunião sem excluir os arquivos baixados automaticamente. Se alguma mídia for ocultada por engano, use **Mostrar mídia oculta** no dia selecionado, ou desfaça a ação na hora se a opção **Desfazer alterações na lista de mídias** estiver ativada.
 
 Se o M³ informar que há mídia faltando, primeiro verifique se o item deve ficar disponível mais perto da data da reunião. Você também pode adicionar o item que falta manualmente usando o menu **Adicionar mídia** ou arrastando-o para a lista de mídia.
 
@@ -83,7 +85,7 @@ O reprodutor de mídia oferece controles completos:
 
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
-- **Zoom/deslocamento** - Mantenha Ctrl ou Shift pressionado e use a roda do mouse, ou faça o gesto de pinça no touchpad, para aplicar zoom; depois arraste para mover a imagem (em imagens)
+- **Zoom/deslocamento** - Mantenha Ctrl ou Shift pressionado e use a roda do mouse, ou faça o gesto de pinça no touchpad, para aplicar zoom; depois arraste para mover a imagem (em imagens; veja [Zoom e deslocamento](#zoom-pan) para mover em linha reta)
 - **Visualização ao vivo** - Quando ativado, mostra uma visualização da janela de mídia do público no aplicativo principal
 - **Velocidade de reprodução** - Quando ativada nas configurações, ajuste a velocidade do áudio e do vídeo pelo menu de contexto do item de mídia
 
@@ -91,22 +93,44 @@ O reprodutor de mídia oferece controles completos:
 
 #### Início e término personalizados {#custom-timing}
 
-Defina pontos de início e de término personalizados para a mídia:
+Defina pontos de início e de término personalizados para vídeos e arquivos de áudio, para que só uma parte deles seja reproduzida na tela. Isso é feito na visualização Preparar (veja [Preparar a mídia antes de mostrá-la](#prepare-media)):
 
-<!-- 1. Right-click on a media item
-2. Select "Edit Timing" -->
+1. Clique na duração, no canto superior esquerdo da miniatura do item, ou escolha **Preparar** no menu dele
+2. Defina o início e o término: arraste as alças da barra verde, digite os tempos ou vá até o quadro certo e clique em **Começar aqui** ou **Terminar aqui**
+3. Feche a visualização. As alterações são aplicadas à medida que você as faz: **Desfazer alterações** restaura o que o item tinha quando a visualização foi aberta, e **Redefinir** reproduz o arquivo inteiro de novo
 
-1. Clique na duração de um vídeo, no canto superior esquerdo da miniatura
-2. Defina os pontos de início e de término
-3. Salve as alterações
+A duração na miniatura passa então a mostrar os pontos de início e de término.
 
 #### Zoom e deslocamento {#zoom-pan}
 
-Para imagens e vídeos:
+Para imagens:
 
 - **Aumentar/diminuir zoom** - Mantenha Ctrl ou Shift pressionado e use a roda do mouse, faça o gesto de pinça no touchpad ou use os controles de zoom na miniatura
 - **Deslocar** - Depois de aplicar o zoom, clique e arraste a miniatura para mover a imagem (arraste o restante da linha para reordenar o item)
+- **Mover em linha reta** - Para mover uma imagem com zoom exatamente na horizontal ou na vertical, ative uma destas configurações ou as duas, em Interface e atalhos:
+  - [**Manter Shift pressionado para mover imagens com zoom em linha reta**](/settings-guide#enable-image-pan-axis-lock): mantenha Shift pressionado enquanto arrasta a miniatura, e a imagem só se move na direção em que você mais a está arrastando
+  - [**Mostrar setas nas imagens com zoom**](/settings-guide#show-image-pan-buttons): as setas aparecem no canto superior direito da miniatura quando você passa o mouse sobre ela. Clique em uma delas para mover a imagem um pouco nessa direção, ou mantenha-a pressionada para que a imagem continue se movendo
 - **Redefinir zoom** - Clique para voltar ao zoom original
+
+#### Preparar a mídia antes de mostrá-la {#prepare-media}
+
+Um vídeo, arquivo de áudio ou imagem pode ser preparado na janela principal antes que alguém o veja. Escolha **Preparar** no menu dele (o botão **…** ou um clique com o botão direito sobre ele) ou clique na duração na miniatura dele. A visualização que se abre é marcada como **Não está ao vivo** e tem uma moldura verde tracejada: nada nela chega à janela de mídia, e os vídeos são reproduzidos ali sem som.
+
+Para vídeos e arquivos de áudio:
+
+- **Barra de tempo** - Arraste-a para encontrar um momento na mídia
+- **Quadro anterior/próximo** - Volte ou avance um quadro de cada vez com os botões de seta ou com as teclas **←** e **→** (mantenha **Shift** pressionado para mover um segundo). Em arquivos de áudio, o avanço ou o retrocesso é de um pouco de cada vez
+- **Barra verde** - A parte que é reproduzida na tela. Arraste as alças dela para mover o início ou o término, e a mídia mostra o ponto em que elas estão. Uma alça em foco se move um quadro com **←** e **→** (um segundo com **Shift**)
+- **Começar aqui / Terminar aqui** - Defina a posição atual como o ponto em que a mídia começa ou para na tela
+- **Campos Início / Término** - Digite um tempo exato, como `1:05.5` (ou `65.5` segundos), e pressione **Enter**. Se o início ficar depois do término, a mídia é reproduzida até o fim do arquivo; se o término ficar antes do início, ela é reproduzida desde o começo. Um tempo impossível para a mídia volta ao valor anterior
+- **Duração** - Quanto tempo a mídia é reproduzida na tela. **Redefinir** volta a reproduzir o arquivo inteiro
+- **Taxa de quadros** - Até que um vídeo seja reproduzido nesta visualização por um momento, o M³ considera que ele tem 24 quadros por segundo. Reproduza-o brevemente, e os botões de quadro passam a avançar ou voltar exatamente um quadro do próprio vídeo de cada vez
+
+As alterações são aplicadas à medida que você as faz, e a duração na miniatura acompanha. **Desfazer alterações** restaura o início, o término, o zoom e o deslocamento que o item tinha quando a visualização foi aberta. Se um arquivo estiver faltando, ainda é possível definir o início e o término dele, digitando-os ou com a barra verde.
+
+Em imagens, aplique zoom com a roda do mouse, com o gesto de pinça no touchpad ou com os botões de zoom, e arraste a imagem para movê-la. A miniatura da imagem acompanha, assim como a janela de mídia quando a imagem é mostrada. Com as configurações para mover imagens com zoom em linha reta ativadas (veja [Zoom e deslocamento](#zoom-pan)), as setas também aparecem aqui no canto superior direito da imagem com zoom, e manter Shift pressionado enquanto arrasta faz a imagem se mover só na horizontal ou só na vertical.
+
+**Mostrar na tela** fecha a visualização e mostra o item, assim como o botão de reprodução dele. Ele não fica disponível enquanto um vídeo ou arquivo de áudio está sendo reproduzido: pare-o primeiro. O item que está na tela no momento não pode ser preparado, já que as alterações apareceriam na hora.
 
 #### Atalhos de teclado {#user-guide-keyboard-shortcuts}
 
@@ -154,6 +178,10 @@ O temporizador é um recurso beta e só deve ser usado quando aprovado localment
 
 O pop-up do temporizador na barra de ações lista as partes da reunião do dia selecionado. Nas reuniões do meio de semana, escolha quantas partes de Faça Seu Melhor no Ministério e de Nossa Vida Cristã há; os minutos da seção são divididos igualmente, e depois cada parte pode ser ajustada livremente com os botões **+** e **−** ou clicando na parte. Qualquer parte pode ter qualquer número de minutos, inclusive 0 para pulá-la. Um ícone de aviso indica as seções cujas partes não somam o tempo reservado para elas, mas nunca altera nada por conta própria.
 
+Se o número de partes ainda não tiver sido escolhido quando uma parte da reunião do meio de semana for iniciada, o M³ pergunta primeiro, uma vez para cada reunião. A parte é cronometrada a partir do momento em que foi iniciada, mesmo enquanto o M³ pergunta.
+
+Com [**Cronometrar o conselho separadamente**](/settings-guide#timer-separate-counsel) ativado, o minuto de conselho depois da Leitura da Bíblia e de cada parte de Faça Seu Melhor no Ministério aparece abaixo dessa parte e é cronometrado separadamente, para que o presidente veja quanto ainda resta.
+
 **Partes personalizadas** podem ser adicionadas em qualquer dia, para informativos do Corpo Governante, programas especiais ou qualquer outra coisa que não esteja na programação normal. Nos dias sem reunião, o temporizador começa com uma parte personalizada para cada seção de mídia personalizada.
 
 A quantidade de partes, as durações alteradas, as partes personalizadas e os tempos registrados ficam guardados com cada dia; assim, eles continuam lá depois de reiniciar o M³, e os tempos de uma reunião nunca se misturam com os de outra. Os tempos registrados de um dia podem ser apagados de uma só vez com **Redefinir todos os tempos deste dia**, e um relatório de tempo da reunião em PDF pode ser exportado a qualquer momento.
@@ -164,7 +192,7 @@ Um botão **Alerta de mão levantada** no pop-up do temporizador mostra uma mão
 
 #### Temporizador em um tablet {#user-guide-timer-remote}
 
-O [temporizador remoto](/settings-guide#timer-remote) opcional disponibiliza uma cópia somente leitura da tela do temporizador como uma página web na sua rede local. Abra o endereço mostrado no pop-up do temporizador no navegador de um tablet ou celular na tribuna, e o orador verá o tempo restante de forma discreta, enquanto todos os controles continuam no M³. Seu layout de foco opcional mostra o tempo em um anel de progresso, com os nomes dos participantes do Zoom que levantaram a mão listados ao lado. A página também mantém a tela do tablet ligada enquanto está aberta, para que ela não bloqueie no meio de uma parte.
+A [visualização remota](/settings-guide#remote-view) opcional mostra em um tablet ou celular na tribuna o temporizador, a contagem regressiva para a reunião, as mãos levantadas no Zoom e, em versão beta, as imagens e os vídeos que a janela de mídia mostra, para que o orador veja o tempo restante de forma discreta, enquanto todos os controles continuam no M³. Pareie o dispositivo uma única vez lendo o código QR que o M³ mostra ou digitando o código exibido: o botão da visualização remota na barra de ações abre o pop-up dela, e o M³ o abre sozinho antes das reuniões até que um dispositivo pareado se conecte. Seu layout de foco mostra o tempo em um anel de progresso, com os nomes dos participantes do Zoom que levantaram a mão listados ao lado. A página também mantém a tela do tablet ligada enquanto está aberta, para que ela não bloqueie no meio de uma parte.
 
 #### Acesso rápido {#user-guide-timer-quick-access}
 
@@ -411,7 +439,7 @@ Configure atalhos de teclado personalizados para trabalhar com mais eficiência:
 - Reduza a resolução máxima
 - Limpe os arquivos antigos do armazenamento local
 - Verifique o espaço disponível em disco
-- Se o aplicativo apresentar falhas gráficas ou travamentos, tente desativar a aceleração de hardware e reiniciar o M³
+- Se o aplicativo mostrar falhas gráficas ou travar, escolha outro modo em [**Aceleração gráfica**](/settings-guide#disable-hardware-acceleration) e reinicie o M³
 
 #### Problemas de idioma {#user-guide-language-issues}
 

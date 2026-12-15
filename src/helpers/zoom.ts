@@ -1,4 +1,5 @@
 import type {
+  MediaItem,
   SettingsValues,
   ZoomCommand,
   ZoomCommandResult,
@@ -8,21 +9,32 @@ import type {
   ZoomKnownTitles,
   ZoomLayoutTargets,
   ZoomMeetingState,
+  ZoomScreenRect,
 } from 'src/types';
 
 import { i18n } from 'boot/i18n';
 import { AUTO_START_WINDOW_HOURS } from 'src/constants/date';
 import { AUDIO_EXTENSIONS, VIDEO_EXTENSIONS } from 'src/constants/media';
-import { MEDIA_WINDOW_TITLE, ZOOM_TESTED_VERSION } from 'src/constants/zoom';
+import {
+  HOST_MIC_MIN_MEDIA_SECONDS,
+  HOST_MIC_MUTE_AFTER_MEDIA_START_SECONDS,
+  HOST_MIC_UNMUTE_BEFORE_MEDIA_END_SECONDS,
+  MEDIA_WINDOW_TITLE,
+  ZOOM_TESTED_VERSION,
+} from 'src/constants/zoom';
 import { getMeetingStartToday, isMemorialDay } from 'src/helpers/date';
 import { MEETING_SCHEDULED_DURATION_MINUTES } from 'src/helpers/meeting-parts';
-import { log } from 'src/shared/vanilla';
+import { describeForReport, log } from 'src/shared/vanilla';
 import {
   areZoomButtonsLearned,
   isOlderZoomVersion,
   zoomReleaseOf,
 } from 'src/utils/zoom';
-import { useCurrentStateStore } from 'stores/current-state';
+import {
+  type MediaPlayingState,
+  type MediaPlayingStateAction,
+  useCurrentStateStore,
+} from 'stores/current-state';
 import { useZoomStateStore } from 'stores/zoom-state';
 import { watch } from 'vue';
 
@@ -108,7 +120,9 @@ const SILENT_COMMANDS = new Set<ZoomCommandType>([
 const isSilentCommand = (command: ZoomCommand) =>
   SILENT_COMMANDS.has(command.type) ||
   (command.type === 'meeting' && !command.reveal) ||
-  (command.type === 'place-windows' && !command.snap);
+  (command.type === 'place-windows' && !command.snap) ||
+  // Only window messages: no mouse or focus to warn about.
+  (command.type === 'second-window-full-screen' && !!command.postedOnly);
 
 /** What the overlay says about a single Zoom action, by its type. */
 const COMMAND_STEP_KEYS: Partial<Record<ZoomCommandType, string>> = {
@@ -122,6 +136,7 @@ const COMMAND_STEP_KEYS: Partial<Record<ZoomCommandType, string>> = {
   meeting: 'zoom-self-test-step-meeting',
   'mute-all': 'zoom-self-test-step-mute-all-unlocked',
   'place-windows': 'zoom-run-arrange-windows',
+  'second-window-full-screen': 'zoom-run-second-window-full-screen',
   'set-mic': 'zoom-run-host-mic',
   'set-participant-mic': 'zoom-run-participant-mic',
   'set-video': 'zoom-run-host-video',
@@ -221,6 +236,7 @@ const LEARNED_TITLE_SETTINGS: Partial<
   joinAudio: 'zoomJoinAudioTitle',
   muteAll: 'zoomMuteAllTitle',
   participants: 'zoomParticipantsButtonTitle',
+  participantsPanel: 'zoomParticipantsPanelTitle',
   stopShare: 'zoomStopShareTitle',
 };
 
@@ -233,6 +249,7 @@ const knownZoomTitles = (): ZoomKnownTitles => {
     micOn: settings?.zoomMicOnTitle ?? null,
     muteAll: settings?.zoomMuteAllTitle ?? null,
     participants: settings?.zoomParticipantsButtonTitle ?? null,
+    participantsPanel: settings?.zoomParticipantsPanelTitle ?? null,
     stopShare: settings?.zoomStopShareTitle ?? null,
   };
 };
@@ -245,22 +262,122 @@ const rememberLearnedTitles = (learned: undefined | ZoomKnownTitles) => {
   }
 };
 
+/** A title for a report, quoted and escaped, or nothing when M³ had none. */
+const describedTitle = (title: null | string | undefined) =>
+  typeof title === 'string' ? describeForReport(title) : undefined;
+
+/**
+ * The names M³ looked for in a command that failed: the one it expected, and
+ * for a button with two states, the other state's name. Escaped, so a name
+ * that differs from Zoom's by a character that doesn't show can be told apart
+ * (MMM-V2-3PQ).
+ */
+const describeCommandTitles = (command: ZoomCommand) => {
+  switch (command.type) {
+    case 'learn-hand-raised': {
+      return {
+        expectedTitle: describedTitle(command.handRaiseTitle),
+        otherTitle: describedTitle(command.reactButtonTitle),
+      };
+    }
+    case 'lower-participant-hand': {
+      return { expectedTitle: describedTitle(command.lowerHandTitle) };
+    }
+    case 'set-mic':
+    case 'set-video': {
+      return {
+        expectedTitle: describedTitle(
+          command.on ? command.onTitle : command.offTitle,
+        ),
+        otherTitle: describedTitle(
+          command.on ? command.offTitle : command.onTitle,
+        ),
+      };
+    }
+    case 'set-participant-mic': {
+      return {
+        expectedTitle: describedTitle(
+          command.on ? command.micOnTitle : command.micOffTitle,
+        ),
+        otherTitle: describedTitle(
+          command.on ? command.micOffTitle : command.micOnTitle,
+        ),
+      };
+    }
+    case 'start-share':
+    case 'test-share-picker': {
+      return { expectedTitle: describedTitle(command.shareButtonTitle) };
+    }
+    case 'test-mute-all-entry':
+    case 'test-stop-share-entry': {
+      return { expectedTitle: describedTitle(command.title) };
+    }
+    default: {
+      return {};
+    }
+  }
+};
+
+/**
+ * The names M³ goes by, quoted and escaped, for a report (MMM-V2-3PQ).
+ * @param titles The titles from the settings
+ * @returns Those M³ has, by name; none when it has none to go by
+ */
+export const describeZoomTitles = (titles: ZoomTitles) => {
+  const entries: [string, string][] = [];
+  const add = (key: string, title: null | string) => {
+    if (typeof title === 'string')
+      entries.push([key, describeForReport(title)]);
+  };
+  add('micOffTitle', titles.micOffTitle);
+  add('micOnTitle', titles.micOnTitle);
+  add('shareButtonTitle', titles.shareButtonTitle);
+  add('videoOffTitle', titles.videoOffTitle);
+  add('videoOnTitle', titles.videoOnTitle);
+  return Object.fromEntries(entries);
+};
+
+/**
+ * The names Zoom showed in a failure's snapshot, quoted and escaped, so they
+ * can be compared with the ones M³ looked for (MMM-V2-3PQ).
+ * @param snapshot What Zoom showed when the action failed
+ * @returns The lists it had, by name, escaped
+ */
+export const describeSnapshotTitles = (snapshot?: ZoomFailureSnapshot) => {
+  const entries: [string, string[]][] = [];
+  const add = (key: string, names: string[] | undefined) => {
+    if (names?.length) entries.push([key, names.map(describeForReport)]);
+  };
+  add('panelRowTitles', snapshot?.panelRow);
+  add('shareToolbarTitles', snapshot?.shareToolbar);
+  add('toolbarMenuTitles', snapshot?.toolbarMenus);
+  add('toolbarTitles', snapshot?.toolbar);
+  return Object.fromEntries(entries);
+};
+
 /**
  * Leaves what Zoom showed when an action failed (its version, windows and
  * button names: nothing personal) on the Sentry trail, so a report of
- * paused automations says what M³ was looking at.
+ * paused automations says what M³ was looking at, and what it looked for, to
+ * compare with those names (MMM-V2-3PQ).
  */
 const leaveFailureBreadcrumb = async (
-  commandType: ZoomCommandType,
+  command: ZoomCommand,
   result: ZoomCommandResult,
 ) => {
   try {
     const { addBreadcrumb } = await import('@sentry/vue');
     addBreadcrumb({
       category: 'zoom',
-      data: { error: result.error, ...result.snapshot },
+      data: {
+        ...describeCommandTitles(command),
+        error: result.error,
+        shareToolbarTitles:
+          result.snapshot?.shareToolbar?.map(describeForReport),
+        ...result.snapshot,
+      },
       level: 'warning',
-      message: `Zoom action failed: ${commandType}`,
+      message: `Zoom action failed: ${command.type}`,
     });
   } catch (error) {
     errorCatcher(error, {
@@ -275,6 +392,10 @@ export interface ZoomActionFailure {
   /** Why the helper couldn't start, for the log (see ZoomCommandResult). */
   detail?: string;
   error?: string;
+  /** The name M³ expected, escaped, for the check's report (MMM-V2-3PQ). */
+  expectedTitle?: string;
+  /** The button's other state, escaped, when it has two (MMM-V2-3PQ). */
+  otherTitle?: string;
   snapshot?: ZoomFailureSnapshot;
 }
 
@@ -284,11 +405,14 @@ export interface ZoomActionFailure {
 const MAX_KEPT_FAILURES = 20;
 const actionFailures: ZoomActionFailure[] = [];
 
-const keepFailure = (action: ZoomCommandType, result: ZoomCommandResult) => {
+const keepFailure = (command: ZoomCommand, result: ZoomCommandResult) => {
   actionFailures.push({
-    action,
+    action: command.type,
     detail: result.detail,
     error: result.error,
+    // Kept with the failure: the settings' titles may differ by the time the
+    // check reports (MMM-V2-3PQ).
+    ...describeCommandTitles(command),
     snapshot: result.snapshot,
   });
   if (actionFailures.length > MAX_KEPT_FAILURES) actionFailures.shift();
@@ -308,8 +432,8 @@ const sendCommand = async (
     rememberLearnedTitles(result.learned);
     if (!result.ok) {
       log(`Zoom action failed: ${command.type}`, 'zoom', 'warn', result);
-      keepFailure(command.type, result);
-      void leaveFailureBreadcrumb(command.type, result);
+      keepFailure(command, result);
+      void leaveFailureBreadcrumb(command, result);
     }
     return result;
   } catch (error) {
@@ -346,6 +470,13 @@ const notifyInfo = (group: string, messageKey: string) => {
   });
 };
 
+// A failure leaves something to do by hand in Zoom (share the media, unmute
+// the hall, check its settings), often in the middle of the meeting: it
+// stays until closed. Warnings stay a while too. Each group shows one at a
+// time, so repeats fold.
+const FAILURE_TIMEOUT_MS = 0;
+const WARNING_TIMEOUT_MS = 15_000;
+
 const notifyFailure = (
   group: string,
   messageKey: string,
@@ -357,6 +488,7 @@ const notifyFailure = (
     group,
     icon: 'mmm-error',
     message: t(messageKey),
+    timeout: FAILURE_TIMEOUT_MS,
     type: 'negative',
   });
 };
@@ -367,6 +499,7 @@ const notifyWarning = (group: string, messageKey: string) => {
     group,
     icon: 'mmm-warning',
     message: t(messageKey),
+    timeout: WARNING_TIMEOUT_MS,
     type: 'warning',
   });
 };
@@ -704,13 +837,17 @@ export const isZoomReactButtonMissing = (result: ZoomCommandResult) =>
  * Who in the meeting has their hand raised, or null if Zoom's participants
  * list couldn't be read (no meeting, or the phrase isn't learned yet).
  */
-export const getZoomRaisedHands = async (): Promise<null | string[]> => {
+export const getZoomRaisedHands = async (): Promise<
+  'no-meeting' | 'unreadable' | string[]
+> => {
   const result = await runCommand({
     phrase: getSettings()?.zoomHandRaisedPhrase ?? null,
     type: 'raised-hands',
   });
-  if (!result.ok || !result.raisedHands) return null;
-  return result.raisedHands;
+  if (result.ok && result.raisedHands) return result.raisedHands;
+  // Not a meeting, or a list that can't be read just now (while a share
+  // hides it, until its own window is open; the helper busy or restarting).
+  return result.error === 'meeting-not-found' ? 'no-meeting' : 'unreadable';
 };
 
 /**
@@ -867,14 +1004,16 @@ export const runWhileHoldingZoomAutomations = async <T>(
 };
 
 /** Whether a check of the Zoom Meeting Manager is using Zoom right now. */
-export const isZoomCheckInProgress = () => !!zoomCheckInProgress;
+export const isZoomCheckInProgress = () => zoomCheckInProgress !== null;
 
 /**
  * Whether the automations may act now: once any check in progress is done,
  * unless a failed check paused them.
  */
 const zoomAutomationsAllowed = async (what: string) => {
-  if (zoomCheckInProgress) await zoomCheckInProgress.catch(() => undefined);
+  if (zoomCheckInProgress !== null) {
+    await zoomCheckInProgress.catch(() => undefined);
+  }
   if (!useZoomStateStore().automationsPaused) return true;
   log(`${what}: skipped, Zoom automations are paused`, 'zoom', 'warn');
   return false;
@@ -1168,10 +1307,19 @@ let mediaShareStarting: null | Promise<boolean> = null;
 // computer's own output back to it as Zoom's microphone sends Zoom the same
 // sound twice, which its echo cancellation and noise suppression then make
 // muffled or choppy for Zoom participants. So the host microphone is muted
-// while that media plays, and unmuted once it's finished. M³ only unmutes a
-// microphone it muted: one the host had muted already stays muted.
+// while that media plays: from a few seconds after it starts playing until a
+// few seconds before it ends (HOST_MIC_MUTE_AFTER_MEDIA_START_SECONDS and
+// HOST_MIC_UNMUTE_BEFORE_MEDIA_END_SECONDS), and not while it's paused. M³
+// only unmutes a microphone it muted: one the host had muted already stays
+// muted.
 
+// Whether M³ muted the host microphone for media, and so unmutes it after.
 let hostMicMutedForMedia = false;
+// Whether the media wants the host microphone muted, as last asked: the
+// microphone is muted or unmuted only as that changes.
+let hostMicMuteWanted = false;
+// The microphone changes asked for, one after the other.
+let hostMicChanges = Promise.resolve();
 
 const SOUND_EXTENSIONS = new Set([...AUDIO_EXTENSIONS, ...VIDEO_EXTENSIONS]);
 
@@ -1217,13 +1365,70 @@ const setHostMicForMedia = async (on: boolean) => {
   return result;
 };
 
+// The failures to switch the host microphone for media that Sentry has been
+// told about this session, by which way and why: one of each is enough.
+const reportedHostMicFailures = new Set<string>();
+
 /**
- * Mutes the host microphone for media with sound (see above). Says so if
- * that failed, unless the host isn't joined to computer audio (the
- * microphone then sends Zoom nothing) or the user stopped it.
+ * Tells Sentry when the host microphone couldn't be muted or unmuted for
+ * media: the user's notification goes nowhere else, and the failed action's
+ * breadcrumb only reaches Sentry with a later event, if any. With what Zoom
+ * showed then (the helper's snapshot: its version, windows and button
+ * names, nothing personal), once per way and error per session.
  */
-const muteHostMicForMedia = async (url: string) => {
-  if (hostMicMutedForMedia || !hasSound(url) || !mutesHostMicForMedia()) {
+const reportHostMicFailure = async (
+  on: boolean,
+  result: ZoomCommandResult,
+  titles: ZoomTitles,
+) => {
+  const error = result.error ?? 'unknown';
+  const key = `${on}:${error}`;
+  if (reportedHostMicFailures.has(key)) return;
+  reportedHostMicFailures.add(key);
+  try {
+    const { captureMessage } = await import('@sentry/vue');
+    captureMessage('Zoom host microphone not switched for media', {
+      extra: {
+        // Spread out: Sentry flattens the snapshot's lists if nested deeper.
+        ...result.snapshot,
+        detail: result.detail ?? null,
+        error,
+        // Escaped: what M³ looked for can differ from the names Zoom showed
+        // by a character that doesn't show.
+        expectedTitle: describeForReport(
+          on ? titles.micOnTitle : titles.micOffTitle,
+        ),
+        otherTitle: describeForReport(
+          on ? titles.micOffTitle : titles.micOnTitle,
+        ),
+        shareToolbarTitles:
+          result.snapshot?.shareToolbar?.map(describeForReport) ?? null,
+        wanted: on ? 'unmute' : 'mute',
+      },
+      fingerprint: ['zoom-host-mic-for-media', error],
+      level: 'warning',
+      tags: {
+        feature: 'zoom-meeting-manager',
+        zoomVersion: result.snapshot?.zoomVersion ?? 'unknown',
+      },
+    });
+  } catch (error) {
+    errorCatcher(error, { contexts: { fn: { name: 'reportHostMicFailure' } } });
+  }
+};
+
+/**
+ * Mutes the host microphone for media with sound (see above), unless the
+ * Zoom automations are paused. Says so if that failed, unless the host isn't
+ * joined to computer audio (the microphone then sends Zoom nothing) or the
+ * user stopped it, and tells Sentry too.
+ */
+const muteHostMicForMedia = async () => {
+  if (
+    hostMicMutedForMedia ||
+    !mutesHostMicForMedia() ||
+    useZoomStateStore().automationsPaused
+  ) {
     return;
   }
   const result = await setHostMicForMedia(false);
@@ -1234,6 +1439,7 @@ const muteHostMicForMedia = async (url: string) => {
     result.error !== CANCELLED.error
   ) {
     notifyWarning('zoom-host', 'zoom-host-mic-mute-failed');
+    void reportHostMicFailure(false, result, getZoomTitlesFromSettings());
   }
 };
 
@@ -1245,35 +1451,154 @@ const unmuteHostMicAfterMedia = async () => {
   // The hall can't be heard in Zoom until someone unmutes it.
   if (!result.ok) {
     notifyFailure('zoom-host', 'zoom-host-mic-unmute-failed');
+    if (result.error !== CANCELLED.error) {
+      void reportHostMicFailure(true, result, getZoomTitlesFromSettings());
+    }
   }
 };
 
 /**
- * Follows the media M³'s share shows while it goes on: a video or an audio
- * file mutes the host microphone, a picture after it unmutes it (see
- * muteHostMicForMedia). The share's start and end see to the rest (see
- * startAutomatedMediaShare and stopAutomatedMediaShare).
+ * Mutes or unmutes the host microphone for media as asked, once the change
+ * asked for before is done. A change that a later one has undone by the time
+ * its turn comes is skipped.
  */
-export const followZoomHostMicWithMedia = async (url: string) => {
-  if (!url || mediaShareStarting || !mediaShareStartedByM3) return;
-  if (!hasSound(url)) {
-    await unmuteHostMicAfterMedia();
-    return;
+const setHostMicMutedForMedia = (muted: boolean) => {
+  if (muted === hostMicMuteWanted) return hostMicChanges;
+  hostMicMuteWanted = muted;
+  hostMicChanges = hostMicChanges
+    .then(async () => {
+      if (hostMicMuteWanted !== muted) return;
+      await (muted ? muteHostMicForMedia() : unmuteHostMicAfterMedia());
+    })
+    .catch((error: unknown) => {
+      errorCatcher(error, {
+        contexts: { fn: { name: 'setHostMicMutedForMedia' } },
+      });
+    });
+  return hostMicChanges;
+};
+
+/** What the host microphone goes by of the media playing. */
+export interface HostMicPlayback {
+  action: MediaPlayingStateAction;
+  /**
+   * Whether the media window has reported this play request's playback
+   * moving (see MediaPlayingState's playbackConfirmedToken), so `position`
+   * is no longer the media before's.
+   */
+  confirmed: boolean;
+  /** Where it ends, in seconds into its file; 0 if that isn't known. */
+  end: number;
+  /** Whether it starts over at its end (repeat, or a slideshow's video). */
+  loops: boolean;
+  /** Where it's playing, in seconds into its file, as last reported. */
+  position: number;
+  rate: number;
+  url: string;
+}
+
+/**
+ * What the host microphone goes by of the media playing (`playing`), with
+ * the item playing it, for its trim and repeat: the media window reports
+ * only where the file itself ends.
+ */
+export const getHostMicPlayback = (
+  playing: MediaPlayingState,
+  item?: Pick<MediaItem, 'customDuration' | 'duration' | 'repeat'>,
+): HostMicPlayback => ({
+  action: playing.action,
+  // The play request's token is 0 until the media calendar issues it.
+  confirmed:
+    playing.playToken > 0 &&
+    playing.playbackConfirmedToken === playing.playToken,
+  // A trim's end of 0 means to the end. The media window's duration stays 0
+  // after media just as long, as its report doesn't change.
+  end: item?.customDuration?.max || playing.duration || item?.duration || 0, // NOSONAR: 0 is unknown
+  loops: !!item?.repeat || playing.shouldLoop,
+  position: playing.currentPosition,
+  rate: playing.playbackRate || 1, // NOSONAR: 0 isn't a rate
+  url: playing.url,
+});
+
+// Where the media playing started playing (seconds into its file, NaN until
+// it has), and whether its first seconds have played since.
+const hostMicMediaStart = { played: false, position: Number.NaN, url: '' };
+
+/**
+ * Whether the media playing is where the host microphone is muted for it
+ * (see above): a video or an audio file, playing, from a few seconds after
+ * it started (where it started: a trim's start, or where the user cued it)
+ * until a few seconds before it ends. Short media leaves it on throughout
+ * (HOST_MIC_MIN_MEDIA_SECONDS). Media that starts over at its end has none:
+ * however short, it stays muted, its start played once.
+ */
+const isHostMicMutedForPlayback = (playback: HostMicPlayback) => {
+  const start = hostMicMediaStart;
+  if (start.url !== playback.url) {
+    Object.assign(start, {
+      played: false,
+      position: Number.NaN,
+      url: playback.url,
+    });
   }
-  if (useZoomStateStore().automationsPaused) return;
-  await muteHostMicForMedia(url);
+  if (playback.action !== 'play' || !hasSound(playback.url)) return false;
+  if (Number.isNaN(start.position)) {
+    // Until then, the position may still be the media before's.
+    if (!playback.confirmed) return false;
+    start.position = playback.position;
+  }
+  start.played ||=
+    (playback.position - start.position) / playback.rate >=
+    HOST_MIC_MUTE_AFTER_MEDIA_START_SECONDS;
+  if (!start.played) return false;
+  if (playback.loops || !playback.end) return true;
+  if (
+    (playback.end - start.position) / playback.rate <
+    HOST_MIC_MIN_MEDIA_SECONDS
+  ) {
+    return false;
+  }
+  return (
+    (playback.end - playback.position) / playback.rate >
+    HOST_MIC_UNMUTE_BEFORE_MEDIA_END_SECONDS
+  );
+};
+
+// Whether the media playing, as last followed, has the host microphone muted.
+let hostMicMutedByPlayback = false;
+
+/** Mutes or unmutes the host microphone as the media and M³'s share ask. */
+const syncHostMicWithMedia = () =>
+  setHostMicMutedForMedia(mediaShareStartedByM3 && hostMicMutedByPlayback);
+
+/**
+ * Follows the media playing with the host microphone while M³'s share shows
+ * it (see isHostMicMutedForPlayback): mutes it a few seconds into a video or
+ * an audio file, and unmutes it a few seconds before its end, while it's
+ * paused, or for a picture after it. The share's end unmutes it too (see
+ * stopAutomatedMediaShare).
+ */
+export const followZoomHostMicWithMedia = (playback: HostMicPlayback) => {
+  hostMicMutedByPlayback = isHostMicMutedForPlayback(playback);
+  return syncHostMicWithMedia();
 };
 
 let stopFollowingMediaWithHostMic: (() => void) | undefined;
 
-/** Starts following the media shown with the host microphone (see above). */
-export const startZoomHostMicMediaSync = () => {
+/**
+ * Starts following the media playing with the host microphone (see above),
+ * with the item playing it (`playingItem`, for its trim and repeat).
+ */
+export const startZoomHostMicMediaSync = (
+  playingItem: () =>
+    Pick<MediaItem, 'customDuration' | 'duration' | 'repeat'> | undefined,
+) => {
   if (stopFollowingMediaWithHostMic) return;
   const currentState = useCurrentStateStore();
   stopFollowingMediaWithHostMic = watch(
-    () => currentState.mediaPlaying.url,
-    (url) => {
-      void followZoomHostMicWithMedia(url);
+    () => getHostMicPlayback(currentState.mediaPlaying, playingItem()),
+    (playback) => {
+      void followZoomHostMicWithMedia(playback);
     },
   );
 };
@@ -1306,6 +1631,8 @@ const notifyMediaNotSharedWhilePaused = () => {
     caption: t('zoom-sharing-failed-caption'),
     group: 'zoom-sharing',
     message: t('zoom-sharing-paused'),
+    // Shown on each media while paused: long enough to read, not stuck.
+    timeout: WARNING_TIMEOUT_MS,
     type: 'negative',
   });
 };
@@ -1358,7 +1685,7 @@ const reportOriginalSoundControlsOnce = async () => {
   }
 };
 
-const startAutomatedMediaShare = async (mediaUrl: string) => {
+const startAutomatedMediaShare = async () => {
   if (!(await zoomAutomationsAllowed('Zoom media sharing'))) {
     // At meeting time, the media not being shared is said each time: the
     // check's own notice may be closed by now.
@@ -1389,53 +1716,61 @@ const startAutomatedMediaShare = async (mediaUrl: string) => {
   }
   mediaShareStartedByM3 = await withZoomRun(
     'zoom-run-media-sharing-start',
-    async () => {
-      // While Zoom still shows its meeting window, which sharing hides.
-      await muteHostMicForMedia(mediaUrl);
-      const started = await startSharingMediaInZoom();
-      // Without the share, the microphone may be all that carries the media.
-      if (!started) await unmuteHostMicAfterMedia();
-      return started;
-    },
+    () => startSharingMediaInZoom(),
   );
-  // Not waited for: the media plays meanwhile.
-  if (mediaShareStartedByM3) void reportOriginalSoundControlsOnce();
+  if (mediaShareStartedByM3) {
+    // Not waited for: the media plays meanwhile. The microphone is muted
+    // now if the media's first seconds played while the share started.
+    void syncHostMicWithMedia();
+    void reportOriginalSoundControlsOnce();
+  }
   return mediaShareStartedByM3;
 };
 
+/**
+ * The event dispatched once the share M³ started for media is over: Zoom
+ * moves its second window while sharing, which M³ may then put back (see
+ * DialogZoomDisplaySetup).
+ */
+export const ZOOM_MEDIA_SHARE_STOPPED_EVENT = 'zoomMediaShareStopped';
+
+const mediaShareOver = () => {
+  mediaShareStartedByM3 = false;
+  globalThis.dispatchEvent(new Event(ZOOM_MEDIA_SHARE_STOPPED_EVENT));
+};
+
 const stopAutomatedMediaShare = async () => {
-  if (mediaShareStarting) await mediaShareStarting;
+  if (mediaShareStarting !== null) await mediaShareStarting;
   if (!mediaShareStartedByM3) return true;
   const meeting = await getZoomMeetingState();
   // Already stopped in Zoom, or the meeting was left.
   if (meeting && !meeting.sharing) {
-    mediaShareStartedByM3 = false;
-    await unmuteHostMicAfterMedia();
+    mediaShareOver();
+    await setHostMicMutedForMedia(false);
     return true;
   }
   const stopped = await withZoomRun('zoom-run-media-sharing-stop', () =>
     stopSharingMediaInZoom(),
   );
-  if (stopped) mediaShareStartedByM3 = false;
-  // The media is finished whether or not the share stopped.
-  await unmuteHostMicAfterMedia();
+  if (stopped) mediaShareOver();
+  // The media is finished whether or not the share stopped. Most often, the
+  // media stopping unmuted it already (see followZoomHostMicWithMedia).
+  await setHostMicMutedForMedia(false);
   return stopped;
 };
 
 /**
  * Starts sharing the media window in Zoom as media starts, if a Zoom meeting
  * is open and the Zoom automations aren't paused, or stops the share it
- * started as media stops. For media with sound (`mediaUrl`), the host
- * microphone is muted for its time (see muteHostMicForMedia). Resolves to
- * whether Zoom is sharing (or, when stopping, no longer sharing M³'s media).
+ * started as media stops. While the share shows a video or an audio file,
+ * the host microphone is muted for most of its time (see
+ * followZoomHostMicWithMedia). Resolves to whether Zoom is sharing (or, when
+ * stopping, no longer sharing M³'s media).
  */
-export const automateZoomMediaSharing = async (
-  start: boolean,
-  mediaUrl = '',
-) => {
+export const automateZoomMediaSharing = async (start: boolean) => {
   if (!start) return stopAutomatedMediaShare();
   // Known at once, so a stop right behind it waits for it.
-  const starting = startAutomatedMediaShare(mediaUrl);
+  const starting = startAutomatedMediaShare();
   mediaShareStarting = starting;
   try {
     return await starting;
@@ -1490,6 +1825,28 @@ export const placeZoomWindows = async (
 export const openZoomParticipantsWhileSharing = async () =>
   (await runCommand({ type: 'share-participants' })).ok;
 
+/**
+ * Puts Zoom's second window (with Zoom's "Dual window" meeting view on)
+ * full screen on `screen`, the media window's (physical pixels), for
+ * participants on Zoom to be seen there once the media window is hidden. A
+ * window full screen there already is left as it is (one only sized to the
+ * screen, its title bar showing, isn't full screen). Zoom goes full screen
+ * on a double-click in the window: the helper sends one, without the
+ * mouse, which Zoom 7.2.1 takes even under the media window; only should
+ * Zoom ignore it does it really double-click there, putting the mouse back
+ * at once. With `quiet` (M³ putting it back unasked), never with the mouse,
+ * and with no "M³ is operating Zoom" screen.
+ */
+export const putZoomSecondWindowFullScreen = (
+  screen: ZoomScreenRect,
+  { quiet = false } = {},
+) =>
+  runCommand({
+    ...(quiet ? { postedOnly: true } : {}),
+    screen,
+    type: 'second-window-full-screen',
+  });
+
 // --- Setup assistant -------------------------------------------------------
 
 /**
@@ -1502,6 +1859,33 @@ export const isZoomSetupNeeded = () => {
   return (
     !!settings?.zoomMeetingManagerEnable && !areZoomButtonsLearned(settings)
   );
+};
+
+// The profiles the setup assistant was opened for as they loaded (see
+// openZoomSetupIfNotDone): once each, until M³ restarts.
+const setupOpenedFor = new Set<string>();
+
+/**
+ * Opens the setup assistant as a profile loads with the Zoom Meeting Manager
+ * on but its microphone and camera buttons never learned: turned on before
+ * the assistant existed, in settings brought over from another computer, or
+ * with the assistant left halfway. Until they are, the automations can't
+ * switch them and the daily check doesn't run, with nothing to say so but
+ * the Zoom popup. Once per profile until M³ restarts, so that closing the
+ * assistant isn't overruled on every switch back to it.
+ * @returns Whether the assistant was opened.
+ */
+export const openZoomSetupIfNotDone = (congregationId: string) => {
+  if (!congregationId || setupOpenedFor.has(congregationId)) return false;
+  if (!isZoomSetupNeeded()) return false;
+  setupOpenedFor.add(congregationId);
+  log(
+    'Zoom Meeting Manager on, but Zoom not set up: opening the setup assistant',
+    'zoom',
+    'info',
+  );
+  globalThis.dispatchEvent(new CustomEvent('openZoomSetupAssistant'));
+  return true;
 };
 
 /**
@@ -1593,6 +1977,15 @@ const learnButtonTitles = async (
   }
   const back = await runCommand(toggle);
   if (!back.ok || back.after !== switched.before) {
+    if (back.ok) {
+      // Switched back, but not to the name it had: what Zoom showed.
+      log(`Zoom ${what} button not switched back as it was`, 'zoom', 'warn', {
+        backAfter: back.after,
+        backBefore: back.before,
+        switchedAfter: switched.after,
+        switchedBefore: switched.before,
+      });
+    }
     return { error: back.error ?? `${what}-not-restored`, ok: false };
   }
   saveSetting(settingKeys.on, isOn ? switched.before : switched.after);
@@ -1645,8 +2038,9 @@ export const joinZoomAudioForSetup = async (): Promise<
 };
 
 /**
- * Checks that Zoom's share picker opens through the given Share entry (or
- * Zoom's default shortcut, if none) and offers M³'s media window, without
+ * Checks that Zoom's share picker opens through the given Share entry (or, if
+ * none, the toolbar button with Zoom's default Share shortcut, or that
+ * shortcut, typed) and offers M³'s media window, without
  * sharing anything. When the picker doesn't open, also says how Share was
  * pressed, what Zoom showed instead and which of its windows the press left
  * open (MMM-V2-3NC: the report only said the picker never came).

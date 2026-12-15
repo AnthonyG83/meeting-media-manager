@@ -44,6 +44,7 @@ Avant d'envoyer ses données de diagnostic, M³ en retire ce qui pourrait vous i
 - le nom de l'assemblée, son identifiant de réunion Zoom, et les noms des participants Zoom ;
 - le code PIN des paramètres et le mot de passe d'OBS Studio ;
 - les noms des dossiers et des fichiers de votre ordinateur : seuls subsistent le lecteur ou le dossier de premier niveau d'un dossier, et le type d'un fichier ;
+- les notes que vous ajoutez aux éléments multimédias ;
 - l'adresse indiquée dans le paramètre « Adresse du site web », lorsqu'il ne s'agit pas de l'adresse par défaut ;
 - votre nom d'utilisateur, dans les chemins de dossiers de ses rapports.
 
@@ -65,7 +66,7 @@ Si vous les utilisez, M³ fonctionne aussi avec les éléments suivants, sur vot
 
 - **Zoom :** M³ contrôle l'application Zoom sur votre ordinateur. M³ lui-même n'envoie rien aux serveurs de Zoom.
 - **OBS Studio :** M³ se connecte à OBS Studio sur votre ordinateur ou votre réseau local.
-- **Le minuteur à distance :** M³ fait fonctionner un petit serveur web sur votre réseau local, pour qu'un autre appareil puisse afficher le minuteur de réunion.
+- **L'affichage à distance :** M³ fait fonctionner un petit serveur web sur votre réseau local, pour qu'une tablette ou un téléphone que vous lui avez associé puisse afficher le minuteur de réunion, le compte à rebours avant la réunion, les mains levées dans Zoom et, si vous l'activez, l'image ou la vidéo qu'affiche la fenêtre multimédia (uniquement ce fichier, uniquement pour les appareils associés, et seulement tant qu'il est affiché). Les appareils associés sont mémorisés uniquement sur votre ordinateur.
 
 Lorsque vous affichez le site web officiel des Témoins de Jéhovah dans la fenêtre du site web de M³, il fonctionne comme dans un navigateur web.
 

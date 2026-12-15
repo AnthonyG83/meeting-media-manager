@@ -1,853 +1,981 @@
-# Settings Guide {#settings-guide}
+# Giya kadagiti Setting {#settings-guide}
 
-This comprehensive guide explains all the settings available in M³, organized by category. Understanding these settings will help you configure M³ to work perfectly for your congregation's needs.
+Ilawlawag daytoy a naan-anay a giya ti amin a setting nga adda iti M³, a naurnos a sigun iti kategoria. No maawatam dagitoy a setting, matulongannaka a mangi-set up iti M³ tapno naan-anay a maitutop iti kasapulan ti kongregasionmo.
 
-## General {#application-configuration}
+## Sapasap {#application-configuration}
 
-### Display Language {#display-language}
+### Lengguahe ti App {#display-language}
 
 <!-- **Setting**: `localAppLang` -->
 
-Choose the language for M³'s interface. This is independent of the language used for media downloads.
+Piliem ti lengguahe ti interface ti M³. Naisalumina daytoy iti lengguahe nga us-usaren iti panangi-download iti media.
 
-**Options**: All available interface languages (English, Spanish, French, etc.)
+**Dagiti opsion**: Amin a lengguahe ti interface nga adda (Ingles, Espaniol, Pranses, ken dadduma pay)
 
-**Default**: English
+**Default**: Ingles
 
-### Dark Mode {#dark-mode}
+### Nasipnget nga Itsura {#dark-mode}
 
 <!-- **Setting**: `darkMode` -->
 
-Control the appearance theme of M³.
+Pilien no ania ti itsura ti M³.
 
-**Options**:
+**Dagiti opsion**:
 
-- Automatically switch based on system preference
-- Always use dark mode
-- Always use light mode
+- Automatiko nga agbaliw sigun iti setting ti sistema
+- Kanayon nga usaren ti nasipnget nga itsura
+- Kanayon nga usaren ti nalawag nga itsura
 
-**Default**: Auto
+**Default**: Automatiko
 
-### First Day of Week {#first-day-of-week}
+### Umuna nga Aldaw ti Lawas {#first-day-of-week}
 
 <!-- **Setting**: `firstDayOfWeek` -->
 
-Set which day should be considered the first day of the week in the date fields in Settings, such as the date of the circuit overseer's visit. The calendar at the top of the window always shows weeks from Monday to Sunday, like meeting weeks.
+Ikeddeng no ania nga aldaw ti maibilang nga umuna nga aldaw ti lawas kadagiti field ti petsa iti Dagiti Setting, kas iti petsa ti panagbisita ti manangaywan iti sirkito. Kanayon nga ipakita ti kalendario iti ngato ti window dagiti lawas manipud Lunes agingga iti Domingo, kas kadagiti lawas ti gimong.
 
-**Options**: Sunday through Saturday
+**Dagiti opsion**: Domingo agingga iti Sabado
 
-**Default**: Monday
+**Default**: Lunes
 
-### Date Format {#date-format}
+### Pormat ti Petsa {#date-format}
 
 <!-- **Setting**: `localDateFormat` -->
 
-Format used to display dates in the app.
+Ti pormat a maus-usar iti panangipakita kadagiti petsa iti app.
 
-**Example**: D MMMM YYYY
+**Ehemplo**: D MMMM YYYY
 
 **Default**: D MMMM YYYY
 
-### Auto-Start at Login {#auto-start-at-login}
+### Automatiko a Panangrugi no Ag-login {#auto-start-at-login}
 
 <!-- **Setting**: `autoStartAtLogin` -->
 
-Automatically start M³ when the computer boots up.
+Automatiko nga irugi ti M³ no agrugi ti kompiuter.
 
 **Default**: `false`
 
-## Congregation Meetings {#congregation-meetings}
+## Dagiti Gimong ti Kongregasion {#congregation-meetings}
 
-### Congregation Name {#congregation-name}
+### Nagan ti Kongregasion {#congregation-name}
 
 <!-- **Setting**: `congregationName` -->
 
-The name of your congregation. This is used for organization and display purposes.
+Ti nagan ti kongregasionmo. Maus-usar daytoy para iti panangurnos ken panangipakita.
 
-**Default**: Empty (must be set during setup)
+**Default**: Blanko (masapul a maikabil bayat ti setup)
 
-### Meeting Language {#meeting-language}
+### Lengguahe ti Gimong {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
-The primary language for media downloads. This should match the language used in your congregation's meetings.
+Ti kangrunaan a lengguahe para iti panangi-download iti media. Rumbeng a daytoy ti lengguahe a maus-usar kadagiti gimong ti kongregasionmo.
 
-**Options**: All available languages from the official website of Jehovah's Witnesses
+**Dagiti opsion**: Amin a lengguahe nga adda iti opisial a website dagiti Saksi ni Jehova
 
-**Default**: English (E)
+**Default**: Ingles (E)
 
-### Fallback Language {#fallback-language}
+### Maikadua a Lengguahe {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
-A secondary language to use when media isn't available in the primary language.
+Maikadua a lengguahe a mausar no awan ti media iti kangrunaan a lengguahe.
 
-**Options**: All available languages from the official website of Jehovah's Witnesses
+**Dagiti opsion**: Amin a lengguahe nga adda iti opisial a website dagiti Saksi ni Jehova
 
-**Default**: None
+**Default**: Awan
 
-### Midweek Meeting Day {#midweek-meeting-day}
+### Aldaw ti Gimong iti Tengnga ti Lawas {#midweek-meeting-day}
 
 <!-- **Setting**: `mwDay` -->
 
-The day of the week when your midweek meeting is held.
+Ti aldaw a pangangayan ti gimong iti tengnga ti lawas ti kongregasionmo.
 
-**Options**: Sunday through Saturday
+**Dagiti opsion**: Domingo agingga iti Sabado
 
-**Default**: None (must be set during setup)
+**Default**: Awan (masapul a maikabil bayat ti setup)
 
-### Midweek Meeting Time {#midweek-meeting-time}
+### Oras ti Gimong iti Tengnga ti Lawas {#midweek-meeting-time}
 
 <!-- **Setting**: `mwStartTime` -->
 
-The start time of your midweek meeting.
+Ti oras a pangrugian ti gimong iti tengnga ti lawas ti kongregasionmo.
 
-**Format**: HH:MM (24-hour format)
+**Pormat**: HH:MM (pormat a 24 nga oras)
 
-**Default**: None (must be set during setup)
+**Default**: Awan (masapul a maikabil bayat ti setup)
 
-### Weekend Meeting Day {#weekend-meeting-day}
+### Aldaw ti Gimong iti Ngudo ti Lawas {#weekend-meeting-day}
 
 <!-- **Setting**: `weDay` -->
 
-The day of the week when your weekend meeting is held.
+Ti aldaw a pangangayan ti gimong iti ngudo ti lawas ti kongregasionmo.
 
-**Options**: Sunday through Saturday
+**Dagiti opsion**: Domingo agingga iti Sabado
 
-**Default**: None (must be set during setup)
+**Default**: Awan (masapul a maikabil bayat ti setup)
 
-### Weekend Meeting Time {#weekend-meeting-time}
+### Oras ti Gimong iti Ngudo ti Lawas {#weekend-meeting-time}
 
 <!-- **Setting**: `weStartTime` -->
 
-The start time of your weekend meeting.
+Ti oras a pangrugian ti gimong iti ngudo ti lawas ti kongregasionmo.
 
-**Format**: HH:MM (24-hour format)
+**Pormat**: HH:MM (pormat a 24 nga oras)
 
-**Default**: None (must be set during setup)
+**Default**: Awan (masapul a maikabil bayat ti setup)
 
-### Circuit Overseer Week {#circuit-overseer-week}
+### Lawas ti Manangaywan iti Sirkito {#circuit-overseer-week}
 
 <!-- **Setting**: `coWeek` -->
 
-The week of the next circuit overseer's visit.
+Ti lawas ti sumaruno a panagbisita ti manangaywan iti sirkito.
 
-**Format**: MM/DD/YYYY
+**Pormat**: MM/DD/YYYY
 
-**Default**: None
+**Default**: Awan
 
-### Memorial Date {#memorial-date}
+### Petsa ti Memorial {#memorial-date}
 
 <!-- **Setting**: `memorialDate` -->
 
-The date of the next Memorial celebration.
+Ti petsa ti sumaruno a Memorial.
 
-**Format**: MM/DD/YYYY
+**Pormat**: MM/DD/YYYY
 
-**Default**: Automatically retrieved periodically
+**Default**: Automatiko a maal-ala iti regular a panawen
 
-### Meeting Schedule Changes {#meeting-schedule-changes}
+### Dagiti Panagbaliw ti Eskediul ti Gimong {#meeting-schedule-changes}
 
-These settings allow you to configure temporary changes to your meeting schedule:
+Babaen kadagitoy a setting, mabalinmo nga ikabil dagiti temporario a panagbaliw iti eskediul dagiti gimong:
 
-- **Change Date**: When the change takes effect
-- **One-time Change**: Whether this is a permanent or temporary change
-- **New Midweek Day**: New day for midweek meeting
-- **New Midweek Time**: New time for midweek meeting
-- **New Weekend Day**: New day for weekend meeting
-- **New Weekend Time**: New time for weekend meeting
+- **Petsa ti panagbaliw ti eskediul**: No kaano nga agepekto ti panagbaliw
+- **Maminsan laeng a panagbaliw**: No permanente wenno temporario daytoy a panagbaliw
+- **Baro nga aldaw ti gimong iti tengnga ti lawas**: Baro nga aldaw para iti gimong iti tengnga ti lawas
+- **Baro nga oras ti gimong iti tengnga ti lawas**: Baro nga oras para iti gimong iti tengnga ti lawas
+- **Baro nga aldaw ti gimong iti ngudo ti lawas**: Baro nga aldaw para iti gimong iti ngudo ti lawas
+- **Baro nga oras ti gimong iti ngudo ti lawas**: Baro nga oras para iti gimong iti ngudo ti lawas
 
-### Automatic Meeting Schedule Updates {#automatic-meeting-schedule-updates}
+### Automatiko a Panangi-update iti Eskediul ti Gimong {#automatic-meeting-schedule-updates}
 
 <!-- **Setting**: `enableAutomaticMeetingScheduleUpdates` -->
 
-When enabled, M³ periodically checks the official website of Jehovah's Witnesses for meeting day and time changes and updates the current profile automatically.
+No naka-enable, regular a sukimaten ti M³ ti opisial a website dagiti Saksi ni Jehova no adda panagbaliw iti aldaw ken oras ti gimong, sa automatiko nga i-update ti agdama a profile.
 
-This only works for profiles that were added with congregation lookup and whose congregation name has not been manually changed. If synchronization was disabled because the congregation name changed, use **Enable schedule sync** to link the profile again.
+Agandar laeng daytoy kadagiti profile a nainayon babaen ti panagbirok iti kongregasion ken saan pay a nasukatan a manual ti nagan ti kongregasionda. No na-disable ti panag-sync gapu ta nasukatan ti nagan ti kongregasion, usarem ti **I-enable ti panag-sync ti eskediul** tapno maikonektar manen ti profile.
 
-#### Enable Schedule Sync {#relink-congregation}
+#### I-enable ti Panag-sync ti Eskediul {#relink-congregation}
 
 <!-- **Setting**: `relinkCongregationButton` -->
 
-Re-links the current profile to congregation lookup so automatic meeting day and time updates can resume. Only shown once the congregation name has been changed manually, since that's what breaks the link in the first place.
+Ikonektarna manen ti agdama a profile iti panagbirok iti kongregasion tapno maituloy manen ti automatiko a panangi-update iti aldaw ken oras ti gimong. Agparang laeng daytoy no manual a nasukatan ti nagan ti kongregasion, ta dayta ti mangputed iti koneksion.
 
-#### Refresh Meeting Schedule {#refresh-meeting-schedule}
+#### I-refresh ti Eskediul ti Gimong {#refresh-meeting-schedule}
 
 <!-- **Setting**: `reSyncMeetingScheduleButton` -->
 
-Manually synchronize the current and future meeting schedule with the information from the official website.
+Manual nga i-sync ti agdama ken masakbayan nga eskediul ti gimong iti impormasion manipud iti opisial a website.
 
-## Media & Playback {#media-retrieval-and-playback}
+### Tulong iti Panangi-set Up iti Zoom para kadagiti Participant manipud iti Adayo {#zoom-display-setup-help}
 
-### Metered Connection {#metered-connection}
+<!-- **Setting**: `zoomDisplaySetupHelp` -->
 
-<!-- **Setting**: `meteredConnection` -->
+Ti asinoman nga agar-aramid iti paset babaen ti Zoom ket makita iti TV babaen ti window ti Zoom, a kadawyan a nailemmeng iti likudan ti iskrin ti media: ilemmengmo ti iskrin ti media tapno maipakita dayta. Sakbay ti tunggal gimong, damagen ti M³ no adda paset iti dayta nga aldaw nga aramiden ti asinoman nga adda iti Zoom (sakbay ti gimong iti ngudo ti lawas, no adda iti Zoom ti agpalawag). No wen, tulongannaka a mangisagana iti window ti Zoom iti TV: ilemmengna iti apagbiit ti iskrin ti media tapno masukimatmo nga adda iti TV ti window ti Zoom ken punnuenna ti intero nga iskrin, ibagana no kasano a pagbalinen dayta a full screen no saan (i-double-click ti tengnga ti window ti Zoom), ipakitana manen ti iskrin ti media iti rabaw ti window ti Zoom, itudona dagiti button a mangilemmeng ken mangipakita iti iskrin ti media no oras ti panangipakita iti window ti Zoom, sa ibagana kenka no nakasagana aminen.
 
-Enable this if you're on a limited data connection to reduce bandwidth usage.
+No naka-set iti **Dual window** ti **Meeting window view** ti Zoom, ipakita ti Zoom dagiti participant iti maikadua a window a mabalin nga agtalinaed iti TV. No naka-on ti [Zoom Meeting Manager](#zoom-meeting-manager), iyakar met ti M³ dayta a window iti TV ken pagbalinenna a full screen para kenka.
 
-**Default**: `false`
-
-### Media Display {#media-display-button}
-
-<!-- **Setting**: `enableMediaDisplayButton` -->
-
-Enable the media display functionality. This is required to present media on a second monitor.
-
-**Default**: `false`
-
-#### Enable Media Preview {#enable-media-preview}
-
-<!-- **Setting**: `enableMediaPreview` -->
-
-Show a live preview of the media window while an image or video is being displayed.
+Maminsan laeng nga agdamag ti M³ iti tunggal gimong, manipud iti nasurok bassit a maysa nga oras sakbay a mangrugi dayta agingga iti panagrugina, ken bayat laeng a punnuen ti iskrin ti media ti bukodna nga iskrin. Tapno i-off ti saludsod, piliem ti **Dinak damagen manen**, sa ti **I-off**.
 
 **Default**: `true`
 
-#### Begin Playback Paused {#begin-playback-paused}
+## Media ken Panangi-play {#media-retrieval-and-playback}
+
+### Limitado a Koneksion iti Data {#metered-connection}
+
+<!-- **Setting**: `meteredConnection` -->
+
+I-enable daytoy no limitado ti koneksionmo iti data tapno bumassit ti maus-usar a bandwidth.
+
+**Default**: `false`
+
+### Iskrin ti Media {#media-display-button}
+
+<!-- **Setting**: `enableMediaDisplayButton` -->
+
+I-enable ti feature ti iskrin ti media. Masapul daytoy tapno maipakita ti media iti maikadua nga iskrin.
+
+**Default**: `false`
+
+#### I-enable ti Preview ti Media {#enable-media-preview}
+
+<!-- **Setting**: `enableMediaPreview` -->
+
+Ipakita ti live a preview ti window ti media bayat a maipakpakita ti ladawan wenno video.
+
+**Default**: `true`
+
+#### Irugi ti Panangi-play a Naka-pause {#begin-playback-paused}
 
 <!-- **Setting**: `beginPlaybackPaused` -->
 
-Start videos in a paused state when playback begins.
+Irugi dagiti video a naka-pause no mangrugi ti panangi-play.
 
 **Default**: `false`
 
 ### Background Music {#settings-guide-background-music}
 
-#### Enable Music {#enable-music-button}
+#### I-enable ti Musika {#enable-music-button}
 
 <!-- **Setting**: `enableMusicButton` -->
 
-Enable background music functionality.
+I-enable ti feature ti background music.
 
 **Default**: `true`
 
-#### Auto-Start Music {#auto-start-music}
+#### Automatiko a Panangrugi iti Musika {#auto-start-music}
 
 <!-- **Setting**: `autoStartMusic` -->
 
-Automatically start background music when M³ launches if appropriate.
+Automatiko nga irugi ti background music no agrugi ti M³, no maitutop.
 
 **Default**: `true`
 
-#### Meeting Stop Buffer {#meeting-stop-buffer}
+#### Panagsardeng Sakbay ti Gimong {#meeting-stop-buffer}
 
 <!-- **Setting**: `meetingStopBufferSeconds` -->
 
-How many seconds before meeting start time to stop background music.
+No mano a segundo sakbay ti oras a pangrugian ti gimong nga agsardeng ti background music.
 
-**Range**: 0-300 seconds
+**Sakup**: 0-300 a segundo
 
-**Default**: 60 seconds
+**Default**: 60 a segundo
 
-#### Music Volume {#music-volume}
+#### Kapigsa ti Uni ti Musika {#music-volume}
 
 <!-- **Setting**: `musicVolume` -->
 
-Volume level for background music (1-100%).
+Kapigsa ti uni ti background music (1-100%).
 
 **Default**: 100%
 
-### Playback and Download Options {#media-display}
+### Dagiti Opsion iti Panangi-play ken Panangi-download {#media-display}
 
 <!-- This section covers mediaRetrievalPlayback's `media-display` settings subgroup -
 these control the media window's playback behavior and which downloaded media is
 filtered out, as distinct from the "Media Display" section above (which is about
 whether the media window feature is enabled at all). -->
 
-#### Enable Media Window Fade Transitions {#enable-media-window-fade-transitions}
+#### I-enable ti In-inut a Panagparang ken Panaglemmeng ti Window ti Media {#enable-media-window-fade-transitions}
 
 <!-- **Setting**: `enableMediaWindowFadeTransitions` -->
 
-Enable fade-in/out transitions when showing or hiding the media window.
+I-enable ti in-inut a panagparang ken panaglemmeng (fade-in/out) no ipakita wenno ilemmeng ti window ti media.
 
 **Default**: `true`
 
-#### Enable Playback Speed Control {#enable-playback-speed-control}
+#### I-enable ti Panangkontrol iti Kapartak ti Panangi-play {#enable-playback-speed-control}
 
 <!-- **Setting**: `enablePlaybackSpeedControl` -->
 
-Allow audio and video playback speed to be adjusted from the media item's context menu.
+Ipalubos a mabaliwan ti kapartak ti panangi-play iti audio ken video manipud iti context menu ti media.
 
 **Default**: `false`
 
-#### Hide Media Logo {#hide-media-logo}
+#### Ilemmeng ti Logo iti Media {#hide-media-logo}
 
 <!-- **Setting**: `hideMediaLogo` -->
 
-Hide the logo in the media window.
+Ilemmeng ti logo iti window ti media.
 
 **Default**: `false`
 
-#### Maximum Resolution {#maximum-resolution}
+#### Kangatuan a Resolution {#maximum-resolution}
 
 <!-- **Setting**: `maxRes` -->
 
-Maximum resolution for downloaded media files.
+Kangatuan a resolution dagiti nai-download a file ti media.
 
-**Options**: 240p, 360p, 480p, 720p, 1080p
+**Dagiti Opsion**: 240p, 360p, 480p, 720p, 1080p
 
 **Default**: 720p
 
-#### Include Printed Media {#include-printed-media}
+#### Iraman ti Nayimprenta a Media {#include-printed-media}
 
 <!-- **Setting**: `includePrinted` -->
 
-Include media from the printed publications in media downloads.
+Iraman ti media manipud kadagiti nayimprenta a publikasion iti panangi-download iti media.
 
 **Default**: `true`
 
-#### Exclude Footnotes {#exclude-footnotes}
+#### Saan nga Iraman Dagiti Footnote {#exclude-footnotes}
 
 <!-- **Setting**: `excludeFootnotes` -->
 
-Exclude footnote images from media downloads when possible.
+No mabalin, saan nga iraman iti panangi-download iti media dagiti ladawan manipud kadagiti footnote.
 
 **Default**: `false`
 
-#### Exclude Additional Watchtower Study Videos {#exclude-additional-watchtower-study-videos}
+#### Saan nga Iraman Dagiti Kanayonan a Video iti Panagadal iti Pagwanawanan {#exclude-additional-watchtower-study-videos}
 
 <!-- **Setting**: `excludeWtParagraphVideos` -->
 
-Exclude additional videos that are referenced in Watchtower Study paragraphs.
+Saan nga iraman dagiti kanayonan a video a nadakamat kadagiti parapo ti Panagadal iti Pagwanawanan.
 
 **Default**: `false`
 
-#### Exclude Congregation Bible Study Videos {#exclude-cbs-pubs}
+#### Saan nga Iraman Dagiti Video iti Panagadal ti Kongregasion iti Biblia {#exclude-cbs-pubs}
 
 <!-- **Setting**: `excludeCbsPubs` -->
 
-Choose publications whose referenced videos should not be shown during the Congregation Bible Study. Search by publication title or symbol.
+Piliem dagiti publikasion a saan a maipakita dagiti video a nadakamat kadagitoy bayat ti Panagadal ti Kongregasion iti Biblia. Birokem babaen ti titulo wenno simbolo ti publikasion.
 
-**Default**: Walk Courageously With God (`wcg`)
+**Default**: Situtured a Makipagna iti Dios (`wcg`)
 
-#### Exclude media from the Teaching brochure {#exclude-theocratic-ministry-school}
+#### Saan nga iraman ti media manipud iti broshur a Mangisuro {#exclude-theocratic-ministry-school}
 
 <!-- **Setting**: `excludeTh` -->
 
-Exclude media from the Teaching (th) brochure from media downloads.
+Saan nga iraman iti panangi-download iti media dagiti media manipud iti broshur a Mangisuro (th).
 
 **Default**: `true`
 
-### Subtitles {#subtitles}
+### Dagiti Subtitle {#subtitles}
 
-#### Enable Subtitles {#enable-subtitles}
+#### I-enable Dagiti Subtitle {#enable-subtitles}
 
 <!-- **Setting**: `enableSubtitles` -->
 
-Enable subtitle support for media playback.
+I-enable ti panangipakita kadagiti subtitle bayat ti panangi-play iti media.
 
 **Default**: `false`
 
-#### Subtitle Language {#subtitle-language}
+#### Lengguahe Dagiti Subtitle {#subtitle-language}
 
 <!-- **Setting**: `langSubtitles` -->
 
-Language for subtitles (can be different from media language).
+Lengguahe dagiti subtitle (mabalin a naiduma iti lengguahe ti media).
 
-**Options**: All available languages from the official website of Jehovah's Witnesses
+**Dagiti opsion**: Amin a lengguahe nga adda iti opisial a website dagiti Saksi ni Jehova
 
-**Default**: None
+**Default**: Awan
 
-### Cache Management {#cache-management}
+### Panangaywan iti Cache {#cache-management}
 
-#### Cache Songbook Video Files {#enable-extra-cache}
+#### I-cache Dagiti Video ti Pagkantaan {#enable-extra-cache}
 
 <!-- **Setting**: `enableExtraCache` -->
 
-Cache all songbook videos ahead of time for better performance. Note that this increases the size of the media cache.
+I-cache amin a video ti pagkantaan sakbay pay a kasapulan dagitoy, tapno nasaysayaat ti panagandar. Laglagipem a dumakkel ti cache ti media gapu iti daytoy.
 
 **Default**: `false`
 
-#### Cache Folder {#cache-folder}
+#### Folder ti Cache {#cache-folder}
 
 <!-- **Setting**: `cacheFolder` -->
 
-Custom location for storing cached media files.
+Custom nga ayan a pagidulinan kadagiti nai-cache a file ti media.
 
-**Default**: System default location
+**Default**: Default nga ayan ti sistema
 
-#### Enable Cache Auto-Clear {#enable-cache-auto-clear}
+#### I-enable ti Automatiko a Panangi-clear iti Cache {#enable-cache-auto-clear}
 
 <!-- **Setting**: `enableCacheAutoClear` -->
 
-Automatically clear old cached files to save disk space.
+Automatiko nga i-clear dagiti daan a nai-cache a file tapno masalimetmetan ti espasio iti disk.
 
 **Default**: `true`
 
-### Pinyin Song Titles {#pinyin-song-titles}
+### Dagiti Kanta iti Pinyin {#pinyin-song-titles}
 
-#### Prefer Pinyin Songs {#enable-pinyin-songs}
+#### Ipangruna Dagiti Kanta iti Pinyin {#enable-pinyin-songs}
 
 <!-- **Setting**: `enablePinyinSongs` -->
 
-When a pinyin version of a meeting song is found in the pinyin song folder, use it instead of the standard song.
+No adda masarakan a pinyin a bersion ti kanta ti gimong iti folder dagiti kanta iti pinyin, dayta ti usaren a kasukat ti kadawyan a kanta.
 
 **Default**: `false`
 
-#### Pinyin Song Folder {#pinyin-song-folder}
+#### Folder Dagiti Kanta iti Pinyin {#pinyin-song-folder}
 
 <!-- **Setting**: `pinyinSongFolder` -->
 
-Folder containing pinyin video songs (e.g. `sjjm_s-Pi_CHS_066_r720P.mp4`). When a pinyin file matching the meeting song number is found, it will be played instead of the standard song.
+Folder a naglaon kadagiti video ti kanta iti pinyin (kas pagarigan, `sjjm_s-Pi_CHS_066_r720P.mp4`). No adda masarakan a pinyin a file a maitunos iti numero ti kanta ti gimong, dayta ti mai-play a kasukat ti kadawyan a kanta.
 
-**Default**: Empty
+**Default**: Blanko
 
-### Media Export {#settings-guide-media-export}
+### Panangi-export iti Media {#settings-guide-media-export}
 
-#### Enable Media Auto-Export {#enable-media-auto-export}
+#### I-enable ti Automatiko a Panangi-export iti Media {#enable-media-auto-export}
 
 <!-- **Setting**: `enableMediaAutoExport` -->
 
-Automatically export media files to a specified folder.
+Automatiko nga i-export dagiti file ti media iti maysa a naituding a folder.
 
 **Default**: `false`
 
-#### Media Export Folder {#media-export-folder}
+#### Folder ti Panangi-export iti Media {#media-export-folder}
 
 <!-- **Setting**: `mediaAutoExportFolder` -->
 
-Folder path where media files will be automatically exported.
+Ti path ti folder a pakai-export-an dagiti file ti media iti automatiko a wagas.
 
-**Default**: Empty
+**Default**: Blanko
 
-#### Convert Files to MP4 {#convert-files-to-mp4}
+#### I-convert Dagiti File iti MP4 {#convert-files-to-mp4}
 
 **Setting**: `convertFilesToMp4`
 
-Convert exported media files to MP4 format for better compatibility.
+I-convert dagiti nai-export a file ti media iti MP4 a pormat tapno ad-adda a mausar kadagiti nadumaduma a device.
 
 **Default**: `false`
 
-### Shared Folder (Dropbox, OneDrive, iCloud Drive, Google Drive) {#settings-guide-folder-monitoring}
+### Nai-share a Folder (Dropbox, OneDrive, iCloud Drive, Google Drive) {#settings-guide-folder-monitoring}
 
-These settings are in the **Integrations** category.
+Adda dagitoy a setting iti kategoria a **Dagiti Integration**.
 
-M³ can add media to your meetings from a folder kept in sync by a cloud storage app, such as Dropbox, OneDrive, iCloud Drive or Google Drive. This is useful when others prepare media for their parts and share it with you, or when M³ is used on more than one computer. A folder on this computer or on your network works too.
+Makainayon ti M³ iti media kadagiti gimongmo manipud iti folder a pagtalinaeden a naka-sync ti maysa nga app ti cloud storage, kas iti Dropbox, OneDrive, iCloud Drive wenno Google Drive. Makatulong daytoy no dagiti dadduma ti mangisagana iti media para kadagiti pasetda sada i-share kenka, wenno no maus-usar ti M³ iti nasurok a maysa a kompiuter. Mabalin met ti folder iti daytoy a kompiuter wenno iti network-mo.
 
-M³ creates a folder inside the shared folder for each upcoming meeting, named with the meeting's date written as year-month-day (for example, `2026-03-25`). Put photos, videos, audio files or JW Library playlists in a meeting's folder, and they're added to that meeting's media list automatically. To add files for another day, create a folder for it, named the same way. Anything else in the shared folder is ignored.
+Agaramid ti M³ iti folder iti uneg ti nai-share a folder para iti tunggal sumaruno a gimong, a ti naganna ket ti petsa ti gimong a naisurat kas tawen-bulan-aldaw (kas pagarigan, `2026-03-25`). Ikabil dagiti ladawan, video, audio file wenno playlist ti JW Library iti folder ti maysa a gimong, ket automatiko a mainayon dagitoy iti listaan ti media dayta a gimong. Tapno agnayon iti file para iti sabali nga aldaw, agaramidka iti folder para iti dayta, a nanaganan iti isu met laeng a wagas. Baybay-an ti M³ ti aniaman a sabali nga adda iti nai-share a folder.
 
-:::tip Tip
+:::tip Singasing
 
-Create a new folder used only for this, such as "Meeting media", and set it to always stay on this computer in your cloud storage app (often called "available offline"), so the files are ready before the meeting starts.
+Agaramid iti baro a folder a para laeng iti daytoy, kas iti "Media ti gimong", ken iti app-mo ti cloud storage, i-set-mo a kanayon nga adda dayta iti daytoy a kompiuter (masansan a maawagan iti "available offline"), tapno nakasagana dagiti file sakbay a mangrugi ti gimong.
 
 :::
 
-#### Add Media From a Shared Folder {#enable-folder-watcher}
+#### Inayon ti Media Manipud iti Nai-share a Folder {#enable-folder-watcher}
 
 <!-- **Setting**: `enableFolderWatcher` -->
 
-Add the files put in the shared folder to the right meeting automatically.
+Automatiko nga inayon dagiti file a naikabil iti nai-share a folder iti husto a gimong.
 
 **Default**: `false`
 
-#### Shared Folder {#folder-to-watch}
+#### Nai-share a Folder {#folder-to-watch}
 
 <!-- **Setting**: `folderToWatch` -->
 
-The folder to add media from. The setup wizard offers to set it up for you.
+Ti folder a pagalaan ti media a mainayon. Ti setup wizard ket mangidiaya nga i-set up dayta para kenka.
 
-**Default**: Empty
+**Default**: Blanko
 
-#### Delete Past Meeting Folders {#delete-past-watched-folders}
+#### I-delete Dagiti Folder Dagiti Napalabas a Gimong {#delete-past-watched-folders}
 
 <!-- **Setting**: `deletePastWatchedFolders` -->
 
-When a week is over, delete that week's dated folders, along with the files in them, to keep the shared folder tidy. Since the folder is shared, they're also deleted for everyone else who uses it. Turn this off to keep them.
+No malpas ti maysa a lawas, i-delete dagiti folder dayta a lawas a naaddaan iti petsa, agraman dagiti file nga adda kadagitoy, tapno naurnos latta ti nai-share a folder. Yantangay nai-share ti folder, mai-delete met dagitoy para kadagiti amin a dadduma nga agus-usar iti dayta. I-off daytoy no kayatmo a taginayonen dagitoy.
 
 **Default**: `true`
 
-## Meeting Timer {#meeting-timer}
+## Timer ti Gimong {#meeting-timer}
 
-### Enable Meeting Timer {#enable-meeting-timer}
+### I-enable ti Timer ti Gimong {#enable-meeting-timer}
 
 <!-- **Setting**: `enableTimerDisplay` -->
 
-Enable a separate timer window for timing meeting parts. This is a beta feature and should only be enabled if approved locally.
+I-enable ti naisina a window ti timer tapno matiempuan dagiti paset ti gimong. Beta a feature daytoy, isu nga i-enable laeng no naaprobaran iti lokal a kongregasion.
 
 **Default**: `false`
 
-### Timer Window Behavior {#timer-window-behavior}
+### Panagandar ti Window ti Timer {#timer-window-behavior}
 
 <!-- **Settings**: `timerAutoOpen`, `timerMode`, `timerHourFormat`, `timerShowOnActionIsland` -->
 
-Configure whether the timer window opens automatically, whether participant timers count up or down by default, whether the clock uses 12-hour or 24-hour time, and whether the current timer value is shown on the action island timer button.
+I-set up no automatiko a malukatan ti window ti timer, no agbilang a pangato wenno pababa iti default dagiti timer dagiti paset, no 12 nga oras wenno 24 nga oras ti usaren ti relo, ken no maipakita ti agdama nga oras ti timer iti button ti timer iti isla dagiti aksion.
 
-### Quick Access to the Timer {#timer-quick-access}
+### Napartak a Panangusar iti Timer {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
 
-Choose how the timer is reached from the main window:
+Piliem no kasano a maaramat ti timer manipud iti kangrunaan a window:
 
-- **Quick controls when hovering the timer button**: hovering the timer button on the action island shows the part being timed, with Start, Pause, Stop and Next part buttons, without opening the full timer popup. On by default.
-- **Show a timer panel in the main window**: keeps the whole list of meeting parts and the timer controls in a panel docked on the right side of the main window, always in view. The full popup remains available from the action island for the window and display settings.
+- **Napartak a kontrol no i-hover ti button ti timer**: no i-hover-mo ti button ti timer iti isla dagiti aksion, maipakita ti paset a matiempuan, agraman dagiti button nga Irugi, I-pause, Isardeng ken Sumaruno a paset, a saan a malukatan ti intero a popup ti timer. Naka-on iti default.
+- **Ipakita ti panel ti timer iti kangrunaan a window**: ipakitana ti intero a listaan dagiti paset ti gimong ken dagiti kontrol ti timer iti maysa a panel a naikabit iti kannawan a sikigan ti kangrunaan a window, a kanayon a makita. Mabalin pay laeng a luktan ti intero a popup manipud iti isla dagiti aksion para kadagiti setting ti window ken iskrin.
 
-### Timer Remote {#timer-remote}
+### Orasan a naisina ti balakad {#timer-separate-counsel}
 
-<!-- **Settings**: `timerRemoteEnable`, `timerRemoteFocusLayout`, `timerRemotePort` -->
+<!-- **Setting**: `timerSeparateCounsel` -->
 
-When turned on, M³ serves a read-only copy of the timer display as a web page on your local network, for a tablet or phone at the lectern: the speaker sees the remaining time without it being on the congregation's screen or in a Zoom share. The page follows the timer in real time, including the pre-meeting countdown, the clock, overtime colors and the hand alert, and all the controls stay in M³.
+Orasan kas naisina a paset ti maysa a minuto a balakad kalpasan ti Panagbasa iti Biblia ken ti tunggal paset iti Agbalin a Mas Epektibo iti Ministerio. Maipakita dayta iti baba ti paset a sarunuenna, ket ti **Sumaruno a paset** ket mapan manipud iti paset ti estudiante agingga iti balakad, sa iti sumaruno a paset. Iti kasta, makita ti tserman no mano pay ti nabati iti minuto, bayat a mairekord pay laeng ti bukod nga oras ti estudiante para iti report ti oras, a sadiay addaan ti balakad iti bukodna a linia.
 
-With **Focus layout for the timer remote** on, the page shows the time in a large progress ring instead: teal while there's time to spare, yellow in the last minute, then red with the amount of overtime (`+02:18`). The Zoom participants whose hand is raised are listed beside it, in the order they raised them, with the first four by name and a count of the rest, and each new hand flashes a "Hand raised" banner for a few seconds while the hands stay listed. The default display remains the plain large time.
-
-While the page is open, it keeps the device's screen awake, so a tablet at the lectern doesn't lock or dim mid-part. Where the browser doesn't allow that on the page's plain-HTTP address, it plays a silent video to hold the screen on instead.
-
-The addresses to open on the device are listed in the timer popup, with a copy button. Change the port only if another program already uses it. Note that anyone on the same network can open the page while this is on; it shows nothing but the timer.
-
-**Default**: `false`, port `8787`
-
-### Timer Display Formats {#timer-display-formats}
-
-<!-- **Settings**: `timerTimeOfDayDisplay`, `timerCountdownDisplay`, `timerCountdownWarningIndicator` -->
-
-Choose analog or digital display formats for the time of day and countdown timers. The countdown warning indicator can shift the analog countdown ring toward a warning color during the final minute.
-
-The **Analog clock with time arc** countdown format shows the time left for a part as a wedge on an analog clock face, from the minute hand to the planned end, so one glance shows both the time of day and what's left. Overtime shows as a second wedge in the overtime color. It also applies to the pre-meeting countdown and works in count-up mode.
-
-### Meeting Countdown and Schedule Status {#meeting-countdown-and-schedule-status}
-
-<!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
-
-Show a countdown before scheduled meetings and optionally display whether the meeting is ahead of or behind schedule. The meeting countdown appears only on the timer display, not on the main media display.
-
-### Timer Appearance and Overtime {#timer-appearance-and-overtime}
-
-<!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
-
-Customize the timer text size and colors, and configure overtime indicators such as alternate colors, blinking, and showing only the elapsed overtime amount in count-up mode.
-
-## Integrations {#integrations}
-
-This category also holds the [shared folder](#settings-guide-folder-monitoring) settings, for adding media from Dropbox, OneDrive, iCloud Drive or Google Drive.
-
-### Zoom Integration {#settings-guide-zoom-integration}
-
-#### Enable Zoom {#enable-zoom}
-
-<!-- **Setting**: `zoomEnable` -->
-
-Enable Zoom meeting integration features.
+Maysa a minuto latta ti balakad. Agpada latta ti eskediul ti gimong, dagiti naplano nga oras ti panangrugi, ken ti pagilasinan no nasapa wenno naladaw ti gimong, kas no naka-off daytoy a setting.
 
 **Default**: `false`
 
-#### Screen Share Shortcut {#screen-share-shortcut}
+### Remote ti Timer {#timer-remote}
+
+Ti remote ti timer ket [remote view](#remote-view) itan, nga addaan iti bukodna a seksion iti Dagiti Setting: malaksid iti timer, maipakitana ti countdown ti gimong ken dagiti nakangato nga ima iti Zoom. Dagiti profile a naka-on ti remote ti timer ket naka-on ti remote view-da, nga ipakpakitana ti timer, iti isu met laeng a port. Maminsan laeng a ma-pair ti tablet babaen ti code (kitaem ti [Panag-pair kadagiti Device](#remote-view-pairing)).
+
+### Dagiti Pormat ti Pannakaipakita ti Timer {#timer-display-formats}
+
+<!-- **Settings**: `timerTimeOfDayDisplay`, `timerCountdownDisplay`, `timerCountdownWarningIndicator` -->
+
+Piliem ti analog wenno digital a pormat ti pannakaipakita ti agdama nga oras ken dagiti countdown a timer. Ti pagilasinan a pakdaar iti countdown ket mabalinna nga in-inut a sukatan ti kolor ti analog a bilog ti countdown iti kolor ti pakdaar bayat ti maudi a minuto.
+
+Ti pormat ti countdown nga **Analog a relo nga addaan iti arko ti oras** ket ipakitana ti nabati nga oras ti maysa a paset kas maysa a nakolor a piraso iti rupa ti analog a relo, manipud iti tudo ti minuto agingga iti naplano a panaggibus, tapno iti maysa a kita, makitam ti agdama nga oras ken no mano ti nabati. Ti limbes iti oras ket agparang kas maikadua a nakolor a piraso iti kolor ti panaglabes iti oras. Agaplikar met daytoy iti countdown sakbay ti gimong ken agandar met iti mode nga agbilang a pangato.
+
+### Countdown ti Gimong ken Kasasaad ti Eskediul {#meeting-countdown-and-schedule-status}
+
+<!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
+
+Ipakita ti countdown sakbay dagiti naiskediul a gimong, ken no kayatmo, ipakita no nasapa wenno naladaw ti gimong iti eskediulna. Iti iskrin laeng ti timer nga agparang ti countdown ti gimong, saan nga iti kangrunaan nga iskrin ti media.
+
+### Itsura ti Timer ken Panaglabes iti Oras {#timer-appearance-and-overtime}
+
+<!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
+
+I-customize ti kadakkel ken kolor ti teksto ti timer, ken i-set up dagiti pagilasinan no lumbes iti oras, kas iti sabali a kolor, panagkiremkirem, ken ti panangipakita laeng no mano ti limbes iti oras iti mode nga agbilang a pangato.
+
+## Remote View {#remote-view}
+
+### Remote View {#remote-view-enable}
+
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+
+No naka-on, mangipaay ti M³ iti iskrin a para laeng iti panangkita iti lokal a network-mo para iti tablet wenno telepono iti pulpito, tapno makita ti ispiker ti oras a saan nga agparang dayta iti iskrin ti kongregasion wenno iti panangi-share iti Zoom. Agtalinaed iti M³ amin a kontrol, ket dagiti laeng [naka-pair a device](#remote-view-pairing) ti makakita iti dayta.
+
+Addaan ti tunggal paset nga ipakpakitana iti bukodna a setting:
+
+- **Ipakita ti timer ti gimong**: ti paset nga or-orasan, ti nabati nga oras, ken ti sobra nga oras, bayat ti gimong. Maipaay laeng daytoy no naka-on ti timer ti gimong.
+- **Ipakita ti countdown ti gimong**: sakbay ti gimong, maysa a countdown agingga iti oras ti pangrugianna, a maibatay iti eskediul ti gimong. Ti **Rugian ti countdown iti kastoy a minuto sakbayna** ti mangikeddeng no kaano nga agparang dayta.
+- **Ipakita dagiti nakangato nga ima manipud iti Zoom**: dagiti participant iti Zoom a nakangato ti imada, iti urnos ti panangingatoda. Maipaay laeng daytoy no naka-on ti Katulongan iti nakangato nga ima ti Zoom Meeting Manager (Windows).
+- **Ipakita ti window ti media** (beta): dagiti ladawan ken video nga ipakpakita ti window ti media (kitaem ti [Window ti Media](#remote-view-media)).
+
+No awanen ti sabali nga ipakita, ipakita ti iskrin ti oras. No naka-on ti **Pagtalinaeden a naka-on ti iskrin** (naka-on a kas default), pagtalinaeden ti panid a naka-on ti iskrin ti device bayat a nakalukat dayta, tapno saan nga ag-lock wenno agkusnaw ti tablet iti pulpito iti tengnga ti paset. Maikabil daytoy ditoy, iti M³, saan nga iti device. No saan nga ipalubos dayta ti browser iti plain-HTTP nga address ti panid, mangi-play ketdi iti video nga awan unina tapno agtalinaed a naka-on ti iskrin.
+
+**Default**: `false`; no naka-on, maipakita ti timer, ti countdown (manipud 10 minuto sakbayna), ken dagiti nakangato nga ima.
+
+### Window ti Media (Beta) {#remote-view-media}
+
+<!-- **Settings**: `remoteViewShowMedia` -->
+
+Ipakitana ti ladawan wenno video nga ipakpakita ti window ti media, tapno makita ti ispiker ti makitkita ti kongregasion, agraman ti nabati nga oras ti video. No kanta, ipakitana ti titulo ken ti nabati nga oras. Maiyalis ti timer iti card iti abayna, nga adda dagiti nakangato nga ima iti baba, ket iti telepono a nakatakder, agsasaruno amin iti agpababa. No awan ti sabali a maipakpakita, sakupen ti media ti intero nga iskrin.
+
+Ti device a mismo ti mangi-play iti file, naka-mute, isu nga awan ti sobra a trabaho daytoy a kompiuter: suroten ti ladawan ti M³ no ma-zoom ken maiyalis, ket mangrugi ti video apaman a pudno nga ag-play dayta iti window ti media, sa surotenna ti posision ken kapartak ti M³. Suroten ti device ti relo ti M³, babaen ti panangrukod iti delay ti network, isu a saan a maladaw ti video iti oras a kasapulan tapno makadanon; ti bassit a pagdumaan ket maibalubal babaen ti bassit a kapartak wenno kabannayat a panag-play, ken ti nasurok a kagudua ti segundo babaen ti panaglagto. Ibaga laeng ti M³ iti device no adda agbaliw (play, pause, stop, kapartak, panaglagto iti sabali a paset) ken kitaenna ti posision ti video iti tunggal 5 segundo. Saan nga agparang iti device ti website a maipakpakita iti window ti media. Dagiti laeng naka-pair a device ti makaserrek iti tunggal file, iti address a naaramid para iti dayta a saanen nga agandar no saanen a maipakpakita. Ti device a saan a makapag-play iti format ti video ket ipakitana ketdi ti titulo ken nabati nga orasna.
+
+**Default**: `false`.
+
+### Focus Layout {#remote-view-focus-layout}
+
+<!-- **Settings**: `remoteViewFocusLayout` -->
+
+Ipakitana ti oras iti dakkel a progress ring imbes a ti oras laeng: berde nga asul bayat nga adda pay umdas nga oras, duyaw iti naudi a minuto, sa nalabaga a kadua ti kaadu ti sobra nga oras (`+02:18`). Mailista iti abayna dagiti nakangato nga ima, iti urnos ti panangingatoda, ti umuna nga uppat babaen ti naganda ken ti bilang dagiti dadduma, ket iti tunggal baro nga ima, agparang iti sumagmamano a segundo ti banner a “Nakangato ti ima”.
+
+**Default**: `true`
+
+### Panag-pair kadagiti Device {#remote-view-pairing}
+
+<!-- **Settings**: `remoteViewPairBeforeMeeting`, `remoteViewPair` -->
+
+Masapul a maminsan a ma-pair ti tablet wenno telepono sakbay a makitana ti remote view; agingga iti dayta, iskrin laeng a mangdawat iti code ti makitana. Ti button ti remote view iti isla dagiti aksion (wenno ti **I-pair ti device** ditoy) ti manglukat iti popup ti remote view, nga addaan iti QR code, ti address a lukatan, ken 6-digit a code:
+
+- I-scan ti QR code babaen ti camera ti device, ket ma-pair dayta a dagus.
+- Wenno luktam ti address iti browser ti device ket i-type ti code. Agbaliw ti code iti tunggal minuto, ket agandar pay ti napalabas a code iti maysa pay a minuto.
+
+Agandar laeng dagiti code bayat a nakalukat dayta a popup iti M³. Kalpasan ti 5 a biddut a code iti maysa a minuto, masapul nga aguray ti device iti maysa a minuto, ket ballaagannaka ti M³ no adda latta agpadpadas. Malagip iti daytoy a kompiuter ti naka-pair a device, ket kusa nga agkonekta dayta iti sumaruno a daras. Ilista met laeng dayta a popup dagiti naka-pair a device ken no ania kadagitoy ti nakakonekta ita, ket mabalinmo a sukatan ti naganda wenno lipaten ti maysa, a mangputed a dagus iti koneksionna. Malipatan ti device a saan a nagkonekta iti 90 nga aldaw.
+
+No naka-on ti **Ipakita ti iskrin ti panag-pair sakbay ti tunggal gimong**, kusa a lukatan ti M³ daytoy a popup kadagiti aldaw ti gimong, kalpasan dagiti addang iti Zoom ken ti panangsukimat kadagiti kanta, malaksid no adda naka-pair a device a nagkonekta metten iti dayta nga aldaw.
+
+Iti iPad wenno iPhone, ti remote view a nainayon iti Home Screen ket addaan iti bukodna a data a naisina iti Safari: i-pair dayta manipud sadiay, babaen ti panangi-type iti code.
+
+**Default**: `true` (ipakita sakbay ti tunggal gimong)
+
+### Port ken Network {#remote-view-port}
+
+<!-- **Settings**: `remoteViewPort` -->
+
+Ti port ti network a pakaipakitaan ti remote view. Sukatam laeng daytoy no us-usaren ti sabali a programa. Mailista iti baba daytoy a setting dagiti address a lukatan iti device, nga addaan iti button a pangkopia, nga umuna ti address a pakaikonektaan daytoy a kompiuter iti network (saan a ti address ti virtual adapter, kas iti WSL, virtual machine wenno VPN).
+
+No aglukat ti panid iti daytoy a kompiuter ngem saan iti tablet, nalabit a bloblokean dayta ti Windows Firewall. Maminsan laeng nga agsaludsod ti Windows no mabalin nga umawat ti M³ iti koneksion, ket no naiwaksi dayta a saludsod, wenno impalubos laeng ti M³ kadagiti pribado a network bayat a publiko ti network ti kompiuter, agtultuloy a bloblokeanna dayta nga awan ti panagsaludsodna manen. Iti Windows, ballaagan ti M³ dayta iti baba dagiti address, ket ti **Ipalubos iti Windows Firewall** ti mangpalabas iti panid kalpasan ti panagdawat ti Windows iti pammalubos ti maysa nga administrator. Ipalubos dayta ti bersion ti Microsoft Store inton maikabil dayta.
+
+**Default**: `8787`
+
+## Dagiti Integration {#integrations}
+
+Adda met iti daytoy a kategoria dagiti setting ti [nai-share a folder](#settings-guide-folder-monitoring), para iti panangnayon iti media manipud iti Dropbox, OneDrive, iCloud Drive wenno Google Drive.
+
+### Integration ti Zoom {#settings-guide-zoom-integration}
+
+#### I-enable ti Zoom {#enable-zoom}
+
+<!-- **Setting**: `zoomEnable` -->
+
+I-enable dagiti feature ti integration ti Zoom para kadagiti gimong.
+
+**Default**: `false`
+
+#### Shortcut ti Panangi-share iti Iskrin {#screen-share-shortcut}
 
 <!-- **Setting**: `zoomScreenShareShortcut` -->
 
-Keyboard shortcut to trigger Zoom screen sharing.
+Keyboard shortcut a pangipaandar iti panangi-share iti iskrin iti Zoom.
 
-**Default**: None
+**Default**: Awan
 
-#### Auto-Focus Media Window {#zoom-auto-focus-media-window}
+#### Automatiko nga I-focus ti Window ti Media {#zoom-auto-focus-media-window}
 
 <!-- **Setting**: `zoomAutoFocusMediaWindow` -->
 
-Automatically focus the media window after Zoom screen sharing starts. This is usually not required, but can help on some systems if the media window regularly loses focus after screen sharing starts.
+Automatiko nga i-focus ti window ti media kalpasan a mangrugi ti panangi-share iti iskrin iti Zoom. Kadawyan a saan a masapul daytoy, ngem mabalin a makatulong iti dadduma a kompiuter no masansan a mapukaw ti focus ti window ti media kalpasan a mangrugi ti panangi-share iti iskrin.
 
 **Default**: `false`
 
 ### Zoom Meeting Manager {#zoom-meeting-manager}
 
-The Zoom Meeting Manager (beta, Windows only) operates the Zoom desktop app for you around each meeting. Its setup assistant, offered when you turn it on, walks you through each automation.
+Ti Zoom Meeting Manager (beta, para laeng iti Windows) ket kontrolenna para kenka ti desktop app ti Zoom sakbay, bayat, ken kalpasan ti tunggal gimong. Ti setup assistant-na, a maidiaya kenka no i-on-mo daytoy, ti mangigiya kenka iti tunggal automation.
 
-#### While M³ Operates Zoom {#zoom-meeting-manager-overlay}
+#### Bayat a Kontkontrolen ti M³ ti Zoom {#zoom-meeting-manager-overlay}
 
 <!-- **Setting**: `zoomCancelAutomationShortcut` -->
 
-Zoom offers no proper automation interface, so M³ drives the Zoom app through its accessibility interface, which works without moving the mouse, even while Zoom hides its toolbar. Zoom still brings its window forward for a moment when M³ presses its buttons, and the mouse only moves as a last resort, should Zoom ignore every other way. Whenever M³ operates Zoom, it covers its own window with a "M³ is operating Zoom" notice naming what is going on, with a **Cancel this automation** button. The same notice shows during the setup assistant's checks and the self-test. A global keyboard shortcut (default `Ctrl+Alt+Escape`), active only while an automation runs, cancels it from anywhere, even while Zoom has the focus. Cancelling stops M³ at once; Zoom may then be left part-way, so check it.
+Awan ti umiso nga automation interface ti Zoom, isu a kontrolen ti M³ ti app ti Zoom babaen ti accessibility interface-na, nga agandar uray saan nga agkuti ti mouse, uray no ilemmeng ti Zoom ti toolbar-na. Iparang latta ti Zoom ti window-na iti sangoanan iti apagbiit no ipindot ti M³ dagiti button-na, ken agkuti laeng ti mouse kas maudi a pamuspusan, no saan nga ikaskaso ti Zoom ti amin a sabali a wagas. Tunggal kontrolen ti M³ ti Zoom, kalubanna ti bukodna a window iti pakaammo a "Kontkontrolen ti M³ ti Zoom" a mangibaga no ania ti mapaspasamak, a kadua ti button a **I-cancel daytoy nga automation**. Agparang met ti isu met laeng a pakaammo bayat ti panangsukimat ti setup assistant ken bayat ti self-test. Ti global a keyboard shortcut (default `Ctrl+Alt+Escape`), nga aktibo laeng bayat nga agandar ti automation, ti mang-cancel iti dayta uray sadino ti ayanmo, uray no adda iti Zoom ti focus. No i-cancel-mo, dagus nga agsardeng ti M³; mabalin a nagkagudua ti naaramid iti Zoom, isu a sukimatem dayta.
 
 **Default**: `Ctrl+Alt+Escape`
 
-#### Raised-Hand Helper {#zoom-meeting-manager-hand-alert}
+#### Katulongan iti Nakangato nga Ima {#zoom-meeting-manager-hand-alert}
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-During a meeting, M³ watches Zoom's participants list for raised hands. When someone raises their hand, a notification in M³ lets you **unmute** that participant with one click, and, once they are done speaking, **mute them again and lower their hand** with another. The Zoom button on the action island lists the raised hands with the same buttons. Every action goes to that participant's own row in Zoom, by their exact name; if two participants share a name, M³ touches neither.
+Bayat ti gimong, kitkitaen ti M³ ti listaan dagiti participant iti Zoom iti tunggal segundo para kadagiti nakangato nga ima. Bayat ti panangi-share-mo iti Zoom, ilemmeng ti Zoom ti window ti gimongna agraman ti listaan: luktan ngarud ti M³ ti listaan iti bukodna a window manipud iti toolbar ti panangi-share iti Zoom, tapno mabasana latta dayta. No adda mangingato iti imana, ti pakaammo iti M³ ket mangipalubos kenka nga **i-unmute** dayta a participant iti maysa a click, ken no nalpasen nga agsao, mabalinmo nga **i-mute manen ken ibaba ti imana** iti maysa pay a click. Ipakita ti button ti Zoom iti isla dagiti aksion ti listaan dagiti nakangato nga ima, a kadua dagiti isu met laeng a button. Tunggal aksion ket maaramid iti bukod a linia dayta a participant iti Zoom, babaen ti eksakto a naganna; no dua a participant ti agpada ti naganda, saan a galawen ti M³ ti uray maysa kadakuada.
 
-If the [meeting timer](#meeting-timer) is enabled, a large hand with the participant's name also appears on the timer display for the chairman, and a **Hand alert** button in the timer and Zoom popups shows it by hand. This part needs the timer display; the notifications and buttons work without it.
+No naka-enable ti [timer ti gimong](#meeting-timer), agparang met ti dakkel nga ima a kadua ti nagan ti participant iti iskrin ti timer para iti tserman, ket ti button a **Pakaammo babaen ti ima** kadagiti popup ti timer ken ti Zoom ti mangipakita iti dayta no kayatmo. Masapul daytoy a paset ti iskrin ti timer; agandar dagiti pakaammo ken button uray awan dayta.
 
-Zoom marks raised hands in its own language, so M³ first needs to learn how: with your meeting open in Zoom, click **Learn how Zoom marks raised hands**. M³ raises your own hand, reads how Zoom marks it in the participants list and which menu entry lowers it, then lowers it again. The setup assistant offers this step too.
+Markaan ti Zoom dagiti nakangato nga ima iti bukodna a lengguahe, isu a masapul nga umuna nga adalen ti M³ no kasano: bayat a nakalukat ti gimongmo iti Zoom, i-click-mo ti **Adalen no kasano a markaan ti Zoom dagiti nakangato nga ima**. Ingato ti M³ ti bukodmo nga ima, basaenna no kasano a markaan ti Zoom dayta iti listaan dagiti participant ken no ania nga opsion iti menu ti mangibaba iti dayta, sa ibabana manen. Adda met daytoy nga addang iti setup assistant.
 
 **Default**: `false`
 
-#### Window Layout {#zoom-meeting-manager-window-layout}
+#### Layout Dagiti Window {#zoom-meeting-manager-window-layout}
 
 <!-- **Setting**: `zoomMeetingManagerWindowLayout` -->
 
-M³ can put Zoom's meeting window, and its own main window, where you want them on your screens. The setup assistant asks where in two steps, which the **Choose the layout** button here opens again at any time:
+Mabalin nga ikabil ti M³ ti window ti gimong iti Zoom, ken ti bukodna a kangrunaan a window, iti ayan a kayatmo kadagiti iskrinmo. Saludsoden ti setup assistant no sadino iti dua nga addang, a mabalinmo a luktan manen iti aniaman nga oras babaen ti button a **Pilien ti layout** ditoy:
 
-1. On a map of your screens as they are arranged, pick the screen for Zoom's meeting. The screen the media window fills is never offered. If Zoom's screen isn't the one M³ is on, choose whether Zoom has it to itself or shares it with M³ (M³ then moves there too).
-2. On a drawing of that screen at its real shape, drag the divider to share it between M³ and Zoom. It clicks onto the usual proportions (a half, a third, a quarter and so on); hold `Alt` to drag it freely. The divider never leaves a window smaller than it can be: Zoom needs more room while its participants list is open. On a portrait screen, the two windows go one above the other.
+1. Iti mapa dagiti iskrinmo a kas iti pannakaurnosda, piliem ti iskrin para iti gimong iti Zoom. Saan a pulos a maipili ti iskrin a punpunnuen ti window ti media. No saan nga isu ti iskrin ti Zoom ti ayan ti M³, piliem no ti Zoom laeng ti agusar iti dayta wenno bingayenna dayta iti M³ (sa umakar met sadiay ti M³).
+2. Iti drowing dayta nga iskrin iti pudno a langana, i-drag-mo ti divider tapno bingayen dayta iti nagbaetan ti M³ ken ti Zoom. Agsardeng dayta kadagiti kadawyan a proporsion (kagudua, kakatlo, kakapat, ken dadduma pay); iteggedmo ti `Alt` tapno siwayawaya nga i-drag dayta. Saan a pulos a pabassiten ti divider ti maysa a window iti nababbaba ngem ti kabassitan a kadakkelna: ad-adu ti espasio a kasapulan ti Zoom no nakalukat ti listaan dagiti participant-na. Iti portrait nga iskrin, maikabil ti dua a window a ti maysa ket adda iti ngato ti sabali.
 
-As soon as the meeting opens, M³ opens Zoom's participants list if you asked it to, then puts both windows in place. From then on, it keeps Zoom where it belongs: when Zoom moves or resizes its window by itself, after screen sharing or as its participants list opens or closes, M³ puts it back. If you move or resize Zoom yourself, M³ leaves it where you put it until the next meeting. Each time M³ moves Zoom by itself, a notification says so, with two buttons should that get in the way: **Leave Zoom alone** stops it until M³ restarts, and **Turn off** turns the window layout off until you turn it back on here. When screens are connected or removed, M³ arranges the windows again; if Zoom's screen is no longer there, Zoom shares M³'s screen and M³ tells you so.
+Apaman a maluktan ti gimong, luktan ti M³ ti listaan dagiti participant iti Zoom no kiniddawmo, sa ikabilna ti dua a window iti lugarda. Manipud idin, pagtalinaedenna ti Zoom iti lugarna: no iyakar wenno sukatan ti Zoom ti kadakkel ti window-na iti bukodna, kalpasan ti panangi-share iti iskrin wenno no maluktan wenno maiserra ti listaan dagiti participant-na, isubli dayta ti M³. No sika ti mangiyakar wenno mangsukat iti kadakkel ti Zoom, baybay-an ti M³ dayta iti nangikabilam agingga iti sumaruno a gimong. Tunggal iyakar ti M³ ti Zoom iti bukodna, adda pakaammo a mangibaga iti dayta, a kadua ti dua a button no makariribuk dayta: ti **Baybay-an ti Zoom** ket mangisardeng iti dayta agingga nga ag-restart ti M³, ken ti **I-off** ket i-off-na ti layout dagiti window agingga nga i-on-mo manen dayta ditoy. No adda iskrin a maikonektar wenno maikkat, urnosen manen ti M³ dagiti window; no awanen ti iskrin ti Zoom, makibingay ti Zoom iti iskrin ti M³ ket ibaga dayta ti M³ kenka.
 
-While Zoom shares the media window, it hides its own meeting window, participants list included. With **Show the participants list while sharing** on, M³ then opens Zoom's participants list in a window of its own, in Zoom's place, so you still see who raises a hand to comment. If you close it, it stays closed until the next share; Zoom closes it by itself when sharing stops, and its meeting window comes back in place.
+Bayat nga i-share ti Zoom ti window ti media, ilemmengna ti bukodna a window ti gimong, agraman ti listaan dagiti participant. No naka-on ti **Ipakita ti listaan dagiti participant bayat ti panangi-share**, luktan ngarud ti M³ ti listaan dagiti participant iti Zoom iti bukodna a window, iti lugar ti Zoom, tapno makitam latta no asino ti mangingato iti ima tapno agkomento. No iserram dayta, agtalinaed a nakaserra agingga iti sumaruno a panangi-share; iserra ti Zoom dayta iti bukodna no agsardeng ti panangi-share, ket agsubli iti lugarna ti window ti gimong iti Zoom.
 
-With Zoom's **Meeting window view** set to **Dual window** (**Use dual monitors** in older versions of Zoom), Zoom opens a second window (showing the shared screen or the speaker). M³ puts it full screen on the media window's screen, behind the media window: hide the media window to show it, for example to see the participants.
+No ti **Meeting window view** ti Zoom ket naka-set iti **Dual window** (**Use dual monitors** kadagiti daan a bersion ti Zoom), aglukat ti Zoom iti maikadua a window (a mangipakita iti nai-share nga iskrin wenno iti ispiker). Ikabil ti M³ dayta a full screen iti iskrin ti window ti media, iti likud ti window ti media: ilemmengmo ti window ti media tapno maipakita dayta, kas pagarigan tapno makita dagiti participant.
 
-When **Snap them with Windows** is on, M³ snaps the two windows side by side with Windows' own snapping, as if you had dragged them to the edges of the screen, so dragging the border between them resizes both. To do so, M³ brings each window forward for a moment.
+No naka-on ti **I-snap dagitoy babaen ti Windows**, i-snap ti M³ ti dua a window nga agsibay babaen ti bukod a panag-snap ti Windows, a kasla in-drag-mo ida iti igid ti iskrin, isu nga no i-drag ti beddeng iti nagbaetanda, agbaliw ti kadakkel ti dua. Tapno maaramid dayta, iparang ti M³ ti tunggal window iti sangoanan iti apagbiit.
 
-The **Arrange windows** button in the Zoom popup puts everything back in place at any time. The window layout is kept per computer, since it depends on its screens.
+Ti button a **Urnosen dagiti window** iti popup ti Zoom ket isublina amin iti lugarda iti aniaman nga oras. Maidulin ti layout dagiti window para iti tunggal kompiuter, yantangay agpannuray dayta kadagiti iskrin ti kompiuter.
 
-**Default**: off
+**Default**: naka-off
 
-### OBS Studio Integration {#settings-guide-obs-integration}
+### Integration ti OBS Studio {#settings-guide-obs-integration}
 
-#### Enable OBS {#enable-obs}
+#### I-enable ti OBS {#enable-obs}
 
 <!-- **Setting**: `obsEnable` -->
 
-Enable OBS Studio integration for automatic scene switching.
+I-enable ti integration ti OBS Studio para iti automatiko a panagsukat ti scene.
 
 **Default**: `false`
 
-:::warning Important Note
+:::warning Napateg a Palagip
 
-**Audio Configuration Required**: The OBS Studio integration only handles screen sharing. Audio from M³ media is **not automatically transmitted** to Zoom participants when using OBS Studio. You must configure Zoom's Original Audio settings or use "Share Computer Sound" to ensure meeting participants can hear the media. See the [User Guide](/user-guide#audio-configuration) for detailed audio setup instructions.
+**Masapul nga I-set up ti Audio**: Ti integration ti OBS Studio ket para laeng iti panangi-share iti iskrin. Ti audio ti media ti M³ ket **saan nga automatiko a maipatulod** kadagiti participant iti Zoom no OBS Studio ti us-usarem. Masapul nga i-set up-mo dagiti setting ti Original Audio iti Zoom wenno usarem ti "Share Computer Sound" tapno masigurado a mangngeg ti media dagiti participant iti gimong. Kitaem ti [Giya ti Agar-aramat](/user-guide#audio-configuration) para kadagiti detalyado nga instruksion iti panangi-set up iti audio.
 
-**Note**: The Zoom integration uses Zoom's native screen sharing which handles audio more seamlessly than OBS Studio integration.
+**Palagip**: Ti integration ti Zoom ket usarenna ti bukod a panangi-share iti iskrin ti Zoom, a nasaysayaat ti panangtamingna iti audio ngem ti integration ti OBS Studio.
 
 :::
 
-#### OBS Port {#obs-port}
+#### Port ti OBS {#obs-port}
 
 <!-- **Setting**: `obsPort` -->
 
-The port number for connecting to OBS Studio WebSocket.
+Ti numero ti port para iti panagkonektar iti WebSocket ti OBS Studio.
 
-**Default**: None
+**Default**: Awan
 
-#### OBS Password {#obs-password}
+#### Password ti OBS {#obs-password}
 
 <!-- **Setting**: `obsPassword` -->
 
-The password for OBS Studio WebSocket connection.
+Ti password para iti koneksion iti WebSocket ti OBS Studio.
 
-**Default**: None
+**Default**: Awan
 
-#### OBS Scenes {#obs-scenes}
+#### Dagiti Scene ti OBS {#obs-scenes}
 
-Configure which OBS scenes to use for different purposes:
+Ikeddeng no ania dagiti scene ti OBS a mausar para iti nadumaduma a panggep:
 
-- **Camera Scene**: Scene showing the camera/lectern
-- **Media Scene**: Scene for displaying media
-- **Image Scene**: Scene for displaying images (for example, a PIP scene showing both media and the speaker)
+- **Scene ti kamera**: Scene a mangipakita iti kamera/pulpito
+- **Scene ti media**: Scene a pangipakitaan iti media
+- **Scene ti ladawan**: Scene a pangipakitaan kadagiti ladawan (kas pagarigan, PIP a scene a mangipakita iti media ken iti ispiker)
 
-#### OBS Advanced Options {#obs-advanced-options}
+#### Advanced nga Opsion ti OBS {#obs-advanced-options}
 
-- **Do Not Automatically Share Images**: Delay sharing images to OBS until manually triggered
-- **Quick Toggle**: Enable quick on/off toggle for OBS integration
-- **Switch Scene After Media**: Automatically return to previous scene after media
-- **Remember Previous Scene**: Remember and restore the previous scene
-- **Hide Icons**: Hide OBS-related icons in the interface
-- **Recording Controls**: Show controls that start and stop OBS recording from M³
+- **Saan nga automatiko nga i-share dagiti ladawan**: Itantan ti panangi-share kadagiti ladawan iti OBS agingga nga i-share-mo ida
+- **Napartak a panangi-on/off**: I-enable ti napartak a panangi-on wenno panangi-off iti integration ti OBS
+- **Sukatan ti scene kalpasan ti media**: Automatiko nga agsubli iti dati a scene kalpasan ti media
+- **Laglagipen ti dati a scene**: Laglagipen ken isubli ti dati a scene
+- **Ilemmeng dagiti icon**: Ilemmeng dagiti icon a maipapan iti OBS iti interface
+- **Dagiti Kontrol ti Panangi-record**: Ipakita dagiti kontrol a mangirugi ken mangisardeng iti panangi-record ti OBS manipud iti M³
 
-:::warning Important Note
+:::warning Napateg a Palagip
 
-**Audio Configuration Required**: OBS Studio integration only handles video/scene switching. Audio from M³ media is **not automatically transmitted** to Zoom or OBS. The video stream works like a virtual camera without sound, just like a webcam. You must configure Zoom's Original Audio settings or use "Share Computer Sound" to ensure meeting participants can hear the media. See the [User Guide](/user-guide#audio-configuration) for detailed audio setup instructions.
+**Masapul nga I-set up ti Audio**: Ti integration ti OBS Studio ket para laeng iti video ken iti panagsukat ti scene. Ti audio ti media ti M³ ket **saan nga automatiko a maipatulod** iti Zoom wenno OBS. Ti video stream ket kasla maysa a virtual a kamera nga awan ti uni, kas iti webcam. Masapul nga i-set up-mo dagiti setting ti Original Audio iti Zoom wenno usarem ti "Share Computer Sound" tapno masigurado a mangngeg ti media dagiti participant iti gimong. Kitaem ti [Giya ti Agar-aramat](/user-guide#audio-configuration) para kadagiti detalyado nga instruksion iti panangi-set up iti audio.
 
-**Alternative**: Consider using the Zoom integration instead, as it uses Zoom's native screen sharing which handles audio more seamlessly.
+**Sabali a Pagpilian**: Panunotem nga usaren ketdi ti integration ti Zoom, ta usarenna ti bukod a panangi-share iti iskrin ti Zoom, a nasaysayaat ti panangtamingna iti audio.
 
 :::
 
-### Custom Events {#custom-events}
+### Dagiti Custom nga Event {#custom-events}
 
-#### Enable Custom Events {#enable-custom-events}
+#### I-enable Dagiti Custom nga Event {#enable-custom-events}
 
 <!-- **Setting**: `enableCustomEvents` -->
 
-Enable custom shortcuts that will be triggered when a specific event is detected (e.g., media is played, paused, or stopped).
+I-enable dagiti custom a shortcut a maipaandar no adda madlaw a partikular nga event (kas pagarigan, no mai-play, mai-pause, wenno maisardeng ti media).
 
 **Default**: `false`
 
-#### Custom Event Shortcuts {#custom-event-shortcuts}
+#### Dagiti Shortcut ti Custom nga Event {#custom-event-shortcuts}
 
-##### Play Media Shortcut {#custom-event-media-play-shortcut}
+##### Shortcut no Mai-play ti Media {#custom-event-media-play-shortcut}
 
 <!-- **Setting**: `customEventMediaPlayShortcut` -->
 
-Shortcut that is triggered when media is played.
+Shortcut a maipaandar no mai-play ti media.
 
-**Default**: None
+**Default**: Awan
 
-##### Pause Media Shortcut {#custom-event-media-pause-shortcut}
+##### Shortcut no Mai-pause ti Media {#custom-event-media-pause-shortcut}
 
 <!-- **Setting**: `customEventMediaPauseShortcut` -->
 
-Shortcut that is triggered when media is paused.
+Shortcut a maipaandar no mai-pause ti media.
 
-**Default**: None
+**Default**: Awan
 
-##### Stop Media Shortcut {#custom-event-media-stop-shortcut}
+##### Shortcut no Maisardeng ti Media {#custom-event-media-stop-shortcut}
 
 <!-- **Setting**: `customEventMediaStopShortcut` -->
 
-Shortcut that is triggered when media is stopped.
+Shortcut a maipaandar no maisardeng ti media.
 
-**Default**: None
+**Default**: Awan
 
-##### Last Song Shortcut {#custom-event-last-song-shortcut}
+##### Shortcut ti Maudi a Kanta {#custom-event-last-song-shortcut}
 
 <!-- **Setting**: `customEventLastSongShortcut` -->
 
-Shortcut that is triggered when the last song is played during a meeting.
+Shortcut a maipaandar kalpasan a mai-play ti maudi a kanta iti gimong.
 
-**Default**: None
+**Default**: Awan
 
-### Meeting Recordings {#meeting-recordings}
+### Dagiti Recording ti Gimong {#meeting-recordings}
 
-#### Enable External Recording App Integration {#enable-external-recording-app-integration}
+#### I-enable ti Integration ti External nga App a Pang-record {#enable-external-recording-app-integration}
 
 <!-- **Setting**: `recordingEnable` -->
 
-Let M³ control a separate recording application with keyboard shortcuts. This does not record inside M³; it sends the configured shortcuts when you press **Start Recording** or **Stop Recording** in the meeting recordings popup.
+Ipalubos a kontrolen ti M³ ti sabali nga app a pang-record babaen kadagiti keyboard shortcut. Saan a mangi-record daytoy iti uneg ti M³; itulodna dagiti na-set up a shortcut no ipindotmo ti **Irugi ti Panangi-record** wenno **Isardeng ti Panangi-record** iti popup dagiti recording ti gimong.
 
-This option is hidden when OBS recording controls are enabled. If you use OBS Studio, use the OBS recording controls in the OBS integration instead.
+Nailemmeng daytoy nga opsion no naka-enable dagiti kontrol ti panangi-record ti OBS. No OBS Studio ti us-usarem, usarem ketdi dagiti kontrol ti panangi-record ti OBS iti integration ti OBS.
 
 **Default**: `false`
 
-#### Recording Shortcuts and Folder {#recording-shortcuts-and-folder}
+#### Dagiti Shortcut ken Folder ti Panangi-record {#recording-shortcuts-and-folder}
 
 <!-- **Settings**: `recordingStartShortcut`, `recordingStopShortcut`, `recordingFolder` -->
 
-Configure the keyboard shortcut that starts recording, the optional shortcut that stops recording, and the folder where the external app saves recordings. If no stop shortcut is provided, M³ reuses the start shortcut. When a folder is configured, M³ shows a button to open it.
+I-set up ti keyboard shortcut a mangirugi iti panangi-record, ti opsional a shortcut a mangisardeng iti panangi-record, ken ti folder a pangi-save-an ti external nga app kadagiti recording. No awan ti naisaad a shortcut a pangisardeng, usaren manen ti M³ ti shortcut a pangirugi. No adda naisaad a folder, mangipakita ti M³ iti button a panglukat iti dayta.
 
-## Interface & Shortcuts {#interface-shortcuts}
+## Interface ken Dagiti Shortcut {#interface-shortcuts}
 
-### Keyboard Shortcuts {#settings-guide-keyboard-shortcuts}
+### Dagiti Keyboard Shortcut {#settings-guide-keyboard-shortcuts}
 
-#### Enable Keyboard Shortcuts {#enable-keyboard-shortcuts}
+#### I-enable Dagiti Keyboard Shortcut {#enable-keyboard-shortcuts}
 
 <!-- **Setting**: `enableKeyboardShortcuts` -->
 
-Enable customizable keyboard shortcuts for media control.
+I-enable dagiti keyboard shortcut a mabalin a baliwan para iti panangkontrol iti media.
 
 **Default**: `false`
 
-#### Media Control Shortcuts {#media-control-shortcuts}
+#### Dagiti Shortcut a Pangkontrol iti Media {#media-control-shortcuts}
 
-Configure shortcuts for media playback:
+I-set up dagiti shortcut para iti panangi-play iti media:
 
-- **Media Window**: Open/close media window
-- **Previous Media**: Go to previous media item
-- **Next Media**: Go to next media item
-- **Pause/Resume**: Pause or resume media playback
-- **Stop Media**: Stop media playback
-- **Music Toggle**: Toggle background music
+- **Window ti media**: Luktan/iserra ti window ti media
+- **Napalabas a media**: Mapan iti napalabas a media
+- **Sumaruno a media**: Mapan iti sumaruno a media
+- **I-pause/ituloy**: I-pause wenno ituloy ti panangi-play iti media
+- **Isardeng ti media**: Isardeng ti panangi-play iti media
+- **Irugi/isardeng ti musika**: Irugi wenno isardeng ti background music
 
-### Add More Media Button {#add-more-media-button}
+### Button a Pangnayon iti Media {#add-more-media-button}
 
-#### Sections with an Add Media Button {#add-media-button-sections}
+#### Dagiti Seksion nga Addaan iti Button a Pangnayon iti Media {#add-media-button-sections}
 
 <!-- **Setting**: `addMediaButtonSections` -->
 
-Choose which meeting sections show their own button for adding your own media, in addition to the "Add media" button in the top toolbar, which always works for every section.
+Piliem no ania kadagiti seksion ti gimong ti addaan iti bukodda a button a pangnayon iti bukodmo a media, malaksid iti button a "Inayon ti media" iti toolbar iti ngato, nga agandar a kanayon iti tunggal seksion.
 
-**Default**: Public Talk, Living as Christians, Circuit Overseer's Visit, and Custom sections
+**Default**: Palawag Publiko, Panagbiag kas Kristiano, Panagbisita ti Manangaywan iti Sirkito, ken dagiti custom a seksion
 
-#### Compact Add Media Button {#compact-add-media-button}
+#### Compact a Button a Pangnayon iti Media {#compact-add-media-button}
 
 <!-- **Setting**: `compactAddMediaButton` -->
 
-Only show an icon for the "Add more media"/"Add a song" button in section headers. When disabled, the button also shows text alongside the icon when there's enough room.
+Icon laeng ti ipakita para iti button a "Inayon pay ti media"/"Inayon ti kanta" kadagiti header ti seksion. No naka-disable, mangipakita met ti button iti teksto iti abay ti icon no umanay ti espasio.
 
 **Default**: `true`
 
-### Media Drag Handle {#media-drag-handle}
+### Handle a Pang-drag iti Media {#media-drag-handle}
 
-#### Show Drag Handle {#show-media-drag-handle}
+#### Ipakita ti Handle a Pang-drag {#show-media-drag-handle}
 
 <!-- **Setting**: `showMediaDragHandle` -->
 
-Show a small handle on each media item for dragging it to reorder. Media items can always be reordered by dragging anywhere on them; this only affects whether the handle icon itself is shown.
+Ipakita ti bassit a handle iti tunggal media a mausar iti panangi-drag tapno mabaliwan ti urnos. Kanayon a mabaliwan ti urnos dagiti media babaen ti panangi-drag iti aniaman a paset dagitoy; daytoy laeng ti mangikeddeng no maipakita ti icon ti handle.
 
 **Default**: `true`
 
-### Before/After Meeting Quick Actions {#before-after-meeting-quick-actions}
+### Dagiti Nota ti Media {#media-notes}
 
-#### Show Meeting Quick Actions {#enable-meeting-quick-actions}
+#### Dagiti Nota kadagiti Media {#enable-media-item-notes}
+
+<!-- **Setting**: `enableMediaItemNotes` -->
+
+Inayon ti ababa a nota iti aniaman a media, babaen ti **Inayon ti nota** iti menu-na: kas pagarigan, ti sao wenno pagsasao nga usaren ti ispiker kas pagilasinan tapno ipakita ti ladawan wenno video bayat ti palawag publiko. Agparang ti nota iti baba ti nagan ti media, iti M³ laeng. Saan a pulos a maipakita dayta iti iskrin ti media wenno iti remote view, saan a pulos a mausar kadagiti nagan dagiti nai-export a file, ken saan a pulos a mairaman kadagiti report ti error. Saan a mabaliwan ti bukod a nagan ti media. No i-off-mo daytoy a setting, mailemmeng dagiti nota ngem saan a mai-delete dagitoy.
+
+**Default**: `false`
+
+### Dagiti Naka-zoom In a Ladawan {#image-zoom-pan}
+
+No naka-zoom in ti maysa a ladawan, maiyakar ti ladawan no i-drag-mo ti thumbnail-na. Tulongannaka dagitoy a setting a mangiyakar iti dayta a husto nga agpaigid wenno agpangato ken agpababa, a narigat a maaramid a husto babaen ti panangi-drag, nangnangruna no naka-zoom in unay. Kitaem ti [Zoom ken Pan](/user-guide#zoom-pan).
+
+#### Ipakita Dagiti Pana kadagiti Naka-zoom In a Ladawan {#show-image-pan-buttons}
+
+<!-- **Setting**: `showImagePanButtons` -->
+
+Ipakita dagiti button a pana iti ngato a kannawan ti thumbnail ti naka-zoom in a ladawan, bayat nga i-hover-mo dayta, tapno makaakar iti ladawan iti nalinteg a linia: agpangato, agpababa, agpakannigid, wenno agpakannawan. I-click ti pana tapno umakar iti bassit, wenno pagtalinaedem a napindut dayta tapno agtuloy ti panagakar. Mabalin latta met nga i-drag ti thumbnail. Agparang met dagiti pana iti rabaw ti naka-zoom in a ladawan iti [view ti panangisagana](/user-guide#prepare-media).
+
+**Default**: `false`
+
+#### Pindutem ti Shift tapno Iyakar Dagiti Naka-zoom In a Ladawan iti Nalinteg a Linia {#enable-image-pan-axis-lock}
+
+<!-- **Setting**: `enableImagePanAxisLock` -->
+
+Bayat nga i-drag-mo ti thumbnail ti naka-zoom in a ladawan, pindutem ti Shift tapno agpaigid laeng wenno agpangato ken agpababa laeng ti panagakar ti ladawan, sigun iti kangrunaan a direksion ti panangi-drag-mo iti dayta manipud idi inrugim ti panangi-drag. Ibbatam ti Shift tapno mabalinmo manen nga iyakar dayta a siwayawaya. Agpili latta ti Shift + click kadagiti agsasaruno a media, ken ag-zoom latta ti Shift + wheel ti mouse. Kasta met laeng ti panagandarna no i-drag-mo ti ladawan iti [view ti panangisagana](/user-guide#prepare-media).
+
+**Default**: `false`
+
+### Panangi-undo {#undo}
+
+#### I-undo Dagiti Panagbaliw iti Listaan ti Media {#enable-media-list-undo}
+
+<!-- **Setting**: `enableMediaListUndo` -->
+
+Kalpasan nga ilemmengmo, i-delete-mo wenno iyakarmo dagiti media, ipakita ti M³ ti pakaammo nga addaan iti button nga **I-undo** iti sumagmamano a segundo. Mairaman iti panangiyakar ti panangi-drag kadagiti media iti baro nga urnos wenno iti sabali a seksion, ti **Iyakar iti seksion**, ti **Iyakar iti ngato**/**Iyakar iti baba**, ken ti **I-reset ti urnos**.
+
+Mabalinmo met a pinduten ti Ctrl+Z (Cmd+Z iti Mac) iti listaan ti media tapno i-undo dagiti kaudian a panagbaliwmo, maysa-maysa, agingga iti 20 a kaudian. Mabalin nga i-undo dagiti panagbaliw agingga a mapanka iti sabali nga aldaw wenno agsukatka iti profile. Iti text field, i-undo latta ti Ctrl+Z ti tinype-mo, kas iti kadawyan. No inusarmo ti Ctrl+Z para iti maysa kadagiti [keyboard shortcut](#settings-guide-keyboard-shortcuts) ti M³, dayta a shortcut ti umuna: usarem ketdi ti button nga **I-undo**.
+
+No nagbaliw ti listaan ti media iti nagbaetanna, kas pagarigan gapu ta na-update ti media ti maysa a gimong ket awanen ti media nga isublina koma, ibaga ti M³ a saanen a ma-undo ti panagbaliw ken baybay-anna ti listaan a kas iti kasasaadna.
+
+**Default**: `false`
+
+### Napartak nga Aksion Sakbay/Kalpasan ti Gimong {#before-after-meeting-quick-actions}
+
+#### Ipakita Dagiti Napartak nga Aksion ti Gimong {#enable-meeting-quick-actions}
 
 <!-- **Setting**: `enableMeetingQuickActions` -->
 
-Show a before-meeting panel and an after-meeting panel with useful controls (background music, recording) and a customizable checklist for each.
+Ipakita ti panel sakbay ti gimong ken ti panel kalpasan ti gimong nga addaan kadagiti makatulong a kontrol (background music, panangi-record) ken checklist a mabalin nga i-customize para iti tunggal maysa.
 
 **Default**: `true`
 
-The checklist categories and tasks for both the before-meeting and after-meeting panels are managed from this same settings section: add, rename, reorder, or delete categories and tasks as needed for your congregation.
+Dagiti kategoria ken aramiden iti checklist para iti panel sakbay ken kalpasan ti gimong ket maurnos iti daytoy met laeng a seksion ti setting: mabalinmo ti agnayon, agsukat iti nagan, agbaliw iti urnos, wenno ag-delete kadagiti kategoria ken aramiden a kas kasapulan ti kongregasionmo.
 
 ## Advanced {#advanced-settings}
 
-### Profile Settings Transfer {#profile-settings-transfer}
+### Panangiyalis kadagiti Setting ti Profile {#profile-settings-transfer}
 
-Export the current profile's settings to a JSON file or import a previously exported profile settings file. Importing replaces the current profile's settings.
+I-export dagiti setting ti agdama a profile iti JSON a file, wenno i-import ti file ti setting ti profile a nai-export idi. No mangi-importka, masukatan dagiti setting ti agdama a profile.
 
-### Danger Zone {#danger-zone}
+### Napeggad a Paset {#danger-zone}
 
-:::warning Warning
+:::warning Pakdaar
 
-These settings should only be changed if you understand their implications.
+Sukatam laeng dagitoy a setting no maawatam ti mabalin nga ibunga dagitoy.
 
 :::
 
-#### Base URL {#base-url}
+Ti setting ti acceleration ti graphics iti baba ket para iti intero a kompiuter ken mabalin a maisubli; adda laeng daytoy iti daytoy a seksion gapu ta apektaranna ti panagdrowing ti intero a window.
+
+#### Address ti Website {#base-url}
 
 <!-- **Setting**: `baseUrl` -->
 
-Base domain used to download publications and media.
+Ti kangrunaan a domain a mausar iti panangi-download kadagiti publikasion ken media.
 
 **Default**: `jw.org`
 
-#### Disable Hardware Acceleration {#disable-hardware-acceleration}
+#### Acceleration ti Graphics {#disable-hardware-acceleration}
 
-<!-- **Setting**: `disableHardwareAcceleration` -->
+<!-- **Setting**: `graphicsMode` -->
 
-Disable hardware acceleration after restarting M³. This may help with graphical glitches or crashes on some systems, but is not otherwise recommended.
+Pilien no kasano a usaren ti M³ ti GPU iti daytoy a kompiuter. Daytoy ket setting para iti intero a kompiuter, saan a para iti tunggal profile, ken masapul nga i-restart tapno agepekto. Natalged a sukatan daytoy: pilien ti mode a kaimbagan nga agandar iti daytoy a kompiuter.
 
-**Default**: `false`
+**Dagiti opsion**:
 
-#### Suppress Hardware Acceleration Reminder {#suppress-hardware-acceleration-reminder}
+- **Naan-anay a acceleration**: dagiti amin ket idrowing ken ma-decode ti GPU. Daytoy ti kapartakan; usaren daytoy no awan dagiti problema iti graphics.
+- **Software interface, hardware a video**: ti interface ket idrowing ti CPU bayat a ti panag-decode ken panagiparang ti video ket agtalinaed iti GPU. Saanto a nabuntog ti video, ngem ti panag-scroll ken panagiyakar kadagiti window ket mabalin a nabuntog. Daytoy ti mairekomenda a solusion para kadagiti glitch ti graphics, flicker, wenno nangisit nga iskrin.
+- **Amin a software**: awan a pulos ti panagusar iti GPU. Daytoy ti kabumbuntugan a pagpilian para iti video; usaren laeng daytoy no dagiti dadduma a mode ket agipakpakita pay kadagiti problema.
+
+**Default**: Naan-anay a acceleration
+
+#### Ilemmeng ti Palagip Maipapan iti Hardware Acceleration {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
-Hide the reminder to re-enable hardware acceleration after it has been manually disabled.
+Ilemmeng ti palagip nga aktibo ti software graphics mode. Ti palagip ket mangitudo manen iti setting ti graphics, a sadiay mabalin nga i-on manen ti acceleration.
 
 **Default**: `false`
 
-#### Disable Media Fetching {#disable-media-fetching}
+#### I-disable ti Panangala iti Media {#disable-media-fetching}
 
 <!-- **Setting**: `disableMediaFetching` -->
 
-Completely disable automatic media downloads. Use this only for profiles that will be used for special events or other custom setups.
+Naan-anay nga i-disable ti automatiko a panangi-download iti media. Usarem laeng daytoy kadagiti profile a mausar para kadagiti espesial a pasamak wenno sabali pay a custom a setup.
 
 **Default**: `false`
 
-## Tips for Optimal Configuration {#configuration-tips}
+## Dagiti Singasing para iti Kasayaatan a Setup {#configuration-tips}
 
-### For New Users {#new-users}
+### Para kadagiti Baro nga Agar-aramat {#new-users}
 
-1. Start with the setup wizard to configure basic settings
-2. Turn on "Enable media playback" to access presentation features
-3. Configure your meeting schedule accurately
-4. Set up OBS integration if you use hybrid meetings
+1. Rugiam babaen ti setup wizard tapno i-set up dagiti batayan a setting
+2. I-on ti "I-enable ti panangi-play iti media" tapno mausarmo dagiti feature ti panangipakita
+3. Siguraduem nga umiso ti eskediul dagiti gimongmo
+4. I-set up ti integration ti OBS no adda hybrid a gimong iti kongregasionmo
 
-### For Advanced Users {#advanced-users}
+### Para kadagiti Advanced nga Agar-aramat {#advanced-users}
 
-1. Use a shared folder to add media from cloud storage, such as Dropbox or OneDrive
-2. Enable media auto-export for backup purposes
-3. Configure keyboard shortcuts for efficient operation
-4. Configure Zoom integration for automatic screen sharing
+1. Usaren ti nai-share a folder tapno makainayon iti media manipud iti cloud storage, kas iti Dropbox wenno OneDrive
+2. I-enable ti automatiko a panangi-export iti media tapno adda backup-mo
+3. I-set up dagiti keyboard shortcut tapno napardas ken nalaka ti panangkontrolmo
+4. I-set up ti integration ti Zoom para iti automatiko a panangi-share iti iskrin
 
-### Performance Optimization {#performance-optimization}
+### Panangpasayaat iti Panagandar {#performance-optimization}
 
-1. Cache songbook video files for better performance
-2. Use appropriate maximum resolution for your needs
-3. Configure cache auto-clear to manage disk space
-4. Consider metered connection setting if on limited bandwidth
+1. I-cache dagiti video ti pagkantaan tapno nasaysayaat ti panagandar
+2. Usarem ti kangatuan a resolution a maitutop iti kasapulam
+3. I-set up ti automatiko a panangi-clear iti cache tapno maaywanan ti espasio iti disk
+4. Panunotem nga i-on ti setting a limitado a koneksion iti data no limitado ti bandwidth-mo
 
-### Troubleshooting {#settings-guide-troubleshooting}
+### Panangrisut kadagiti Problema {#settings-guide-troubleshooting}
 
-- If media isn't downloading, check your meeting schedule settings
-- If OBS integration isn't working, verify port and password settings
-- If performance is slow, try enabling extra cache or reducing resolution
-- If you're having language issues, check both interface and media language settings
-- If Zoom participants can't hear media audio, configure Zoom's Original Audio settings or use "Share Computer Sound"
-- **Tip**: Consider using Zoom integration instead of OBS Studio for simpler audio handling
+- No saan a mai-download ti media, sukimatem dagiti setting ti eskediul ti gimong
+- No saan nga agandar ti integration ti OBS, sukimatem dagiti setting ti port ken password
+- No nabuntog ti panagandar, padasem nga i-enable ti kanayonan a cache wenno ibaba ti resolution
+- No adda problemam iti lengguahe, sukimatem dagiti setting ti lengguahe ti app ken ti lengguahe ti media
+- No saan a mangngeg dagiti participant iti Zoom ti audio ti media, i-set up-mo dagiti setting ti Original Audio iti Zoom wenno usarem ti "Share Computer Sound"
+- **Singasing**: Panunotem nga usaren ti integration ti Zoom imbes nga OBS Studio tapno nalaklaka ti panangtaming iti audio

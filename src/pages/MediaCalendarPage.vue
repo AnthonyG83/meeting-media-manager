@@ -218,6 +218,7 @@ import type {
   DateInfo,
   DocumentItem,
   MediaItem,
+  MediaPositionReport,
   MediaSectionIdentifier,
   MediaSectionWithConfig,
   PublicationFetcher,
@@ -245,9 +246,16 @@ import { storeToRefs } from 'pinia';
 import { type QInput, useMeta, useQuasar } from 'quasar';
 import { useLocale } from 'src/composables/useLocale';
 import { useMediaSectionRepeat } from 'src/composables/useMediaSectionRepeat';
+import { useMediaUndoShortcut } from 'src/composables/useMediaUndoShortcut';
+import { useQuickStartTour } from 'src/composables/useQuickStartTour';
 import { SORTER } from 'src/constants/general';
 import { MEDIA_STOP_FADE_DURATION_SECONDS } from 'src/constants/media';
 import { isCoWeek, isMemorialDay, isWeMeetingDay } from 'src/helpers/date';
+import {
+  isDateReminderSilenced,
+  showDateReminder,
+} from 'src/helpers/date-reminders';
+import { useDevBus } from 'src/helpers/dev-bus';
 import { errorCatcher } from 'src/helpers/error-catcher';
 import { addDayToExportQueue } from 'src/helpers/export-media';
 import { getRendererPlatform } from 'src/helpers/fs';
@@ -275,8 +283,18 @@ import {
   getDisplayedMediaSections,
   getOrCreateMediaSection,
 } from 'src/helpers/media-sections';
+import { trackMediaListChange } from 'src/helpers/media-undo';
 import { toggleMediaWindowVisibility } from 'src/helpers/mediaPlayback';
 import { triggerMediaWindowAutoHide } from 'src/helpers/mediaWindowAutoHide';
+import {
+  findDuplicateSongs,
+  songProblemKey,
+} from 'src/helpers/meeting-song-check';
+import {
+  isMemorialDateMissing,
+  syncMemorialDate,
+  whenMemorialDatesUpdated,
+} from 'src/helpers/memorial-date';
 import { createTemporaryNotification } from 'src/helpers/notifications';
 import { getPageBanners } from 'src/helpers/page-banners';
 import { withPendingSectionImport } from 'src/helpers/pending-section-imports';
@@ -298,7 +316,7 @@ import {
   getTempPath,
   isFileUrl,
 } from 'src/utils/fs';
-import { sleep } from 'src/utils/general';
+import { latestOnly, sleep } from 'src/utils/general';
 import {
   getMetadataFromMediaPath,
   getVisibleMeetingItems,
@@ -312,6 +330,7 @@ import {
   isPdf,
   isRemoteFile,
   isVideo,
+  readPositionReport,
 } from 'src/utils/media';
 import { sendObsSceneEvent } from 'src/utils/obs';
 import {
@@ -321,7 +340,6 @@ import {
   tableExists,
 } from 'src/utils/sqlite';
 import { useAppSettingsStore } from 'stores/app-settings';
-import { useCongregationSettingsStore } from 'stores/congregation-settings';
 import {
   type MediaPlayingState,
   useCurrentStateStore,
@@ -501,7 +519,6 @@ const { lookupPeriod, urlVariables } = storeToRefs(jwStore);
 const currentState = useCurrentStateStore();
 const { getMeetingType } = currentState;
 const {
-  congregationSwitcherOpen,
   countItemsForSelectedDate,
   countItemsHiddenForSelectedDate,
   currentCongregation,
@@ -528,17 +545,18 @@ const { obsConnectionState, obsSceneListError } = storeToRefs(obsState);
 const meetingQuickActions = useMeetingQuickActionsStore();
 const { recordLastSongEnded } = meetingQuickActions;
 const { offerMusicAfterLastSong } = useMusicStore();
-const congregationSettingsStore = useCongregationSettingsStore();
 
 const totalFiles = ref(0);
 const currentFile = ref(0);
 const showFileImport = ref(false);
-const showQuickStartGuide = ref(false);
-// The congregation the guide was actually opened for (see UX-0 in
-// full-audit-2026-09-04.md) - captured so the eventual "mark as seen" below
-// can't misattribute to whichever congregation happens to be active if the
-// user switches congregations while the guide dialog is open.
-const quickStartGuideCongId = ref<string | undefined>(undefined);
+// The quick-start tour of the footer buttons, once per profile: it replaces
+// the wizard's former tutorial steps, and waits for the screen to be free.
+// Asked for on mount (e.g. right after the wizard) and on a profile switch,
+// as this page stays mounted then.
+const { requestQuickStartTour, visible: showQuickStartGuide } =
+  useQuickStartTour();
+// Ctrl+Z (Cmd+Z on a Mac): undo the last change to the media list.
+useMediaUndoShortcut();
 const showSectionPicker = ref(false);
 const showMediaPicker = ref(false);
 const selectedDocument = ref<DocumentItem | undefined>();
@@ -633,7 +651,7 @@ const customDuration = computed(() => {
 const pageBanners = computed(() =>
   getPageBanners({
     coWeek: isCoWeek(selectedDateObject.value?.date),
-    duplicateSongs: duplicateSongsForWeMeeting.value,
+    duplicateSongs: duplicateSongsInMeeting.value,
     hiddenMediaNames: hiddenMediaNamesForSelectedDate.value,
     meetingType: selectedDayMeetingType.value,
     obsDisconnected: !!showObsBanner.value,
@@ -665,8 +683,21 @@ const { data: lastEndTimestamp } = useBroadcastChannel<
   name: 'last-end-timestamp',
 });
 
-const { data: currentTimeData } = useBroadcastChannel<number, number>({
+const { data: currentTimeData } = useBroadcastChannel<
+  MediaPositionReport,
+  MediaPositionReport
+>({
   name: 'current-time',
+});
+
+// The latest position only (see latestOnly): while the time bar is dragged,
+// the media window sends one per move, faster than this window can redraw
+// what follows the position (the bar, the preview), which then replayed the
+// drag in slow motion. Its time is when the media window read it, not when
+// it's applied here (see readPositionReport).
+const applyReportedPosition = latestOnly((report: MediaPositionReport) => {
+  mediaPlaying.value.currentPosition = report.time;
+  mediaPlaying.value.currentPositionUpdatedAt = report.at;
 });
 
 const { data: durationData } = useBroadcastChannel<number, number>({
@@ -1044,93 +1075,84 @@ const goToNextDayWithMedia = (ignoreTodaysDate = false) => {
   }
 };
 
+// Whether this load can remind the user to add a special date (the CO's
+// visit, the Memorial) that isn't set.
+const canRemindAboutDates = () =>
+  !!currentSettings.value &&
+  !currentSettings.value.disableMediaFetching &&
+  route.params?.typeOfLoad === 'initial' &&
+  !isDemoModeActive() &&
+  // A congregation with no meeting days set yet hasn't been through the
+  // setup wizard at all - this is its first launch. The currentCongregation
+  // watcher below can invoke this while the route param above is still
+  // stale from the previously active congregation (setCongregation()
+  // resolves, and this watcher's callback can run, before the later
+  // router.push('/setup-wizard') in DialogCongregationSwitcher.vue actually
+  // lands), so without this check a brand-new congregation could get a "you
+  // haven't set a CO date" nag before the user has configured anything at
+  // all.
+  (currentSettings.value.mwDay != null || currentSettings.value.weDay != null);
+
 const checkCoDate = () => {
-  if (
-    !currentSettings.value ||
-    currentSettings.value?.disableMediaFetching ||
-    route.params?.typeOfLoad !== 'initial' ||
-    isDemoModeActive() ||
-    // A congregation with no meeting days set yet hasn't been through the
-    // setup wizard at all - this is its first launch. The currentCongregation
-    // watcher below can invoke this while the route param above is still
-    // stale from the previously active congregation (setCongregation()
-    // resolves, and this watcher's callback can run, before the later
-    // router.push('/setup-wizard') in DialogCongregationSwitcher.vue
-    // actually lands), so without this check a brand-new congregation could
-    // get a "you haven't set a CO date" nag before the user has configured
-    // anything at all.
-    (currentSettings.value?.mwDay == null &&
-      currentSettings.value?.weDay == null)
-  )
-    return;
-  if (
-    !currentSettings.value?.coWeek ||
-    getDateDiff(new Date(), currentSettings.value?.coWeek, 'months') > 2
-  ) {
-    // This can fire right as the congregation switcher modal is closing
-    // (both react to the same route change landing on
-    // /media-calendar/initial) - deferWhileDialogOpen holds it back until
-    // nothing is open, rather than it stacking visually on top of a
-    // still-open/closing modal.
-    createTemporaryNotification({
-      actions: [
-        {
-          color: 'white',
-          label: t('remind-me-later'),
-        },
-        {
-          color: 'white',
-          handler: () => {
-            void router.push('/settings/coWeek');
-          },
-          label: t('go-to-settings'),
-        },
-      ],
-      caption: t('dont-forget-to-add-circuit-overseer-date'),
-      deferWhileDialogOpen: true,
-      message: t('no-circuit-overseer-date-set'),
-      timeout: 30_000,
-      type: 'warning',
-    });
-  }
-};
-
-// Replaces the wizard's own footer-button tutorial steps (previously
-// mandatory during setup) with an optional tour shown once, the first time
-// a congregation profile actually reaches this page with the footer
-// buttons visible - called from both onMounted (first mount, e.g. right
-// after the wizard finishes) and the currentCongregation watcher below
-// (switching to a different, not-yet-toured profile while this page stays
-// mounted).
-const maybeShowQuickStartGuide = () => {
   const congId = currentCongregation.value;
-  if (!congId || congregationSettingsStore.quickStartTourSeen[congId]) return;
-  // While the congregation switcher is open (e.g. bootstrapping a brand-new
-  // profile that's about to be routed to /setup-wizard), this page is only
-  // mounted underneath it, not actually being looked at yet - the
-  // currentCongregation watcher below still fires the instant
-  // setCongregation() assigns the new id, before that redirect lands.
-  // enableMusicButton defaults to true, so without this guard a fresh,
-  // not-yet-configured congregation would immediately satisfy the check
-  // below and get marked as toured before the wizard ever ran, permanently
-  // skipping the real tour once setup actually finishes.
-  if (congregationSwitcherOpen.value) return;
-  if (
-    !currentSettings.value?.enableMediaDisplayButton &&
-    !currentSettings.value?.enableMusicButton
-  )
+  if (!canRemindAboutDates() || isDateReminderSilenced(congId, 'coWeek')) {
     return;
-
-  // Marking "seen" happens once the guide is actually dismissed (see the
-  // showQuickStartGuide watcher below), not here. Marking it up front meant
-  // a guide that failed to render on its very first attempt - for any of the
-  // usual transient reasons (HMR timing, a layout-timing edge case, a user
-  // blinking past it) - was permanently suppressed for that congregation
-  // with no way to bring it back, since nothing ever set the flag to false
-  // again.
-  quickStartGuideCongId.value = congId;
-  showQuickStartGuide.value = true;
+  }
+  const coWeek = currentSettings.value?.coWeek;
+  if (coWeek && getDateDiff(new Date(), coWeek, 'months') <= 2) return;
+  showDateReminder({
+    caption: t('dont-forget-to-add-circuit-overseer-date'),
+    congId,
+    id: 'coWeek',
+    message: t('no-circuit-overseer-date-set'),
+    onGoToSettings: () => {
+      void router.push('/settings/coWeek');
+    },
+  });
 };
+
+const checkMemorialDateSet = async () => {
+  const congId = currentCongregation.value;
+  if (!canRemindAboutDates()) return;
+  // Only once the Memorial dates fetched at launch are in and applied, so
+  // this never asks for a date M³ is about to fill in itself.
+  await whenMemorialDatesUpdated();
+  if (congId !== currentCongregation.value) return;
+  syncMemorialDate();
+  if (
+    isDateReminderSilenced(congId, 'memorialDate') ||
+    !isMemorialDateMissing()
+  ) {
+    return;
+  }
+  showDateReminder({
+    caption: t('dont-forget-to-add-memorial-date'),
+    congId,
+    id: 'memorialDate',
+    message: t('no-memorial-date-set'),
+    onGoToSettings: () => {
+      void router.push('/settings/memorialDate');
+    },
+  });
+};
+
+const checkSpecialDates = () => {
+  checkCoDate();
+  checkMemorialDateSet().catch((error: unknown) => {
+    errorCatcher(error, {
+      contexts: { fn: { name: 'checkMemorialDateSet' } },
+    });
+  });
+};
+
+// Dev-only: the Dev actions popup shows the quick-start tour again, seen or
+// not, without waiting for its turn (see dev-bus.ts).
+if (import.meta.env.DEV) {
+  useDevBus().on((event) => {
+    if (event.type === 'replay-quick-start-tour')
+      showQuickStartGuide.value = true;
+  });
+}
 
 const sectionToAddTo = ref<MediaSectionIdentifier | undefined>();
 
@@ -1991,26 +2013,16 @@ const handleDrop = (event: DragEvent) => {
   }
 };
 
-const duplicateSongsForWeMeeting = computed(() => {
-  if (!selectedDateObject.value || selectedDayMeetingType.value !== 'we')
-    return false;
-
-  // Get all media from all sections
-  const allMedia = (selectedDateObject.value.mediaSections ?? []).flatMap(
-    (section) => section.items || [],
+// The selected meeting has a song more than once, apart from those the user
+// said were on purpose (the song check before the meeting:
+// DialogMeetingSongCheck).
+const duplicateSongsInMeeting = computed(() => {
+  const day = selectedDateObject.value;
+  if (!day || !selectedDayMeetingType.value) return false;
+  const okays = new Set(day.songCheckOkays ?? []);
+  return findDuplicateSongs(day.mediaSections).some(
+    (problem) => !okays.has(songProblemKey(problem)),
   );
-
-  const songNumbers: (number | string)[] = allMedia
-    .filter((m) => !m.hidden && m.tag?.type === 'song' && m.tag?.value)
-    .map((m) => m.tag?.value)
-    .filter(
-      (value): value is number | string =>
-        typeof value === 'string' || typeof value === 'number',
-    );
-
-  if (songNumbers.length < 2) return false;
-  const songSet = new Set(songNumbers);
-  return songSet.size !== songNumbers.length;
 });
 
 const arraysAreIdentical = (a: string[], b: string[]) =>
@@ -2185,11 +2197,13 @@ const pendingDeletableSelectedMediaItems = ref<string[]>([]);
 
 function confirmDeleteSelectedKeyboard() {
   deleteSelectedConfirmPending.value = false;
-  deleteMediaItems(
-    pendingDeletableSelectedMediaItems.value,
-    currentCongregation.value,
-    selectedDateObject.value,
-  );
+  trackMediaListChange('delete', () => {
+    deleteMediaItems(
+      pendingDeletableSelectedMediaItems.value,
+      currentCongregation.value,
+      selectedDateObject.value,
+    );
+  });
   // Clear selection after deletion
   selectedMediaItems.value = [];
 }
@@ -2198,11 +2212,13 @@ const hideSelectedConfirmPending = ref(false);
 
 function confirmHideSelected() {
   hideSelectedConfirmPending.value = false;
-  hideMediaItems(
-    selectedMediaItems.value,
-    currentCongregation.value,
-    selectedDateObject.value,
-  );
+  trackMediaListChange('hide', () => {
+    hideMediaItems(
+      selectedMediaItems.value,
+      currentCongregation.value,
+      selectedDateObject.value,
+    );
+  });
   // Clear selection after hiding
   selectedMediaItems.value = [];
 }
@@ -2393,7 +2409,7 @@ const shouldShowBannerColumn = computed(
     showObsBanner.value || // NOSONAR: boolean OR, false falls through
     showObsSceneListErrorBanner.value || // NOSONAR: boolean OR, false falls through
     someItemsHiddenForSelectedDate.value ||
-    duplicateSongsForWeMeeting.value ||
+    duplicateSongsInMeeting.value ||
     showEmptyState.value,
 );
 
@@ -3222,11 +3238,11 @@ watch(
 
 watch(
   () => currentTimeData.value,
-  (newCurrentTime) => {
-    void nextTick(() => {
-      mediaPlaying.value.currentPosition = newCurrentTime;
-      mediaPlaying.value.currentPositionUpdatedAt = Date.now();
-    });
+  (data) => {
+    const report = readPositionReport(data);
+    if (!report) return;
+    applyReportedPosition(report);
+    const newCurrentTime = report.time;
 
     // Confirm playback only once the media window's reported position has
     // actually advanced since this play request started - the first report
@@ -3234,10 +3250,7 @@ watch(
     // playback is really moving. Consumers (e.g. the media preview) hold
     // off starting until this catches up, so they start already in sync
     // instead of playing early and needing a visible resync.
-    if (
-      mediaPlaying.value.action === 'play' &&
-      typeof newCurrentTime === 'number'
-    ) {
+    if (mediaPlaying.value.action === 'play') {
       if (lastConfirmingPosition === undefined) {
         lastConfirmingPosition = newCurrentTime;
       } else if (newCurrentTime > lastConfirmingPosition) {
@@ -3508,8 +3521,8 @@ onMounted(() => {
   } else {
     void router.push('/settings');
   }
-  checkCoDate();
-  maybeShowQuickStartGuide();
+  checkSpecialDates();
+  requestQuickStartTour();
 
   watch(
     () => urlVariables.value.mediator,
@@ -3579,8 +3592,8 @@ watch(
     if (!selectedDate.value) {
       selectedDate.value = formatDate(new Date(), 'YYYY/MM/DD');
     }
-    checkCoDate();
-    maybeShowQuickStartGuide();
+    checkSpecialDates();
+    requestQuickStartTour();
     // onMounted's own fetchMedia() call only covers a fresh mount - this
     // page is reused (not remounted) across an in-place congregation switch,
     // so without this the newly selected congregation's errored/incomplete
@@ -3589,20 +3602,6 @@ watch(
     void fetchMedia();
   },
 );
-
-// Marks the quick-start tour as seen only once it's actually been shown and
-// dismissed (see UX-0 in full-audit-2026-09-04.md), not at the moment it's
-// requested to open - so a guide that never becomes visible simply gets
-// retried on the next opportunity (next mount/congregation switch) instead
-// of being permanently and silently suppressed for that congregation.
-watch(showQuickStartGuide, (isShowing, wasShowing) => {
-  if (wasShowing && !isShowing && quickStartGuideCongId.value) {
-    congregationSettingsStore.markQuickStartTourSeen(
-      quickStartGuideCongId.value,
-    );
-    quickStartGuideCongId.value = undefined;
-  }
-});
 
 watchImmediate(
   () => getCurrentMediaWindowVariables.value,

@@ -177,6 +177,18 @@ Trenutni profil znova poveže z iskanjem občine, da se lahko nadaljuje samodejn
 
 Ročno sinhroniziraj trenutni in prihodnji urnik shodov s podatki z uradnega spletnega mesta.
 
+### Pomoč pri nastavitvi Zooma za udeležence na daljavo {#zoom-display-setup-help}
+
+<!-- **Setting**: `zoomDisplaySetupHelp` -->
+
+Kdor točko predstavlja prek Zooma, je na televizorju viden v oknu Zooma, ki je običajno skrito za multimedijskim zaslonom: da okno prikažeš, skrij multimedijski zaslon. Pred vsakim shodom M³ vpraša, ali bo kdo katero od točk tistega dne predstavil prek Zooma (pred javnim shodom pa, ali bo govornik govoril prek Zooma). Če je tako, ti pomaga pripraviti okno Zooma na televizorju: za trenutek skrije multimedijski zaslon, da lahko preveriš, ali je okno Zooma na televizorju in zapolnjuje cel zaslon, pove, kako okno prikažeš čez cel zaslon, če ga še ne zapolnjuje (dvakrat klikni sredino okna Zooma), znova prikaže multimedijski zaslon čez okno Zooma, pokaže gumbe, s katerimi multimedijski zaslon skriješ in znova prikažeš, ko je treba pokazati okno Zooma, nato pa ti sporoči, ko je vse pripravljeno.
+
+Ko je v Zoomu nastavitev **Meeting window view** nastavljena na **Dual window**, Zoom prikaže udeležence v drugem oknu, ki lahko ostane na televizorju. Ko je vklopljen [Upravitelj Zoom shoda](#zoom-meeting-manager), M³ to okno tudi premakne na televizor in ga namesto tebe prikaže čez cel zaslon.
+
+M³ vpraša enkrat za vsak shod, od nekaj več kot ure pred začetkom shoda do njegovega začetka, in samo, kadar multimedijski zaslon v celoti zapolnjuje ločen zaslon. Če želiš vprašanje izklopiti, izberi **Ne sprašuj me več**, nato pa **Izklopi ga**.
+
+**Privzeto**: `true`
+
 ## Predogled in predvajanje {#media-retrieval-and-playback}
 
 ### Merjena povezava {#metered-connection}
@@ -481,19 +493,19 @@ Izberi, kako dostopaš do časovnika iz glavnega okna:
 - **Hitre kontrole, ko se z miško ustaviš na gumbu časovnika**: ko se z miško ustaviš na gumbu časovnika v orodni vrstici, se prikaže točka, ki se trenutno meri, skupaj z gumbi Začni, Premor, Ustavi in Naslednja točka — brez odpiranja celotnega pojavnega okna časovnika. Ta možnost je privzeto vklopljena.
 - **Prikaži časovni panel v glavnem oknu**: ohrani celoten seznam točk shoda in kontrole časovnika v panelu, pripetem na desni strani glavnega okna, vedno viden. Celotno pojavno okno ostane na voljo v orodni vrstici za nastavitve okna in prikaza.
 
+### Ločeno meri čas za nasvete {#timer-separate-counsel}
+
+<!-- **Setting**: `timerSeparateCounsel` -->
+
+Minuto nasvetov po branju Svetega pisma in vsaki točki v delu Izurimo se v oznanjevanju meri kot samostojno točko. Nasveti so navedeni pod točko, ki ji sledijo, gumb **Naslednja točka** pa preide z učenčeve točke na nasvete in nato na naslednjo točko. Tako predsedujoči vidi, koliko minute je še ostalo, čas samega učenca pa se še vedno beleži za poročilo o časovnem poteku, kjer imajo nasveti svojo vrstico.
+
+Nasveti vedno trajajo eno minuto. Razpored shoda, načrtovani začetki točk in prikaz, ali je shod pred časovnim načrtom ali za njim, ostanejo enaki kot pri izklopljeni nastavitvi.
+
+**Privzeto**: `false`
+
 ### Oddaljeni časovnik {#timer-remote}
 
-<!-- **Settings**: `timerRemoteEnable`, `timerRemoteFocusLayout`, `timerRemotePort` -->
-
-Ko je časovnik vklopljen, M³ ponuja kopijo prikaza časovnika kot spletno stran v vašem lokalnem omrežju za tablico ali telefon na govorniškem pultu: govornik vidi preostali čas, ne da bi bil prikazan na občinskem zaslonu ali deljen prek Zooma. Stran sledi časovniku v realnem času, vključno z odštevanjem pred shodom, uro, barvami za prekoračitev in opozorilom glede dvignjene roke, vse kontrole pa ostanejo v M³.
-
-Ko je vklopljen **osrednji prikaz oddaljenega časovnika**, stran prikazuje čas v velikem krogu napredka: turkizno, dokler je časa dovolj, rumeno v zadnji minuti in nato rdeče z zneskom prekoračitve (`+02:18`). Udeleženci Zooma, ki so dvignili roko, so našteti ob njem v vrstnem redu, kot so jo dvignili; prvi štirje z imenom, ostali s številom, vsaka nova roka pa za nekaj sekund prikaže pasico »Roka dvignjena«, medtem ko roke ostanejo na seznamu. Privzeti prikaz ostaja preprost velik čas.
-
-Dokler je stran odprta, ohranja zaslon naprave buden, da se tablica na govorniškem pultu med delom ne zaklene ali zatemni. Kjer brskalnik tega na preprostem naslovu HTTP strani ne dovoli, predvaja nem video, da zaslon ostane vklopljen.
-
-Naslovi, ki jih odpreš na napravi, so navedeni v pojavnem oknu časovnika skupaj z gumbom za kopiranje. Omrežna vrata spremeni le, če jih že uporablja kak drug program. Upoštevaj, da lahko stran odpre vsakdo v istem omrežju, dokler je ta možnost vklopljena; prikazuje samo časovnik.
-
-**Privzeto**: `false`, port `8787`
+Oddaljeni časovnik je zdaj [oddaljeni prikaz](#remote-view), z lastnim razdelkom v Nastavitvah: poleg časovnika lahko prikazuje odštevanje do začetka shoda in dvignjene roke v Zoomu. Profili, v katerih je bil oddaljeni časovnik vklopljen, imajo vklopljen oddaljeni prikaz, ki prikazuje časovnik, na istih vratih. Tablico je treba s kodo seznaniti samo enkrat (glej [Seznanjanje naprav](#remote-view-pairing)).
 
 ### Prikazi časovnika {#timer-display-formats}
 
@@ -514,6 +526,70 @@ Prikaži odštevalnik pred načrtovanimi shodi in po želji prikazuj, ali progra
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Prilagodi velikost besedila časovnika in barve ter nastavi indikatorje prekoračitve časa, kot so alternativne barve, utripanje ali prikaz samo prekoračenega časa v načinu štetja navzgor.
+
+## Oddaljeni prikaz {#remote-view}
+
+### Oddaljeni prikaz {#remote-view-enable}
+
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+
+Ko je ta možnost vklopljena, M³ v tvojem lokalnem omrežju streže zaslon samo za ogled za tablico ali telefon na govorniškem pultu, da govornik vidi čas, ne da bi bil prikazan na občinskem zaslonu ali deljen prek Zooma. Vse kontrole ostanejo v M³, vidijo pa ga lahko samo [seznanjene naprave](#remote-view-pairing).
+
+Vse, kar prikazuje, ima svojo nastavitev:
+
+- **Prikaži časovnik shoda**: točka, ki se ji meri čas, preostali čas in prekoračitev, med shodom. Na voljo je le, ko je časovnik shoda vklopljen.
+- **Prikaži odštevanje do začetka shoda**: pred shodom odštevanje do njegovega začetka glede na razpored shodov. **Odštevanje začni toliko minut prej** določa, kdaj se prikaže.
+- **Prikaži dvignjene roke iz Zooma**: udeleženci Zooma, ki imajo dvignjeno roko, po vrstnem redu, kot so jo dvignili. Na voljo je le, ko je vklopljen pomočnik za dvignjene roke v Upravitelju Zoom shoda (Windows).
+- **Prikaži multimedijsko okno** (beta): slike in videoposnetki, ki jih prikazuje multimedijsko okno (glej [Multimedijsko okno](#remote-view-media)).
+
+Ko ni ničesar drugega za prikaz, zaslon prikazuje trenutni čas. Z možnostjo **Zaslon naj ostane vklopljen** (privzeto vklopljena) stran ohranja zaslon naprave vklopljen, dokler je odprta, da se tablica na govorniškem pultu med točko ne zaklene ali zatemni. To se nastavi tukaj, v M³, ne na napravi. Kjer brskalnik tega na preprostem naslovu HTTP strani ne dovoli, predvaja nem video, da zaslon ostane vklopljen.
+
+**Privzeto**: `false`; ko je vklopljeno, so prikazani časovnik, odštevanje (od 10 minut prej) in dvignjene roke.
+
+### Multimedijsko okno (beta) {#remote-view-media}
+
+<!-- **Settings**: `remoteViewShowMedia` -->
+
+Prikazuje sliko ali videoposnetek, ki ga prikazuje multimedijsko okno, da govornik vidi to, kar vidi občina, pri videoposnetku s preostalim časom. Pri pesmi prikaže njen naslov in preostali čas. Časovnik se premakne na kartico ob strani, dvignjene roke pod njo, na pokonci držanem telefonu pa je vse naloženo eno pod drugim. Ko ni prikazano nič drugega, medij zapolni ves zaslon.
+
+Naprava datoteko predvaja sama, brez zvoka, zato ta računalnik nima dodatnega dela: slika sledi M³, ko jo povečaš ali premakneš, videoposnetek pa se začne, ko se v multimedijskem oknu res začne predvajati, nato pa sledi položaju in hitrosti v M³. Naprava se ravna po uri M³ in meri zakasnitev omrežja, zato videoposnetek ne zaostaja za časom prenosa; majhna razlika se izravna z nekoliko hitrejšim ali počasnejšim predvajanjem, razlika več kot pol sekunde pa s skokom. M³ napravo obvesti le, ko se kaj spremeni (predvajanje, premor, ustavitev, hitrost, skok na drugo mesto), položaj videoposnetka pa preveri vsakih 5 sekund. Spletna stran, prikazana v multimedijskem oknu, se na napravi ne prikaže. Vsaka datoteka je dostopna samo seznanjenim napravam, na naslovu, ustvarjenem zanjo, ki preneha delovati, ko datoteka ni več prikazana. Naprava, ki ne more predvajati oblike videoposnetka, namesto tega prikaže njegov naslov in preostali čas.
+
+**Privzeto**: `false`.
+
+### Osrednji prikaz {#remote-view-focus-layout}
+
+<!-- **Settings**: `remoteViewFocusLayout` -->
+
+Čas prikaže v velikem krogu napredka namesto preprostega časa: modrozelen, dokler je časa dovolj, rumen v zadnji minuti, nato pa rdeč s časom prekoračitve (`+02:18`). Ob njem so naštete dvignjene roke po vrstnem redu, kot so bile dvignjene, prve štiri z imenom, ostale pa s številom, in ob vsaki novi roki se za nekaj sekund prikaže pasica »Roka dvignjena«.
+
+**Privzeto**: `true`
+
+### Seznanjanje naprav {#remote-view-pairing}
+
+<!-- **Settings**: `remoteViewPairBeforeMeeting`, `remoteViewPair` -->
+
+Tablico ali telefon je treba enkrat seznaniti, preden lahko vidi oddaljeni prikaz; do takrat vidi le zaslon, ki zahteva kodo. Gumb oddaljenega prikaza v orodni vrstici (ali tukaj **Seznani napravo**) odpre pojavno okno oddaljenega prikaza s kodo QR, naslovom, ki ga je treba odpreti, in 6-mestno kodo:
+
+- S kamero naprave skeniraj kodo QR in naprava je takoj seznanjena.
+- Ali pa v brskalniku naprave odpri naslov in vnesi kodo. Koda se spremeni vsako minuto, prejšnja pa deluje še eno minuto.
+
+Kode delujejo le, dokler je to pojavno okno odprto v M³. Po 5 napačnih kodah v eni minuti mora naprava počakati minuto, M³ pa te opozori, če nekdo poskuša naprej. Seznanjeno napravo si ta računalnik zapomni in naslednjič se poveže sama. Isto pojavno okno prikazuje seznanjene naprave in katere so trenutno povezane ter ti omogoča, da jih preimenuješ ali katero pozabiš, s čimer se ta takoj odklopi. Naprava, ki se 90 dni ni povezala, je pozabljena.
+
+Ko je vklopljena možnost **Pred vsakim shodom prikaži zaslon za seznanjanje**, M³ na dneve shodov to pojavno okno odpre sam, po korakih za Zoom in preverjanju pesmi, razen če se je seznanjena naprava ta dan že povezala.
+
+Na iPadu ali iPhonu oddaljeni prikaz, dodan na začetni zaslon, hrani svoje podatke ločeno od Safarija: seznani ga od tam, tako da vneseš kodo.
+
+**Privzeto**: `true` (prikaz pred vsakim shodom)
+
+### Vrata in omrežje {#remote-view-port}
+
+<!-- **Settings**: `remoteViewPort` -->
+
+Omrežna vrata, na katerih se streže oddaljeni prikaz. Spremeni jih le, če jih že uporablja kak drug program. Naslovi, ki jih je treba odpreti v napravi, so navedeni pod to nastavitvijo z gumbom za kopiranje, najprej tisti, s katerim je ta računalnik v omrežju (ne naslov navideznega vmesnika, na primer WSL, navideznega računalnika ali VPN).
+
+Če se stran odpre v tem računalniku, ne pa tudi v tablici, jo verjetno blokira požarni zid Windows. Windows samo enkrat vpraša, ali lahko M³ sprejema povezave, in če je bilo to vprašanje zaprto ali je bil M³ dovoljen samo v zasebnih omrežjih, medtem ko je omrežje računalnika javno, ga še naprej blokira, ne da bi znova vprašal. V sistemu Windows M³ na to opozori pod naslovi, gumb **Dovoli v požarnem zidu Windows** pa spusti stran skozi, ko Windows zaprosi za dovoljenje skrbnika. Različica iz trgovine Microsoft Store to dovoli že ob namestitvi.
+
+**Privzeto**: `8787`
 
 ## Povezovanje {#integrations}
 
@@ -561,7 +637,7 @@ Zoom ne ponuja ustreznega vmesnika za avtomatizacijo, zato M³ upravlja aplikaci
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-Med shodom M³ spremlja Zoomov seznam udeležencev in išče dvignjene roke. Ko nekdo dvigne roko, te M³ z obvestilom opozori, da lahko tega udeleženca z enim klikom povabiš, naj si vklopi mikrofon, in ko neha govoriti, ga z drugim klikom znova utišaš ter spustiš njegovo roko. Gumb za Zoom na orodni vrstici prikazuje dvignjene roke z enakimi gumbi. Vsako dejanje se izvede v vrstici tega udeleženca v Zoomu, po njegovem natančnem imenu; če imata dva udeleženca enako ime, se M³ ne dotakne nobenega.
+Med shodom M³ vsako sekundo pregleda Zoomov seznam udeležencev, da zazna dvignjene roke. Medtem ko deliš v Zoomu, Zoom skrije svoje okno shoda in z njim seznam: M³ takrat odpre seznam v ločenem oknu prek Zoomove orodne vrstice za deljenje, da ga lahko še naprej bere. Ko nekdo dvigne roko, te M³ z obvestilom opozori, da lahko tega udeleženca z enim klikom povabiš, naj si vklopi mikrofon, in ko neha govoriti, ga z drugim klikom znova utišaš ter spustiš njegovo roko. Gumb za Zoom na orodni vrstici prikazuje dvignjene roke z enakimi gumbi. Vsako dejanje se izvede v vrstici tega udeleženca v Zoomu, po njegovem natančnem imenu; če imata dva udeleženca enako ime, se M³ ne dotakne nobenega.
 
 Če je [časovnik shoda](#meeting-timer) omogočen, se na prikazu časovnika za predsedujočega pojavi velika roka z imenom udeleženca, gumb »Opozorilo glede roka« v časovniku in pojavnih oknih Zooma pa jo lahko prikaže ročno. Ta del potrebuje prikaz časovnika; obvestila in gumbi delujejo tudi brez njega.
 
@@ -762,6 +838,50 @@ Pri vsaki multimedijski datoteki prikaži majhno ročico za preurejanje. Multime
 
 **Privzeto**: `true`
 
+### Opombe k multimedijski vsebini {#media-notes}
+
+#### Opombe k multimedijskim datotekam {#enable-media-item-notes}
+
+<!-- **Setting**: `enableMediaItemNotes` -->
+
+Kateri koli multimedijski datoteki dodaj kratko opombo z možnostjo **Dodaj opombo** v njenem meniju: na primer besedo ali besedno zvezo, ki jo bo govornik med javnim govorom izrekel kot iztočnico za prikaz slike ali videoposnetka. Opomba je prikazana pod imenom datoteke, samo v M³. Nikoli ni prikazana na multimedijskem zaslonu ali v oddaljenem prikazu, nikoli ni uporabljena v imenih izvoženih datotek in nikoli ni vključena v poročila o napakah. Ime same datoteke se ne spremeni. Če to nastavitev izklopiš, so opombe skrite, vendar ne izbrisane.
+
+**Privzeto**: `false`
+
+### Povečane slike {#image-zoom-pan}
+
+Ko je slika povečana, jo premikaš tako, da vlečeš njeno sličico. Te nastavitve ti pomagajo, da jo premakneš točno vodoravno ali navpično, kar je z vlečenjem težko zadeti, zlasti ko je slika zelo povečana. Glej [Povečevanje in premikanje](/user-guide#zoom-pan).
+
+#### Prikaži puščice na povečanih slikah {#show-image-pan-buttons}
+
+<!-- **Setting**: `showImagePanButtons` -->
+
+Prikaži gumbe s puščicami v zgornjem desnem kotu sličice povečane slike, ko s kazalcem pokažeš nanjo, da se po sliki premikaš v ravni črti: gor, dol, levo ali desno. Klikni puščico, da se malo premakneš, ali jo pridrži, da se premikaš neprekinjeno. Vlečenje sličice še vedno deluje. Puščice se prikažejo tudi nad povečano sliko v [pogledu za pripravo](/user-guide#prepare-media).
+
+**Privzeto**: `false`
+
+#### Drži Shift, da povečane slike premikaš v ravni črti {#enable-image-pan-axis-lock}
+
+<!-- **Setting**: `enableImagePanAxisLock` -->
+
+Ko vlečeš sličico povečane slike, drži Shift, da sliko premikaš samo vodoravno ali samo navpično, v smeri, v kateri se je od začetka vlečenja najbolj premaknila. Ko spustiš Shift, jo spet premikaš prosto. Shift + klik še vedno izbere več zaporednih multimedijskih datotek, Shift + kolešček miške pa še vedno spreminja povečavo. Enako deluje, ko vlečeš sliko v [pogledu za pripravo](/user-guide#prepare-media).
+
+**Privzeto**: `false`
+
+### Razveljavljanje sprememb {#undo}
+
+#### Razveljavi spremembe na seznamu multimedijske vsebine {#enable-media-list-undo}
+
+<!-- **Setting**: `enableMediaListUndo` -->
+
+Ko skriješ, izbrišeš ali premakneš multimedijske datoteke, M³ za nekaj sekund prikaže obvestilo z gumbom **Razveljavi**. Med premike spadajo vlečenje datotek v nov vrstni red ali v drug razdelek, **Premakni v razdelek**, **Premakni gor**/**Premakni dol** in **Ponastavi vrstni red**.
+
+Na seznamu multimedijske vsebine lahko pritisneš tudi Ctrl+Z (Cmd+Z na Macu), da nedavne spremembe razveljaviš eno za drugo, do zadnjih 20. Spremembe lahko razveljaviš, dokler ne preklopiš na drug dan ali profil. V besedilnem polju Ctrl+Z kot običajno še vedno razveljavi tipkanje. Če je Ctrl+Z dodeljen eni od [bližnjic na tipkovnici](#settings-guide-keyboard-shortcuts) v M³, ima ta bližnjica prednost: namesto tega uporabi gumb **Razveljavi**.
+
+Če se je seznam multimedijske vsebine medtem spremenil, na primer ker je bila multimedijska vsebina shoda posodobljena in elementa, ki bi ga razveljavitev vrnila, ni več, M³ sporoči, da spremembe ni več mogoče razveljaviti, in pusti seznam takšen, kot je.
+
+**Privzeto**: `false`
+
 ### Hitri koraki pred in po shodu {#before-after-meeting-quick-actions}
 
 #### Prikaži hitre korake za shod {#enable-meeting-quick-actions}
@@ -788,6 +908,8 @@ Te nastavitve spreminjajte le, če razumete njihove posledice.
 
 :::
 
+Spodnja nastavitev grafičnega pospeševanja velja za celoten računalnik in je reverzibilna; v tem razdelku je le zato, ker vpliva na upodabljanje celotnega okna.
+
 #### Osnovni URL {#base-url}
 
 <!-- **Setting**: `baseUrl` -->
@@ -796,19 +918,25 @@ Osnovna domena, ki se uporablja za prenos publikacij in multimedijske vsebine.
 
 **Privzeto**: `jw.org`
 
-#### Onemogoči strojno pospeševanje {#disable-hardware-acceleration}
+#### Grafično pospeševanje {#disable-hardware-acceleration}
 
-<!-- **Setting**: `disableHardwareAcceleration` -->
+<!-- **Setting**: `graphicsMode` -->
 
-Onemogoči strojno pospeševanje po ponovnem zagonu M³. To lahko pomaga pri grafičnih napakah ali sesutjih na nekaterih sistemih, sicer pa ni priporočeno.
+Izberi, kako M³ uporablja GPU na tem računalniku. To je nastavitev za celoten računalnik, ne za posamezen profil, in za spremembo je potreben ponovni zagon. Varno jo je spremeniti: izberi način, ki na tem računalniku deluje najbolje.
 
-**Privzeto**: `false`
+**Možnosti**:
+
+- **Polno pospeševanje**: vse nariše in dekodira GPU. Najboljše delovanje; uporabi to možnost, razen če opaziš grafične težave.
+- **Programski vmesnik, video na GPU**: vmesnik nariše CPU, medtem ko dekodiranje in prikaz videa ostaneta na GPU. Video ostane gladek, vendar sta lahko drsenje in premikanje oken počasnejša. To je priporočena rešitev za grafične napake, utripanje ali črne zaslone.
+- **Vse programsko**: GPU se sploh ne uporablja. Najpočasnejša možnost za video; uporabi jo le, če tudi drugi načini kažejo težave.
+
+**Privzeto**: Polno pospeševanje
 
 #### Skrij opomnik za strojno pospeševanje {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
-Skrij opomnik za ponovno omogočanje strojnega pospeševanja, potem ko je bilo ročno onemogočeno.
+Skrij opomnik, da je aktiven programski grafični način. Opomnik vodi nazaj do grafične nastavitve, kjer je mogoče pospeševanje znova vklopiti.
 
 **Privzeto**: `false`
 

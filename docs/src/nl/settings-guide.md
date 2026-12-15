@@ -177,6 +177,18 @@ Koppelt het huidige profiel opnieuw aan de zoekfunctie voor gemeenten, zodat de 
 
 Synchroniseer handmatig het huidige en toekomstige vergaderschema met de informatie van de officiële website.
 
+### Hulp bij het instellen van Zoom voor deelnemers op afstand {#zoom-display-setup-help}
+
+<!-- **Setting**: `zoomDisplaySetupHelp` -->
+
+Wie een onderdeel via Zoom heeft, is op de tv te zien in het Zoom-venster, dat normaal achter het mediavenster verborgen is: verberg het mediavenster om het te tonen. Vóór elke vergadering vraagt M³ of iemand die dag een onderdeel via Zoom heeft (vóór de weekendvergadering: of de spreker de lezing via Zoom houdt). Zo ja, dan helpt M³ je om het Zoom-venster op de tv klaar te zetten: het verbergt het mediavenster even, zodat je kunt controleren of het Zoom-venster op de tv staat en het hele scherm vult, legt uit hoe je het schermvullend maakt als dat niet zo is (dubbelklik in het midden van het Zoom-venster), toont het mediavenster weer over het Zoom-venster, wijst je op de knoppen die het verbergen en tonen als het tijd is om het Zoom-venster te tonen, en laat je dan weten wanneer alles klaarstaat.
+
+Als **Meeting window view** in Zoom op **Dual window** staat, toont Zoom de deelnemers in een tweede venster dat op de tv kan blijven staan. Als de [Zoom-vergaderbeheerder](#zoom-meeting-manager) is ingeschakeld, verplaatst M³ dat venster ook voor je naar de tv en maakt het schermvullend.
+
+M³ vraagt dit één keer per vergadering, vanaf iets meer dan een uur voor het begin tot de vergadering begint, en alleen als het mediavenster een eigen scherm vult. Kies **Niet meer vragen** en daarna **Uitzetten** om de vraag uit te zetten.
+
+**Standaard**: `true`
+
 ## Media en afspelen {#media-retrieval-and-playback}
 
 ### Beperkte gegevensverbinding {#metered-connection}
@@ -481,19 +493,19 @@ Kies hoe je de timer vanuit het hoofdvenster bereikt:
 - **Snelle bediening bij aanwijzen van de timerknop**: als je de muisaanwijzer op de timerknop op de actiebalk houdt, zie je het onderdeel dat getimed wordt, met de knoppen Starten, Pauzeren, Stop en Volgend onderdeel, zonder het volledige pop-upvenster van de timer te openen. Standaard ingeschakeld.
 - **Een timerpaneel tonen in het hoofdvenster**: houdt de hele lijst met vergaderonderdelen en de timerbediening altijd in beeld, in een paneel dat rechts in het hoofdvenster is vastgezet. Het volledige pop-upvenster blijft via de actiebalk beschikbaar voor de instellingen van het venster en de weergave.
 
+### Raad apart timen {#timer-separate-counsel}
+
+<!-- **Setting**: `timerSeparateCounsel` -->
+
+Time de minuut raad na het bijbellezen en elk onderdeel bij Leg je toe op de velddienst als een apart onderdeel. De raad staat onder het onderdeel waarop hij volgt, en **Volgend onderdeel** gaat van het onderdeel van de leerling naar de raad en dan naar het volgende onderdeel. Zo kan de voorzitter zien hoeveel van de minuut er nog over is, terwijl de tijd van de leerling zelf nog steeds wordt vastgelegd voor het tijdrapport, waarin de raad een eigen regel krijgt.
+
+De raad duurt altijd één minuut. Het schema van de vergadering, de geplande begintijden en de indicator voor voor- of achterstand blijven hetzelfde als wanneer deze instelling uit staat.
+
+**Standaard**: `false`
+
 ### Timer op afstand {#timer-remote}
 
-<!-- **Settings**: `timerRemoteEnable`, `timerRemoteFocusLayout`, `timerRemotePort` -->
-
-Als dit is ingeschakeld, biedt M³ een alleen-lezen kopie van de timerweergave aan als webpagina op je lokale netwerk, voor een tablet of telefoon bij het spreekgestoelte: de spreker ziet de resterende tijd zonder dat die op het scherm van de gemeente of in een gedeeld Zoom-scherm te zien is. De pagina volgt de timer in realtime, inclusief het aftellen vóór de vergadering, de klok, de kleuren voor overschrijding en het handsignaal, en alle bediening blijft in M³.
-
-Met **focusindeling voor de timer op afstand** aan toont de pagina de tijd in een grote voortgangsring: turkoois zolang er tijd over is, geel in de laatste minuut en daarna rood met de hoeveelheid over tijd (`+02:18`). De Zoom-deelnemers die hun hand hebben opgestoken, staan ernaast in de volgorde waarin ze dat deden, de eerste vier met naam en de rest als aantal; elke nieuwe hand laat een paar seconden een banner 'Hand opgestoken' knipperen terwijl de handen in de lijst blijven staan. De standaardweergave blijft de gewone grote tijd.
-
-Zolang de pagina open is, houdt hij het scherm van het apparaat wakker, zodat een tablet bij het spreekgestoelte niet vergrendelt of dimt midden in een onderdeel. Waar de browser dat niet toestaat op het gewone HTTP-adres van de pagina, speelt hij een stille video af om het scherm aan te houden.
-
-De adressen die je op het apparaat moet openen, staan in het pop-upvenster van de timer, met een kopieerknop. Wijzig de poort alleen als een ander programma die al gebruikt. Let op: zolang dit is ingeschakeld, kan iedereen op hetzelfde netwerk de pagina openen; die toont echter alleen de timer.
-
-**Standaard**: `false`, poort `8787`
+De timer op afstand is nu de [weergave op afstand](#remote-view), met een eigen onderdeel in Instellingen: naast de timer kan die het aftellen tot de vergadering en de opgestoken handen in Zoom tonen. Profielen waarin de timer op afstand aan stond, hebben de weergave op afstand aan, met de timer, op dezelfde poort. De tablet wordt één keer met een code gekoppeld (zie [Apparaten koppelen](#remote-view-pairing)).
 
 ### Weergaveformaten van de timer {#timer-display-formats}
 
@@ -514,6 +526,70 @@ Toon een aftelling vóór geplande vergaderingen en laat optioneel zien of de ve
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Pas de tekstgrootte en kleuren van de timer aan en stel indicatoren voor overschrijding in, zoals afwijkende kleuren, knipperen en in optelmodus alleen de verstreken overschrijding tonen.
+
+## Weergave op afstand {#remote-view}
+
+### Weergave op afstand {#remote-view-enable}
+
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+
+Als deze optie aan staat, biedt M³ op je lokale netwerk een alleen-lezen scherm aan voor een tablet of telefoon bij het spreekgestoelte, zodat de spreker de tijd ziet zonder dat die op het scherm van de gemeente of in een Zoom-deling te zien is. Alle bediening blijft in M³, en alleen [gekoppelde apparaten](#remote-view-pairing) kunnen het zien.
+
+Wat het toont, heeft voor elk onderdeel een eigen instelling:
+
+- **Vergadertimer tonen**: het onderdeel dat getimed wordt, de resterende tijd en de overtijd, tijdens de vergadering. Dit wordt alleen aangeboden als de vergadertimer aan staat.
+- **Aftellen tot de vergadering tonen**: vóór de vergadering een aftelling tot de begintijd, volgens het vergaderschema. **Begin zoveel minuten van tevoren met aftellen** bepaalt wanneer die verschijnt.
+- **Opgestoken handen uit Zoom tonen**: de Zoom-deelnemers die hun hand hebben opgestoken, in de volgorde waarin ze dat deden. Dit wordt alleen aangeboden als de hulp bij opgestoken handen van de Zoom-vergaderbeheerder aan staat (Windows).
+- **Mediavenster tonen** (bèta): de foto's en video's die het mediavenster toont (zie [Mediavenster](#remote-view-media)).
+
+Als er verder niets te tonen is, toont het scherm de tijd. Met **Scherm aan houden** (standaard aan) houdt de pagina het scherm van het apparaat wakker zolang ze open is, zodat een tablet bij het spreekgestoelte niet vergrendelt of dimt midden in een onderdeel. Dit stel je hier in M³ in, niet op het apparaat. Waar de browser dat niet toestaat op het gewone HTTP-adres van de pagina, speelt hij een stille video af om het scherm aan te houden.
+
+**Standaard**: `false`; als het aan staat, worden de timer, het aftellen (vanaf 10 minuten van tevoren) en de opgestoken handen getoond.
+
+### Mediavenster (bèta) {#remote-view-media}
+
+<!-- **Settings**: `remoteViewShowMedia` -->
+
+Toont de foto of video die het mediavenster toont, zodat de spreker ziet wat de gemeente ziet, met de resterende tijd van een video. Bij een lied toont het de titel en de resterende tijd. De timer verhuist naar een kaart ernaast, met de opgestoken handen eronder, en op een rechtop gehouden telefoon staat alles onder elkaar. Als er verder niets getoond wordt, neemt de media het hele scherm in.
+
+Het apparaat speelt het bestand zelf af, zonder geluid, zodat deze computer geen extra werk heeft: een foto volgt M³ als die wordt ingezoomd en verschoven, en een video start zodra die echt in het mediavenster speelt en volgt daarna de positie en snelheid van M³. Het apparaat houdt de klok van M³ aan en meet de vertraging van het netwerk, zodat een video niet achterloopt door de tijd die het kost om er te komen; een klein verschil wordt goedgemaakt door iets sneller of langzamer af te spelen, en een verschil van meer dan een halve seconde door een sprong. M³ laat het apparaat alleen iets weten als er iets verandert (afspelen, pauzeren, stoppen, snelheid, een sprong naar een ander punt) en controleert de positie van de video elke 5 seconden. Een website die in het mediavenster wordt getoond, verschijnt niet op het apparaat. Elk bestand is alleen bereikbaar voor gekoppelde apparaten, op een adres dat ervoor gemaakt is en dat niet meer werkt zodra het niet meer getoond wordt. Een apparaat dat het formaat van een video niet kan afspelen, toont in plaats daarvan de titel en de resterende tijd.
+
+**Standaard**: `false`.
+
+### Focusindeling {#remote-view-focus-layout}
+
+<!-- **Settings**: `remoteViewFocusLayout` -->
+
+Toont de tijd in een grote voortgangsring in plaats van de gewone tijd: blauwgroen zolang er nog tijd genoeg is, geel in de laatste minuut en daarna rood met de hoeveelheid over tijd (`+02:18`). Ernaast staan de opgestoken handen, in de volgorde waarin ze zijn opgestoken, de eerste vier met naam en de rest als aantal, en bij elke nieuwe hand verschijnt een paar seconden lang een banner ‘Hand opgestoken’.
+
+**Standaard**: `true`
+
+### Apparaten koppelen {#remote-view-pairing}
+
+<!-- **Settings**: `remoteViewPairBeforeMeeting`, `remoteViewPair` -->
+
+Een tablet of telefoon moet één keer gekoppeld worden voordat die de weergave op afstand kan zien; tot dan ziet die alleen een scherm dat om een code vraagt. De knop van de weergave op afstand op de actiebalk (of hier **Apparaat koppelen**) opent het pop-upvenster van de weergave op afstand, met een QR-code, het adres dat je moet openen en een 6-cijferige code:
+
+- Scan de QR-code met de camera van het apparaat, en het is meteen gekoppeld.
+- Of open het adres in de browser van het apparaat en typ de code. De code verandert elke minuut, en de vorige blijft nog een minuut werken.
+
+Codes werken alleen zolang dat pop-upvenster in M³ open is. Na 5 verkeerde codes binnen een minuut moet een apparaat een minuut wachten, en M³ waarschuwt je als iemand het blijft proberen. Een gekoppeld apparaat wordt op deze computer onthouden en maakt de volgende keer vanzelf verbinding. Hetzelfde pop-upvenster toont de gekoppelde apparaten en welke er nu verbonden zijn, en laat je ze een andere naam geven of er een vergeten, waardoor de verbinding meteen wordt verbroken. Een apparaat dat 90 dagen geen verbinding heeft gemaakt, wordt vergeten.
+
+Met **Koppelscherm vóór elke vergadering tonen** aan opent M³ dit pop-upvenster vanzelf op vergaderdagen, na de Zoom-stappen en de controle van de liederen, tenzij een gekoppeld apparaat die dag al verbinding heeft gemaakt.
+
+Op een iPad of iPhone houdt een weergave op afstand die aan het beginscherm is toegevoegd, haar eigen gegevens gescheiden van Safari: koppel haar van daaruit, door de code te typen.
+
+**Standaard**: `true` (tonen vóór elke vergadering)
+
+### Poort en netwerk {#remote-view-port}
+
+<!-- **Settings**: `remoteViewPort` -->
+
+De netwerkpoort waarop de weergave op afstand wordt aangeboden. Wijzig deze alleen als een ander programma de poort al gebruikt. De adressen die je op het apparaat moet openen, staan onder deze instelling, met een kopieerknop, eerst het adres waarmee deze computer op het netwerk zit (niet dat van een virtuele adapter, zoals die van WSL, een virtuele machine of een VPN).
+
+Als de pagina wel op deze computer opent maar niet op de tablet, blokkeert Windows Firewall hem waarschijnlijk. Windows vraagt maar één keer of M³ verbindingen mag aannemen, en als die vraag is weggeklikt, of als M³ alleen op privénetwerken is toegestaan terwijl het netwerk van de computer openbaar is, blijft Windows blokkeren zonder het opnieuw te vragen. In Windows waarschuwt M³ daarvoor onder de adressen, en **Toestaan in Windows Firewall** laat de pagina door nadat Windows om de toestemming van een beheerder heeft gevraagd. De versie uit de Microsoft Store staat dit bij de installatie al toe.
+
+**Standaard**: `8787`
 
 ## Integraties {#integrations}
 
@@ -561,7 +637,7 @@ Zoom biedt geen echte interface voor automatisering, dus M³ bestuurt de Zoom-ap
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-Tijdens een vergadering houdt M³ de deelnemerslijst van Zoom in de gaten voor opgestoken handen. Als iemand de hand opsteekt, kun je via een melding in M³ met één klik **het dempen van die deelnemer opheffen**, en als die klaar is met spreken, met nog een klik **de deelnemer weer dempen en de hand laten zakken**. De Zoom-knop op de actiebalk toont de opgestoken handen met dezelfde knoppen. Elke actie gaat naar de eigen rij van die deelnemer in Zoom, op basis van de exacte naam; als twee deelnemers dezelfde naam hebben, doet M³ bij geen van beiden iets.
+Tijdens een vergadering kijkt M³ elke seconde in de deelnemerslijst van Zoom of er handen zijn opgestoken. Terwijl je in Zoom deelt, verbergt Zoom zijn vergadervenster en daarmee ook de lijst: M³ opent de lijst dan in een eigen venster via de werkbalk voor delen van Zoom, om hem te kunnen blijven lezen. Als iemand de hand opsteekt, kun je via een melding in M³ met één klik **het dempen van die deelnemer opheffen**, en als die klaar is met spreken, met nog een klik **de deelnemer weer dempen en de hand laten zakken**. De Zoom-knop op de actiebalk toont de opgestoken handen met dezelfde knoppen. Elke actie gaat naar de eigen rij van die deelnemer in Zoom, op basis van de exacte naam; als twee deelnemers dezelfde naam hebben, doet M³ bij geen van beiden iets.
 
 Als de [vergadertimer](#meeting-timer) is ingeschakeld, verschijnt er voor de voorzitter ook een grote hand met de naam van de deelnemer op de timerweergave, en met een knop **Handsignaal** in de pop-upvensters van de timer en Zoom kun je die zelf tonen. Dit deel heeft de timerweergave nodig; de meldingen en knoppen werken ook zonder.
 
@@ -762,6 +838,50 @@ Toon een kleine greep op elk media-item waarmee je het kunt slepen om de volgord
 
 **Standaard**: `true`
 
+### Medianotities {#media-notes}
+
+#### Notities bij media-items {#enable-media-item-notes}
+
+<!-- **Setting**: `enableMediaItemNotes` -->
+
+Voeg met **Notitie toevoegen** in het menu van een media-item een korte notitie toe: bijvoorbeeld het woord of de zin waarmee de spreker tijdens de openbare lezing aangeeft dat het tijd is om een afbeelding of video te tonen. De notitie staat onder de naam van het item, alleen in M³. Ze wordt nooit getoond in het mediavenster of de weergave op afstand, nooit gebruikt voor de namen van geëxporteerde bestanden en nooit opgenomen in foutrapporten. De naam van het item zelf blijft hetzelfde. Als je deze instelling uitschakelt, worden de notities verborgen, maar niet verwijderd.
+
+**Standaard**: `false`
+
+### Ingezoomde afbeeldingen {#image-zoom-pan}
+
+Is een afbeelding ingezoomd, dan verschuif je die door de miniatuur te slepen. Deze instellingen helpen om de afbeelding precies opzij of precies omhoog en omlaag te verschuiven, wat met slepen lastig precies lukt, vooral als je ver hebt ingezoomd. Zie [Zoomen en verschuiven](/user-guide#zoom-pan).
+
+#### Pijlen tonen op ingezoomde afbeeldingen {#show-image-pan-buttons}
+
+<!-- **Setting**: `showImagePanButtons` -->
+
+Toon rechtsboven op de miniatuur van een ingezoomde afbeelding pijlknoppen zolang je de muisaanwijzer erop houdt, om de afbeelding in een rechte lijn te verschuiven: omhoog, omlaag, naar links of naar rechts. Klik op een pijl om een stukje te verschuiven, of houd hem ingedrukt om te blijven verschuiven. De miniatuur slepen werkt ook nog steeds. De pijlen verschijnen ook boven een ingezoomde afbeelding in de [voorbereidingsweergave](/user-guide#prepare-media).
+
+**Standaard**: `false`
+
+#### Shift ingedrukt houden om ingezoomde afbeeldingen in een rechte lijn te verschuiven {#enable-image-pan-axis-lock}
+
+<!-- **Setting**: `enableImagePanAxisLock` -->
+
+Houd tijdens het slepen van de miniatuur van een ingezoomde afbeelding Shift ingedrukt om de afbeelding alleen opzij of alleen omhoog en omlaag te verschuiven, afhankelijk van de richting waarin je sinds het begin van het slepen het meest hebt gesleept. Laat Shift los om de afbeelding weer vrij te verschuiven. Shift + klik selecteert nog steeds een reeks media-items, en Shift + muiswiel zoomt nog steeds. Dit werkt hetzelfde als je een afbeelding sleept in de [voorbereidingsweergave](/user-guide#prepare-media).
+
+**Standaard**: `false`
+
+### Ongedaan maken {#undo}
+
+#### Wijzigingen in de medialijst ongedaan maken {#enable-media-list-undo}
+
+<!-- **Setting**: `enableMediaListUndo` -->
+
+Nadat je media-items hebt verborgen, verwijderd of verplaatst, toont M³ een paar seconden een melding met de knop **Ongedaan maken**. Onder verplaatsen valt ook het slepen van items naar een nieuwe volgorde of naar een andere sectie, **Naar sectie verplaatsen**, **Naar boven verplaatsen**/**Naar beneden verplaatsen** en **Reset volgorde**.
+
+Je kunt in de medialijst ook op Ctrl+Z (Cmd+Z op een Mac) drukken om je recente wijzigingen één voor één ongedaan te maken, tot de laatste 20. Wijzigingen kunnen ongedaan worden gemaakt totdat je naar een andere dag gaat of van profiel wisselt. In een tekstveld maakt Ctrl+Z zoals gewoonlijk je typwerk ongedaan. Als je Ctrl+Z aan een van de [sneltoetsen](#settings-guide-keyboard-shortcuts) van M³ hebt toegewezen, gaat die sneltoets voor: gebruik dan de knop **Ongedaan maken**.
+
+Als de medialijst intussen is veranderd, bijvoorbeeld omdat de media van een vergadering zijn bijgewerkt en een item dat zou terugkomen er niet meer is, meldt M³ dat de wijziging niet meer ongedaan kan worden gemaakt en laat het de lijst ongewijzigd.
+
+**Standaard**: `false`
+
 ### Snelle acties vóór en na de vergadering {#before-after-meeting-quick-actions}
 
 #### Snelle acties voor vergaderingen tonen {#enable-meeting-quick-actions}
@@ -788,6 +908,8 @@ Wijzig deze instellingen alleen als je de gevolgen ervan begrijpt.
 
 :::
 
+De instelling voor grafische versnelling hieronder geldt voor de hele computer en is omkeerbaar; ze staat alleen in deze sectie omdat ze invloed heeft op hoe het hele venster wordt weergegeven.
+
 #### Basis-URL {#base-url}
 
 <!-- **Setting**: `baseUrl` -->
@@ -796,19 +918,25 @@ Basisdomein dat wordt gebruikt om publicaties en media te downloaden.
 
 **Standaard**: `jw.org`
 
-#### Hardwareversnelling uitschakelen {#disable-hardware-acceleration}
+#### Grafische versnelling {#disable-hardware-acceleration}
 
-<!-- **Setting**: `disableHardwareAcceleration` -->
+<!-- **Setting**: `graphicsMode` -->
 
-Schakel hardwareversnelling uit nadat M³ opnieuw is gestart. Dit kan helpen bij grafische fouten of crashes op sommige systemen, maar wordt verder niet aanbevolen.
+Kies hoe M³ de GPU op deze computer gebruikt. Dit is een instelling voor de hele computer, niet per profiel, en als je die wijzigt, moet M³ opnieuw worden gestart. Je kunt dit veilig wijzigen: kies de modus die op deze computer het beste werkt.
 
-**Standaard**: `false`
+**Opties**:
+
+- **Volledige versnelling**: alles wordt door de GPU getekend en gedecodeerd. De beste prestaties; gebruik dit tenzij je grafische problemen ziet.
+- **Software-interface, hardwarevideo**: de interface wordt door de CPU getekend, terwijl het decoderen en weergeven van video op de GPU blijft. Houdt video soepel, maar scrollen en vensters verplaatsen kunnen langzamer zijn. Dit is de aanbevolen oplossing voor grafische problemen, knipperen of zwarte schermen.
+- **Alles in software**: helemaal geen GPU-gebruik. De langzaamste optie voor video; gebruik dit alleen als de andere modi nog steeds problemen laten zien.
+
+**Standaard**: Volledige versnelling
 
 #### Herinnering voor hardwareversnelling onderdrukken {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
-Verberg de herinnering om hardwareversnelling weer in te schakelen nadat deze handmatig is uitgeschakeld.
+Verbergt de herinnering dat een softwarematige grafische modus actief is. De herinnering verwijst naar de grafische instelling, waar de versnelling weer kan worden ingeschakeld.
 
 **Standaard**: `false`
 

@@ -112,6 +112,43 @@ export const FEATURE_NUDGES: FeatureNudge[] = [
   },
   {
     acceptLabel: 'feature-nudge-show-me',
+    action: { setting: 'timerSeparateCounsel', type: 'settings' },
+    beta: true,
+    getBody: () => 'feature-nudge-timer-counsel-body',
+    icon: 'mmm-time',
+    id: 'timer-counsel',
+    // Only for congregations already timing their meetings with M³.
+    isEligible: ({ settings }) =>
+      settings.enableTimerDisplay && !settings.timerSeparateCounsel,
+    title: 'feature-nudge-timer-counsel-title',
+  },
+  {
+    acceptLabel: 'feature-nudge-show-me',
+    action: { setting: 'remoteViewEnable', type: 'settings' },
+    getBody: () => 'feature-nudge-remote-view-body',
+    icon: 'mmm-lectern',
+    id: 'remote-view',
+    // For every congregation, Zoom or not: the countdown to the meeting and
+    // the media window need nothing else.
+    isEligible: ({ settings }) => !settings.remoteViewEnable,
+    title: 'feature-nudge-remote-view-title',
+  },
+  {
+    acceptLabel: 'feature-nudge-show-me',
+    action: { setting: 'zoomMeetingManagerHandAlert', type: 'settings' },
+    getBody: () => 'feature-nudge-remote-view-hands-body',
+    icon: 'mmm-groups',
+    id: 'remote-view-hands',
+    // The Zoom Meeting Manager without its raised-hand alert: the hands it
+    // would list at the lectern, on the remote view.
+    isEligible: ({ platform, settings }) =>
+      platform === 'win32' &&
+      settings.zoomMeetingManagerEnable &&
+      !settings.zoomMeetingManagerHandAlert,
+    title: 'feature-nudge-remote-view-hands-title',
+  },
+  {
+    acceptLabel: 'feature-nudge-show-me',
     action: { setting: 'enableExtraCache', type: 'settings' },
     getBody: () => 'feature-nudge-songbook-videos-body',
     icon: 'mmm-music-note',
@@ -125,6 +162,18 @@ export const FEATURE_NUDGES: FeatureNudge[] = [
       !lowDiskSpace &&
       online,
     title: 'feature-nudge-songbook-videos-title',
+  },
+  {
+    acceptLabel: 'feature-nudge-show-me',
+    action: { setting: 'enableMediaItemNotes', type: 'settings' },
+    getBody: () => 'feature-nudge-media-notes-body',
+    icon: 'mmm-note',
+    id: 'media-notes',
+    // For every profile showing media: speakers often give the operator a
+    // cue for each picture or video of their talk.
+    isEligible: ({ settings }) =>
+      !settings.enableMediaItemNotes && settings.enableMediaDisplayButton,
+    title: 'feature-nudge-media-notes-title',
   },
   {
     acceptLabel: 'feature-nudge-show-me',
@@ -163,5 +212,14 @@ export const FEATURE_NUDGES: FeatureNudge[] = [
     id: 'settings-pin',
     isEligible: ({ settings }) => !settings.settingsPin,
     title: 'feature-nudge-settings-pin-title',
+  },
+  {
+    acceptLabel: 'feature-nudge-show-me',
+    action: { setting: 'enableMediaListUndo', type: 'settings' },
+    getBody: () => 'feature-nudge-media-undo-body',
+    icon: 'mmm-reset',
+    id: 'media-undo',
+    isEligible: ({ settings }) => !settings.enableMediaListUndo,
+    title: 'feature-nudge-media-undo-title',
   },
 ];

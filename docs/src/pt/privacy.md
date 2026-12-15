@@ -44,6 +44,7 @@ Antes de enviar os dados de diagnóstico, o M³ remove o que poderia identificar
 - o nome da congregação, o ID da reunião do Zoom dela e os nomes dos participantes do Zoom;
 - o PIN das configurações e a senha do OBS Studio;
 - os nomes das pastas e dos arquivos no seu computador: restam apenas a unidade ou a pasta de nível superior de uma pasta, e o tipo de um arquivo;
+- as notas que você adiciona aos itens de mídia;
 - o endereço na configuração "Endereço do site", quando não é o padrão;
 - seu nome de usuário, nos caminhos de pastas dos relatórios dele.
 
@@ -65,7 +66,7 @@ Se você os usar, o M³ também funciona com os seguintes, no seu computador ou 
 
 - **Zoom:** o M³ controla o aplicativo Zoom no seu computador. O M³ em si não envia nada aos servidores do Zoom.
 - **OBS Studio:** o M³ se conecta ao OBS Studio no seu computador ou na sua rede local.
-- **O temporizador remoto:** o M³ executa um pequeno servidor web na sua rede local para que outro dispositivo possa mostrar o temporizador da reunião.
+- **A visualização remota:** o M³ executa um pequeno servidor web na sua rede local para que um tablet ou celular que você pareou com ele possa mostrar o temporizador da reunião, a contagem regressiva para a reunião, as mãos levantadas no Zoom e, se você ativar, a imagem ou o vídeo que a janela de mídia mostra (somente esse arquivo, somente para dispositivos pareados e somente enquanto é mostrado). Os dispositivos pareados ficam salvos somente no seu computador.
 
 Quando você exibe o site oficial das Testemunhas de Jeová na janela do site do M³, ele funciona como em um navegador.
 

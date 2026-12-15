@@ -3,9 +3,12 @@ import type { DateInfo } from 'src/types';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  getCaptureFrameRate,
   getCaptureSizeBounds,
   getContainFitRect,
   getFileNameMaskFromPubMediaId,
+  getFrameRateFromFrameSteps,
+  getMediaPreviewPlan,
   isAudio,
   isExpectedMediaAccessError,
   isFirstOrLastMeetingSong,
@@ -18,6 +21,9 @@ import {
   isPdf,
   isSvg,
   isVideo,
+  readPositionReport,
+  snapToStandardFrameRate,
+  watchVideoFrameRate,
 } from '../media';
 
 // Mock electron API
@@ -360,6 +366,290 @@ describe('Media Utilities', () => {
           sizeFollowingViolations(getCaptureSizeBounds(width, height)),
         ).toEqual([]);
       }
+    });
+  });
+
+  describe('getCaptureFrameRate', () => {
+    it.each([
+      // Half, so every other frame gets through, evenly.
+      [24000 / 1001, 12],
+      [24, 12],
+      [30000 / 1001, 15],
+      [30, 15],
+      [50, 25],
+      // Rounded up: a cap a hair under half would skip an extra frame.
+      [25, 13],
+      // Measured a hair over a whole number: not rounded up to the next one.
+      [30.0001, 15],
+      // At most 30.
+      [60000 / 1001, 30],
+      [120, 30],
+      // Under 16 fps, every frame: half would look like a slideshow.
+      [16, 8],
+      [15, 15],
+      [10, 10],
+      [0.5, 1],
+    ])('caps a %f fps video at %i', (videoFrameRate, cap) => {
+      expect(getCaptureFrameRate(videoFrameRate)).toBe(cap);
+    });
+
+    it.each([undefined, 0, Number.NaN, Number.POSITIVE_INFINITY])(
+      'uses 12 when the frame rate is %s',
+      (videoFrameRate) => {
+        expect(getCaptureFrameRate(videoFrameRate)).toBe(12);
+      },
+    );
+
+    // The full-size preview's "High quality".
+    it.each([
+      [24000 / 1001, 24],
+      [30000 / 1001, 30],
+      [25, 25],
+      [60000 / 1001, 30],
+      [10, 10],
+      [undefined, 30],
+    ])(
+      'keeps every frame of a %s fps video in high quality (%i)',
+      (videoFrameRate, cap) => {
+        expect(getCaptureFrameRate(videoFrameRate, true)).toBe(cap);
+      },
+    );
+
+    // Under a lower ceiling (all software): every nth frame, evenly.
+    it.each([
+      [24000 / 1001, 12],
+      [30000 / 1001, 15],
+      [30, 15],
+      [60000 / 1001, 15],
+      [60, 15],
+      [120, 15],
+      [25, 13],
+      [10, 10],
+      [undefined, 12],
+    ])('caps a %s fps video at %i under a ceiling of 15', (rate, cap) => {
+      expect(getCaptureFrameRate(rate, false, 15)).toBe(cap);
+    });
+
+    it('keeps every nth frame in high quality too, under the ceiling', () => {
+      expect(getCaptureFrameRate(60, true, 15)).toBe(15);
+      expect(getCaptureFrameRate(50, true)).toBe(25);
+      expect(getCaptureFrameRate(undefined, true, 15)).toBe(15);
+    });
+  });
+
+  describe('getMediaPreviewPlan', () => {
+    const status = (
+      applied: 'all-software' | 'full' | 'software-ui',
+      featureStatus: Record<string, string> | { error: string } = {},
+    ) => ({ applied, featureStatus });
+
+    it('mirrors, then falls back to the canvas, with full acceleration or no status', () => {
+      const plan = {
+        capture: true,
+        fallback: 'canvas',
+        softwareCompositing: false,
+      };
+      expect(getMediaPreviewPlan()).toEqual(plan);
+      expect(getMediaPreviewPlan(status('full'))).toEqual(plan);
+    });
+
+    it('decodes a second time on the GPU in software UI when the GPU decodes video', () => {
+      expect(
+        getMediaPreviewPlan(
+          status('software-ui', { video_decode: 'enabled_on' }),
+        ),
+      ).toEqual({
+        capture: false,
+        fallback: 'video',
+        softwareCompositing: false,
+      });
+    });
+
+    it.each<Record<string, string>>([
+      { video_decode: 'disabled_software' },
+      { video_decode: 'unavailable_software' },
+      {},
+      { error: 'GPU process not ready' },
+    ])(
+      'mirrors in software UI when video decoding is not on the GPU (%o)',
+      (featureStatus) => {
+        expect(
+          getMediaPreviewPlan(status('software-ui', featureStatus)),
+        ).toEqual({
+          capture: true,
+          fallback: 'video',
+          softwareCompositing: false,
+        });
+      },
+    );
+
+    it('mirrors within the CPU limits in all software, falling back to the video element', () => {
+      expect(
+        getMediaPreviewPlan(
+          status('all-software', { video_decode: 'enabled_on' }),
+        ),
+      ).toEqual({
+        capture: true,
+        fallback: 'video',
+        softwareCompositing: true,
+      });
+    });
+  });
+
+  describe('readPositionReport', () => {
+    it('keeps when the media window read the position', () => {
+      expect(readPositionReport({ at: 1000, time: 12.5 }, 1040)).toEqual({
+        at: 1000,
+        time: 12.5,
+      });
+    });
+
+    it('never dates a position later than now', () => {
+      expect(readPositionReport({ at: 2000, time: 3 }, 1500)).toEqual({
+        at: 1500,
+        time: 3,
+      });
+    });
+
+    it('takes now when the report has no usable time of reading', () => {
+      expect(readPositionReport({ time: 3 }, 1500)).toEqual({
+        at: 1500,
+        time: 3,
+      });
+      expect(readPositionReport({ at: Number.NaN, time: 3 }, 1500)).toEqual({
+        at: 1500,
+        time: 3,
+      });
+    });
+
+    it.each([undefined, null, 4, 'x', {}, { at: 1, time: Number.NaN }])(
+      'ignores anything that is not a position report (%s)',
+      (report) => {
+        expect(readPositionReport(report, 1500)).toBeNull();
+      },
+    );
+  });
+
+  describe('getFrameRateFromFrameSteps', () => {
+    it('is one over the median step, so a seek or a stray long step does not skew it', () => {
+      const frame = 1001 / 30000;
+      expect(
+        getFrameRateFromFrameSteps([frame, frame, 3 * frame, frame, 12, -40]),
+      ).toBeCloseTo(30000 / 1001, 6);
+    });
+
+    it('is 0 without a usable step', () => {
+      expect(getFrameRateFromFrameSteps([])).toBe(0);
+      expect(getFrameRateFromFrameSteps([0, -1, 5])).toBe(0);
+    });
+  });
+
+  describe('snapToStandardFrameRate', () => {
+    it.each([
+      // One over a median step in whole microseconds
+      [1 / 0.041708, 24000 / 1001],
+      [1 / 0.041709, 24000 / 1001],
+      [1 / 0.033367, 30000 / 1001],
+      [24.001, 24],
+      [25, 25],
+      [59.94, 60000 / 1001],
+    ])('takes %f fps for the standard %f', (measured, standard) => {
+      expect(snapToStandardFrameRate(measured)).toBe(standard);
+    });
+
+    it('keeps a rate that is no standard one as measured', () => {
+      expect(snapToStandardFrameRate(23.9)).toBe(23.9);
+      expect(snapToStandardFrameRate(15)).toBe(15);
+    });
+  });
+
+  describe('watchVideoFrameRate', () => {
+    // A video whose requestVideoFrameCallback presents the frames it's given.
+    const fakeVideo = () => {
+      let pending: undefined | VideoFrameRequestCallback;
+      const video = {
+        cancelVideoFrameCallback: vi.fn(() => {
+          pending = undefined;
+        }),
+        paused: false,
+        requestVideoFrameCallback: vi.fn((callback) => {
+          pending = callback;
+          return 1;
+        }),
+      };
+      const present = (mediaTime: number, presentedFrames: number) => {
+        const callback = pending;
+        pending = undefined;
+        callback?.(0, {
+          mediaTime,
+          presentedFrames,
+        } as VideoFrameCallbackMetadata);
+      };
+      const setPaused = (paused: boolean) => {
+        video.paused = paused;
+      };
+      return {
+        present,
+        setPaused,
+        video: video as unknown as HTMLVideoElement,
+      };
+    };
+
+    it('reports the frame rate once, from consecutive frames only', () => {
+      const { present, video } = fakeVideo();
+      const onFrameRate = vi.fn();
+      watchVideoFrameRate(video, onFrameRate);
+
+      const frame = 1001 / 24000;
+      let presented = 0;
+      for (let n = 0; n < 40; n++) {
+        // A dropped frame in between: its double step doesn't count.
+        if (n === 5) presented++;
+        present(n * frame, ++presented);
+      }
+
+      expect(onFrameRate).toHaveBeenCalledTimes(1);
+      expect(onFrameRate.mock.calls[0]?.[0]).toBeCloseTo(24000 / 1001, 6);
+    });
+
+    // "Begin playback paused": the time bar dragged before the video plays.
+    it('leaves out the frames seeks show while paused, however many', () => {
+      const { present, setPaused, video } = fakeVideo();
+      const onFrameRate = vi.fn();
+      watchVideoFrameRate(video, onFrameRate);
+
+      setPaused(true);
+      let presented = 0;
+      // Each seek shows one new frame, half a second further on.
+      for (let n = 0; n < 300; n++) present(n * 0.5, ++presented);
+      expect(onFrameRate).not.toHaveBeenCalled();
+
+      setPaused(false);
+      const frame = 1001 / 24000;
+      for (let n = 0; n < 30; n++) present(150 + n * frame, ++presented);
+
+      expect(onFrameRate).toHaveBeenCalledTimes(1);
+      expect(onFrameRate.mock.calls[0]?.[0]).toBeCloseTo(24000 / 1001, 6);
+    });
+
+    it('stops when asked, and reports nothing for a video that never plays', () => {
+      const { present, video } = fakeVideo();
+      const onFrameRate = vi.fn();
+      const stop = watchVideoFrameRate(video, onFrameRate);
+
+      present(0, 1);
+      stop();
+      present(1 / 30, 2);
+
+      expect(video.cancelVideoFrameCallback).toHaveBeenCalledTimes(1);
+      expect(onFrameRate).not.toHaveBeenCalled();
+    });
+
+    it('does nothing where requestVideoFrameCallback is missing', () => {
+      const onFrameRate = vi.fn();
+      const stop = watchVideoFrameRate({} as HTMLVideoElement, onFrameRate);
+      expect(() => stop()).not.toThrow();
+      expect(onFrameRate).not.toHaveBeenCalled();
     });
   });
 

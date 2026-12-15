@@ -8,6 +8,7 @@ import type {
   MediaLink,
   MediaSectionIdentifier,
   MeetingCheckStatuses,
+  RemoteViewDevice,
   SettingsGroupKey,
   SettingsItem,
   SettingsItems,
@@ -134,13 +135,15 @@ interface Store {
    */
   pendingSectionImports: MediaSectionIdentifier[];
   pinyinActive: boolean;
+  /** The devices paired with the remote view, and which are connected. */
+  remoteViewDevices: RemoteViewDevice[];
+  /** Where the remote view can be opened, best first, while it's served. */
+  remoteViewUrls: string[];
   selectedDate: string;
   /** Wrong settings PINs entered per profile, since M³ started. */
   settingsPinFailedAttempts: Record<string, number>;
   /** The settings PIN was entered; never persisted, so it locks on restart. */
   settingsUnlocked: boolean;
-  /** Where the timer remote page can be opened, while it's served. */
-  timerRemoteUrls: string[];
   timerWindowVisible: boolean;
   websiteSelection: JwSite;
   zoomHelperLogs: string[];
@@ -152,6 +155,20 @@ const settingDefinitionEntries = Object.entries(settingsDefinitions) as [
 ][];
 
 let zoomHelperSyncInProgress = false;
+
+// Closes the notification that M³'s Zoom helper couldn't start, which stays
+// until closed.
+let dismissHelperStartFailed: (() => void) | undefined;
+
+/**
+ * Closes the notification that M³'s Zoom helper couldn't start, if it's
+ * showing: a failed check's result, which gives the same reason, replaces it
+ * (see zoom-startup-check.ts).
+ */
+export const dismissZoomHelperStartFailedNotice = () => {
+  dismissHelperStartFailed?.();
+  dismissHelperStartFailed = undefined;
+};
 
 /** Local time with milliseconds, e.g. 14:03:12.345. */
 const formatLogTime = (date: Date) =>
@@ -393,8 +410,11 @@ export const useCurrentStateStore = defineStore('current-state', {
 
       return this.getInvalidSettings(newCongregation).length > 0;
     },
-    setTimerRemoteUrls(urls: string[]) {
-      this.timerRemoteUrls = urls;
+    setRemoteViewDevices(devices: RemoteViewDevice[]) {
+      this.remoteViewDevices = devices;
+    },
+    setRemoteViewUrls(urls: string[]) {
+      this.remoteViewUrls = urls;
     },
     setTimerWindowVisible(visible: boolean) {
       this.timerWindowVisible = visible;
@@ -421,7 +441,7 @@ export const useCurrentStateStore = defineStore('current-state', {
           const { createTemporaryNotification } =
             await import('src/helpers/notifications');
           const t = i18n.global.t as (key: string) => string;
-          createTemporaryNotification({
+          dismissHelperStartFailed = createTemporaryNotification({
             caption: t(getZoomHelperErrorMessageKey(result.error)),
             message: t('zoom-helper-start-failed'),
             timeout: 0,
@@ -739,10 +759,11 @@ export const useCurrentStateStore = defineStore('current-state', {
       onlyShowInvalidSettings: false,
       pendingSectionImports: [],
       pinyinActive: false,
+      remoteViewDevices: [],
+      remoteViewUrls: [],
       selectedDate: formatDate(new Date(), 'YYYY/MM/DD'),
       settingsPinFailedAttempts: {},
       settingsUnlocked: false,
-      timerRemoteUrls: [],
       timerWindowVisible: false,
       websiteSelection: undefined,
       zoomHelperLogs: [],

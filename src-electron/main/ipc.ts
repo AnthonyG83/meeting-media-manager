@@ -31,10 +31,12 @@ import {
 } from 'electron';
 import {
   APP_STORE,
+  IS_DEV,
   PLATFORM,
   UPDATES_REPOSITORY,
 } from 'src-electron/constants';
-import { updateDevMenuState } from 'src-electron/main/dev-menu';
+import { setDevFault } from 'src-electron/main/dev-faults';
+import { devEmit, updateDevMenuState } from 'src-electron/main/dev-menu';
 import {
   getLowDiskSpaceStatus,
   markUserWarnedAboutDiskSpace,
@@ -75,6 +77,19 @@ import {
   cancelPlaybackConversion,
   convertForPlayback,
 } from 'src-electron/main/playback-conversion';
+import {
+  closeRemoteViewPairing,
+  forgetRemoteViewDeviceById,
+  getRemoteViewDevices,
+  openRemoteViewPairing,
+  renameRemoteViewDeviceById,
+  setRemoteViewEvents,
+  setRemoteViewText,
+  startRemoteView,
+  stopRemoteView,
+  updateRemoteView,
+} from 'src-electron/main/remote-view';
+import { loadRemoteViewDevices } from 'src-electron/main/remote-view-devices';
 import { getAllScreens } from 'src-electron/main/screen';
 import {
   decryptSecret,
@@ -92,6 +107,7 @@ import {
   unregisterAllShortcuts,
   unregisterShortcut,
 } from 'src-electron/main/shortcuts';
+import { getSnapConnections } from 'src-electron/main/snap';
 import {
   closeAllConnections,
   closeConnection,
@@ -99,13 +115,9 @@ import {
   isDbCorrupt,
 } from 'src-electron/main/sqlite';
 import {
-  setTimerRemoteCommandSink,
-  setTimerRemoteConfig,
-  setTimerRemoteText,
-  startTimerRemote,
-  stopTimerRemote,
-  updateTimerRemote,
-} from 'src-electron/main/timer-remote';
+  allowTimerRemoteThroughFirewall,
+  getTimerRemoteFirewallStatus,
+} from 'src-electron/main/timer-remote-firewall';
 import {
   getBetaUpdatesPath,
   getUpdaterState,
@@ -173,16 +185,7 @@ function handleIpcSend(
 ) {
   ipcMain.on(channel, (e, ...args) => {
     if (isSelf(e.senderFrame?.url)) {
-      logToWindow(
-        mainWindowInfo.mainWindow,
-        'on',
-        // The timer remote's PIN is a secret: never into the logs.
-        {
-          args: channel === 'timerRemoteConfig' ? ['[redacted]'] : args,
-          channel,
-        },
-        'debug',
-      );
+      logToWindow(mainWindowInfo.mainWindow, 'on', { args, channel }, 'debug');
     } else {
       logToWindow(
         mainWindowInfo.mainWindow,
@@ -340,6 +343,18 @@ handleIpcSend('dev-menu-state', (_e, state: DevMenuState) => {
   updateDevMenuState(state);
 });
 
+// The Dev actions popup's way into the main process. Dev builds only: in
+// production, these channels have no handler at all.
+if (IS_DEV) {
+  handleIpcSend('dev-emit', (_e, channel: unknown, payload: unknown) => {
+    devEmit(channel, payload);
+  });
+
+  handleIpcSend('dev-set-fault', (_e, fault: unknown, on: unknown) => {
+    setDevFault(fault, on);
+  });
+}
+
 handleIpcSend('setElectronUrlVariables', (_e, variables: string) => {
   try {
     setElectronUrlVariables(JSON.parse(variables) as UrlVariables);
@@ -437,30 +452,55 @@ handleIpcSend('moveTimerWindow', async (_e, displayNr, fullscreen) => {
   await moveTimerWindow(displayNr, fullscreen);
 });
 
-handleIpcInvoke('startTimerRemote', async (_e, port: unknown) =>
-  startTimerRemote(port),
+handleIpcInvoke('startRemoteView', async (_e, port: unknown) =>
+  startRemoteView(port),
 );
 
-handleIpcSend('stopTimerRemote', () => {
-  stopTimerRemote();
+handleIpcSend('stopRemoteView', () => {
+  stopRemoteView();
 });
 
-// Commands from the timer remote page go to M3's main window, which owns the
-// timer.
-setTimerRemoteCommandSink((command) => {
-  sendToWindow(mainWindowInfo.mainWindow, 'timerRemoteCommand', command);
+// What the remote view does (devices pairing and connecting, the code
+// changing, someone guessing codes) goes to the main window.
+setRemoteViewEvents((event) => {
+  sendToWindow(mainWindowInfo.mainWindow, 'remoteViewEvent', event);
 });
 
-handleIpcSend('timerRemoteConfig', (_e, config: unknown) => {
-  setTimerRemoteConfig(config);
+handleIpcInvoke('openRemoteViewPairing', () => openRemoteViewPairing());
+
+handleIpcSend('closeRemoteViewPairing', () => {
+  closeRemoteViewPairing();
 });
 
-handleIpcSend('timerRemoteText', (_e, text: unknown) => {
-  setTimerRemoteText(text);
+handleIpcInvoke('getRemoteViewDevices', async () => {
+  await loadRemoteViewDevices();
+  return getRemoteViewDevices();
 });
 
-handleIpcSend('timerRemoteUpdate', (_e, data: unknown) => {
-  updateTimerRemote(data);
+handleIpcInvoke(
+  'renameRemoteViewDevice',
+  async (_e, id: unknown, name: unknown) =>
+    renameRemoteViewDeviceById(id, name),
+);
+
+handleIpcInvoke('forgetRemoteViewDevice', async (_e, id: unknown) =>
+  forgetRemoteViewDeviceById(id),
+);
+
+handleIpcInvoke('getTimerRemoteFirewallStatus', async (_e, port: unknown) =>
+  getTimerRemoteFirewallStatus(port),
+);
+
+handleIpcInvoke('allowTimerRemoteThroughFirewall', async (_e, port: unknown) =>
+  allowTimerRemoteThroughFirewall(port),
+);
+
+handleIpcSend('remoteViewText', (_e, text: unknown) => {
+  setRemoteViewText(text);
+});
+
+handleIpcSend('remoteViewUpdate', (_e, data: unknown) => {
+  updateRemoteView(data);
 });
 
 handleIpcSend('openExternal', (_e, website: ExternalWebsite) => {
@@ -553,6 +593,7 @@ handleIpcInvoke('getLowDiskSpaceStatus', async () => getLowDiskSpaceStatus());
 handleIpcInvoke('getUpdatesDisabledPath', async () => getUpdatesDisabledPath());
 handleIpcInvoke('getUpdaterState', () => getUpdaterState());
 handleIpcInvoke('getSharedDataPath', async () => getSharedDataPath());
+handleIpcInvoke('getSnapConnections', () => getSnapConnections());
 handleIpcInvoke('getUserDataPath', () => app.getPath('userData'));
 handleIpcInvoke('getLocales', () => app.getPreferredSystemLanguages());
 handleIpcInvoke('isUsablePath', async (_e, p: string) => isUsablePath(p));

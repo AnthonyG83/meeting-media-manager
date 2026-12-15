@@ -27,6 +27,11 @@ export const settingsGroups: SettingsGroups = {
     icon: 'mmm-time',
     name: 'meetingTimer',
   },
+  remoteView: {
+    description: 'remoteViewDescription',
+    icon: 'mmm-lectern',
+    name: 'remoteView',
+  },
   integrations: {
     description: 'integrationsDescription',
     icon: 'mmm-integrations',
@@ -219,6 +224,17 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'meetingScheduleChange',
     type: 'button',
     unless: ['disableMediaFetching', 'congregationNameModified'],
+  },
+  // Before each meeting, asks whether anyone on the program is on Zoom and,
+  // if so, walks the user through putting Zoom's window on the TV, behind
+  // the media display (see zoom-display-setup.ts). With the Zoom Meeting
+  // Manager on, M³ also places that window itself.
+  zoomDisplaySetupHelp: {
+    depends: 'enableMediaDisplayButton',
+    group: 'congregationMeetings',
+    subgroup: 'remoteParticipants',
+    type: 'toggle',
+    unless: 'disableMediaFetching',
   },
   // Media Retrieval and Playback
   meteredConnection: {
@@ -465,53 +481,93 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'timerDisplay',
     type: 'toggle',
   },
-  timerRemoteEnable: {
+  timerSeparateCounsel: {
     depends: 'enableTimerDisplay',
     group: 'meetingTimer',
     subgroup: 'timerDisplay',
     type: 'toggle',
   },
-  timerRemoteFocusLayout: {
-    depends: ['enableTimerDisplay', 'timerRemoteEnable'],
-    group: 'meetingTimer',
-    subgroup: 'timerDisplay',
+  // Remote view: what it shows. Each source has its own switch, so it works
+  // with the timer, Zoom's raised hands, or neither (the countdown only
+  // needs the meeting schedule).
+  remoteViewEnable: {
+    group: 'remoteView',
+    subgroup: 'remoteViewDisplay',
     type: 'toggle',
   },
-  timerRemotePort: {
-    depends: ['enableTimerDisplay', 'timerRemoteEnable'],
-    group: 'meetingTimer',
-    rules: ['notEmpty', 'portNumber'],
-    subgroup: 'timerDisplay',
-    type: 'text',
-  },
-  timerRemoteAllowControl: {
-    depends: ['enableTimerDisplay', 'timerRemoteEnable'],
-    group: 'meetingTimer',
-    subgroup: 'timerDisplay',
+  remoteViewShowTimer: {
+    depends: ['remoteViewEnable', 'enableTimerDisplay'],
+    group: 'remoteView',
+    subgroup: 'remoteViewDisplay',
     type: 'toggle',
   },
-  timerRemotePin: {
-    depends: [
-      'enableTimerDisplay',
-      'timerRemoteEnable',
-      'timerRemoteAllowControl',
-    ],
-    group: 'meetingTimer',
-    rules: ['pinCode'],
-    subgroup: 'timerDisplay',
-    type: 'text',
+  remoteViewShowCountdown: {
+    depends: 'remoteViewEnable',
+    group: 'remoteView',
+    subgroup: 'remoteViewDisplay',
+    type: 'toggle',
   },
-  timerRemoteNewPin: {
-    actions: ['newTimerRemotePin'],
-    buttonLabel: 'timer-remote-new-pin',
+  remoteViewCountdownMinutes: {
+    depends: ['remoteViewEnable', 'remoteViewShowCountdown'],
+    group: 'remoteView',
+    max: 30,
+    min: 1,
+    step: 1,
+    subgroup: 'remoteViewDisplay',
+    type: 'slider',
+  },
+  remoteViewShowHands: {
     depends: [
-      'enableTimerDisplay',
-      'timerRemoteEnable',
-      'timerRemoteAllowControl',
+      'remoteViewEnable',
+      'zoomMeetingManagerEnable',
+      'zoomMeetingManagerHandAlert',
     ],
-    group: 'meetingTimer',
-    subgroup: 'timerDisplay',
+    group: 'remoteView',
+    platforms: ['win32'],
+    subgroup: 'remoteViewDisplay',
+    type: 'toggle',
+  },
+  remoteViewShowMedia: {
+    beta: true,
+    depends: 'remoteViewEnable',
+    group: 'remoteView',
+    subgroup: 'remoteViewDisplay',
+    type: 'toggle',
+  },
+  remoteViewFocusLayout: {
+    depends: 'remoteViewEnable',
+    group: 'remoteView',
+    subgroup: 'remoteViewDisplay',
+    type: 'toggle',
+  },
+  remoteViewKeepAwake: {
+    depends: 'remoteViewEnable',
+    group: 'remoteView',
+    subgroup: 'remoteViewDisplay',
+    type: 'toggle',
+  },
+  // Remote view: who may see it. Devices pair with a code M³ shows; they're
+  // kept per computer, so the button has no value of its own here.
+  remoteViewPairBeforeMeeting: {
+    depends: 'remoteViewEnable',
+    group: 'remoteView',
+    subgroup: 'remoteViewAccess',
+    type: 'toggle',
+  },
+  remoteViewPair: {
+    actions: ['openRemoteViewPairing'],
+    buttonLabel: 'remote-view-pair-open',
+    depends: 'remoteViewEnable',
+    group: 'remoteView',
+    subgroup: 'remoteViewAccess',
     type: 'button',
+  },
+  remoteViewPort: {
+    depends: 'remoteViewEnable',
+    group: 'remoteView',
+    rules: ['notEmpty', 'portNumber'],
+    subgroup: 'remoteViewNetwork',
+    type: 'text',
   },
   timerEnableMeetingCountdown: {
     depends: 'enableTimerDisplay',
@@ -847,6 +903,16 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'zoomMeetingManager',
     type: 'text',
   },
+  // The participants panel's title, which is also its entry's in Zoom's
+  // "More" menu: the toolbar's button can read otherwise.
+  zoomParticipantsPanelTitle: {
+    depends: 'zoomMeetingManagerEnable',
+    group: 'integrations',
+    hidden: true,
+    platforms: ['win32'],
+    subgroup: 'zoomMeetingManager',
+    type: 'text',
+  },
   zoomMuteAllTitle: {
     depends: 'zoomMeetingManagerEnable',
     group: 'integrations',
@@ -1103,6 +1169,28 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'dragAndDrop',
     type: 'toggle',
   },
+  enableMediaItemNotes: {
+    group: 'interfaceShortcuts',
+    subgroup: 'mediaItemNotes',
+    type: 'toggle',
+  },
+  // For moving a zoomed-in image in a straight line, which is easy to miss
+  // by dragging (see MediaItem.vue).
+  showImagePanButtons: {
+    group: 'interfaceShortcuts',
+    subgroup: 'imageZoomPan',
+    type: 'toggle',
+  },
+  enableImagePanAxisLock: {
+    group: 'interfaceShortcuts',
+    subgroup: 'imageZoomPan',
+    type: 'toggle',
+  },
+  enableMediaListUndo: {
+    group: 'interfaceShortcuts',
+    subgroup: 'undo',
+    type: 'toggle',
+  },
   // The toggle and the checklist/category arrays are all rendered by
   // SettingsMeetingChecklists.vue (a hand-written editor, not BaseInput) so
   // they read as one consistently-styled settings card instead of the
@@ -1171,14 +1259,8 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'dangerZone',
     type: 'toggle',
   },
-  disableHardwareAcceleration: {
-    group: 'advanced',
-    subgroup: 'dangerZone',
-    type: 'toggle',
-  },
   suppressHardwareAccelerationReminder: {
     group: 'advanced',
-    depends: 'disableHardwareAcceleration',
     subgroup: 'dangerZone',
     type: 'toggle',
   },
@@ -1208,16 +1290,18 @@ export const defaultSettings: SettingsValues = {
   customEventMediaStopShortcut: null,
   darkMode: 'auto',
   deletePastWatchedFolders: true,
-  disableHardwareAcceleration: false,
   disableMediaFetching: false,
   enableAutomaticMeetingScheduleUpdates: true,
   enableCacheAutoClear: true,
   enableCustomEvents: false,
   enableExtraCache: false,
   enableFolderWatcher: false,
+  enableImagePanAxisLock: false,
   enableKeyboardShortcuts: false,
   enableMediaAutoExport: false,
   enableMediaDisplayButton: false,
+  enableMediaItemNotes: false,
+  enableMediaListUndo: false,
   enableMediaPreview: true,
   enableMediaWindowFadeTransitions: true,
   enableMeetingQuickActions: true,
@@ -1365,6 +1449,17 @@ export const defaultSettings: SettingsValues = {
   recordingStartShortcut: null,
   recordingStopShortcut: null,
   relinkCongregationButton: false,
+  remoteViewCountdownMinutes: 10,
+  remoteViewEnable: false,
+  remoteViewFocusLayout: true,
+  remoteViewKeepAwake: true,
+  remoteViewPair: null,
+  remoteViewPairBeforeMeeting: true,
+  remoteViewPort: '8787',
+  remoteViewShowCountdown: true,
+  remoteViewShowHands: true,
+  remoteViewShowMedia: false,
+  remoteViewShowTimer: true,
   resetFeatureSuggestions: null,
   reSyncMeetingScheduleButton: false,
   settingsPin: null,
@@ -1374,6 +1469,7 @@ export const defaultSettings: SettingsValues = {
   shortcutMediaStop: null,
   shortcutMediaWindow: null,
   shortcutMusic: null,
+  showImagePanButtons: false,
   showMediaDragHandle: true,
   suppressHardwareAccelerationReminder: false,
   timerAutoOpen: false,
@@ -1392,12 +1488,7 @@ export const defaultSettings: SettingsValues = {
   timerOvertimeIndicator: false,
   timerOvertimeShowAmountOnly: true,
   timerOvertimeTextColor: '#ff0000',
-  timerRemoteAllowControl: false,
-  timerRemoteEnable: false,
-  timerRemoteFocusLayout: false,
-  timerRemoteNewPin: null,
-  timerRemotePin: '',
-  timerRemotePort: '8787',
+  timerSeparateCounsel: false,
   timerShowOnActionIsland: false,
   timerShowPlannedStartTimes: true,
   timerTextColor: '#ffffff',
@@ -1408,6 +1499,7 @@ export const defaultSettings: SettingsValues = {
   zoomAskToUnmuteTitle: null,
   zoomAutoFocusMediaWindow: false,
   zoomCancelAutomationShortcut: 'Ctrl+Alt+Escape',
+  zoomDisplaySetupHelp: true,
   zoomEnable: false,
   zoomHandButtonTitle: null,
   zoomHandRaisedPhrase: null,
@@ -1431,6 +1523,7 @@ export const defaultSettings: SettingsValues = {
   zoomMicOnTitle: null,
   zoomMuteAllTitle: null,
   zoomParticipantsButtonTitle: null,
+  zoomParticipantsPanelTitle: null,
   zoomReactButtonTitle: null,
   zoomScreenShareShortcut: null,
   zoomShareButtonTitle: null,

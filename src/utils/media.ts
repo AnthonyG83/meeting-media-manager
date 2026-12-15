@@ -1,7 +1,9 @@
 import type { IAudioMetadata } from 'music-metadata';
 import type {
   DateInfo,
+  GraphicsStatus,
   MediaItem,
+  MediaPositionReport,
   MultimediaItem,
   PlaybackProblem,
 } from 'src/types';
@@ -21,7 +23,12 @@ import {
 } from 'src/constants/media';
 import { errorCatcher } from 'src/helpers/error-catcher';
 import { noticeUnopenableMedia } from 'src/helpers/unopenable-media';
-import { log } from 'src/shared/vanilla';
+import {
+  isCloudStoragePath,
+  isPhoneStoragePath,
+  isUndescribedReadError,
+} from 'src/shared/filesystem-errors';
+import { delay, log } from 'src/shared/vanilla';
 
 const {
   fileUrlToPath,
@@ -304,6 +311,270 @@ export const getCaptureSizeBounds = (
 };
 
 /**
+ * The capture's frame rate cap while its frame rate isn't known: an image,
+ * or a video the media window hasn't measured yet. Half of 24 fps, the rate
+ * of most JW videos.
+ */
+export const CAPTURE_DEFAULT_FRAME_RATE = 12;
+const CAPTURE_MAX_FRAME_RATE = 30;
+// Below this, half the frame rate would look like a slideshow, for little
+// saving, so a video that slow is captured frame for frame.
+const CAPTURE_MIN_HALF_FRAME_RATE = 8;
+// A rate measured a hair over a whole number (30.0001) shouldn't round up
+// to the next one.
+const FRAME_RATE_ROUNDING_ALLOWANCE = 0.01;
+
+/**
+ * The frame rate cap (`maxFrameRate`) for the media preview's capture of the
+ * media window, given the frame rate of the video it shows (frames per
+ * second of playback time, so already scaled by its playback rate).
+ *
+ * Every captured frame is read back from the GPU, and while it's captured
+ * the media window gives up its hardware video path, so the capture's cost
+ * grows with its frame rate. Half the video's rate halves it and still looks
+ * smooth, as long as it's exactly half: Chromium lets frames through at the
+ * cap's average rate, so a cap that doesn't divide the video's rate mixes
+ * one- and two-frame gaps in an uneven rhythm, which reads as stutter (15 on
+ * a 24 fps video shows frames 42 and 83 ms apart, where 12 shows every other
+ * one, 83 ms apart). Rounded up to a whole frame a second (23.976 fps gives
+ * 12, 29.97 gives 15), since a cap a hair under half would have to skip an
+ * extra frame now and then. At most 30, and a video under 16 fps keeps every
+ * frame.
+ *
+ * `highQuality` (the full-size preview's "High quality", see MediaPreview)
+ * keeps every frame, up to 30, and 30 for a video not measured yet.
+ *
+ * `ceiling` lowers the 30 (see getMediaPreviewPlan). A rate over the ceiling
+ * keeps every nth frame, the fewest that fit under it, so the frames that
+ * get through stay evenly spaced (a 60 fps video under 15: every fourth).
+ */
+export const getCaptureFrameRate = (
+  videoFrameRate?: number,
+  highQuality = false,
+  ceiling = CAPTURE_MAX_FRAME_RATE,
+) => {
+  if (!videoFrameRate || !Number.isFinite(videoFrameRate)) {
+    return Math.min(
+      ceiling,
+      highQuality ? CAPTURE_MAX_FRAME_RATE : CAPTURE_DEFAULT_FRAME_RATE,
+    );
+  }
+
+  const half = videoFrameRate / 2;
+  let target =
+    !highQuality && half >= CAPTURE_MIN_HALF_FRAME_RATE ? half : videoFrameRate;
+  if (target - FRAME_RATE_ROUNDING_ALLOWANCE > ceiling) {
+    const step = Math.ceil(
+      (videoFrameRate - FRAME_RATE_ROUNDING_ALLOWANCE) / ceiling,
+    );
+    target = videoFrameRate / step;
+  }
+  return Math.min(
+    ceiling,
+    Math.max(1, Math.ceil(target - FRAME_RATE_ROUNDING_ALLOWANCE)),
+  );
+};
+
+/**
+ * The media preview's limits while the compositor draws everything on the
+ * CPU (all software): at most 15 frames a second, and at most 720 device px
+ * wide. The compositor then draws the media window and the preview on one
+ * CPU thread, and its cost grows with the pixels the preview shows times its
+ * frame rate. Measured with a 1080p60 video in a large media window, a
+ * 1440x810 preview at 30 fps dropped up to 78 of the media window's frames
+ * in 8.5 s; 1280x720 and 960x540 at 15 fps still dropped frames in some
+ * runs; 720x405 at 15 fps dropped none in any of three. Capturing small and
+ * showing it big doesn't help: scaling the frames up costs the compositor as
+ * much. Sizing it to the box alone (never more than the media window) isn't
+ * enough either: on two screens (media window full screen on one, M³ on the
+ * other, 2026-12-04), a full-size 1558x877 preview held the media window at
+ * 29-39 fps where 720x405 held it at 46-50.
+ */
+export const SOFTWARE_PREVIEW_MAX_FRAME_RATE = 15;
+export const SOFTWARE_PREVIEW_MAX_DEVICE_WIDTH = 720;
+
+export interface MediaPreviewPlan {
+  /**
+   * Whether to mirror the media window (capture mode) when it can. If not,
+   * or until it does, the preview uses `fallback`.
+   */
+  capture: boolean;
+  /** The mode that decodes the file a second time in the preview itself. */
+  fallback: 'canvas' | 'video';
+  /**
+   * Everything is drawn on the CPU: the preview keeps to
+   * SOFTWARE_PREVIEW_MAX_FRAME_RATE and SOFTWARE_PREVIEW_MAX_DEVICE_WIDTH.
+   */
+  softwareCompositing: boolean;
+}
+
+/**
+ * How the media preview shows the media window, by the graphics mode this
+ * launch runs in. Measured with a 1080p60 video and a large preview (CPU, in
+ * % of one core, over no preview):
+ *
+ * - Full acceleration, or the status unknown: mirror it, and if that's not
+ *   possible, draw the file's frames on a canvas.
+ * - Software UI with video decoding on the GPU: a second video element,
+ *   decoded on the GPU too (+31), costs less than mirroring (+45), which
+ *   reads every frame back from the GPU and takes the media window off its
+ *   hardware video path. Without GPU video decoding, the second decoder runs
+ *   on the CPU, so mirror then.
+ * - All software: mirror it (+55); a second video element decodes on the
+ *   CPU (+136).
+ *
+ * In both software modes, the canvas costs the most (+138 and +223): every
+ * frame it draws is read back first. So their fallback is the video element.
+ *
+ * A status read before the GPU process first reports (the first moments of a
+ * launch) says video decoding is in software: software UI then mirrors, as
+ * it did before this plan existed.
+ * @param status This launch's graphics status, if loaded.
+ * @returns The plan.
+ */
+export const getMediaPreviewPlan = (
+  status?: Pick<GraphicsStatus, 'applied' | 'featureStatus'>,
+): MediaPreviewPlan => {
+  if (status?.applied === 'all-software') {
+    return { capture: true, fallback: 'video', softwareCompositing: true };
+  }
+
+  if (status?.applied === 'software-ui') {
+    const featureStatus = status.featureStatus;
+    const videoDecode =
+      'error' in featureStatus ? undefined : featureStatus.video_decode;
+    return {
+      capture: !videoDecode?.startsWith('enabled'),
+      fallback: 'video',
+      softwareCompositing: false,
+    };
+  }
+
+  return { capture: true, fallback: 'canvas', softwareCompositing: false };
+};
+
+/**
+ * The position in a media window's report, and when it was true. The main
+ * window gets a report a moment after the media window read it (and applies
+ * it a task later still): counting from when it was read keeps that delay out
+ * of where the media preview and the remote view think the media is. Never
+ * later than now, though.
+ * @param report The media window's report
+ * @param now The current time (Date.now())
+ * @returns The position and its time, or null for anything else
+ */
+export const readPositionReport = (
+  report: unknown,
+  now = Date.now(),
+): MediaPositionReport | null => {
+  if (!report || typeof report !== 'object') return null;
+  const { at, time } = report as Partial<MediaPositionReport>;
+  if (typeof time !== 'number' || !Number.isFinite(time)) return null;
+  const readAt = typeof at === 'number' && Number.isFinite(at) ? at : now;
+  return { at: Math.min(readAt, now), time };
+};
+
+/**
+ * A video's frame rate from the steps in media time (seconds) between
+ * consecutively presented frames: one over the median step, so a seek or a
+ * stray long step doesn't skew it. 0 without any usable step.
+ */
+export const getFrameRateFromFrameSteps = (steps: number[]) => {
+  const usable = steps
+    .filter((step) => step > 0 && step < 1)
+    .sort((a, b) => a - b);
+  const median = usable[Math.floor(usable.length / 2)];
+  return median ? 1 / median : 0;
+};
+
+// The rates videos are made at. One over a median step of whole microseconds
+// is a hair off (23.97621 for 23.976): stepping by it, an hour into a video,
+// would be most of a frame away from where the frames really are.
+const STANDARD_FRAME_RATES = [
+  24000 / 1001,
+  24,
+  25,
+  30000 / 1001,
+  30,
+  48,
+  50,
+  60000 / 1001,
+  60,
+];
+// Well under the 0.1% between 23.976 and 24 fps.
+const STANDARD_FRAME_RATE_TOLERANCE = 0.0002;
+
+/**
+ * A measured frame rate, as the standard rate it is a hair off from (see
+ * STANDARD_FRAME_RATES), or as measured when it isn't one.
+ */
+export const snapToStandardFrameRate = (frameRate: number) =>
+  STANDARD_FRAME_RATES.find(
+    (standard) =>
+      Math.abs(frameRate - standard) / standard < STANDARD_FRAME_RATE_TOLERANCE,
+  ) ?? frameRate;
+
+// How many frame-to-frame steps watchVideoFrameRate measures (a second of a
+// 24 fps video), and how many frames it waits through for them at most.
+const FRAME_RATE_SAMPLE_STEPS = 24;
+const FRAME_RATE_MAX_FRAMES = 240;
+
+/**
+ * Measures the frame rate of a playing video from its first presented
+ * frames (media time from each to the next, skipping any the compositor
+ * dropped in between, and any shown while paused) and passes it to
+ * `onFrameRate`, once. Nothing if the video doesn't present enough frames
+ * to tell, e.g. it stays paused.
+ * @returns A function that stops measuring.
+ */
+export const watchVideoFrameRate = (
+  video: HTMLVideoElement,
+  onFrameRate: (frameRate: number) => void,
+) => {
+  if (typeof video.requestVideoFrameCallback !== 'function') {
+    return () => undefined;
+  }
+
+  const steps: number[] = [];
+  let previous: undefined | VideoFrameCallbackMetadata;
+  let frames = 0;
+  let handle: number | undefined;
+
+  const onFrame: VideoFrameRequestCallback = (_now, metadata) => {
+    handle = undefined;
+    // A frame shown while paused comes from a seek (the time bar dragged
+    // before the video plays, with "begin playback paused"), not from the
+    // video's own pace: left out, and not paired with the next frame, nor
+    // counted against the frames waited through.
+    if (video.paused) {
+      previous = undefined;
+      handle = video.requestVideoFrameCallback(onFrame);
+      return;
+    }
+    frames++;
+    if (previous && metadata.presentedFrames === previous.presentedFrames + 1) {
+      steps.push(metadata.mediaTime - previous.mediaTime);
+    }
+    previous = metadata;
+
+    if (steps.length >= FRAME_RATE_SAMPLE_STEPS) {
+      const frameRate = getFrameRateFromFrameSteps(steps);
+      if (frameRate) onFrameRate(frameRate);
+      return;
+    }
+    if (frames < FRAME_RATE_MAX_FRAMES) {
+      handle = video.requestVideoFrameCallback(onFrame);
+    }
+  };
+
+  handle = video.requestVideoFrameCallback(onFrame);
+  return () => {
+    if (handle !== undefined) video.cancelVideoFrameCallback(handle);
+    handle = undefined;
+  };
+};
+
+/**
  * Checks if a media item is a song.
  * @param multimediaItem The multimedia item to check.
  * @returns False if the multimedia item is not a song, otherwise the track number.
@@ -410,13 +681,14 @@ export const isFirstOrLastMeetingSong = (
  * - strtok3 (every tokenizer) throws "End-Of-Stream" when it runs out of
  *   bytes mid-read.
  * - Since music-metadata 11.16.0, parsers check declared sizes against the
- *   file size up front, so a cut-short MP4/M4A fails with "Atom size exceeds
- *   remaining bytes: N > M" and a cut-short MP3 with "ID3v2 tag size N
- *   exceeds remaining file size M" instead.
+ *   file size up front, so a cut-short MP3 fails with "ID3v2 tag size N
+ *   exceeds remaining file size M" instead, and a cut-short MP4/M4A with
+ *   "Atom 'mdat' at offset N exceeds remaining bytes: N > M" (13.0.0 added
+ *   the atom's name and offset to what was "Atom size exceeds ...").
  */
 const TRUNCATED_MEDIA_ERROR_PATTERNS = [
   /^End-Of-Stream$/,
-  /^Atom size exceeds remaining bytes: \d+ > \d+$/,
+  /^Atom '[^']*' at offset \d+ exceeds remaining bytes: \d+ > \d+$/,
   /exceeds remaining file size/,
 ];
 
@@ -742,6 +1014,123 @@ const reportDurationLoadFailure = (
 };
 
 /**
+ * Answers a metadata read that failed: the failures that are expected (a file
+ * that can't be opened, a read the OS couldn't describe, a video that timed
+ * out, one the video element's own handler already reported) are dealt with
+ * here, and anything else is reported.
+ * @param error What the read threw
+ * @param mediaPath The media file being read
+ */
+const handleMetadataReadFailure = (error: unknown, mediaPath: string) => {
+  if (error instanceof Event || isTruncatedMediaError(error)) {
+    return;
+  }
+  // The video element's own onerror handler above already reported this
+  // failure with the MediaError attached (MMM-V2-3N6) - reporting the same
+  // error again here would only file a duplicate.
+  if (
+    error instanceof Error &&
+    error.message.startsWith('Failed to load video:')
+  ) {
+    return;
+  }
+  // Environmental (a file that never loads), not a bug: no report.
+  if (error instanceof MediaElementTimeoutError) {
+    log(error.message, 'mediaProcessing', 'warn');
+    return;
+  }
+  // A read the OS couldn't describe (MMM-V2-3PP): a cloud file that won't
+  // come down (OneDrive, iCloud Drive), or something on the computer
+  // refusing the file, rather than a bug in M³. The file can't be opened
+  // here, so the user is told, as for any media Chromium can't open.
+  if (isUndescribedReadError(error)) {
+    noticeUnopenableMedia(
+      mediaPath,
+      error instanceof Error ? error.message : undefined,
+    );
+    return;
+  }
+  errorCatcher(error, {
+    contexts: { fn: { mediaPath, name: 'getMetadataFromMediaPath' } },
+  });
+};
+
+// A file on a cloud drive or a phone's storage is often just not here yet:
+// its first read fails while the placeholder hydrates, and the same read a
+// moment later gets it (MMM-V2-3PP). Only those paths are read twice, so a
+// file that is genuinely unreadable still reaches the user at once, and no
+// other read is slowed down.
+const CLOUD_READ_RETRY_MS = 750;
+// Once a second read has failed too, the provider isn't answering: the files
+// found after it wait for no second read, so an offline folder doesn't add the
+// delay once per item to a media list that is built one item at a time.
+const CLOUD_RETRY_BACKOFF_MS = 60_000;
+let lastCloudRetryFailureAt = 0;
+
+const isHydratingCloudMedia = (error: unknown, mediaPath: string) =>
+  isUndescribedReadError(error) &&
+  Date.now() - lastCloudRetryFailureAt > CLOUD_RETRY_BACKOFF_MS &&
+  (isCloudStoragePath(mediaPath) || isPhoneStoragePath(mediaPath));
+
+/**
+ * Reads a media file's metadata, once.
+ * @param mediaPath The path to the media file.
+ * @param defaultMetadata What to return for the parts that can't be read.
+ * @returns The metadata of the media file.
+ */
+const readMediaMetadata = async (
+  mediaPath: string,
+  defaultMetadata: IAudioMetadata,
+): Promise<IAudioMetadata> => {
+  mediaPath = fileUrlToPath(mediaPath);
+  if (!mediaPath || !(await pathExists(mediaPath))) {
+    return defaultMetadata;
+  }
+  // The parser can't read these containers ("Guessed MIME-type not
+  // supported: video/vnd.avi", for every imported AVI: MMM-V2-3PB) and
+  // Chromium can't open them either: the import offers to convert the file
+  // instead, and the converted copy's metadata is read then.
+  if (isFileOfType(mediaPath, UNPLAYABLE_VIDEO_CONTAINERS)) {
+    return defaultMetadata;
+  }
+
+  let metadata = defaultMetadata;
+  if (isFileOfType(mediaPath, ['mov', '3gp'])) {
+    const videoDuration = await getVideoDuration(mediaPath);
+    metadata = {
+      ...metadata,
+      format: { ...metadata.format, duration: videoDuration?.seconds || 0 },
+    };
+  } else {
+    metadata = await parseMediaFile(mediaPath);
+  }
+
+  if (!metadata.format.duration) {
+    const video = document.createElement('video');
+    const loading = new Promise<void>((resolve, reject) => {
+      video.src = pathToFileURL(mediaPath);
+      video.onloadedmetadata = () => {
+        metadata = {
+          ...metadata,
+          format: { ...metadata.format, duration: video.duration },
+        };
+        video.remove();
+        resolve();
+      };
+      video.onerror = () => {
+        video.remove();
+        const rejectionError = new Error(`Failed to load video: ${mediaPath}`);
+        reportDurationLoadFailure(rejectionError, video.error, mediaPath);
+        reject(rejectionError);
+      };
+      video.load();
+    });
+    await withMediaElementTimeout(loading, video, mediaPath);
+  }
+  return metadata;
+};
+
+/**
  * Gets the metadata of a media file.
  * @param mediaPath The path to the media file.
  * @returns The metadata of the media file.
@@ -750,11 +1139,13 @@ export const getMetadataFromMediaPath = async (
   mediaPath: string,
 ): Promise<IAudioMetadata> => {
   const defaultMetadata: IAudioMetadata = {
+    // music-metadata 13 made every common tag optional and added these two
+    // helpers, which nothing here calls (and which, being non-enumerable on
+    // a real parse result, don't survive the contextBridge crossing anyway).
     common: {
-      disk: { no: null, of: null },
-      movementIndex: { no: null, of: null },
+      getArtist: () => undefined,
+      getArtists: () => undefined,
       title: '',
-      track: { no: null, of: null },
     },
     format: {
       duration: 0,
@@ -766,75 +1157,19 @@ export const getMetadataFromMediaPath = async (
     quality: { warnings: [] },
   };
   try {
-    mediaPath = fileUrlToPath(mediaPath);
-    if (!mediaPath || !(await pathExists(mediaPath))) {
-      return defaultMetadata;
-    }
-    // The parser can't read these containers ("Guessed MIME-type not
-    // supported: video/vnd.avi", for every imported AVI: MMM-V2-3PB) and
-    // Chromium can't open them either: the import offers to convert the file
-    // instead, and the converted copy's metadata is read then.
-    if (isFileOfType(mediaPath, UNPLAYABLE_VIDEO_CONTAINERS)) {
-      return defaultMetadata;
-    }
-
-    let metadata = defaultMetadata;
-    if (isFileOfType(mediaPath, ['mov', '3gp'])) {
-      const videoDuration = await getVideoDuration(mediaPath);
-      metadata = {
-        ...metadata,
-        format: { ...metadata.format, duration: videoDuration?.seconds || 0 },
-      };
-    } else {
-      metadata = await parseMediaFile(mediaPath);
-    }
-
-    if (!metadata.format.duration) {
-      const video = document.createElement('video');
-      const loading = new Promise<void>((resolve, reject) => {
-        video.src = pathToFileURL(mediaPath);
-        video.onloadedmetadata = () => {
-          metadata = {
-            ...metadata,
-            format: { ...metadata.format, duration: video.duration },
-          };
-          video.remove();
-          resolve();
-        };
-        video.onerror = () => {
-          video.remove();
-          const rejectionError = new Error(
-            `Failed to load video: ${mediaPath}`,
-          );
-          reportDurationLoadFailure(rejectionError, video.error, mediaPath);
-          reject(rejectionError);
-        };
-        video.load();
-      });
-      await withMediaElementTimeout(loading, video, mediaPath);
-    }
-    return metadata;
+    return await readMediaMetadata(mediaPath, defaultMetadata);
   } catch (error) {
-    if (error instanceof Event || isTruncatedMediaError(error)) {
-      return defaultMetadata;
+    if (isHydratingCloudMedia(error, mediaPath)) {
+      await delay(CLOUD_READ_RETRY_MS);
+      try {
+        return await readMediaMetadata(mediaPath, defaultMetadata);
+      } catch (retryError) {
+        lastCloudRetryFailureAt = Date.now();
+        handleMetadataReadFailure(retryError, mediaPath);
+        return defaultMetadata;
+      }
     }
-    // The video element's own onerror handler above already reported this
-    // failure with the MediaError attached (MMM-V2-3N6) - reporting the
-    // same error again here would only file a duplicate.
-    if (
-      error instanceof Error &&
-      error.message.startsWith('Failed to load video:')
-    ) {
-      return defaultMetadata;
-    }
-    // Environmental (a file that never loads), not a bug: no report.
-    if (error instanceof MediaElementTimeoutError) {
-      log(error.message, 'mediaProcessing', 'warn');
-      return defaultMetadata;
-    }
-    errorCatcher(error, {
-      contexts: { fn: { mediaPath, name: 'getMetadataFromMediaPath' } },
-    });
+    handleMetadataReadFailure(error, mediaPath);
     return defaultMetadata;
   }
 };

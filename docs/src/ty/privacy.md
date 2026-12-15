@@ -44,6 +44,7 @@ Hou M³ e hāpono ai i tāna mau ha’amāramaramara’a hi’opo’ara’a, e t
 - te i’oa o te amuira’a, tōna numera o te putuputura’a Zoom, ’e te mau i’oa o te mau ta’ata i roto i te putuputura’a Zoom;
 - te PIN o te mau fa’anahora’a ’e te parau huna nō OBS Studio;
 - te mau i’oa o te mau fā’ari parau ’e o te mau dosie i ni’a i tō ’oe roro uira: e toe noa te matini ta’i’i ’aore rā te fā’ari parau i ni’a roa o te hō’ē fā’ari parau, ’e te huru o te hō’ē dosie;
+- te mau nota tā ’oe e pāpa’i nō te mau media;
 - te vāhi noho i roto i te fa’anahora’a "Vāhi noho tahua natirara", ’ia ’ere te reira i te vāhi noho tumu;
 - tō ’oe i’oa ta’ata fa’a’ohipa, i roto i te mau ’ē’a fā’ari parau o tāna mau parau.
 
@@ -65,7 +66,7 @@ Mai te peu e fa’a’ohipa ’oe ia rātou, e ’ohipa ato’a M³ e teie mau m
 
 - **Zoom:** E fa’atere M³ i te porotarama Zoom i ni’a i tō ’oe roro uira. ’Aita ’oia iho e hāpono i te hō’ē a’e mea i te mau roro uira tāvini a Zoom.
 - **OBS Studio:** E tū’ati M³ iā OBS Studio i ni’a i tō ’oe roro uira ’aore rā i ni’a i tō ’oe reni itenati nō te fare.
-- **Haapa'oraa taime mai te ātea:** E fa’a’ohipa M³ i te hō’ē porotarama tāvini itenati iti i ni’a i tō ’oe reni itenati nō te fare, ’ia nehenehe te tahi atu mātini e fa’a’ite i te fa’atere-hora nō te putuputura’a.
+- **Te Hi’ora’a mai te ātea:** E fa’a’ohipa M³ i te hō’ē porotarama tāvini itenati iti i ni’a i tō ’oe reni itenati nō te fare, ’ia nehenehe te hō’ē tablet ’aore rā te hō’ē niuniu tā ’oe i tā’amu e fa’a’ite i te fa’atere-hora nō te putuputura’a, te tāpūra’a-muri nō te putuputura’a, te mau rima i fa’ateiteihia i roto ia Zoom ’e, ’ia fa’a’ohipa ’oe i te reira, te hōho’a ’aore rā te video e fa’a’itehia e te ha’amāramarama media (terā noa faira, i te mau mātini i tā’amuhia ana’e, ’e i te taime noa e fa’a’itehia ’ai). E vaiihohia te mau mātini i tā’amuhia i ni’a ana’e i tā ’oe roro uira.
 
 ’Ia fa’a’ite ’oe i te tahua natirara mana a te mau Ite nō Iehova i roto i te ha’amāramarama o te tahua natirara o M³, e ’ohipa te reira mai i roto i te hō’ē porotarama itenati.
 

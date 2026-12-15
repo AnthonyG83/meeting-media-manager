@@ -52,11 +52,13 @@ M³ organizza automaticamente i media per tipo di adunanza e sezione:
 - **Sezioni dell'adunanza** - I media sono raggruppati per parti dell'adunanza (Discorso pubblico, Tesori della Parola di Dio, ecc.)
 - **Sezioni personalizzate** - Se in un determinato giorno non è prevista alcuna adunanza, puoi creare sezioni personalizzate per media aggiuntivi
 - **Ordinamento manuale** - Trascina gli elementi multimediali nell'ordine che ti serve, oppure reimposta l'ordine quando necessario
+- **Annullamento** - Attiva **Consenti di annullare le modifiche all'elenco dei media** nelle impostazioni per poter annullare quando nascondi, elimini o sposti dei media, con il pulsante **Annulla** che M³ mostra per alcuni secondi o con Ctrl+Z (Cmd+Z su un Mac)
 - **Riproduzione ripetuta** - Metti in loop un singolo elemento multimediale o ripeti ogni elemento di una sezione finché la riproduzione non viene interrotta manualmente
+- **Note per l'operatore** - Con l'opzione **Note sugli elementi multimediali** attivata nelle Impostazioni, aggiungi una breve nota a un elemento multimediale dal suo menu, come la parola che l'oratore dirà quando è il momento di mostrarlo. La nota compare sotto il nome dell'elemento, solo in M³: l'uditorio non la vede mai
 
 ### Media nascosti e mancanti {#hidden-and-missing-media}
 
-I media possono essere nascosti dall'elenco dell'adunanza senza eliminare i file scaricati automaticamente. Se un media viene nascosto per errore, usa **Mostra media nascosti** per il giorno selezionato.
+I media possono essere nascosti dall'elenco dell'adunanza senza eliminare i file scaricati automaticamente. Se un media viene nascosto per errore, usa **Mostra media nascosti** per il giorno selezionato, oppure annulla subito l'operazione se l'opzione **Consenti di annullare le modifiche all'elenco dei media** è attiva.
 
 Se M³ segnala media mancanti, controlla prima se è previsto che l'elemento diventi disponibile più vicino alla data dell'adunanza. Puoi anche aggiungere manualmente l'elemento mancante con il menu **Aggiungi media** o trascinandolo nell'elenco dei media.
 
@@ -83,7 +85,7 @@ Il lettore multimediale offre comandi completi:
 
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
-- **Zoom/Pan** - Tenere premuto Ctrl o Maiusc e utilizzare la rotellina del mouse, o pizzicare su un touchpad, per ingrandire, quindi trascinare sul pannello (per le immagini)
+- **Zoom/Pan** - Tenere premuto Ctrl o Maiusc e utilizzare la rotellina del mouse, o pizzicare su un touchpad, per ingrandire, quindi trascinare sul pannello (per le immagini; vedere [Zoom e panoramica](#zoom-pan) per spostarsi in linea retta)
 - **Anteprima dal vivo** - Quando abilitata, mostra un'anteprima della finestra multimediale destinata al pubblico nell'app principale
 - **Velocità di riproduzione** - Quando abilitata nelle impostazioni, regola la velocità di audio e video dal menu contestuale dell'elemento multimediale
 
@@ -91,22 +93,44 @@ Il lettore multimediale offre comandi completi:
 
 #### Tempi personalizzati {#custom-timing}
 
-Imposta orari di inizio e di fine personalizzati per i media:
+Imposta i tempi di inizio e fine personalizzati per i video e i file audio, quindi solo una parte di essi viene riprodotta sullo schermo. Questo accade nella vista Prepara (vedi [Prepara i Media prima di mostrarli](#prepare-media)):
 
-<!-- 1. Right-click on a media item
-2. Select "Edit Timing" -->
+1. Fai clic sulla durata in alto a sinistra della miniatura dell'elemento, oppure scegli **Prepara** nel suo menu
+2. Imposta l'inizio e la fine: trascina le maniglie della barra verde, digita i tempi oppure vai al fotogramma giusto e fai clic su **Inizia qui** o **Termina qui**
+3. Chiudi la vista. Le modifiche si applicano man mano: **Annulla modifiche** ripristina ciò che l'elemento aveva all'apertura della vista, e **Ripristina** riproduce di nuovo l'intero file
 
-1. Fai clic sulla durata di un video, in alto a sinistra nella sua miniatura
-2. Imposta l'orario di inizio e di fine
-3. Salva le modifiche
+La durata della miniatura mostra quindi i tempi di inizio e di fine.
 
 #### Zoom e panoramica {#zoom-pan}
 
-Per immagini e video:
+Per le immagini:
 
 - **Zoom In/Out** - Tenere premuto Ctrl o Maiusc e utilizzare la rotellina del mouse, pizzicare su un touchpad, o utilizzare i controlli di zoom sulla miniatura
 - **Pan** - Una volta ingrandito, clicca e trascina la miniatura per spostare l'immagine (trascina il resto della riga per riordinare l'elemento)
+- **Sposta in linea retta** - Per spostare un'immagine ingrandita esattamente in orizzontale o in verticale, attiva una di queste impostazioni o entrambe, sotto Interfaccia e scorciatoie:
+  - [**Tieni premuto Maiusc per spostare le immagini ingrandite in linea retta**](/settings-guide#enable-image-pan-axis-lock): tieni premuto Maiusc mentre trascini la miniatura, e l'immagine si sposta solo nella direzione in cui la stai trascinando di più
+  - [**Mostra le frecce sulle immagini ingrandite**](/settings-guide#show-image-pan-buttons): le frecce compaiono in alto a destra nella miniatura quando ci passi sopra con il mouse. Fai clic su una freccia per spostarti di poco in quella direzione, oppure tienila premuta per continuare a spostarti
 - **Ripristina zoom** - Fai clic per tornare allo zoom originale
+
+#### Preparare i media prima di mostrarli {#prepare-media}
+
+Un video, un file audio o un'immagine possono essere preparati nella finestra principale prima che qualcuno lo veda. Scegli **Prepara** nel suo menu (il suo pulsante **…** o un clic destro su di esso), oppure fai clic sulla durata della miniatura. La vista che si apre è contrassegnata come **Non in onda** da una cornice verde tratteggiata: niente di ciò che contiene arriva alla finestra multimediale, e i video vi vengono riprodotti senza audio.
+
+Per video e file audio:
+
+- **Barra del tempo** - Trascinala per trovare un momento del media
+- **Fotogramma precedente/successivo** - Vai indietro o avanti di un fotogramma alla volta con i pulsanti freccia o con i tasti **←** e **→** (tieni premuto **Maiusc** per spostarti di un secondo). I file audio si muovono un po' alla volta
+- **Barra verde** - La parte riprodotta sullo schermo. Trascina le sue maniglie per spostare l'inizio o la fine, e il media mostra il punto in cui si trovano. Una maniglia selezionata si sposta di un fotogramma con **←** e **→** (di un secondo con **Maiusc**)
+- **Inizia qui / Termina qui** - Rendi la posizione attuale il punto in cui il media inizia o si ferma sullo schermo
+- **Campi Inizio / Fine** - Digita un tempo esatto, come `1:05.5` (o `65.5` secondi), poi premi **Invio**. Un inizio dopo la fine riproduce fino alla fine del file, e una fine prima dell'inizio riproduce dall'inizio. Un tempo che il media non può avere viene ripristinato
+- **Durata** - Per quanto tempo il media viene riprodotto sullo schermo. **Ripristina** riproduce di nuovo l'intero file
+- **Frequenza dei fotogrammi** - Finché un video non è stato riprodotto per un momento in questa vista, M³ presume che abbia 24 fotogrammi al secondo. Riproducilo brevemente e i pulsanti dei fotogrammi si sposteranno esattamente di uno dei suoi fotogrammi alla volta
+
+Le modifiche si applicano man mano e la durata sulla miniatura si aggiorna. **Annulla modifiche** ripristina l'inizio, la fine, lo zoom e la panoramica che l'elemento aveva all'apertura della vista. Se un file manca, è comunque possibile impostarne l'inizio e la fine, digitandoli o con la barra verde.
+
+Per le immagini, ingrandisci con la rotellina del mouse, pizzicando sul touchpad o con i pulsanti dello zoom, e trascina l'immagine per spostarla. La miniatura dell'immagine si aggiorna, e così anche la finestra multimediale una volta mostrata l'immagine. Con le impostazioni per spostare in linea retta le immagini ingrandite attivate (vedi [Zoom e panoramica](#zoom-pan)), anche qui le frecce compaiono in alto a destra dell'immagine ingrandita, e tenendo premuto Maiusc mentre trascini l'immagine si sposta solo in orizzontale o in verticale.
+
+**Mostra sullo schermo** chiude la vista e mostra l'elemento, proprio come il suo pulsante di riproduzione. Non è disponibile mentre è in riproduzione un video o un file audio: prima interrompilo. L'elemento attualmente sullo schermo non può essere preparato, perché le sue modifiche si vedrebbero subito.
 
 #### Scorciatoie da tastiera {#user-guide-keyboard-shortcuts}
 
@@ -154,6 +178,10 @@ Il timer è una funzione beta e dovrebbe essere usato solo se approvato localmen
 
 Il popup del timer nell'isola di azione elenca le parti dell'adunanza del giorno selezionato. Per le adunanze infrasettimanali, scegli quante parti ci sono nelle sezioni Efficaci nel ministero e Vita cristiana; i minuti di ciascuna sezione vengono ripartiti in modo uniforme e ogni parte può poi essere regolata liberamente con i pulsanti **+** e **−** o facendo clic sulla parte. Qualsiasi parte può essere impostata su qualsiasi numero di minuti, compreso 0 per saltarla. Un'icona di avviso segnala le sezioni le cui parti non corrispondono al tempo loro assegnato, ma non modifica mai nulla da sola.
 
+Se il numero di parti non è ancora stato scelto quando si avvia una parte dell'adunanza infrasettimanale, M³ lo chiede prima, una volta per ogni adunanza. La parte viene cronometrata dal momento in cui è stata avviata, anche mentre M³ lo chiede.
+
+Con [**Cronometra i consigli separatamente**](/settings-guide#timer-separate-counsel) attivato, il minuto di consigli dopo la lettura biblica e ogni parte di Efficaci nel ministero compare sotto quella parte e viene cronometrato a sé, così che il presidente veda quanto ne resta.
+
 Le **parti personalizzate** possono essere aggiunte in qualsiasi giorno, per gli aggiornamenti del Corpo Direttivo, programmi speciali o qualsiasi altra cosa che non faccia parte del programma regolare. Nei giorni senza adunanza, il timer inizia con una parte personalizzata per ogni sezione multimediale personalizzata.
 
 Il numero di parti, le durate modificate, le parti personalizzate e i tempi registrati vengono salvati per ciascun giorno, quindi restano anche dopo il riavvio di M³ e i tempi di un'adunanza non si mescolano mai con quelli di un'altra. I tempi registrati di un giorno possono essere cancellati in una volta sola con **Reimposta tutti i tempi per questo giorno**, e in qualsiasi momento puoi esportare un rapporto dei tempi in PDF.
@@ -164,7 +192,7 @@ Un pulsante **Avviso mano** nel popup del timer mostra una grande mano sulla vis
 
 #### Timer su tablet {#user-guide-timer-remote}
 
-Il [timer remoto](/settings-guide#timer-remote) opzionale rende disponibile una copia di sola lettura della visualizzazione del timer come pagina web sulla rete locale. Apri l'indirizzo mostrato nel popup del timer nel browser di un tablet o di un telefono posto sul leggio: l'oratore vedrà il tempo rimanente in modo riservato, mentre tutti i controlli restano in M³. Il suo layout mirato opzionale mostra il tempo in un anello di avanzamento, con i nomi dei partecipanti Zoom che hanno alzato la mano elencati accanto. La pagina inoltre mantiene acceso lo schermo del tablet finché è aperta, così non si blocca a metà parte.
+La [vista remota](/settings-guide#remote-view) opzionale mostra su un tablet o un telefono posto sul leggio il timer, il conto alla rovescia per l'adunanza, le mani alzate in Zoom e, in versione beta, le immagini e i video mostrati dalla finestra multimediale: l'oratore vede così il tempo rimanente in modo riservato, mentre tutti i controlli restano in M³. Associa il dispositivo una sola volta scansionando il codice QR mostrato da M³ o digitando il codice indicato: il pulsante della vista remota sull'isola di azione apre il suo popup, e M³ lo apre da solo prima delle adunanze finché non si connette un dispositivo associato. Il suo layout mirato mostra il tempo in un anello di avanzamento, con i nomi dei partecipanti Zoom che hanno alzato la mano elencati accanto. La pagina inoltre mantiene acceso lo schermo del tablet finché è aperta, così non si blocca a metà parte.
 
 #### Accesso rapido {#user-guide-timer-quick-access}
 
@@ -411,7 +439,7 @@ Configura scorciatoie da tastiera personalizzate per lavorare in modo efficiente
 - Riduci la risoluzione massima
 - Elimina i vecchi file nella cache
 - Controlla lo spazio disponibile su disco
-- Se l'app mostra problemi grafici o si arresta in modo anomalo, prova a disabilitare l'accelerazione hardware e riavvia M³
+- Se l'app mostra problemi grafici o si arresta in modo anomalo, scegli un altro modo in [**Accelerazione grafica**](/settings-guide#disable-hardware-acceleration) e riavvia M³
 
 #### Problemi di lingua {#user-guide-language-issues}
 

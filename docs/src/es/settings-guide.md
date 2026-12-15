@@ -177,6 +177,18 @@ Vuelve a vincular el perfil actual con la búsqueda de congregación para que pu
 
 Sincroniza manualmente el programa de reuniones actual y futuro con la información del sitio web oficial.
 
+### Ayudar a configurar Zoom para los participantes remotos {#zoom-display-setup-help}
+
+<!-- **Setting**: `zoomDisplaySetupHelp` -->
+
+Quien presenta una parte desde Zoom se ve en el televisor a través de la ventana de Zoom, que normalmente está oculta detrás de la ventana de archivos multimedia: oculta la ventana de archivos multimedia para mostrarla. Antes de cada reunión, M³ pregunta si alguien presentará alguna de las partes del día desde Zoom (antes de la reunión del fin de semana, si el discursante participará por Zoom). Si es así, te ayuda a preparar la ventana de Zoom en el televisor: oculta un momento la ventana de archivos multimedia para que compruebes que la ventana de Zoom está en el televisor y ocupa toda la pantalla, te dice cómo ponerla en pantalla completa si no la ocupa (haz doble clic en el centro de la ventana de Zoom), vuelve a mostrar la ventana de archivos multimedia encima de la ventana de Zoom, te señala los botones que ocultan y muestran la ventana de archivos multimedia cuando llega el momento de mostrar la ventana de Zoom y, por último, te avisa cuando todo está listo.
+
+Cuando la opción **Meeting window view** de Zoom está en **Dual window**, Zoom muestra a los participantes en una segunda ventana que puede quedarse en el televisor. Con [Zoom Meeting Manager](#zoom-meeting-manager) activado, M³ también mueve esa ventana al televisor y la pone en pantalla completa por ti.
+
+M³ hace la pregunta una vez por reunión, desde algo más de una hora antes de que empiece hasta que empieza, y solo mientras la ventana de archivos multimedia ocupa una pantalla para ella sola. Para desactivar la pregunta, elige **No volver a preguntar** y luego **Desactivar**.
+
+**Predeterminado**: `true`
+
 ## Archivos multimedia y reproducción {#media-retrieval-and-playback}
 
 ### Conexión de uso medido {#metered-connection}
@@ -481,19 +493,19 @@ Elige cómo acceder al cronómetro desde la ventana principal:
 - **Controles rápidos al pasar el ratón sobre el botón del cronómetro**: al pasar el ratón sobre el botón del cronómetro en la isla de acciones, se muestra la parte que se está cronometrando, con botones para Iniciar, Pausar, Detener y Siguiente parte, sin abrir la ventana emergente completa del cronómetro. Activado por defecto.
 - **Mostrar un panel del cronómetro en la ventana principal**: mantiene la lista completa de partes de la reunión y los controles del cronómetro en un panel anclado a la derecha de la ventana principal, siempre a la vista. La ventana emergente completa sigue estando disponible desde la isla de acciones para los ajustes de ventana y de pantalla.
 
+### Cronometrar los consejos por separado {#timer-separate-counsel}
+
+<!-- **Setting**: `timerSeparateCounsel` -->
+
+Cronometra como una parte independiente el minuto de consejos que sigue a la Lectura de la Biblia y a cada parte de Seamos mejores maestros. Aparece debajo de la parte a la que sigue, y **Siguiente parte** pasa de la parte del estudiante a los consejos y luego a la siguiente parte. Así, el presidente puede ver cuánto le queda del minuto, mientras que el tiempo del estudiante se sigue registrando para el informe de tiempos, donde los consejos tienen su propia línea.
+
+Los consejos siempre duran un minuto. El programa de la reunión, las horas de inicio programadas y el indicador de adelanto o retraso siguen siendo los mismos que con esta opción desactivada.
+
+**Predeterminado**: `false`
+
 ### Control remoto del cronómetro {#timer-remote}
 
-<!-- **Settings**: `timerRemoteEnable`, `timerRemoteFocusLayout`, `timerRemotePort` -->
-
-Al activarse, M³ sirve una copia de solo lectura de la pantalla del cronómetro como página web en tu red local para una tableta o un teléfono en el atril: el discursante ve el tiempo restante sin que aparezca en la pantalla de la congregación ni en la transmisión de Zoom. La página sigue el cronómetro en tiempo real, incluyendo la cuenta regresiva previa a la reunión, el reloj, los colores de tiempo extra y el aviso de mano levantada, y todos los controles se quedan en M³.
-
-Con la **vista enfocada del control remoto del cronómetro** activada, la página muestra el tiempo en un gran anillo de progreso: verde azulado mientras queda tiempo, amarillo en el último minuto y luego rojo con el tiempo extra (`+02:18`). Los participantes de Zoom que han levantado la mano se enumeran al lado, en el orden en que lo hicieron, con los cuatro primeros por su nombre y un recuento del resto; cada nueva mano hace parpadear un aviso de «Mano levantada» durante unos segundos mientras la lista permanece visible. La pantalla predeterminada sigue siendo el tiempo grande simple.
-
-Mientras la página está abierta, mantiene encendida la pantalla del dispositivo, para que una tableta en el atril no se bloquee ni se atenúe a mitad de una parte. Cuando el navegador no lo permite en la dirección HTTP simple de la página, reproduce un vídeo silencioso para mantener la pantalla encendida.
-
-Las direcciones para abrir en el dispositivo se enumeran en la ventana emergente del cronómetro, con un botón para copiar. Cambia el puerto solo si otro programa ya lo está usando. Ten en cuenta que cualquiera en la misma red puede abrir la página mientras esté activada; no muestra nada más que el cronómetro.
-
-**Por defecto**: `false`, puerto `8787`
+El control remoto del cronómetro ahora es la [vista remota](#remote-view), con su propia sección en Configuración: además del cronómetro, puede mostrar la cuenta regresiva para la reunión y las manos levantadas en Zoom. Los perfiles que tenían activado el control remoto del cronómetro tienen activada la vista remota, mostrando el cronómetro, en el mismo puerto. La tableta se vincula una sola vez con un código (consulta [Vincular dispositivos](#remote-view-pairing)).
 
 ### Formatos de visualización del cronómetro {#timer-display-formats}
 
@@ -514,6 +526,70 @@ Muestra una cuenta regresiva antes de las reuniones programadas y, si quieres, i
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Personaliza el tamaño y los colores del texto del cronómetro, y configura indicadores de tiempo excedido, como colores alternativos, parpadeo y mostrar solo el tiempo excedido en modo de cuenta progresiva.
+
+## Vista remota {#remote-view}
+
+### Vista remota {#remote-view-enable}
+
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+
+Al activarse, M³ sirve en tu red local una pantalla de solo lectura para una tableta o un teléfono en el atril, para que el discursante vea el tiempo sin que aparezca en la pantalla de la congregación ni en lo que se comparte en Zoom. Todos los controles se quedan en M³, y solo los [dispositivos vinculados](#remote-view-pairing) pueden verla.
+
+Cada cosa que muestra tiene su propio ajuste:
+
+- **Mostrar el cronómetro de la reunión**: la parte que se está cronometrando, el tiempo restante y el tiempo extra, durante la reunión. Solo se ofrece cuando el cronómetro de la reunión está activado.
+- **Mostrar la cuenta regresiva para la reunión**: antes de la reunión, una cuenta regresiva hasta su hora de inicio, según el horario de las reuniones. **Empezar la cuenta regresiva estos minutos antes** indica cuándo aparece.
+- **Mostrar las manos levantadas en Zoom**: los participantes de Zoom que tienen la mano levantada, en el orden en que la levantaron. Solo se ofrece cuando el ayudante para manos levantadas del Administrador de reuniones de Zoom está activado (Windows).
+- **Mostrar la ventana de multimedia** (beta): las imágenes y los videos que muestra la ventana de multimedia (consulta [Ventana de multimedia](#remote-view-media)).
+
+Cuando no hay nada más que mostrar, la pantalla muestra la hora. Con **Mantener la pantalla encendida** (activado de forma predeterminada), la página mantiene encendida la pantalla del dispositivo mientras está abierta, para que una tableta en el atril no se bloquee ni se atenúe a mitad de una parte. Se configura aquí, en M³, no en el dispositivo. Cuando el navegador no lo permite en la dirección HTTP simple de la página, reproduce un vídeo silencioso para mantener la pantalla encendida.
+
+**Predeterminado**: `false`; al activarse, se muestran el cronómetro, la cuenta regresiva (desde 10 minutos antes) y las manos levantadas.
+
+### Ventana de multimedia (beta) {#remote-view-media}
+
+<!-- **Settings**: `remoteViewShowMedia` -->
+
+Muestra la imagen o el video que muestra la ventana de multimedia, para que el discursante vea lo mismo que la congregación, con el tiempo restante de un video. En el caso de una canción, muestra su título y el tiempo restante. El cronómetro pasa a una tarjeta al lado, con las manos levantadas debajo, y en un teléfono en vertical todo se apila. Cuando no se muestra nada más, el archivo multimedia ocupa toda la pantalla.
+
+El dispositivo reproduce el archivo por sí mismo, sin sonido, así que esta computadora no hace trabajo adicional: una imagen sigue a M³ cuando se amplía o se mueve, y un video empieza en cuanto se reproduce de verdad en la ventana de multimedia y luego sigue la posición y la velocidad de M³. El dispositivo se ajusta al reloj de M³ midiendo el retraso de la red, así que un video no va atrasado por el tiempo que tarda en llegar; una diferencia pequeña se compensa reproduciendo un poco más rápido o más lento, y una de más de medio segundo, con un salto. M³ solo avisa al dispositivo cuando algo cambia (reproducir, pausar, detener, velocidad, un salto a otro punto) y comprueba la posición del video cada 5 segundos. Un sitio web que se muestre en la ventana de multimedia no aparece en el dispositivo. Cada archivo solo está disponible para los dispositivos vinculados, en una dirección creada para él que deja de funcionar en cuanto deja de mostrarse. Un dispositivo que no puede reproducir el formato de un video muestra en su lugar el título y el tiempo restante.
+
+**Predeterminado**: `false`.
+
+### Vista enfocada {#remote-view-focus-layout}
+
+<!-- **Settings**: `remoteViewFocusLayout` -->
+
+Muestra el tiempo en un anillo de progreso grande en lugar del tiempo simple: verde azulado mientras sobra tiempo, amarillo en el último minuto y luego rojo con el tiempo extra (`+02:18`). Las manos levantadas aparecen al lado, en el orden en que se levantaron, las cuatro primeras con su nombre y las demás como un número, y con cada nueva mano aparece durante unos segundos un aviso “Mano levantada”.
+
+**Predeterminado**: `true`
+
+### Vincular dispositivos {#remote-view-pairing}
+
+<!-- **Settings**: `remoteViewPairBeforeMeeting`, `remoteViewPair` -->
+
+Una tableta o un teléfono tiene que vincularse una vez antes de poder ver la vista remota; hasta entonces solo ve una pantalla que pide un código. El botón de la vista remota en la isla de acciones (o **Vincular un dispositivo** aquí) abre la ventana emergente de la vista remota, con un código QR, la dirección que hay que abrir y un código de 6 dígitos:
+
+- Escanea el código QR con la cámara del dispositivo y quedará vinculado al instante.
+- O abre la dirección en el navegador del dispositivo y escribe el código. El código cambia cada minuto, y el anterior sigue funcionando un minuto más.
+
+Los códigos solo funcionan mientras esa ventana emergente está abierta en M³. Después de 5 códigos incorrectos en un minuto, el dispositivo tiene que esperar un minuto, y M³ te avisa si alguien sigue intentándolo. Un dispositivo vinculado se recuerda en esta computadora y se conecta solo la próxima vez. La misma ventana emergente muestra los dispositivos vinculados y cuáles están conectados ahora, y te permite cambiarles el nombre u olvidar uno, lo que lo desconecta al instante. Un dispositivo que no se ha conectado en 90 días se olvida.
+
+Con **Mostrar la pantalla de vinculación antes de cada reunión** activada, M³ abre esta ventana emergente por sí solo los días de reunión, después de los pasos de Zoom y la revisión de las canciones, a menos que un dispositivo vinculado ya se haya conectado ese día.
+
+En un iPad o un iPhone, una vista remota agregada a la pantalla de inicio guarda sus propios datos, aparte de los de Safari: vincúlala desde ahí, escribiendo el código.
+
+**Predeterminado**: `true` (se muestra antes de cada reunión)
+
+### Puerto y red {#remote-view-port}
+
+<!-- **Settings**: `remoteViewPort` -->
+
+El puerto de red en el que se sirve la vista remota. Cámbialo solo si otro programa ya lo está usando. Las direcciones que hay que abrir en el dispositivo aparecen debajo de este ajuste, con un botón para copiarlas, primero aquella con la que esta computadora está en la red (no la de un adaptador virtual, como el de WSL, el de una máquina virtual o el de una VPN).
+
+Si la página se abre en esta computadora pero no en la tableta, probablemente el Firewall de Windows la esté bloqueando. Windows pregunta una sola vez si M³ puede aceptar conexiones, y si esa pregunta se descartó, o si M³ solo se permitió en redes privadas mientras la red de la computadora es pública, sigue bloqueándola sin volver a preguntar. En Windows, M³ lo avisa debajo de las direcciones, y **Permitir en el Firewall de Windows** deja pasar la página después de que Windows pida el permiso de un administrador. La versión de Microsoft Store lo permite al instalarse.
+
+**Predeterminado**: `8787`
 
 ## Integraciones {#integrations}
 
@@ -561,7 +637,7 @@ Zoom no ofrece una interfaz de automatización adecuada, por lo que M³ controla
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-Durante la reunión, M³ revisa la lista de participantes de Zoom en busca de manos levantadas. Cuando alguien levanta la mano, una notificación en M³ te permite **activar el micrófono** de ese participante con un clic y, una vez que termine de hablar, **volver a silenciarlo y bajarle la mano** con otro clic. El botón de Zoom en la isla de acciones muestra las manos levantadas con los mismos botones. Cada acción se dirige a la fila propia de ese participante en Zoom por su nombre exacto; si dos participantes comparten el mismo nombre, M³ no toca a ninguno.
+Durante una reunión, M³ revisa cada segundo la lista de participantes de Zoom para ver las manos levantadas. Mientras compartes en Zoom, Zoom oculta su ventana de la reunión y, con ella, la lista: entonces M³ abre la lista en una ventana aparte desde la barra de herramientas para compartir de Zoom, para seguir leyéndola. Cuando alguien levanta la mano, una notificación en M³ te permite **activar el micrófono** de ese participante con un clic y, una vez que termine de hablar, **volver a silenciarlo y bajarle la mano** con otro clic. El botón de Zoom en la isla de acciones muestra las manos levantadas con los mismos botones. Cada acción se dirige a la fila propia de ese participante en Zoom por su nombre exacto; si dos participantes comparten el mismo nombre, M³ no toca a ninguno.
 
 Si el [cronómetro de la reunión](#meeting-timer) está activado, también aparece una mano grande con el nombre del participante en la pantalla del cronómetro para el presidente, y el botón **Aviso de mano levantada** en las ventanas emergentes del cronómetro y de Zoom permite mostrarla manualmente. Esta función requiere la pantalla del cronómetro; las notificaciones y los botones funcionan sin ella.
 
@@ -762,6 +838,50 @@ Muestra un pequeño control en cada archivo multimedia para arrastrarlo y cambia
 
 **Predeterminado**: `true`
 
+### Notas de archivos multimedia {#media-notes}
+
+#### Notas en los archivos multimedia {#enable-media-item-notes}
+
+<!-- **Setting**: `enableMediaItemNotes` -->
+
+Añade una nota breve a cualquier archivo multimedia con **Añadir una nota** en su menú: por ejemplo, la palabra o frase que el discursante usará como señal para mostrar una imagen o un video durante el discurso público. La nota aparece debajo del nombre del archivo, solo en M³. Nunca se muestra en la ventana de archivos multimedia ni en la vista remota, nunca se usa en los nombres de los archivos exportados y nunca se incluye en los informes de errores. El nombre del archivo multimedia no cambia. Si desactivas esta opción, las notas se ocultan sin eliminarse.
+
+**Predeterminado**: `false`
+
+### Imágenes ampliadas {#image-zoom-pan}
+
+Una vez ampliada una imagen, al arrastrar su miniatura se desplaza la imagen. Estas opciones ayudan a moverla exactamente en horizontal o en vertical, algo difícil de lograr arrastrando, sobre todo cuando está muy ampliada. Consulta [Zoom y desplazamiento](/user-guide#zoom-pan).
+
+#### Mostrar flechas en las imágenes ampliadas {#show-image-pan-buttons}
+
+<!-- **Setting**: `showImagePanButtons` -->
+
+Muestra botones de flecha en la esquina superior derecha de la miniatura de una imagen ampliada, mientras pasas el cursor sobre ella, para desplazarte por la imagen en línea recta: hacia arriba, hacia abajo, a la izquierda o a la derecha. Haz clic en una flecha para moverte un poco o mantenla pulsada para seguir moviéndote. Arrastrar la miniatura también sigue funcionando. Las flechas también aparecen sobre una imagen ampliada en la [vista Preparar](/user-guide#prepare-media).
+
+**Predeterminado**: `false`
+
+#### Mantener pulsada Mayús para mover las imágenes ampliadas en línea recta {#enable-image-pan-axis-lock}
+
+<!-- **Setting**: `enableImagePanAxisLock` -->
+
+Mientras arrastras la miniatura de una imagen ampliada, mantén pulsada la tecla Mayús para mover la imagen solo en horizontal o solo en vertical, según la dirección en la que más la hayas arrastrado desde que empezaste a arrastrarla. Suelta Mayús para volver a moverla libremente. Mayús + clic sigue seleccionando un rango de archivos multimedia, y Mayús + rueda del ratón sigue haciendo zoom. Funciona igual cuando arrastras una imagen en la [vista Preparar](/user-guide#prepare-media).
+
+**Predeterminado**: `false`
+
+### Deshacer {#undo}
+
+#### Permitir deshacer cambios en la lista de archivos multimedia {#enable-media-list-undo}
+
+<!-- **Setting**: `enableMediaListUndo` -->
+
+Después de que ocultes, elimines o muevas archivos multimedia, M³ muestra durante unos segundos una notificación con un botón **Deshacer**. Mover incluye arrastrar elementos a un nuevo orden o a otra sección, **Mover a la sección**, **Mover hacia arriba**/**Mover hacia abajo** y **Restablecer orden**.
+
+También puedes pulsar Ctrl+Z (Cmd+Z en Mac) en la lista de archivos multimedia para deshacer tus cambios recientes uno por uno, hasta los últimos 20. Los cambios se pueden deshacer hasta que vayas a otro día o cambies de perfil. En un campo de texto, Ctrl+Z sigue deshaciendo lo que escribes, como siempre. Si asignaste Ctrl+Z a uno de los [atajos de teclado](#settings-guide-keyboard-shortcuts) de M³, ese atajo tiene prioridad: usa el botón **Deshacer** en su lugar.
+
+Si la lista de archivos multimedia cambió mientras tanto, por ejemplo porque se actualizaron los archivos multimedia de una reunión y ya no está un elemento que se restauraría, M³ indica que el cambio ya no se puede deshacer y deja la lista como está.
+
+**Predeterminado**: `false`
+
 ### Acciones rápidas antes/después de la reunión {#before-after-meeting-quick-actions}
 
 #### Mostrar acciones rápidas de la reunión {#enable-meeting-quick-actions}
@@ -788,6 +908,8 @@ Estas opciones solo deberían cambiarse si entiendes sus implicaciones.
 
 :::
 
+La configuración de aceleración gráfica que aparece a continuación se aplica a toda la computadora y es reversible; está en esta sección solo porque afecta la forma en que se renderiza toda la ventana.
+
 #### URL base {#base-url}
 
 <!-- **Setting**: `baseUrl` -->
@@ -796,19 +918,25 @@ Dominio base que se usa para descargar publicaciones y archivos multimedia.
 
 **Predeterminado**: `jw.org`
 
-#### Desactivar aceleración por hardware {#disable-hardware-acceleration}
+#### Aceleración gráfica {#disable-hardware-acceleration}
 
-<!-- **Setting**: `disableHardwareAcceleration` -->
+<!-- **Setting**: `graphicsMode` -->
 
-Desactiva la aceleración por hardware después de reiniciar M³. Esto puede ayudar con fallos gráficos o bloqueos en algunos sistemas, pero por lo demás no se recomienda.
+Elige cómo usa M³ la GPU en esta computadora. Es una configuración para toda la computadora, no por perfil, y cambiarla requiere reiniciar. Es seguro cambiarla: elige el modo que mejor funcione en esta computadora.
 
-**Predeterminado**: `false`
+**Opciones**:
+
+- **Aceleración total**: la GPU dibuja y decodifica todo. Ofrece el mejor rendimiento; úsalo a menos que veas problemas gráficos.
+- **Interfaz de software, video por hardware**: la interfaz se dibuja en la CPU, mientras que la decodificación y la presentación del video siguen en la GPU. Mantiene el video fluido, pero desplazarse y mover ventanas pueden ser más lentos. Es la solución recomendada para fallos gráficos, parpadeos o pantallas negras.
+- **Todo por software**: no se usa la GPU en absoluto. Es la opción más lenta para el video; úsala solo si los otros modos siguen mostrando problemas.
+
+**Predeterminado**: Aceleración total
 
 #### Ocultar recordatorio de aceleración por hardware {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
-Oculta el recordatorio para volver a activar la aceleración por hardware después de desactivarla manualmente.
+Oculta el recordatorio de que un modo gráfico de software está activo. El recordatorio enlaza con la configuración de gráficos, donde se puede volver a activar la aceleración.
 
 **Predeterminado**: `false`
 

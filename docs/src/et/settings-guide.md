@@ -177,6 +177,18 @@ Seob praeguse profiili uuesti koguduse otsinguga, et koosolekupäevade ja -aegad
 
 Sünkroniseeri praegune ja tulevane koosolekute ajakava käsitsi ametliku veebisaidi andmetega.
 
+### Abi Zoomi seadistamisel kaugosalejate jaoks {#zoom-display-setup-help}
+
+<!-- **Setting**: `zoomDisplaySetupHelp` -->
+
+Seda, kes esitab osa Zoomi kaudu, näeb teleris Zoomi aknas, mis on tavaliselt meediaakna taha peidetud: selle näitamiseks peida meediaaken. Enne iga koosolekut küsib M³, kas keegi esitab sel päeval mõne osa Zoomi kaudu (enne nädalavahetuse koosolekut, kas kõneleja esineb Zoomi kaudu). Kui jah, aitab see Zoomi akna teleris valmis seada: see peidab hetkeks meediaakna, et saaksid kontrollida, kas Zoomi aken on teleris ja täidab kogu ekraani, ütleb, kuidas aken täisekraanile panna, kui see ekraani ei täida (tee Zoomi akna keskel topeltklõps), näitab meediaakent uuesti Zoomi akna peal, juhib tähelepanu nuppudele, millega meediaakent peita ja näidata, kui on aeg Zoomi akent näidata, ning annab siis teada, kui kõik on valmis.
+
+Kui Zoomi seade **Meeting window view** on väärtusel **Dual window**, näitab Zoom osalejaid teises aknas, mis võib teleris püsima jääda. Kui [Zoomi koosolekuhaldur](#zoom-meeting-manager) on sisse lülitatud, liigutab M³ ka selle akna teleriekraanile ja paneb selle sinu eest täisekraanile.
+
+M³ küsib iga koosoleku kohta ühe korra, alates veidi rohkem kui tund enne koosoleku algust kuni selle alguseni, ja ainult siis, kui meediaaken täidab terve eraldi ekraani. Küsimuse väljalülitamiseks vali **Ära enam küsi** ja seejärel **Lülita välja**.
+
+**Vaikimisi**: `lubatud`
+
 ## Meedia & taasesitamine {#media-retrieval-and-playback}
 
 ### Mõõdetav ühendus {#metered-connection}
@@ -481,19 +493,19 @@ Vali, kuidas põhiaknast taimerini jõuda:
 - **Kiirjuhtnupud taimeri nupu kohal hõljumisel**: kui viid hiirekursori tegevussaare taimerinupu kohale, näed ajastatavat osa ning nuppe Käivita, Paus, Peata ja Järgmine osa, ilma et peaksid avama kogu taimeri hüpikakna. Vaikimisi sisse lülitatud.
 - **Näita põhiaknas taimeripaneeli**: hoiab kogu koosoleku osade loendi ja taimeri juhtnupud põhiakna paremasse serva kinnitatud paneelil alati nähtaval. Akna- ja kuvaseadete jaoks jääb täielik hüpikaken tegevussaarelt endiselt kättesaadavaks.
 
+### Ajasta nõuanded eraldi {#timer-separate-counsel}
+
+<!-- **Setting**: `timerSeparateCounsel` -->
+
+Ajasta Piibli lugemise ja iga „Valmistume kuulutustööks” osa järel antavate nõuannete minut eraldi osana. Nõuanded on loetletud selle osa all, millele need järgnevad, ning **Järgmine osa** liigub õpilase osalt nõuannetele ja siis järgmise osa juurde. Nii näeb juhataja, kui palju minutist on veel jäänud, samal ajal kui õpilase enda aeg salvestatakse endiselt ajaarvestuse aruande jaoks, kus nõuanded on eraldi real.
+
+Nõuanded kestavad alati ühe minuti. Koosoleku ajakava, planeeritud algusajad ja graafikust ees või maas olemise näidik jäävad samaks nagu siis, kui see seade on välja lülitatud.
+
+**Vaikimisi**: `väljas`
+
 ### Taimeri kaugkuva {#timer-remote}
 
-<!-- **Settings**: `timerRemoteEnable`, `timerRemoteFocusLayout`, `timerRemotePort` -->
-
-Kui see on sisse lülitatud, pakub M³ kohalikus võrgus veebilehena taimeri kuva koopiat, mida saab ainult vaadata, kõnepuldi juures olevale tahvelarvutile või telefonile: kõneleja näeb järelejäänud aega, ilma et see oleks koguduse ekraanil või Zoomi jagamises. Leht järgib taimerit reaalajas, sealhulgas koosoleku-eelset loendust, kella, ajaületuse värve ja käetõstmise märguannet, ning kõik juhtnupud jäävad M³-sse.
-
-Kui **taimeri kaugkuva fookusvaade** on sisse lülitatud, kuvab leht aega suure edenemisrõngana: türkiissininen, kuni aega jätkub, kollane viimasel minutil ja seejärel punane üleaja näiduga (`+02:18`). Zoomi osalejad, kes on käe tõstnud, loetletakse selle kõrval järjekorras, nagu nad seda tegid; esimesed neli nimepidi ja ülejäänud arvuna ning iga uus käsi vilgutab paariks sekundiks „Käsi tõstetud“ bännerit, samal ajal kui käed jäävad loendisse. Vaikevaade on endiselt lihtne suur aeg.
-
-Kui leht on avatud, hoiab see seadme ekraani ärkvel, nii et kõnepuldi tahvelarvuti ei lülitu programmi keskel lukku ega tuhmu. Kui brauser ei luba seda lehe tavalisel HTTP-aadressil, esitab see ekraani sisselülitamiseks vaikse video.
-
-Seadmes avatavad aadressid on loetletud taimeri hüpikaknas koos kopeerimisnupuga. Muuda porti ainult siis, kui mõni teine programm seda juba kasutab. Pea meeles, et kui see on sisse lülitatud, saab lehte avada igaüks samas võrgus; sellel ei ole midagi peale taimeri.
-
-**Vaikimisi**: `false`, port `8787`
+Taimeri kaugkuva on nüüd [kaugkuva](#remote-view), millel on seadetes oma jaotis: lisaks taimerile saab see näidata tagasilugemist koosoleku alguseni ja Zoomis tõstetud käsi. Profiilides, kus taimeri kaugkuva oli sisse lülitatud, on kaugkuva sisse lülitatud ja näitab taimerit samas pordis. Tahvelarvuti seotakse koodiga ainult üks kord (vt [Seadmete sidumine](#remote-view-pairing)).
 
 ### Taimeri kuvamisvormingud {#timer-display-formats}
 
@@ -514,6 +526,70 @@ Näita enne planeeritud koosolekuid tagasiarvestust ja vajaduse korral ka seda, 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Saate kohandada taimeri teksti suurust ja värve ning seadistada üle aja näitajaid, nagu näiteks vahelduvad värvid, vilkumine ja ainult möödunud üle aja kuvamine loendamisrežiimis.
+
+## Kaugkuva {#remote-view}
+
+### Kaugkuva {#remote-view-enable}
+
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+
+Kui see on sisse lülitatud, pakub M³ sinu kohalikus võrgus ainult vaatamiseks mõeldud ekraani kõnepuldi juures olevale tahvelarvutile või telefonile, et kõneleja näeks aega, ilma et see oleks koguduse ekraanil või Zoomi jagamises. Kõik juhtnupud jäävad M³-sse ja seda näevad ainult [seotud seadmed](#remote-view-pairing).
+
+Igal asjal, mida see näitab, on oma seade:
+
+- **Näita koosoleku taimerit**: ajastatav programmiosa, järelejäänud aeg ja üleaeg koosoleku ajal. Seda pakutakse ainult siis, kui koosoleku taimer on sisse lülitatud.
+- **Näita tagasilugemist koosoleku alguseni**: enne koosolekut tagasilugemine selle algusajani, koosolekute ajakava järgi. **Alusta tagasilugemist nii mitu minutit enne** määrab, millal see ilmub.
+- **Näita Zoomis tõstetud käsi**: Zoomi osalejad, kelle käsi on tõstetud, selles järjekorras, nagu nad käe tõstsid. Seda pakutakse ainult siis, kui Zoomi koosolekuhalduri tõstetud käte abiline on sisse lülitatud (Windows).
+- **Näita meediaakent** (beeta): pildid ja videod, mida meediaaken näitab (vt [Meediaaken](#remote-view-media)).
+
+Kui muud näidata pole, näitab ekraan kellaaega. Kui **Hoia ekraan sees** on sisse lülitatud (vaikimisi sees), hoiab leht seadme ekraani avatud olles ärkvel, et kõnepuldi juures olev tahvelarvuti programmiosa keskel lukku ei läheks ega tumeneks. See seatakse siin, M³-s, mitte seadmes. Kui brauser ei luba seda lehe tavalisel HTTP-aadressil, esitab see ekraani sisselülitamiseks vaikse video.
+
+**Vaikimisi**: `väljas`; sisse lülitatuna näidatakse taimerit, tagasilugemist (alates 10 minutist enne) ja tõstetud käsi.
+
+### Meediaaken (beeta) {#remote-view-media}
+
+<!-- **Settings**: `remoteViewShowMedia` -->
+
+Näitab pilti või videot, mida meediaaken näitab, et kõneleja näeks seda, mida kogudus näeb, video puhul koos järelejäänud ajaga. Laulu puhul näitab see pealkirja ja järelejäänud aega. Taimer liigub kõrvale kaardile, tõstetud käed selle alla, ja püsti hoitud telefonis on kõik üksteise all. Kui midagi muud ei näidata, täidab meedia kogu ekraani.
+
+Seade esitab faili ise, vaigistatult, nii et see arvuti ei tee lisatööd: pilt järgib M³-i, kui seda suurendatakse ja liigutatakse, ja video algab siis, kui see meediaaknas päriselt mängima hakkab, ning järgib seejärel M³ asukohta ja kiirust. Seade hoiab end M³ kellaga kooskõlas, mõõtes võrgu viivitust, nii et video ei jää maha selle aja võrra, mis kulub sinna jõudmiseks; väike erinevus tasandatakse veidi kiirema või aeglasema esitamisega ja üle poolesekundiline erinevus hüppega. M³ teavitab seadet ainult siis, kui midagi muutub (esitus, paus, peatamine, kiirus, hüpe teise kohta), ja kontrollib video asukohta iga 5 sekundi järel. Meediaaknas näidatavat veebisaiti seadmes ei näidata. Iga fail on kättesaadav ainult seotud seadmetele, selle jaoks loodud aadressil, mis lakkab töötamast kohe, kui faili enam ei näidata. Seade, mis ei suuda video vormingut esitada, näitab selle asemel pealkirja ja järelejäänud aega.
+
+**Vaikimisi**: `väljas`.
+
+### Fookusvaade {#remote-view-focus-layout}
+
+<!-- **Settings**: `remoteViewFocusLayout` -->
+
+Näitab aega lihtsa aja asemel suures edenemisrõngas: sinakasroheline, kuni aega on küllalt, kollane viimasel minutil ja seejärel punane koos üleajaga (`+02:18`). Selle kõrval on loetletud tõstetud käed nende tõstmise järjekorras, neli esimest nimega ja ülejäänud arvuna, ning iga uue käe puhul ilmub mõneks sekundiks riba „Käsi tõstetud“.
+
+**Vaikimisi**: `lubatud`
+
+### Seadmete sidumine {#remote-view-pairing}
+
+<!-- **Settings**: `remoteViewPairBeforeMeeting`, `remoteViewPair` -->
+
+Tahvelarvuti või telefon tuleb üks kord siduda, enne kui see kaugkuva näeb; seni näeb see ainult ekraani, mis küsib koodi. Tegevussaarel olev kaugkuva nupp (või siin **Seo seade**) avab kaugkuva hüpikakna QR-koodi, avatava aadressi ja 6-kohalise koodiga:
+
+- Skanni QR-kood seadme kaameraga ja see seotakse kohe.
+- Või ava aadress seadme brauseris ja sisesta kood. Kood muutub iga minuti järel ja eelmine töötab veel ühe minuti.
+
+Koodid töötavad ainult siis, kui see hüpikaken on M³-s avatud. Pärast 5 vale koodi ühe minuti jooksul peab seade minuti ootama ja M³ hoiatab sind, kui keegi proovimist jätkab. Seotud seade jäetakse selles arvutis meelde ja järgmisel korral ühendub see ise. Samas hüpikaknas on loetletud seotud seadmed ja need, mis on praegu ühendatud, ning seal saad neid ümber nimetada või mõne unustada, mis katkestab kohe selle ühenduse. Seade, mis pole 90 päeva jooksul ühendunud, unustatakse.
+
+Kui **Näita sidumisekraani enne iga koosolekut** on sisse lülitatud, avab M³ koosolekupäevadel selle hüpikakna ise pärast Zoomi samme ja laulude kontrolli, välja arvatud juhul, kui mõni seotud seade on sel päeval juba ühendunud.
+
+iPadis või iPhone’is hoiab avakuvale lisatud kaugkuva oma andmeid Safarist eraldi: seo see sealt, sisestades koodi.
+
+**Vaikimisi**: `sees` (näidatakse enne iga koosolekut)
+
+### Port ja võrk {#remote-view-port}
+
+<!-- **Settings**: `remoteViewPort` -->
+
+Võrguport, mille kaudu kaugkuva pakutakse. Muuda seda ainult siis, kui mõni teine programm seda juba kasutab. Seadmes avatavad aadressid on loetletud selle sätte all koos kopeerimisnupuga, esimesena see, millega see arvuti võrgus on (mitte virtuaalse adapteri oma, nagu WSL-i, virtuaalmasina või VPN-i oma).
+
+Kui leht avaneb selles arvutis, kuid mitte tahvelarvutis, blokeerib seda tõenäoliselt Windowsi tulemüür. Windows küsib ainult ühe korra, kas M³ võib ühendusi vastu võtta, ja kui see küsimus suleti või M³ lubati ainult privaatvõrkudes, samal ajal kui arvuti võrk on avalik, blokeerib see edasi ilma uuesti küsimata. Windowsis hoiatab M³ selle eest aadresside all ning nupp **Luba Windowsi tulemüüris** laseb lehe läbi pärast seda, kui Windows on küsinud administraatori luba. Microsoft Store'i versioon lubab selle juba installimisel.
+
+**Vaikimisi**: `8787`
 
 ## Koostöö {#integrations}
 
@@ -561,7 +637,7 @@ Zoom ei paku korralikku automatiseerimisliidest, seega juhib M³ Zoomi rakendust
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-Koosoleku ajal jälgib M³ Zoomi osalejate loendis tõstetud käsi. Kui keegi tõstab käe, saad M³ teate kaudu ühe klõpsuga selle osaleja **mikrofoni sisse lülitada** ja pärast tema rääkimist teise klõpsuga **ta uuesti vaigistada ja käe langetada**. Tegevussaare Zoomi nupp loetleb tõstetud käed samade nuppudega. Iga toiming läheb Zoomis selle osaleja enda reale tema täpse nime järgi; kui kahel osalejal on sama nimi, ei puutu M³ kumbagi.
+Koosoleku ajal jälgib M³ iga sekund Zoomi osalejate loendit, et näha tõstetud käsi. Kui sa Zoomis jagad, peidab Zoom oma koosolekuakna ja koos sellega ka loendi: siis avab M³ loendi Zoomi jagamise tööriistaribalt eraldi aknas, et seda edasi lugeda. Kui keegi tõstab käe, saad M³ teate kaudu ühe klõpsuga selle osaleja **mikrofoni sisse lülitada** ja pärast tema rääkimist teise klõpsuga **ta uuesti vaigistada ja käe langetada**. Tegevussaare Zoomi nupp loetleb tõstetud käed samade nuppudega. Iga toiming läheb Zoomis selle osaleja enda reale tema täpse nime järgi; kui kahel osalejal on sama nimi, ei puutu M³ kumbagi.
 
 Kui [koosoleku taimer](#meeting-timer) on sisse lülitatud, ilmub juhataja jaoks taimeri ekraanile ka suur käsi koos osaleja nimega ning taimeri ja Zoomi hüpikakende nupp **Käetõstmise märguanne** näitab seda käsitsi. See osa vajab taimeri ekraani; teated ja nupud töötavad ka ilma selleta.
 
@@ -762,6 +838,50 @@ Näita igal meediaelemendil väikest käepidet, mille abil saab elemendi lohista
 
 **Vaikimisi**: `lubatud`
 
+### Meediamärkmed {#media-notes}
+
+#### Meediaelementide märkmed {#enable-media-item-notes}
+
+<!-- **Setting**: `enableMediaItemNotes` -->
+
+Lisa mis tahes meediaelemendile lühike märge, valides selle menüüst **Lisa märge**: näiteks sõna või fraas, mille kõneleja avaliku kõne ajal ütleb ja mis on sulle märguandeks pildi või video näitamiseks. Märge on näha elemendi nime all ainult M³-s. Seda ei näidata kunagi meediaaknas ega kaugkuval, seda ei kasutata kunagi eksporditud failide nimedes ega lisata kunagi veaaruannetesse. Elemendi enda nimi jääb samaks. Selle seade väljalülitamine peidab märkmed neid kustutamata.
+
+**Vaikimisi**: `väljas`
+
+### Suurendatud pildid {#image-zoom-pan}
+
+Kui pilt on suurendatud, saad seda liigutada pisipilti lohistades. Need seaded aitavad pilti liigutada täpselt külgsuunas või üles-alla, mida on lohistades raske täpselt tabada, eriti kui pilt on palju suurendatud. Vt [Suurenda ja liiguta](/user-guide#zoom-pan).
+
+#### Näita suurendatud piltidel nooli {#show-image-pan-buttons}
+
+<!-- **Setting**: `showImagePanButtons` -->
+
+Kui hiirekursor on suurendatud pildi pisipildi kohal, näita selle paremas ülanurgas noolenuppe, et liikuda pildis sirgjooneliselt: üles, alla, vasakule või paremale. Klõpsa noolel, et veidi liikuda, või hoia seda all, et liikumist jätkata. Pisipildi lohistamine töötab samuti edasi. Nooled on näha ka suurendatud pildi kohal [ettevalmistusvaates](/user-guide#prepare-media).
+
+**Vaikimisi**: `väljas`
+
+#### Hoia all Shift-klahvi, et liigutada suurendatud pilte sirgjooneliselt {#enable-image-pan-axis-lock}
+
+<!-- **Setting**: `enableImagePanAxisLock` -->
+
+Kui lohistad suurendatud pildi pisipilti, hoia all Shift-klahvi, et liigutada pilti ainult külgsuunas või ainult üles-alla, olenevalt sellest, kummas suunas oled seda lohistamise algusest peale rohkem lohistanud. Vabasta Shift-klahv, et pilti jälle vabalt liigutada. Shift + klõps valib endiselt meediaelementide vahemiku ja Shift + hiirerullik suumib endiselt. Sama toimib ka siis, kui lohistad pilti [ettevalmistusvaates](/user-guide#prepare-media).
+
+**Vaikimisi**: `väljas`
+
+### Tagasivõtmine {#undo}
+
+#### Meedialoendi muudatuste tagasivõtmine {#enable-media-list-undo}
+
+<!-- **Setting**: `enableMediaListUndo` -->
+
+Kui peidad, kustutad või liigutad meediaelemente, näitab M³ mõne sekundi jooksul teadet nupuga **Võta tagasi**. Liigutamine hõlmab elementide lohistamist uude järjekorda või teise jaotisesse ning valikuid **Liiguta jaotisesse**, **Liiguta üles**/**Liiguta alla** ja **Lähtesta järjestus**.
+
+Samuti saad meedialoendis vajutada Ctrl+Z (Macis Cmd+Z), et võtta viimased muudatused ükshaaval tagasi, kõige rohkem 20 viimast. Muudatusi saab tagasi võtta seni, kuni lähed teisele päevale või vahetad profiili. Tekstiväljas võtab Ctrl+Z nagu tavaliselt tagasi sinu sisestatud teksti. Kui oled määranud Ctrl+Z mõnele M³ [kiirklahvile](#settings-guide-keyboard-shortcuts), on see kiirklahv eelisjärjekorras: kasuta selle asemel nuppu **Võta tagasi**.
+
+Kui meedialoend on vahepeal muutunud, näiteks kuna koosoleku meediat uuendati ja element, mida tagasivõtmine taastaks, on kadunud, teatab M³, et muudatust ei saa enam tagasi võtta, ja jätab loendi nii, nagu see on.
+
+**Vaikimisi**: `väljas`
+
 ### Kiirtoimingud enne ja pärast koosolekut {#before-after-meeting-quick-actions}
 
 #### Näita koosoleku kiirtoiminguid {#enable-meeting-quick-actions}
@@ -788,6 +908,8 @@ Neid seadeid tuleks muuta ainult juhul, kui mõistad nende mõju.
 
 :::
 
+Allpool olev graafilise kiirenduse seade kehtib kogu arvuti kohta ja on tagasipööratav; see asub selles jaotises ainult seetõttu, et mõjutab kogu akna kuvamist.
+
 #### Baas-URL {#base-url}
 
 <!-- **Setting**: `baseUrl` -->
@@ -796,19 +918,25 @@ Põhidomeen, mida kasutatakse väljaannete ja meedia allalaadimiseks.
 
 **Vaikimisi**: `jw.org`
 
-#### Lülita riistvarakiirendus välja {#disable-hardware-acceleration}
+#### Graafiline kiirendus {#disable-hardware-acceleration}
 
-<!-- **Setting**: `disableHardwareAcceleration` -->
+<!-- **Setting**: `graphicsMode` -->
 
-Lülita riistvarakiirendus pärast M³ taaskäivitamist välja. See võib aidata graafiliste tõrgete või süsteemi kokkujooksmise puhul mõnel süsteemil, kuid muul juhul ei ole seda soovitatav teha.
+Vali, kuidas M³ selles arvutis GPU-d kasutab. See on kogu arvutit hõlmav seade, mitte profiilipõhine, ja selle muutmiseks tuleb rakendus uuesti käivitada. Seda on turvaline muuta: vali režiim, mis selles arvutis kõige paremini töötab.
 
-**Vaikimisi**: `väljas`
+**Valikud**:
+
+- **Täiskiirendus**: kõik joonistatakse ja dekodeeritakse GPU-ga. Parim jõudlus; kasuta seda, kui sa ei näe graafilisi probleeme.
+- **Tarkvaraliides, riistvaraline video**: liidese joonistab CPU, samal ajal kui video dekodeerimine ja kuvamine jäävad GPU-le. Video püsib sujuv, kuid kerimine ja akende liigutamine võib olla aeglasem. See on soovitatav lahendus graafiliste häirete, vilkumise või mustade ekraanide korral.
+- **Kõik tarkvaras**: GPU-d ei kasutata üldse. Video jaoks kõige aeglasem valik; kasuta seda ainult siis, kui teised režiimid näitavad endiselt probleeme.
+
+**Vaikimisi**: Täiskiirendus
 
 #### Riistvarakiirenduse meeldetuletuse väljalülitamine {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
-Peida meeldetuletus riistvarakiirenduse taaskäivitamise kohta pärast selle käsitsi väljalülitamist.
+Peida meeldetuletus, et tarkvaraline graafikarežiim on aktiivne. Meeldetuletus viitab graafikaseadele, kus kiirenduse saab uuesti sisse lülitada.
 
 **Vaikimisi**: `väljas`
 

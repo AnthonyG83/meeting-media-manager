@@ -92,6 +92,13 @@ export interface MediaItem {
   isImage?: boolean;
   isVideo?: boolean;
   markers?: VideoMarker[];
+  /**
+   * The operator's own note on the item (e.g. the speaker's cue for showing
+   * it), shown under its title in M³ only, when the enableMediaItemNotes
+   * setting is on. Never part of the title, and never sent anywhere: not to
+   * the media window, the remote view, exported files or error reports.
+   */
+  note?: string;
   originalSection?: MediaSectionIdentifier;
   parentUniqueId?: string;
   pubMediaId?: string;
@@ -108,6 +115,18 @@ export interface MediaItem {
   type: 'divider' | 'media';
   uniqueId: string;
 }
+
+/**
+ * The media window telling the main window where its media is: `time` (in
+ * seconds), read at `at` (Date.now() in the media window, the same clock).
+ */
+export interface MediaPositionReport {
+  at: number;
+  time: number;
+}
+
+/** What the Prepare view (MediaPrepareDialog) shows a media item as. */
+export type MediaPrepareKind = 'audio' | 'image' | 'video';
 
 export interface MediaSection {
   bgColor?: string;
@@ -135,6 +154,26 @@ export type MediaSectionIdentifier =
 export type MeetingCheckStatus = 'checking' | 'complete' | 'error';
 
 export type MeetingCheckStatuses = Record<string, MeetingCheckStatus>;
+
+/**
+ * An image's zoom, and its pan as a fraction of the width and height of the
+ * frame it's shown in, which holds at any size (the thumbnail's own pan is
+ * in its pixels).
+ */
+export interface RelativeZoomPan {
+  pan: { x: number; y: number };
+  zoom: number;
+}
+
+/**
+ * The main window asking the media window to move the media to `position`
+ * (in seconds). `requestedAt` makes every request a new message, so the
+ * same position twice, or the start (0), still moves it.
+ */
+export interface SeekRequest {
+  position: number;
+  requestedAt: number;
+}
 
 export interface SongItem {
   duration?: number; // or the correct type for duration

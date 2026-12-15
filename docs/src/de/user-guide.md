@@ -52,11 +52,13 @@ M³ organisiert Medien automatisch nach Zusammenkunftstyp und Abschnitt:
 - **Zusammenkunftsabschnitte** - Medien werden nach Zusammenkunftsteilen gruppiert (Öffentlicher Vortrag, Schätze aus Gottes Wort usw.)
 - **Benutzerdefinierte Abschnitte** - Sie können benutzerdefinierte Abschnitte für zusätzliche Medien erstellen, wenn an diesem bestimmten Tag keine Zusammenkunft geplant ist
 - **Manuelle Sortierung** - Ziehen Sie Medienelemente in die gewünschte Reihenfolge oder setzen Sie die Reihenfolge bei Bedarf zurück
+- **Rückgängig machen** - Schalten Sie in den Einstellungen **Änderungen an der Medienliste rückgängig machen** ein, um das Ausblenden, Löschen oder Verschieben von Medien rückgängig zu machen, mit der Schaltfläche **Rückgängig**, die M³ einige Sekunden lang anzeigt, oder mit Strg+Z (Cmd+Z auf dem Mac)
 - **Wiederholte Wiedergabe** - Spielen Sie ein einzelnes Medienelement in einer Schleife ab oder wiederholen Sie alle Elemente eines Abschnitts, bis die Wiedergabe manuell gestoppt wird
+- **Notizen für den Bediener** - Wenn **Notizen zu Medienelementen** in den Einstellungen aktiviert ist, können Sie einem Medienelement über sein Menü eine kurze Notiz hinzufügen, etwa das Wort, das der Redner sagt, wenn das Element gezeigt werden soll. Die Notiz erscheint unter dem Namen des Elements, nur in M³: Die Zuhörer sehen sie nie
 
 ### Verborgene und fehlende Medien {#hidden-and-missing-media}
 
-Medien können aus der Medienliste der Zusammenkunft ausgeblendet werden, ohne dass die automatisch heruntergeladenen Dateien gelöscht werden. Wenn Medien versehentlich ausgeblendet wurden, verwenden Sie **Verborgene Medien anzeigen** für den ausgewählten Tag.
+Medien können aus der Medienliste der Zusammenkunft ausgeblendet werden, ohne dass die automatisch heruntergeladenen Dateien gelöscht werden. Wenn Medien versehentlich ausgeblendet wurden, verwenden Sie **Verborgene Medien anzeigen** für den ausgewählten Tag, oder machen Sie das Ausblenden sofort rückgängig, wenn **Änderungen an der Medienliste rückgängig machen** aktiviert ist.
 
 Wenn M³ fehlende Medien meldet, prüfen Sie zuerst, ob das Element voraussichtlich erst näher am Datum der Zusammenkunft verfügbar sein wird. Sie können das fehlende Element auch manuell über das Menü **Medien hinzufügen** ergänzen oder es in die Medienliste ziehen.
 
@@ -83,7 +85,7 @@ Der Medienplayer bietet umfassende Steuerelemente:
 
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
-- **Zoomen/Verschieben** - Halten Sie Strg oder Umschalt gedrückt und verwenden Sie das Mausrad oder die Zoom-Geste auf einem Touchpad, um zu zoomen, und ziehen Sie dann, um den Ausschnitt zu verschieben (bei Bildern)
+- **Zoomen/Verschieben** - Halten Sie Strg oder Umschalt gedrückt und verwenden Sie das Mausrad oder die Zoom-Geste auf einem Touchpad, um zu zoomen, und ziehen Sie dann, um den Ausschnitt zu verschieben (bei Bildern; zum geradlinigen Verschieben siehe [Zoomen und Schwenken](#zoom-pan))
 - **Live-Vorschau** - Wenn aktiviert, wird in der Hauptanwendung eine Vorschau des Medienfensters für das Publikum angezeigt
 - **Wiedergabegeschwindigkeit** - Wenn diese Funktion in den Einstellungen aktiviert ist, können Sie die Geschwindigkeit von Audio und Video über das Kontextmenü des Medienelements anpassen
 
@@ -91,22 +93,44 @@ Der Medienplayer bietet umfassende Steuerelemente:
 
 #### Benutzerdefinierte Zeitsteuerung {#custom-timing}
 
-Legen Sie benutzerdefinierte Start- und Endzeiten für Medien fest:
+Legen Sie benutzerdefinierte Start- und Endzeiten für Videos und Audiodateien fest, damit nur ein Teil davon auf dem Bildschirm abgespielt wird. Das geschieht in der Vorbereitungsansicht (siehe [Medien vor dem Zeigen vorbereiten](#prepare-media)):
 
-<!-- 1. Right-click on a media item
-2. Select "Edit Timing" -->
+1. Klicken Sie oben links im Vorschaubild des Elements auf dessen Dauer, oder wählen Sie **Vorbereiten** in seinem Menü
+2. Legen Sie Start und Ende fest: Ziehen Sie die Griffe des grünen Balkens, geben Sie die Zeiten ein, oder gehen Sie zum richtigen Einzelbild und klicken Sie auf **Hier beginnen** oder **Hier enden**
+3. Schließen Sie die Ansicht. Änderungen gelten sofort: **Änderungen rückgängig machen** stellt wieder her, was das Element beim Öffnen der Ansicht hatte, und **Zurücksetzen** spielt wieder die ganze Datei ab
 
-1. Klicken Sie oben links im Vorschaubild eines Videos auf dessen Dauer
-2. Legen Sie Start- und Endzeiten fest
-3. Speichern Sie Ihre Änderungen
+Die Dauer auf dem Vorschaubild zeigt dann die Start- und Endzeit an.
 
 #### Zoomen und Schwenken {#zoom-pan}
 
-Für Bilder und Videos:
+Für Bilder:
 
 - **Hinein-/Herauszoomen** - Halten Sie Strg oder Umschalt gedrückt und verwenden Sie das Mausrad, nutzen Sie die Zoom-Geste auf einem Touchpad oder verwenden Sie die Zoom-Steuerelemente auf dem Vorschaubild
 - **Verschieben** - Klicken und ziehen Sie nach dem Hineinzoomen das Vorschaubild, um den Bildausschnitt zu verschieben (ziehen Sie den Rest der Zeile, um die Reihenfolge des Elements zu ändern)
+- **Geradlinig verschieben** - Um ein hineingezoomtes Bild genau seitlich oder nach oben und unten zu verschieben, schalten Sie eine oder beide dieser Einstellungen unter Schnittstelle & Verknüpfungen ein:
+  - [**Umschalt gedrückt halten, um hineingezoomte Bilder geradlinig zu verschieben**](/settings-guide#enable-image-pan-axis-lock): Halten Sie beim Ziehen des Vorschaubilds Umschalt gedrückt, und das Bild bewegt sich nur in die Richtung, in die Sie am meisten ziehen
+  - [**Pfeile auf hineingezoomten Bildern anzeigen**](/settings-guide#show-image-pan-buttons): Oben rechts auf dem Vorschaubild erscheinen Pfeile, wenn Sie mit der Maus darauf zeigen. Klicken Sie auf einen Pfeil, um ein kleines Stück in diese Richtung zu verschieben, oder halten Sie ihn gedrückt, um fortlaufend zu verschieben
 - **Zoom zurücksetzen** - Klicken Sie, um zur ursprünglichen Zoomstufe zurückzukehren
+
+#### Medien vor dem Zeigen vorbereiten {#prepare-media}
+
+Ein Video, eine Audiodatei oder ein Bild kann im Hauptfenster vorbereitet werden, bevor es jemand sieht. Wählen Sie **Vorbereiten** in seinem Menü (über die Schaltfläche **…** oder per Rechtsklick darauf), oder klicken Sie auf die Dauer auf seinem Vorschaubild. Die Ansicht, die sich öffnet, ist mit **Nicht live** und einem gestrichelten grünen Rahmen gekennzeichnet: Nichts darin erreicht die Medienanzeige, und Videos werden dort ohne Ton abgespielt.
+
+Für Videos und Audiodateien:
+
+- **Zeitleiste** - Ziehen Sie daran, um eine Stelle im Medium zu finden
+- **Vorheriges/Nächstes Einzelbild** - Gehen Sie mit den Pfeilschaltflächen oder den Tasten **←** und **→** jeweils ein Einzelbild zurück oder vor (halten Sie **Umschalt** gedrückt, um eine Sekunde zu springen). Bei Audiodateien geht es stattdessen jeweils ein kleines Stück weiter
+- **Grüner Balken** - Der Teil, der auf dem Bildschirm abgespielt wird. Ziehen Sie seine Griffe, um den Start oder das Ende zu verschieben, und das Medium zeigt die jeweilige Stelle an. Ein Griff, der den Fokus hat, bewegt sich mit **←** und **→** um ein Einzelbild (mit **Umschalt** um eine Sekunde)
+- **Hier beginnen / Hier enden** - Macht die aktuelle Position zu der Stelle, an der das Medium auf dem Bildschirm beginnt oder endet
+- **Felder Start / Ende** - Geben Sie eine genaue Zeit ein, etwa `1:05.5` (oder `65.5` Sekunden), und drücken Sie dann die **Eingabetaste**. Ein Start nach dem Ende spielt bis zum Ende der Datei, und ein Ende vor dem Start spielt ab dem Anfang. Eine Zeit, die es im Medium nicht geben kann, wird zurückgenommen
+- **Länge** - Wie lange das Medium auf dem Bildschirm abgespielt wird. **Zurücksetzen** spielt wieder die ganze Datei ab
+- **Bildrate** - Bis ein Video in dieser Ansicht einen Moment lang abgespielt wurde, geht M³ von 24 Bildern pro Sekunde aus. Spielen Sie es kurz ab, dann springen die Einzelbild-Schaltflächen genau um je eines seiner eigenen Einzelbilder
+
+Änderungen gelten sofort, und die Dauer auf dem Vorschaubild passt sich an. **Änderungen rückgängig machen** stellt Start, Ende, Zoom und Bildausschnitt wieder her, die das Element beim Öffnen der Ansicht hatte. Fehlt eine Datei, lassen sich ihr Start und Ende trotzdem festlegen, durch Eingabe oder mit dem grünen Balken.
+
+Bilder zoomen Sie mit dem Mausrad, der Zoom-Geste auf einem Touchpad oder den Zoom-Schaltflächen, und Sie verschieben ein Bild, indem Sie es ziehen. Das Vorschaubild des Bildes passt sich an, ebenso die Medienanzeige, sobald das Bild gezeigt wird. Sind die Einstellungen zum geradlinigen Verschieben hineingezoomter Bilder eingeschaltet (siehe [Zoomen und Schwenken](#zoom-pan)), erscheinen die Pfeile auch hier oben rechts auf dem hineingezoomten Bild, und wenn Sie beim Ziehen Umschalt gedrückt halten, bewegt es sich nur seitlich oder nach oben und unten.
+
+**Auf dem Bildschirm zeigen** schließt die Ansicht und zeigt das Element, genau wie seine Wiedergabeschaltfläche. Die Schaltfläche ist nicht verfügbar, während ein Video oder eine Audiodatei abgespielt wird: Stoppen Sie die Wiedergabe zuerst. Das Element, das gerade auf dem Bildschirm ist, kann nicht vorbereitet werden, da seine Änderungen sofort sichtbar wären.
 
 #### Tastenkürzel {#user-guide-keyboard-shortcuts}
 
@@ -154,6 +178,10 @@ Der Timer ist eine Beta-Funktion und sollte nur verwendet werden, wenn dies vor 
 
 Das Timer-Popup auf der Aktionsinsel listet die Programmpunkte der Zusammenkunft des ausgewählten Tages auf. Wählen Sie bei Zusammenkünften unter der Woche aus, wie viele Programmpunkte es unter "Uns im Dienst verbessern" und "Unser Leben als Christ" gibt; die Minuten des jeweiligen Abschnitts werden gleichmäßig aufgeteilt, und jeder Programmpunkt kann danach mit den Schaltflächen **+** und **−** oder durch Anklicken frei angepasst werden. Jeder Programmpunkt kann auf eine beliebige Anzahl von Minuten gesetzt werden, auch auf 0, um ihn zu überspringen. Ein Warnsymbol weist auf Abschnitte hin, deren Programmpunkte zusammen nicht die dafür vorgesehene Zeit ergeben, ändert aber nie selbst etwas.
 
+Ist die Anzahl der Programmpunkte noch nicht gewählt, wenn ein Programmpunkt der Zusammenkunft unter der Woche gestartet wird, fragt M³ zuerst danach, einmal pro Zusammenkunft. Die Zeit des Programmpunkts wird ab dem Moment gemessen, in dem er gestartet wurde, auch während M³ fragt.
+
+Ist [**Rat separat messen**](/settings-guide#timer-separate-counsel) eingeschaltet, wird die Minute für den Rat nach der Bibellesung und jedem Programmpunkt in "Uns im Dienst verbessern" unter diesem Programmpunkt aufgeführt und separat gemessen, damit der Vorsitzende sieht, wie viel davon noch übrig ist.
+
 **Benutzerdefinierte Programmpunkte** können an jedem Tag hinzugefügt werden, etwa für Berichte der leitenden Körperschaft, Sonderprogramme oder alles andere, was nicht im regulären Programm steht. An Tagen ohne Zusammenkunft beginnt der Timer mit einem benutzerdefinierten Programmpunkt pro benutzerdefinierter Mediensektion.
 
 Anzahl der Programmpunkte, geänderte Dauern, benutzerdefinierte Programmpunkte und erfasste Zeiten werden für jeden Tag gespeichert, sodass sie einen Neustart von M³ überstehen und die Zeiten einer Zusammenkunft nie mit denen einer anderen vermischt werden. Die erfassten Zeiten eines Tages lassen sich mit **Alle Zeiten für diesen Tag zurücksetzen** auf einmal löschen, und ein Zeitbericht als PDF kann jederzeit exportiert werden.
@@ -164,7 +192,7 @@ Eine Schaltfläche **Handsignal** im Timer-Popup zeigt eine große Hand auf der 
 
 #### Timer auf einem Tablet {#user-guide-timer-remote}
 
-Die optionale [Timer-Fernanzeige](/settings-guide#timer-remote) stellt die Timer-Anzeige als reine Ansicht auf einer Webseite in Ihrem lokalen Netzwerk bereit. Öffnen Sie die im Timer-Popup angezeigte Adresse im Browser eines Tablets oder Smartphones am Rednerpult, dann sieht der Redner die verbleibende Zeit für sich, während die gesamte Steuerung in M³ bleibt. Ihre optionale Fokusansicht zeigt die Zeit in einem Fortschrittsring und listet daneben die Namen der Zoom-Teilnehmer auf, die die Hand erhoben haben. Die Seite hält außerdem den Bildschirm des Tablets wach, solange sie geöffnet ist, damit er während eines Programmpunkts nicht sperrt.
+Die optionale [Fernanzeige](/settings-guide#remote-view) zeigt auf einem Tablet oder Smartphone am Rednerpult den Timer, den Countdown bis zur Zusammenkunft, die erhobenen Hände in Zoom und, als Beta, die Bilder und Videos, die das Medienfenster zeigt. So sieht der Redner die verbleibende Zeit für sich, während die gesamte Steuerung in M³ bleibt. Koppeln Sie das Gerät einmal, indem Sie den QR-Code scannen, den M³ anzeigt, oder den angezeigten Code eingeben: Die Schaltfläche der Fernanzeige auf der Aktionsinsel öffnet ihr Popup, und M³ öffnet es vor Zusammenkünften von selbst, bis sich ein gekoppeltes Gerät verbindet. Ihre Fokusansicht zeigt die Zeit in einem Fortschrittsring und listet daneben die Namen der Zoom-Teilnehmer auf, die die Hand erhoben haben. Die Seite hält außerdem den Bildschirm des Tablets wach, solange sie geöffnet ist, damit er während eines Programmpunkts nicht sperrt.
 
 #### Schnellzugriff {#user-guide-timer-quick-access}
 
@@ -411,7 +439,7 @@ Konfigurieren Sie benutzerdefinierte Tastenkürzel für einen effizienten Betrie
 - Maximale Auflösung reduzieren
 - Alte zwischengespeicherte Dateien löschen
 - Verfügbaren Speicherplatz prüfen
-- Wenn die App Grafikfehler zeigt oder abstürzt, versuchen Sie, die Hardwarebeschleunigung zu deaktivieren und M³ neu zu starten
+- Wenn die App Grafikfehler zeigt oder abstürzt, wählen Sie einen anderen Modus unter [**Grafikbeschleunigung**](/settings-guide#disable-hardware-acceleration) und starten Sie M³ neu
 
 #### Sprachprobleme {#user-guide-language-issues}
 

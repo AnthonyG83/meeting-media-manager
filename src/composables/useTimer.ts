@@ -1,12 +1,14 @@
 import type {
+  CounselMeetingPart,
   CustomTimerPart,
   DateInfo,
+  MediaItem,
   MeetingPart,
   MeetingPartOption,
   MeetingPartTimings,
+  StudentMeetingPart,
   TimerData,
   TimerPartCounts,
-  TimerRemotePart,
 } from 'src/types';
 
 import {
@@ -28,14 +30,27 @@ import {
   defaultPartCounts,
   defaultPartDurations,
   distributeSectionMinutes,
+  getCounselledPart,
+  getCounselPart,
   getMeetingPartOffsetMinutes,
   getMeetingPartSequence,
   getSectionPartMinutes,
+  hasCounselAfterPart,
+  isCounselPart,
   MAX_AYFM_PARTS,
   MAX_LAC_PARTS,
 } from 'src/helpers/meeting-parts';
+import {
+  createRemoteViewGate,
+  isRemoteViewOn,
+  remoteViewShowsMedia,
+  toPlayingItem,
+  toRemoteViewData,
+  toRemoteViewMedia,
+} from 'src/helpers/remote-view-data';
 import { useCurrentStateStore } from 'stores/current-state';
 import { useHandAlertStore } from 'stores/hand-alert';
+import { useJwStore } from 'stores/jw';
 import { computed, effectScope, ref, watch } from 'vue';
 
 // FE-8 (full-audit-2026-09-04.md): both wall-clock diffs below could
@@ -189,6 +204,9 @@ const createTimer = () => {
   const currentPart = ref<MeetingPart>('public-talk');
   const wtCustomEndTime = ref<string>('');
   const cbsCustomEndTime = ref('');
+  const separateCounsel = computed(
+    () => !!currentSettings.value?.timerSeparateCounsel,
+  );
 
   // --- Part counts (per day) --------------------------------------------------
 
@@ -320,6 +338,14 @@ const createTimer = () => {
   // --- Durations (per day) ----------------------------------------------------
 
   /**
+   * The part whose length a listed part has: in the circuit overseer's
+   * week, the Watchtower Study listed is the shortened one (see
+   * getMeetingPartSequence), 30 minutes rather than an hour.
+   */
+  const getDurationPart = (part: MeetingPart): MeetingPart =>
+    part === 'wt' && isCoWeek(selectedDate.value) ? 'abbreviated-wt' : part;
+
+  /**
    * Every part's planned length in minutes: the defaults, the day's own
    * changes over them, and the custom parts' lengths. 0 means the part is
    * skipped (no planned length).
@@ -336,10 +362,13 @@ const createTimer = () => {
     for (const part of customTimerParts.value) {
       durations[part.id] = normalizePartDuration(part.duration);
     }
+    durations.wt = durations[getDurationPart('wt')] ?? durations.wt;
     return durations;
   });
 
   const setPartDuration = (part: MeetingPart, duration: number) => {
+    // Counsel always takes its minute: the schedule is worked out with it.
+    if (isCounselPart(part)) return;
     const minutes = normalizePartDuration(duration);
     if (isCustomPart(part)) {
       updateCustomTimerPart(part, { duration: minutes });
@@ -347,7 +376,7 @@ const createTimer = () => {
     }
     dayState.value.timerPartDurations = {
       ...dayState.value.timerPartDurations,
-      [part]: minutes,
+      [getDurationPart(part)]: minutes,
     };
     refreshCountdownTarget();
   };
@@ -464,6 +493,20 @@ const createTimer = () => {
     return options;
   };
 
+  /**
+   * With the timerSeparateCounsel setting, the minute of counsel after a
+   * student part (one that isn't skipped) is listed and timed on its own.
+   */
+  const pushCounselOption = (
+    options: MeetingPartOption[],
+    part: StudentMeetingPart,
+    section: MeetingPartOption['section'],
+  ) => {
+    if (!separateCounsel.value) return;
+    if (!hasCounselAfterPart(part, partDurations.value[part] ?? 0)) return;
+    options.push({ label: t('counsel'), section, value: getCounselPart(part) });
+  };
+
   const midweekPartOptions = (date: Date): MeetingPartOption[] => {
     const isCo = isCoWeek(date);
     const options: MeetingPartOption[] = [
@@ -491,6 +534,7 @@ const createTimer = () => {
         value: 'bible-reading',
       },
     ];
+    pushCounselOption(options, 'bible-reading', 'tgw');
 
     const ayfmWarning = getSectionDurationWarning(
       'ayfm',
@@ -498,7 +542,7 @@ const createTimer = () => {
       partDurations.value,
     );
     for (let i = 1; i <= ayfmPartsCount.value; i++) {
-      const part = `ayfm-${i}` as MeetingPart;
+      const part = `ayfm-${i}` as StudentMeetingPart;
       options.push({
         icon: getJwIconFromKeyword('ayfm-part'),
         label: t('ayfm-part', {
@@ -510,6 +554,7 @@ const createTimer = () => {
         value: part,
         warning: ayfmWarning,
       });
+      pushCounselOption(options, part, 'ayfm');
     }
 
     const lacWarning = getSectionDurationWarning(
@@ -644,7 +689,11 @@ const createTimer = () => {
 
   // --- Running the timer ------------------------------------------------------
 
-  const startTimer = () => {
+  /**
+   * Starts timing the current part. `startedAt` is when the user asked for
+   * it, which is earlier than now when M³ first asked for the part counts.
+   */
+  const startTimer = (startedAt = Date.now()) => {
     if (!isMeetingDay(selectedDate.value)) {
       ensureNonMeetingTimerParts();
       const firstCustomPart = customTimerParts.value[0];
@@ -659,22 +708,76 @@ const createTimer = () => {
 
     timerRunning.value = true;
     timerPaused.value = false;
-    timerStartTime.value = Date.now() - elapsedSeconds.value * 1000;
+    const startTime = startedAt - elapsedSeconds.value * 1000;
+    timerStartTime.value = startTime;
     timerPausedTime.value = null;
+    elapsedSeconds.value = computeElapsedSeconds(Date.now(), startTime);
 
     // Log the start time for the current part
     runningDayState = dayState.value;
-    setPartTiming(currentPart.value, { startTime: Date.now() });
+    setPartTiming(currentPart.value, { startTime: startedAt });
 
     resumeInterval();
     updateTimerWindow();
   };
 
   /** Times a part: stops the running one first, if any. */
-  const selectPart = (part: MeetingPart) => {
+  const startPart = (part: MeetingPart, startedAt = Date.now()) => {
     if (timerRunning.value) stopTimer();
     currentPart.value = part;
-    startTimer();
+    startTimer(startedAt);
+  };
+
+  // --- Asking for the part counts -----------------------------------------------
+
+  /**
+   * A part the user asked to start on a midweek meeting day whose number of
+   * parts wasn't chosen yet, and when they asked: DialogTimerPartCounts asks
+   * for the counts first, then the part is timed from that click.
+   */
+  const pendingPartStart = ref<null | {
+    part: MeetingPart;
+    requestedAt: number;
+  }>(null);
+
+  const needsPartCounts = () =>
+    isMwMeetingDay(selectedDate.value) && !dayState.value.timerPartCounts;
+
+  /**
+   * Times a part (stopping the running one first, if any), once the day's
+   * part counts are known.
+   */
+  const selectPart = (part: MeetingPart) => {
+    if (needsPartCounts()) {
+      pendingPartStart.value = { part, requestedAt: Date.now() };
+      return;
+    }
+    startPart(part);
+  };
+
+  /**
+   * Keeps the day's part counts, then starts the part that was waiting for
+   * them. Only a section whose count changed has its minutes shared out
+   * again, so durations changed by hand beforehand stay as they are.
+   */
+  const confirmPartCounts = (counts: TimerPartCounts) => {
+    const current = getPartCounts();
+    dayState.value.timerPartCounts = { ...current };
+    if (counts.ayfm !== current.ayfm) setPartCount('ayfm', counts.ayfm);
+    if (counts.lac !== current.lac) setPartCount('lac', counts.lac);
+
+    const pending = pendingPartStart.value;
+    pendingPartStart.value = null;
+    if (!pending) return;
+    // Fewer parts can take the chosen one out of the list (AYFM 3 of 2).
+    const stillListed = meetingPartsOptions.value.some(
+      (option) => option.value === pending.part,
+    );
+    if (stillListed) startPart(pending.part, pending.requestedAt);
+  };
+
+  const cancelPendingPartStart = () => {
+    pendingPartStart.value = null;
   };
 
   const startNextPart = () => {
@@ -810,25 +913,27 @@ const createTimer = () => {
     }
   };
 
-  const getRemoteParts = (): TimerRemotePart[] => {
-    const nextValue = nextPart.value?.value;
-    return meetingPartsOptions.value.map((option) => {
-      const current = timerRunning.value && option.value === currentPart.value;
-      return {
-        current,
-        done: !current && !!partTimings.value[option.value]?.endTime,
-        label: option.label,
-        minutes: partDurations.value[option.value] ?? 0,
-        next: option.value === nextValue,
-        value: option.value,
-      };
-    });
+  // The media item playing, whichever day it's on (as the media window gets
+  // its trim), for the remote view's media mirror: its title, trim and
+  // repeat, never its note (see toPlayingItem).
+  const playingMediaItem = (): MediaItem | undefined => {
+    const uniqueId = currentState.mediaPlaying.uniqueId;
+    if (!uniqueId) return undefined;
+    const days =
+      useJwStore().lookupPeriod[currentState.currentCongregation] ?? [];
+    return days
+      .flatMap((day) => day.mediaSections ?? [])
+      .flatMap((section) => section.items ?? [])
+      .flatMap((item) => [item, ...(item.children ?? [])])
+      .find((item) => item.uniqueId === uniqueId);
   };
 
-  const updateTimerWindow = () => {
-    // Send timer data to the timer window via broadcast channel
+  // The remote view only gets what it needs (see createRemoteViewGate).
+  const remoteViewGate = createRemoteViewGate();
+
+  const getTimerData = (): TimerData => {
     const handAlert = useHandAlertStore();
-    const timerData: TimerData = {
+    return {
       aheadBehindMinutes: aheadBehindMinutes.value,
       handAlertActive: handAlert.active,
       handAlertNames: [...handAlert.raisedHands],
@@ -859,28 +964,50 @@ const createTimer = () => {
         currentSettings.value?.timerOvertimeShowAmountOnly,
       timerOvertimeTextColor: currentSettings.value?.timerOvertimeTextColor,
       timerPartTargetSeconds: getPartDurationSeconds(currentPart.value),
-      timerRemoteFocusLayout: currentSettings.value?.timerRemoteFocusLayout,
       timerTextColor: currentSettings.value?.timerTextColor,
       timerTextSize: currentSettings.value?.timerTextSize,
       timerTimeOfDayDisplay: currentSettings.value?.timerTimeOfDayDisplay,
       weDay: currentSettings.value?.weDay,
       weStartTime: currentSettings.value?.weStartTime,
     };
+  };
 
-    safePostTimerData(timerData);
-    if (currentSettings.value?.timerRemoteEnable) {
-      try {
-        // Only the remote shows (and picks from) the day's list of parts.
-        globalThis.electronApi.timerRemoteUpdate({
-          ...timerData,
-          timerRemoteParts: getRemoteParts(),
-        });
-      } catch (error) {
-        errorCatcher(error, {
-          contexts: { fn: { name: 'timerRemoteUpdate' } },
-        });
-      }
+  // The remote view gets what it shows (the timer only when it shows it,
+  // the countdown and Zoom's hands either way, the media when it shows it),
+  // and only when the page needs it. Forced, it's sent anyway, for a page
+  // that has nothing yet (the remote view just started).
+  const sendRemoteView = (timerData: TimerData, force = false) => {
+    if (!isRemoteViewOn(currentSettings.value)) return;
+    try {
+      const data = toRemoteViewData(
+        timerData,
+        currentSettings.value,
+        remoteViewShowsMedia(currentSettings.value)
+          ? toRemoteViewMedia(
+              currentState.mediaPlaying,
+              toPlayingItem(playingMediaItem()),
+            )
+          : null,
+      );
+      const update = remoteViewGate(data, Date.now(), force);
+      if (update) globalThis.electronApi.remoteViewUpdate(update);
+    } catch (error) {
+      errorCatcher(error, {
+        contexts: { fn: { name: 'remoteViewUpdate' } },
+      });
     }
+  };
+
+  /** Brings the remote view up to date (when it needs it). */
+  const updateRemoteView = (force = false) => {
+    sendRemoteView(getTimerData(), force);
+  };
+
+  const updateTimerWindow = () => {
+    // Send timer data to the timer window via broadcast channel
+    const timerData = getTimerData();
+    safePostTimerData(timerData);
+    sendRemoteView(timerData);
   };
 
   const { toggleTimerWindow } = globalThis.electronApi;
@@ -963,6 +1090,7 @@ const createTimer = () => {
   // Get planned start time for a meeting part
   const getPlannedStartTime = (part: MeetingPart): null | number => {
     if (isCustomPart(part)) return getCustomPlannedStartTime(part);
+    if (isCounselPart(part)) return getCounselPlannedStartTime(part);
 
     const meetingStart = meetingStartTime.value?.getTime();
     if (!meetingStart) return null;
@@ -976,6 +1104,16 @@ const createTimer = () => {
       partDurations.value,
     );
     return meetingStart + offsetMinutes * 60 * 1000;
+  };
+
+  /** Counsel is planned right after the part it follows. */
+  const getCounselPlannedStartTime = (
+    part: CounselMeetingPart,
+  ): null | number => {
+    const counselledPart = getCounselledPart(part);
+    const counselledStart = getPlannedStartTime(counselledPart);
+    if (counselledStart === null) return null;
+    return counselledStart + getPartDurationSeconds(counselledPart) * 1000;
   };
 
   /**
@@ -1043,6 +1181,7 @@ const createTimer = () => {
   // previous day, so it's stopped (its end time recorded on that day).
   watch(selectedDate, (date, previousDate) => {
     if (date?.getTime() === previousDate?.getTime()) return;
+    cancelPendingPartStart();
     if (timerRunning.value) stopTimer();
   });
 
@@ -1064,13 +1203,24 @@ const createTimer = () => {
     if (timerRunning.value) stopTimer();
   });
 
+  // Turning separate counsel off takes the counsel out of the list: counsel
+  // being timed is stopped, and the timer goes back to the part before it.
+  watch(separateCounsel, (separate) => {
+    const part = currentPart.value;
+    if (separate || !isCounselPart(part)) return;
+    if (timerRunning.value) stopTimer();
+    currentPart.value = getCounselledPart(part);
+  });
+
   return {
     addCustomTimerPart,
     adjustPartDuration,
     aheadBehindMinutes,
     ayfmPartsCount,
+    cancelPendingPartStart,
     cbsCustomEndTime,
     cbsEndTimeRules,
+    confirmPartCounts,
     currentPart,
     currentPartLabel,
     currentPartOption,
@@ -1089,6 +1239,7 @@ const createTimer = () => {
     partDurations,
     partTimings,
     pauseTimer,
+    pendingPartStart,
     refreshCountdownTarget,
     removeCustomTimerPart,
     resetAllPartTimings,
@@ -1106,6 +1257,7 @@ const createTimer = () => {
     timerStartTime,
     togglePause,
     updateCustomTimerPart,
+    updateRemoteView,
     updateTimerWindow,
     wtCustomEndTime,
     wtEndTimeRules,

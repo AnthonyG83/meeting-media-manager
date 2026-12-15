@@ -26,6 +26,7 @@ const unzipMock = vi.fn();
 const statMock = vi.fn();
 const removeMock = vi.fn();
 const copyMock = vi.fn();
+const readFileMock = vi.fn();
 const readdirMock = vi.fn();
 const pathExistsMock = vi.fn();
 const joinMock = vi.fn((...parts: string[]) => parts.join('/'));
@@ -241,6 +242,7 @@ describe('jw-media helpers', () => {
         ensureDir: ensureDirMock,
         pathExists: pathExistsMock,
         readdir: readdirMock,
+        readFile: readFileMock,
         remove: removeMock,
         rename: vi.fn(),
         stat: statMock,
@@ -351,15 +353,39 @@ describe('jw-media helpers', () => {
     const cloudError = () =>
       Object.assign(new Error('connection timed out'), { code: 'ETIMEDOUT' });
 
-    // A jwpub whose contents entry is 100 bytes and holds a 50-byte pub.db.
+    // What the extracted folder holds besides contents: its files with their
+    // sizes, and its subfolders.
+    const mockFolder = (
+      files: Record<string, number>,
+      subfolders: string[] = [],
+    ) => {
+      const item = (name: string, isFile: boolean, size?: number) => ({
+        isDirectory: !isFile,
+        isFile,
+        name,
+        parentPath: '/tmp/out',
+        ...(size !== undefined && { size }),
+      });
+      readdirMock.mockResolvedValue([
+        item('contents', true, 100),
+        ...Object.entries(files).map(([name, size]) => item(name, true, size)),
+        ...subfolders.map((name) => item(name, false)),
+      ]);
+    };
+
+    // A jwpub whose contents entry is 100 bytes and holds a 50-byte pub.db,
+    // extracted into a folder that has every file of its contents (unless
+    // `folder` says what it has instead).
     const mockJwpub = ({
       contentsSize,
       dbEntries = { 'pub.db': 50 },
       dbSize,
+      folder = dbEntries,
     }: {
       contentsSize?: number;
       dbEntries?: Record<string, number>;
       dbSize?: number;
+      folder?: Record<string, number>;
     } = {}) => {
       getZipEntriesMock.mockImplementation(async (path: string) =>
         path === jwpubPath ? { contents: 100 } : dbEntries,
@@ -371,6 +397,7 @@ describe('jw-media helpers', () => {
         if (path === dbPath && dbSize !== undefined) return { size: dbSize };
         throw Object.assign(new Error('missing'), { code: 'ENOENT' });
       });
+      mockFolder(folder);
     };
 
     const mockDbFound = async (...results: (string | undefined)[]) => {
@@ -457,6 +484,7 @@ describe('jw-media helpers', () => {
           if (path === dbPath) return { size: 50 };
           throw Object.assign(new Error('missing'), { code: 'ENOENT' });
         });
+        mockFolder({ 'pub.db': 50 });
       };
 
       it('re-extracts a contents file that is not a readable zip', async () => {
@@ -631,6 +659,98 @@ describe('jw-media helpers', () => {
         );
         expect(closeSqliteConnectionsMock).toHaveBeenCalled();
         expect(unzipMock).toHaveBeenCalledWith(contentsPath, '/tmp/out');
+      });
+
+      // MMM-V2-3KY: only the database's size decided whether to unzip, so a
+      // folder that kept its database but lost its images never got them
+      // back.
+      describe('when the folder lost files but kept its database', () => {
+        const dbEntries = {
+          'a_seg_01.svg': 300,
+          'a_seg_02.svg': 400,
+          'b.jpg': 20,
+          'pub.db': 50,
+        };
+
+        it('extracts only the missing files again', async () => {
+          mockJwpub({
+            contentsSize: 100,
+            dbEntries,
+            dbSize: 50,
+            folder: { 'b.jpg': 20, 'pub.db': 50 },
+          });
+          await mockDbFound(dbPath);
+
+          await expect(unzipJwpub()).resolves.toBe('/tmp/out');
+
+          expect(unzipMock).toHaveBeenCalledTimes(1);
+          expect(unzipMock).toHaveBeenCalledWith(contentsPath, '/tmp/out', {
+            includes: ['a_seg_01.svg', 'a_seg_02.svg'],
+          });
+          expect(logMock).toHaveBeenCalledWith(
+            `[jwpubExtractor] 2 of the 4 files in ${contentsPath} are missing or incomplete in /tmp/out (a_seg_01.svg, a_seg_02.svg). Extracting them again.`,
+            'mediaPlayback',
+            'warn',
+          );
+          expect(closeSqliteConnectionsMock).not.toHaveBeenCalled();
+        });
+
+        it('extracts a file cut short again, and leaves a subfolder that is there alone', async () => {
+          mockJwpub({
+            contentsSize: 100,
+            dbEntries: { ...dbEntries, 'img/': 0, 'img/c.jpg': 5 },
+            dbSize: 50,
+          });
+          mockFolder({ ...dbEntries, 'a_seg_02.svg': 10 }, ['img']);
+          await mockDbFound(dbPath);
+
+          await expect(unzipJwpub()).resolves.toBe('/tmp/out');
+
+          expect(unzipMock).toHaveBeenCalledWith(contentsPath, '/tmp/out', {
+            includes: ['a_seg_02.svg'],
+          });
+        });
+
+        it('names only the first five missing files', async () => {
+          const manyEntries = Object.fromEntries(
+            Array.from({ length: 7 }, (_, i) => [`${i + 1}.jpg`, 10]),
+          );
+          mockJwpub({
+            contentsSize: 100,
+            dbEntries: { ...manyEntries, 'pub.db': 50 },
+            dbSize: 50,
+            folder: { 'pub.db': 50 },
+          });
+          await mockDbFound(dbPath);
+
+          await expect(unzipJwpub()).resolves.toBe('/tmp/out');
+
+          expect(logMock).toHaveBeenCalledWith(
+            expect.stringContaining(
+              '7 of the 8 files in /tmp/out/contents are missing or incomplete in /tmp/out (1.jpg, 2.jpg, 3.jpg, 4.jpg, 5.jpg, ...).',
+            ),
+            'mediaPlayback',
+            'warn',
+          );
+        });
+
+        it('removes the folder when the missing files cannot be extracted', async () => {
+          mockJwpub({
+            contentsSize: 100,
+            dbEntries,
+            dbSize: 50,
+            folder: { 'pub.db': 50 },
+          });
+          await mockDbFound(dbPath);
+          const error = new Error('bad contents');
+          unzipMock.mockRejectedValueOnce(error);
+
+          await expect(unzipJwpub()).rejects.toBe(error);
+
+          // So the next lookup extracts the whole publication again.
+          expect(removeMock).toHaveBeenCalledWith('/tmp/out');
+          expect(errorCatcherNames()).toContain('jwpubExtractor');
+        });
       });
 
       it('extracts a missing database, even from contents without one', async () => {
@@ -916,12 +1036,12 @@ describe('jw-media helpers', () => {
     const { stageUserJwpubForRead } = await import('../jw-media');
 
     await expect(
-      stageUserJwpubForRead(String.raw`D:\English\S-418mp-26_E_002.jwpub`),
-    ).resolves.toBe('/tmp/jwpub-import-uuid/S-418mp-26_E_002.jwpub');
+      stageUserJwpubForRead(String.raw`D:\Media\publication.jwpub`),
+    ).resolves.toBe('/tmp/jwpub-import-uuid/publication.jwpub');
 
     expect(copyMock).toHaveBeenCalledWith(
-      String.raw`D:\English\S-418mp-26_E_002.jwpub`,
-      '/tmp/jwpub-import-uuid/S-418mp-26_E_002.jwpub',
+      String.raw`D:\Media\publication.jwpub`,
+      '/tmp/jwpub-import-uuid/publication.jwpub',
     );
   });
 
@@ -933,7 +1053,7 @@ describe('jw-media helpers', () => {
     const { stageUserJwpubForRead } = await import('../jw-media');
 
     await expect(
-      stageUserJwpubForRead(String.raw`D:\English\S-418mp-26_E_002.jwpub`),
+      stageUserJwpubForRead(String.raw`D:\Media\publication.jwpub`),
     ).resolves.toBeUndefined();
 
     expect(createTemporaryNotificationMock).toHaveBeenCalledWith(
@@ -946,12 +1066,12 @@ describe('jw-media helpers', () => {
   });
 
   it('says so with phone-specific advice when a jwpub on a phone shown by Windows Cross Device cannot be copied', async () => {
-    const phoneJwpub = String.raw`C:\Users\PC\CrossDevice\Redmi 12\storage\Download\S-34_T_029.jwpub`;
+    const phoneJwpub = String.raw`C:\Users\PC\CrossDevice\Phone\storage\Download\publication.jwpub`;
     // fs.copy crosses Electron's contextBridge, which strips `code` - only
     // the message survives (MMM-V2-3M1).
     copyMock.mockRejectedValue(
       new Error(
-        `UNKNOWN: unknown error, copyfile '${phoneJwpub}' -> 'C:\\temp\\S-34_T_029.jwpub'`,
+        `UNKNOWN: unknown error, copyfile '${phoneJwpub}' -> 'C:\\temp\\publication.jwpub'`,
       ),
     );
     vi.mocked(globalThis.electronApi.dirname).mockImplementation((path) =>
@@ -971,6 +1091,68 @@ describe('jw-media helpers', () => {
     expect(errorCatcherMock).not.toHaveBeenCalled();
   });
 
+  describe('when Windows refuses the copy into the temp folder', () => {
+    const userJwpub = String.raw`D:\Media\publication.jwpub`;
+    // As it reaches the renderer: fs.copy's error crosses the contextBridge,
+    // which strips `code` (MMM-V2-3PF).
+    const refusedCopy = `EPERM: operation not permitted, copyfile '${userJwpub}' -> '/tmp/jwpub-import-uuid/publication.jwpub'`;
+
+    beforeEach(() => {
+      copyMock.mockRejectedValue(new Error(refusedCopy));
+    });
+
+    afterEach(() => {
+      copyMock.mockReset();
+      readFileMock.mockReset();
+    });
+
+    it('says M³ may not open the file, without reporting it, when reading it is refused too', async () => {
+      readFileMock.mockRejectedValue(
+        new Error(`EPERM: operation not permitted, open '${userJwpub}'`),
+      );
+      const { stageUserJwpubForRead } = await import('../jw-media');
+
+      await expect(stageUserJwpubForRead(userJwpub)).resolves.toBeUndefined();
+
+      expect(readFileMock).toHaveBeenCalledWith(userJwpub);
+      expect(createTemporaryNotificationMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          caption: 'jwpub-file-unavailable-caption-permission',
+          group: 'jwpubFileUnavailable',
+          message: 'jwpub-file-unavailable-message',
+          type: 'negative',
+        }),
+      );
+      expect(errorCatcherMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      {
+        outcome: 'reading the JWPUB itself worked',
+        read: () => readFileMock.mockResolvedValue(Buffer.from('jwpub')),
+      },
+      {
+        outcome: `reading the JWPUB itself failed: ENOENT: no such file or directory, open '${userJwpub}'`,
+        read: () =>
+          readFileMock.mockRejectedValue(
+            new Error(`ENOENT: no such file or directory, open '${userJwpub}'`),
+          ),
+      },
+    ])(
+      'still throws the copy failure, saying "$outcome"',
+      async ({ outcome, read }) => {
+        read();
+        const { stageUserJwpubForRead } = await import('../jw-media');
+
+        await expect(stageUserJwpubForRead(userJwpub)).rejects.toThrow(
+          `${refusedCopy} (${outcome})`,
+        );
+
+        expect(createTemporaryNotificationMock).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   it('says so, without reporting it, when a staged jwpub becomes unavailable while extracting', async () => {
     const error = Object.assign(new Error('missing during extraction'), {
       code: 'ENOENT',
@@ -979,7 +1161,7 @@ describe('jw-media helpers', () => {
     const { unzipJwpub } = await import('../jw-media');
 
     await expect(
-      unzipJwpub('/tmp/jwpub-import-uuid/S-418mp-26_E_002.jwpub', '/tmp/out'),
+      unzipJwpub('/tmp/jwpub-import-uuid/publication.jwpub', '/tmp/out'),
     ).rejects.toMatchObject({ code: 'ENOENT' });
 
     expect(createTemporaryNotificationMock).toHaveBeenCalledWith(
@@ -1232,7 +1414,7 @@ describe('jw-media helpers', () => {
       enableFolderWatcher: true,
       // A Google Drive Stream-style virtual drive letter can briefly
       // unmount, making even the drive root fail recursive mkdir.
-      folderToWatch: String.raw`H:\Meu Drive\MIDIAS Cong Leste`,
+      folderToWatch: String.raw`H:\Meu Drive\Media`,
     };
     currentStateStore.getMeetingType.mockReturnValue('we');
     formatDateMock.mockReturnValue('2026-06-14');

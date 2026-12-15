@@ -1,3 +1,6 @@
+import type * as VueUse from '@vueuse/core';
+import type { GraphicsMode } from 'src/types';
+
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { installQuasarPlugin } from 'app/test/vitest/helpers/install-quasar-plugin';
 import { installPinia } from 'app/test/vitest/mocks/pinia';
@@ -6,11 +9,27 @@ import { type CaptureSizeBounds, getCaptureSizeBounds } from 'src/utils/media';
 import { useCongregationSettingsStore } from 'stores/congregation-settings';
 import { useCurrentStateStore } from 'stores/current-state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, ref, type Ref } from 'vue';
 
 import MediaPreview from '../MediaPreview.vue';
 
 vi.mock('src/helpers/error-catcher', () => ({ errorCatcher: vi.fn() }));
+
+// The media window reports to the preview over BroadcastChannels: feed them
+// directly instead.
+const channels = new Map<string, Ref<unknown>>();
+const channel = (name: string) => {
+  if (!channels.has(name)) channels.set(name, ref());
+  return channels.get(name) as Ref<unknown>;
+};
+
+vi.mock('@vueuse/core', async (importOriginal) => ({
+  ...(await importOriginal<typeof VueUse>()),
+  useBroadcastChannel: ({ name }: { name: string }) => ({
+    data: channel(name),
+    post: vi.fn(),
+  }),
+}));
 
 installQuasarPlugin();
 installPinia();
@@ -18,6 +37,22 @@ installPinia();
 const CONG_ID = '00000000-0000-4000-8000-000000000001';
 const VIDEO_URL = 'file:///tmp/preview-test.mp4';
 const IMAGE_URL = 'file:///tmp/preview-test.jpg';
+
+// This launch's graphics mode, as the main process reports it (the preview
+// reads it on mount; the default mock says full acceleration).
+const mockGraphicsMode = (
+  applied: GraphicsMode,
+  featureStatus: Record<string, string> = {},
+) =>
+  vi.spyOn(globalThis.electronApi, 'getGraphicsStatus').mockResolvedValue({
+    applied,
+    featureStatus,
+    forcedThisLaunch: false,
+    hardwareAccelerationEnabled: applied !== 'all-software',
+    legacyAccelerationDisabled: false,
+    nextLaunch: applied,
+    requested: applied,
+  });
 
 // Every instance registers window-level listeners (resize, pointer, keydown)
 // and may hold a live capture stream; left mounted, instances from earlier
@@ -31,6 +66,7 @@ const mountPreview = () => {
 };
 afterEach(() => {
   while (mounted.length) mounted.pop()?.unmount();
+  for (const data of channels.values()) data.value = undefined;
 });
 
 const seedStores = () => {
@@ -270,12 +306,12 @@ describe('MediaPreview drift handling', () => {
   });
 });
 
-// The dev/test build always runs with import.meta.env.DEV === true, where
-// capture mode is manual-only (via the on-screen toggle) - the production
-// auto-attempt/auto-fallback-to-canvas path (maybeAttemptCapture) is gated
-// behind !isDev and isn't reachable from this harness. These tests cover the
-// underlying capture-acquisition mechanics (acquireCaptureStream) through
-// that manual toggle, which is the same code the automatic path calls.
+// The dev/test build runs with import.meta.env.DEV === true, where capture
+// mode is manual-only (via the on-screen toggle); the production auto-attempt
+// and fallback (maybeAttemptCapture) have their own block below, with DEV
+// stubbed off. These tests cover the underlying capture-acquisition
+// mechanics (acquireCaptureStream) through that manual toggle, which is the
+// same code the automatic path calls.
 describe('MediaPreview capture mode (dev toggle)', () => {
   // happy-dom's HTMLMediaElement.srcObject setter throws unless the value is
   // a real `instanceof MediaStream` - a plain fake object won't do. Canvas
@@ -372,7 +408,7 @@ describe('MediaPreview capture mode (dev toggle)', () => {
     expect(wrapper.get('.media-preview-mode-toggle').text()).toBe('video');
   });
 
-  it('shows the captured stream as it is, sized for the collapsed preview at up to 30 frames a second', async () => {
+  it('shows the captured stream as it is, sized for the collapsed preview at up to 12 frames a second until the media window has measured the video', async () => {
     localStorage.setItem('mediaPreviewRenderMode', 'video');
     const { getUserMedia, stream } = mockCaptureSuccess();
     seedStores();
@@ -382,7 +418,7 @@ describe('MediaPreview capture mode (dev toggle)', () => {
     expect(getMandatory(getUserMedia)).toMatchObject({
       chromeMediaSource: 'tab',
       chromeMediaSourceId: 'media-window-source-1',
-      maxFrameRate: 30,
+      maxFrameRate: 12,
       // The bounds also keep Chromium off its tab-capture default of a
       // fixed frame sized from the largest dimensions across all displays,
       // which letterboxes the media window with black bars baked into every
@@ -420,13 +456,168 @@ describe('MediaPreview capture mode (dev toggle)', () => {
     expect(getUserMedia).toHaveBeenCalledTimes(2);
     expect(getMandatory(getUserMedia)).toMatchObject({
       ...getZoomedInBounds(),
-      maxFrameRate: 30,
+      maxFrameRate: 12,
     });
 
     await wrapper.get('.media-preview').trigger('click');
     await flushPromises();
     expect(getUserMedia).toHaveBeenCalledTimes(3);
     expect(getMandatory(getUserMedia)).toEqual(collapsed);
+  });
+
+  it('captures at half the frame rate the media window measured, once it has', async () => {
+    localStorage.setItem('mediaPreviewRenderMode', 'video');
+    const { getUserMedia } = mockCaptureSuccess();
+    seedStores();
+
+    await startCapture();
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+
+    // A 24 fps video is already captured at 12: nothing to redo.
+    channel('media-frame-rate').value = {
+      frameRate: 24000 / 1001,
+      url: VIDEO_URL,
+    };
+    await flushPromises();
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+
+    // A late report for another video changes nothing either.
+    channel('media-frame-rate').value = {
+      frameRate: 30000 / 1001,
+      url: 'file:///tmp/previous-video.mp4',
+    };
+    await flushPromises();
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+
+    // A 30 fps video: every other frame is 15 a second.
+    channel('media-frame-rate').value = {
+      frameRate: 30000 / 1001,
+      url: VIDEO_URL,
+    };
+    await flushPromises();
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(getMandatory(getUserMedia)?.maxFrameRate).toBe(15);
+  });
+
+  // The full-size preview's quality switch: low (half the frames) for every
+  // video and every time the preview opens, high on request.
+  it('switches the full-size preview to high quality on request, and back to low when it closes or the video changes', async () => {
+    localStorage.setItem('mediaPreviewRenderMode', 'video');
+    const { getUserMedia } = mockCaptureSuccess();
+    seedStores();
+    channel('media-frame-rate').value = {
+      frameRate: 30000 / 1001,
+      url: VIDEO_URL,
+    };
+    const wrapper = await startCapture();
+    const qualitySwitch = () => wrapper.find('.media-preview-quality');
+    // "Preview:" comes from the existing "preview" string, in a span of its
+    // own (the gap between the two is the button's).
+    const label = () =>
+      qualitySwitch()
+        .findAll('span')
+        .map((span) => span.text())
+        .join(' ');
+    const toggleFullSize = async () => {
+      await wrapper.get('.media-preview').trigger('click');
+      await flushPromises();
+    };
+    // Not while the preview is small.
+    expect(qualitySwitch().exists()).toBe(false);
+
+    await toggleFullSize();
+    expect(label()).toBe('Preview: Low quality');
+    expect(getMandatory(getUserMedia)?.maxFrameRate).toBe(15);
+    // Its tooltip, like the close button's, goes above the full-size
+    // preview: Quasar puts tooltips under it otherwise.
+    expect(
+      wrapper
+        .findAllComponents({ name: 'QTooltip' })
+        .map((tooltip) => tooltip.vm.$attrs.class),
+    ).toEqual(['media-preview-tooltip', 'media-preview-tooltip']);
+
+    const calls = getUserMedia.mock.calls.length;
+    await qualitySwitch().trigger('click');
+    await flushPromises();
+    expect(label()).toBe('Preview: High quality');
+    expect(getUserMedia).toHaveBeenCalledTimes(calls + 1);
+    expect(getMandatory(getUserMedia)?.maxFrameRate).toBe(30);
+    // The click doesn't close the preview.
+    expect(wrapper.find('.media-preview--fullscreen').exists()).toBe(true);
+
+    // Closed, then opened again: low quality.
+    await toggleFullSize();
+    expect(getMandatory(getUserMedia)?.maxFrameRate).toBe(15);
+    await toggleFullSize();
+    expect(label()).toBe('Preview: Low quality');
+
+    // High quality, then another video: low quality (12 until it's measured).
+    await qualitySwitch().trigger('click');
+    await flushPromises();
+    expect(getMandatory(getUserMedia)?.maxFrameRate).toBe(30);
+    useCurrentStateStore().mediaPlaying.url = 'file:///tmp/next-video.mp4';
+    await flushPromises();
+    expect(label()).toBe('Preview: Low quality');
+    expect(getMandatory(getUserMedia)?.maxFrameRate).toBe(12);
+  });
+
+  it('keeps the preview to 15 frames a second and 720 device px wide when everything is drawn on the CPU, with no quality switch', async () => {
+    localStorage.setItem('mediaPreviewRenderMode', 'video');
+    mockGraphicsMode('all-software');
+    const { getUserMedia } = mockCaptureSuccess();
+    seedStores();
+    channel('media-frame-rate').value = { frameRate: 60, url: VIDEO_URL };
+
+    const wrapper = await startCapture();
+    // Every fourth frame of a 60 fps video, where half would be 30.
+    expect(getMandatory(getUserMedia)?.maxFrameRate).toBe(15);
+
+    await wrapper.get('.media-preview').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('.media-preview--fullscreen').exists()).toBe(true);
+    // The full-size preview would be wider than that (devicePixelRatio is 1
+    // here), so both its capture and its CSS box stop at 720.
+    expect(getZoomedInBounds().maxWidth).toBeGreaterThan(720);
+    expect(getMandatory(getUserMedia)).toMatchObject({
+      ...getCaptureSizeBounds(720, 405),
+      maxFrameRate: 15,
+    });
+    expect(
+      (
+        wrapper.get('.media-preview').element as HTMLElement
+      ).style.getPropertyValue('--media-preview-max-width'),
+    ).toBe('720px');
+    expect(wrapper.find('.media-preview-quality').exists()).toBe(false);
+  });
+
+  it('has no quality switch for a video whose low quality already shows every frame', async () => {
+    localStorage.setItem('mediaPreviewRenderMode', 'video');
+    mockCaptureSuccess();
+    seedStores();
+    channel('media-frame-rate').value = { frameRate: 15, url: VIDEO_URL };
+    const wrapper = await startCapture();
+
+    await wrapper.get('.media-preview').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.find('.media-preview--fullscreen').exists()).toBe(true);
+    expect(wrapper.find('.media-preview-quality').exists()).toBe(false);
+  });
+
+  it('follows the playback rate: a 24 fps video at double speed is captured at 24', async () => {
+    localStorage.setItem('mediaPreviewRenderMode', 'video');
+    const { getUserMedia } = mockCaptureSuccess();
+    seedStores();
+    useCurrentStateStore().mediaPlaying.playbackRate = 2;
+    channel('media-frame-rate').value = {
+      frameRate: 24000 / 1001,
+      url: VIDEO_URL,
+    };
+
+    await startCapture();
+
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
+    expect(getMandatory(getUserMedia)?.maxFrameRate).toBe(24);
   });
 
   it('stops the running capture before asking for another, one request at a time', async () => {
@@ -536,13 +727,8 @@ describe('MediaPreview capture mode (dev toggle)', () => {
   it('drops a capture that finishes starting after the preview has gone', async () => {
     localStorage.setItem('mediaPreviewRenderMode', 'video');
     const { getUserMedia } = mockCaptureSuccess();
-    let finishStarting: (stream: MediaStream) => void = () => undefined;
-    getUserMedia.mockImplementationOnce(
-      () =>
-        new Promise<MediaStream>((resolve) => {
-          finishStarting = resolve;
-        }),
-    );
+    const starting = Promise.withResolvers<MediaStream>();
+    getUserMedia.mockImplementationOnce(() => starting.promise);
     const currentState = seedStores();
 
     await startCapture();
@@ -550,7 +736,7 @@ describe('MediaPreview capture mode (dev toggle)', () => {
     await flushPromises();
 
     const lateStream = createCaptureStream();
-    finishStarting(lateStream);
+    starting.resolve(lateStream);
     await flushPromises();
     expect(lateStream.getVideoTracks()[0]?.readyState).toBe('ended');
 
@@ -698,12 +884,74 @@ describe('MediaPreview capture mode (dev toggle)', () => {
       expect(getUserMedia).toHaveBeenCalledTimes(3);
       expect(getMandatory(getUserMedia)).toMatchObject({
         ...getZoomedInBounds(original.width * 2, original.height * 2),
-        maxFrameRate: 30,
+        maxFrameRate: 12,
       });
     } finally {
       setViewport(original.width, original.height);
       vi.useRealTimers();
     }
+  });
+});
+
+// Production builds pick the mode themselves (maybeAttemptCapture), from the
+// graphics mode: import.meta.env.DEV is stubbed off here.
+describe('MediaPreview mode by graphics mode (production)', () => {
+  // The re-decoding <video> has the file as its src; the capture's has none.
+  const previewVideoSrc = (wrapper: VueWrapper) =>
+    wrapper.find('video').attributes('src');
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.stubEnv('DEV', false);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('decodes the video a second time instead of capturing in software UI, when the GPU decodes video', async () => {
+    mockGraphicsMode('software-ui', { video_decode: 'enabled' });
+    const getSourceId = vi.spyOn(
+      globalThis.electronApi,
+      'getMediaWindowCaptureSourceId',
+    );
+    seedStores();
+
+    const wrapper = mountPreview();
+    await flushPromises();
+
+    expect(getSourceId).not.toHaveBeenCalled();
+    expect(wrapper.find('canvas').exists()).toBe(false);
+    expect(previewVideoSrc(wrapper)).toBe(VIDEO_URL);
+  });
+
+  it('falls back to the video element, not the canvas, when a software mode cannot capture', async () => {
+    mockGraphicsMode('all-software');
+    const getSourceId = vi
+      .spyOn(globalThis.electronApi, 'getMediaWindowCaptureSourceId')
+      .mockResolvedValue(null);
+    seedStores();
+
+    const wrapper = mountPreview();
+    await flushPromises();
+
+    expect(getSourceId).toHaveBeenCalledTimes(1);
+    expect(wrapper.find('canvas').exists()).toBe(false);
+    expect(previewVideoSrc(wrapper)).toBe(VIDEO_URL);
+  });
+
+  it('still falls back to the canvas with full acceleration', async () => {
+    mockGraphicsMode('full', { video_decode: 'enabled' });
+    vi.spyOn(
+      globalThis.electronApi,
+      'getMediaWindowCaptureSourceId',
+    ).mockResolvedValue(null);
+    seedStores();
+
+    const wrapper = mountPreview();
+    await flushPromises();
+
+    expect(wrapper.find('canvas').exists()).toBe(true);
   });
 });
 

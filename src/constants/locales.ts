@@ -17,8 +17,10 @@ export type LanguageValue =
   | 'ko'
   | 'nl'
   | 'pt'
+  | 'ptPt'
   | 'ru'
   | 'sl'
+  | 'tl'
   | 'ty'
   | 'uk'
   | 'zh';
@@ -34,12 +36,15 @@ export const enabled: LanguageValue[] = [
   'et',
   'fr',
   'hu',
+  'ilo',
   'it',
   'ko',
   'nl',
   'pt',
+  'ptPt',
   'ru',
   'sl',
+  'tl',
   'ty',
   'uk',
 ];
@@ -140,6 +145,12 @@ export const locales: {
     value: 'hu',
   },
   {
+    englishName: 'Iloko',
+    label: 'Iloko',
+    langcode: 'IL',
+    value: 'ilo',
+  },
+  {
     englishName: 'Italian',
     label: 'Italiano',
     langcode: 'I',
@@ -162,8 +173,15 @@ export const locales: {
     englishName: 'Portuguese (Brazil)',
     label: 'Português (Brasil)',
     langcode: 'T',
-    signLangCodes: ['LSB', 'LGP', 'LAS', 'SLM'],
+    signLangCodes: ['LSB', 'LAS', 'SLM'],
     value: 'pt',
+  },
+  {
+    englishName: 'Portuguese (Portugal)',
+    label: 'Português (Portugal)',
+    langcode: 'TPO',
+    signLangCodes: ['LGP'],
+    value: 'ptPt',
   },
   {
     englishName: 'Russian',
@@ -178,6 +196,12 @@ export const locales: {
     langcode: 'SV',
     signLangCodes: ['SZJ'],
     value: 'sl',
+  },
+  {
+    englishName: 'Tagalog',
+    label: 'Tagalog',
+    langcode: 'TG',
+    value: 'tl',
   },
   {
     englishName: 'Tahitian',

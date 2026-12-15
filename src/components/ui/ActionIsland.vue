@@ -15,9 +15,14 @@
         <ObsStatus v-model="obsPopup" />
         <RecordingStatus v-model="recordingPopup" />
         <TimerButton v-model="timerPopup" />
+        <RemoteViewButton v-model="remoteViewPopup" />
         <q-separator class="bg-semi-white-24" vertical />
         <MediaDisplayButton v-model="displayPopup" />
         <ZoomMeetingManagerButton v-model="zoomMeetingManagerPopup" />
+        <template v-if="DevActionsButton">
+          <q-separator class="bg-semi-white-24" vertical />
+          <DevActionsButton v-model="devPopup" />
+        </template>
       </div>
       <DialogDownloadsPopup v-model="downloadPopup" />
       <DialogBackgroundMusicPopup v-model="musicPopup" />
@@ -26,6 +31,8 @@
       <DialogDisplayPopup v-model="displayPopup" dialog-id="display-popup" />
       <DialogZoomMeetingManagerPopup v-model="zoomMeetingManagerPopup" />
       <DialogTimerPopup v-model="timerPopup" dialog-id="timer-popup" />
+      <DialogRemoteViewPopup v-model="remoteViewPopup" />
+      <DialogDevActionsPopup v-if="DialogDevActionsPopup" v-model="devPopup" />
     </q-chip>
   </div>
 </template>
@@ -37,18 +44,34 @@ import MediaDisplayButton from 'components/media/MediaDisplayButton.vue';
 import MusicButton from 'components/media/MusicButton.vue';
 import ObsStatus from 'components/media/ObsStatus.vue';
 import RecordingStatus from 'components/media/RecordingStatus.vue';
+import RemoteViewButton from 'components/media/RemoteViewButton.vue';
 import SubtitlesButton from 'components/media/SubtitlesButton.vue';
 import TimerButton from 'components/media/TimerButton.vue';
 import ZoomMeetingManagerButton from 'components/media/ZoomMeetingManagerButton.vue';
-import { ref } from 'vue';
+import { useZoomDisplaySetupStore } from 'stores/zoom-display-setup';
+import { defineAsyncComponent, ref, watch } from 'vue';
 
 import DialogBackgroundMusicPopup from '../dialog/DialogBackgroundMusicPopup.vue';
 import DialogDisplayPopup from '../dialog/DialogDisplayPopup.vue';
 import DialogDownloadsPopup from '../dialog/DialogDownloadsPopup.vue';
 import DialogObsPopup from '../dialog/DialogObsPopup.vue';
 import DialogRecordingPopup from '../dialog/DialogRecordingPopup.vue';
+import DialogRemoteViewPopup from '../dialog/DialogRemoteViewPopup.vue';
 import DialogTimerPopup from '../dialog/DialogTimerPopup.vue';
 import DialogZoomMeetingManagerPopup from '../dialog/DialogZoomMeetingManagerPopup.vue';
+
+// The Dev actions button and its popup: dev builds only. Production builds
+// leave them out altogether, since import.meta.env.DEV is false there.
+const DevActionsButton = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('components/dev/DevActionsButton.vue'))
+  : null;
+const DialogDevActionsPopup = import.meta.env.DEV
+  ? defineAsyncComponent(
+      () => import('components/dev/DialogDevActionsPopup.vue'),
+    )
+  : null;
+
+const zoomDisplaySetup = useZoomDisplaySetupStore();
 
 // Popups
 const downloadPopup = ref(false);
@@ -58,13 +81,17 @@ const recordingPopup = ref(false);
 const displayPopup = ref(false);
 const zoomMeetingManagerPopup = ref(false);
 const timerPopup = ref(false);
+const remoteViewPopup = ref(false);
+const devPopup = ref(false);
 
 const popups = {
+  devPopup,
   displayPopup,
   downloadPopup,
   musicPopup,
   obsPopup,
   recordingPopup,
+  remoteViewPopup,
   timerPopup,
   zoomMeetingManagerPopup,
 } as const;
@@ -83,5 +110,24 @@ Object.keys(popups).forEach((popup) => {
   whenever(popups[popup as PopupKey], () => {
     setActivePopup(popup as PopupKey);
   });
+});
+
+// The Zoom display setup's tour points at the Hide button in the media
+// display's menu (see ZoomDisplaySetupTour): the menu opens for those
+// steps, and closes once the tour is over.
+watch(
+  () => zoomDisplaySetup.tourStep,
+  (step, previous) => {
+    if (step !== null && step > 0) {
+      displayPopup.value = true;
+    } else if (step === null && previous !== null && previous > 0) {
+      displayPopup.value = false;
+    }
+  },
+);
+
+// Opening the menu by hand on the tour's first step moves the tour on.
+whenever(displayPopup, () => {
+  if (zoomDisplaySetup.tourStep === 0) zoomDisplaySetup.tourStep = 1;
 });
 </script>

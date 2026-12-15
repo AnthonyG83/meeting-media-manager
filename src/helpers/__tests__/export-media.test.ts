@@ -1,6 +1,6 @@
-import type { DateInfo } from 'src/types';
+import type { DateInfo, MediaItem } from 'src/types';
 
-import { rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createPinia, setActivePinia } from 'pinia';
 import { defaultSettings } from 'src/constants/settings';
@@ -10,7 +10,16 @@ import { useCongregationSettingsStore } from 'stores/congregation-settings';
 import { useCurrentStateStore } from 'stores/current-state';
 import { useJwStore } from 'stores/jw';
 import { join } from 'upath';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 // The spies are created before export-media loads, since the module grabs
 // the fs functions once at import time. They call through unless a test
@@ -41,6 +50,20 @@ registerCachePathProvider(() => undefined);
 
 const CONGREGATION_ID = 'test-cong';
 
+// Each run exports into a folder of its own, removed afterwards: files left
+// in the shared temp folder by an earlier run (an export already there, or
+// an export folder meant to be missing that exists) made these tests fail
+// on that computer.
+let exportRoot = '';
+
+beforeAll(async () => {
+  exportRoot = await mkdtemp(join(tmpdir(), 'm3-export-media-test-'));
+});
+
+afterAll(async () => {
+  await rm(exportRoot, { force: true, recursive: true });
+});
+
 // addDayToExportQueue() enqueues fire-and-forget work on a module-level
 // PQueue (shared across tests, since it isn't reset between them) and
 // returns as soon as the task is queued, not once it's done - poll
@@ -57,7 +80,10 @@ const waitForExportToSettle = async (dateStr: string, maxAttempts = 100) => {
   throw new Error('waitForExportToSettle: export never finished');
 };
 
-const setupCongregationDay = (targetDate: Date) => {
+const setupCongregationDay = (
+  targetDate: Date,
+  item: Partial<MediaItem> = {},
+) => {
   const currentState = useCurrentStateStore();
   currentState.currentCongregation = CONGREGATION_ID;
   // The default electronApi mock's createVideoFromNonVideo always throws
@@ -79,6 +105,7 @@ const setupCongregationDay = (targetDate: Date) => {
               title: 'Test Item',
               type: 'media',
               uniqueId: 'item-1',
+              ...item,
             },
           ],
         },
@@ -88,8 +115,12 @@ const setupCongregationDay = (targetDate: Date) => {
   ];
 };
 
-const exportDayTo = async (targetDate: Date, folder: string) => {
-  setupCongregationDay(targetDate);
+const exportDayTo = async (
+  targetDate: Date,
+  folder: string,
+  item: Partial<MediaItem> = {},
+) => {
+  setupCongregationDay(targetDate, item);
   const congregationSettings = useCongregationSettingsStore();
   congregationSettings.congregations[CONGREGATION_ID] = {
     ...defaultSettings,
@@ -176,7 +207,7 @@ describe('export-media copy failures', () => {
 
     await exportDayTo(
       new Date('2026-08-19T00:00:00'),
-      join(tmpdir(), 'Nextcloud', 'm3-export-test'),
+      join(exportRoot, 'Nextcloud', 'm3-export-test'),
     );
 
     expect(copySpy).toHaveBeenCalledTimes(1);
@@ -185,7 +216,7 @@ describe('export-media copy failures', () => {
 
   it('still reports the same failure in a local export folder, with context', async () => {
     copySpy.mockRejectedValueOnce(unknownLstatError());
-    const folder = join(tmpdir(), 'm3-export-test');
+    const folder = join(exportRoot, 'm3-export-test');
 
     await exportDayTo(new Date('2026-08-20T00:00:00'), folder);
 
@@ -200,6 +231,33 @@ describe('export-media copy failures', () => {
         },
       },
     );
+  });
+});
+
+// The operator's note on a media item is for the operator only: an exported
+// file is named after the item's title.
+describe('export-media file names', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("names the file after the item's title, never its note", async () => {
+    copySpy.mockResolvedValueOnce(undefined);
+
+    await exportDayTo(
+      new Date('2026-08-27T00:00:00'),
+      join(exportRoot, 'm3-export-notes'),
+      { note: 'Show when the speaker says “harvest”' },
+    );
+
+    expect(copySpy).toHaveBeenCalledTimes(1);
+    const destination = String(copySpy.mock.calls[0]?.[1]);
+    expect(destination).toContain('Test Item');
+    expect(destination).not.toContain('harvest');
   });
 });
 
@@ -224,7 +282,7 @@ describe('export-media unavailable export folder', () => {
 
   it('tells the user once, without retrying or reporting it', async () => {
     ensureDirSpy.mockRejectedValue(missingUserFolderError());
-    const folder = join(tmpdir(), 'm3-missing-user', 'Export');
+    const folder = join(exportRoot, 'm3-missing-user', 'Export');
 
     await exportDayTo(new Date('2026-08-21T00:00:00'), folder);
     await exportDayTo(new Date('2026-08-22T00:00:00'), folder);
@@ -243,7 +301,7 @@ describe('export-media unavailable export folder', () => {
 
     await exportDayTo(
       new Date('2026-08-23T00:00:00'),
-      join(tmpdir(), 'm3-missing-user-settings', 'Export'),
+      join(exportRoot, 'm3-missing-user-settings', 'Export'),
     );
     createTemporaryNotificationMock.mock.calls[0]?.[0].actions[0].handler();
 
@@ -251,7 +309,7 @@ describe('export-media unavailable export folder', () => {
   });
 
   it('tells the user again if the folder comes back and then goes missing again', async () => {
-    const parentFolder = join(tmpdir(), 'm3-export-comes-and-goes');
+    const parentFolder = join(exportRoot, 'm3-export-comes-and-goes');
     const folder = join(parentFolder, 'Export');
     await rm(parentFolder, { force: true, recursive: true });
 

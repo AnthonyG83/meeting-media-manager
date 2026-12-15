@@ -177,6 +177,18 @@ Ricollega il profilo corrente alla ricerca della congregazione, in modo che gli 
 
 Sincronizza manualmente il programma delle adunanze attuale e futuro con le informazioni del sito ufficiale.
 
+### Aiuta a configurare Zoom per i partecipanti da remoto {#zoom-display-setup-help}
+
+<!-- **Setting**: `zoomDisplaySetupHelp` -->
+
+Chi presenta una parte da Zoom si vede sulla TV nella finestra di Zoom, che di solito è nascosta dietro la finestra multimediale: nascondi la finestra multimediale per mostrarla. Prima di ogni adunanza, M³ chiede se qualcuno presenterà una delle parti del giorno da Zoom (prima dell'adunanza del fine settimana, se l'oratore sarà su Zoom). In tal caso, ti aiuta a preparare la finestra di Zoom sulla TV: nasconde per un momento la finestra multimediale così puoi controllare che la finestra di Zoom sia sulla TV e occupi tutto lo schermo, spiega come metterla a schermo intero se non lo occupa (fai doppio clic al centro della finestra di Zoom), mostra di nuovo la finestra multimediale sopra la finestra di Zoom, ti indica i pulsanti che nascondono e mostrano la finestra multimediale quando è il momento di mostrare la finestra di Zoom, poi ti avvisa quando è tutto pronto.
+
+Con l'opzione **Meeting window view** di Zoom impostata su **Dual window**, Zoom mostra i partecipanti in una seconda finestra che può restare sulla TV. Con [Zoom Meeting Manager](#zoom-meeting-manager) attivo, M³ sposta anche quella finestra sulla TV e la mette a schermo intero al posto tuo.
+
+M³ fa la domanda una volta per adunanza, da poco più di un'ora prima dell'inizio fino all'inizio, e solo mentre la finestra multimediale occupa uno schermo tutto per sé. Per disattivare la domanda, scegli **Non chiedermelo più**, poi **Disattiva**.
+
+**Predefinito**: `true`
+
 ## Media e riproduzione {#media-retrieval-and-playback}
 
 ### Connessione a consumo {#metered-connection}
@@ -481,19 +493,19 @@ Scegli come accedere al timer dalla finestra principale:
 - **Controlli rapidi al passaggio sul pulsante del timer**: passando il mouse sul pulsante del timer nell'isola di azione viene mostrata la parte cronometrata, con i pulsanti Inizia, Pausa, Ferma e Prossima parte, senza aprire il popup completo del timer. Attivo per impostazione predefinita.
 - **Mostra un pannello timer nella finestra principale**: mantiene l'intero elenco delle parti dell'adunanza e i comandi del timer in un pannello agganciato sul lato destro della finestra principale, sempre visibile. Il popup completo resta disponibile dall'isola di azione per le impostazioni della finestra e della visualizzazione.
 
+### Cronometra i consigli separatamente {#timer-separate-counsel}
+
+<!-- **Setting**: `timerSeparateCounsel` -->
+
+Cronometra come una parte a sé il minuto di consigli dopo la lettura biblica e ogni parte di Efficaci nel ministero. Compare sotto la parte a cui segue, e **Prossima parte** passa dalla parte dello studente ai consigli, poi alla parte successiva. In questo modo il presidente può vedere quanto resta del minuto, mentre il tempo dello studente continua a essere registrato per il rapporto dei tempi, dove i consigli hanno una riga a parte.
+
+I consigli durano sempre un minuto. Il programma dell'adunanza, gli orari di inizio previsti e l'indicatore di anticipo o ritardo restano gli stessi di quando questa impostazione è disattivata.
+
+**Predefinito**: `false`
+
 ### Timer remoto {#timer-remote}
 
-<!-- **Settings**: `timerRemoteEnable`, `timerRemoteFocusLayout`, `timerRemotePort` -->
-
-Quando è attivato, M³ rende disponibile una copia di sola lettura del display del timer come pagina web sulla rete locale, per un tablet o un telefono sul leggio: l'oratore vede il tempo rimanente senza che compaia sullo schermo della congregazione o nella condivisione Zoom. La pagina segue il timer in tempo reale, compresi il conto alla rovescia prima dell'adunanza, l'orologio, i colori del tempo superato e l'avviso della mano, e tutti i comandi restano in M³.
-
-Con il **layout mirato per il timer remoto** attivo, la pagina mostra il tempo in un grande anello di avanzamento: verde acqua finché c'è tempo, giallo nell'ultimo minuto, poi rosso con il tempo di superamento (`+02:18`). I partecipanti Zoom che hanno alzato la mano sono elencati accanto, nell'ordine in cui l'hanno fatto, i primi quattro per nome e gli altri con un conteggio, e ogni nuova mano fa lampeggiare per qualche secondo un avviso «Mano alzata» mentre le mani restano elencate. La visualizzazione predefinita resta il grande tempo semplice.
-
-Finché la pagina è aperta, mantiene acceso lo schermo del dispositivo, così un tablet sul leggio non si blocca né si oscura a metà parte. Dove il browser non lo consente sull'indirizzo HTTP semplice della pagina, riproduce un video silenzioso per tenere acceso lo schermo.
-
-Gli indirizzi da aprire sul dispositivo sono elencati nel popup del timer, con un pulsante per copiarli. Cambia la porta solo se un altro programma la usa già. Nota che chiunque sia connesso alla stessa rete può aprire la pagina mentre questa opzione è attiva; la pagina mostra solo il timer.
-
-**Predefinito**: `false`, porta `8787`
+Il timer remoto ora è la [vista remota](#remote-view), con una sezione tutta sua nelle Impostazioni: oltre al timer, può mostrare il conto alla rovescia per l'adunanza e le mani alzate in Zoom. I profili che avevano il timer remoto attivo hanno la vista remota attiva, con il timer, sulla stessa porta. Il tablet si associa una sola volta con un codice (vedi [Associare i dispositivi](#remote-view-pairing)).
 
 ### Formati di visualizzazione del timer {#timer-display-formats}
 
@@ -514,6 +526,70 @@ Mostra un conto alla rovescia prima delle adunanze programmate e, se vuoi, indic
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Personalizza la dimensione e i colori del testo del timer e configura gli indicatori di tempo superato, come colori alternati, lampeggiamento e la visualizzazione del solo tempo superato trascorso in modalità conteggio in avanti.
+
+## Vista remota {#remote-view}
+
+### Vista remota {#remote-view-enable}
+
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+
+Quando è attiva, M³ rende disponibile sulla rete locale uno schermo di sola lettura per un tablet o un telefono sul leggio, così l'oratore vede il tempo senza che compaia sullo schermo della congregazione o nella condivisione Zoom. Tutti i controlli restano in M³, e solo i [dispositivi associati](#remote-view-pairing) possono vederla.
+
+Ogni cosa che mostra ha una sua impostazione:
+
+- **Mostra il timer dell'adunanza**: la parte cronometrata, il tempo rimanente e il tempo di superamento, durante l'adunanza. È disponibile solo quando il timer dell'adunanza è attivo.
+- **Mostra il conto alla rovescia per l'adunanza**: prima dell'adunanza, un conto alla rovescia fino all'orario di inizio, in base al programma delle adunanze. **Avvia il conto alla rovescia questi minuti prima** stabilisce quando compare.
+- **Mostra le mani alzate in Zoom**: i partecipanti Zoom che hanno la mano alzata, nell'ordine in cui l'hanno alzata. È disponibile solo quando l'assistente per le mani alzate dello Zoom Meeting Manager è attivo (Windows).
+- **Mostra la finestra multimediale** (beta): le immagini e i video mostrati dalla finestra multimediale (vedi [Finestra multimediale](#remote-view-media)).
+
+Quando non c'è nient'altro da mostrare, lo schermo mostra l'ora. Con **Mantieni lo schermo acceso** (attivo per impostazione predefinita), la pagina mantiene acceso lo schermo del dispositivo finché è aperta, così un tablet sul leggio non si blocca né si oscura a metà parte. Si imposta qui, in M³, non sul dispositivo. Dove il browser non lo consente sull'indirizzo HTTP semplice della pagina, riproduce un video silenzioso per tenere acceso lo schermo.
+
+**Predefinito**: `false`; quando è attiva, vengono mostrati il timer, il conto alla rovescia (da 10 minuti prima) e le mani alzate.
+
+### Finestra multimediale (beta) {#remote-view-media}
+
+<!-- **Settings**: `remoteViewShowMedia` -->
+
+Mostra l'immagine o il video mostrato dalla finestra multimediale, così l'oratore vede ciò che vede la congregazione, con il tempo rimanente di un video. Per un cantico, mostra il titolo e il tempo rimanente. Il timer si sposta in una scheda accanto, con le mani alzate sotto, e su un telefono tenuto in verticale tutto viene impilato. Quando non viene mostrato nient'altro, il contenuto multimediale occupa tutto lo schermo.
+
+Il dispositivo riproduce il file da sé, senza audio, quindi questo computer non ha lavoro in più: un'immagine segue M³ quando viene ingrandita e spostata, e un video parte appena viene davvero riprodotto nella finestra multimediale, poi segue la posizione e la velocità di M³. Il dispositivo si allinea all'orologio di M³ misurando il ritardo della rete, così un video non resta indietro del tempo necessario ad arrivare; una piccola differenza viene recuperata riproducendo un po' più veloce o più lento, e una di oltre mezzo secondo con un salto. M³ avvisa il dispositivo solo quando qualcosa cambia (riproduzione, pausa, stop, velocità, un salto a un altro punto) e controlla la posizione del video ogni 5 secondi. Un sito web mostrato nella finestra multimediale non compare sul dispositivo. Ogni file è raggiungibile solo dai dispositivi associati, a un indirizzo creato apposta che smette di funzionare quando il file non viene più mostrato. Un dispositivo che non riesce a riprodurre il formato di un video ne mostra invece il titolo e il tempo rimanente.
+
+**Predefinito**: `false`.
+
+### Layout mirato {#remote-view-focus-layout}
+
+<!-- **Settings**: `remoteViewFocusLayout` -->
+
+Mostra il tempo in un grande anello di avanzamento al posto del tempo semplice: verde acqua finché c'è tempo in abbondanza, giallo nell'ultimo minuto, poi rosso con il tempo di superamento (`+02:18`). Accanto sono elencate le mani alzate, nell'ordine in cui sono state alzate, le prime quattro con il nome e le altre con un numero, e ogni nuova mano fa comparire per qualche secondo un banner “Mano alzata”.
+
+**Predefinito**: `true`
+
+### Associare i dispositivi {#remote-view-pairing}
+
+<!-- **Settings**: `remoteViewPairBeforeMeeting`, `remoteViewPair` -->
+
+Un tablet o un telefono deve essere associato una volta prima di poter vedere la vista remota; fino ad allora vede solo una schermata che chiede un codice. Il pulsante della vista remota sull'isola di azione (o **Associa un dispositivo** qui) apre il popup della vista remota, con un codice QR, l'indirizzo da aprire e un codice di 6 cifre:
+
+- Scansiona il codice QR con la fotocamera del dispositivo, e viene associato subito.
+- Oppure apri l'indirizzo nel browser del dispositivo e digita il codice. Il codice cambia ogni minuto, e quello precedente funziona ancora per un altro minuto.
+
+I codici funzionano solo mentre quel popup è aperto in M³. Dopo 5 codici errati in un minuto, un dispositivo deve attendere un minuto, e M³ ti avvisa se qualcuno continua a provare. Un dispositivo associato viene ricordato su questo computer e la volta successiva si connette da solo. Lo stesso popup elenca i dispositivi associati, indica quali sono connessi in quel momento e ti permette di rinominarli o di dimenticarne uno, che viene subito disconnesso. Un dispositivo che non si connette da 90 giorni viene dimenticato.
+
+Con **Mostra la schermata di associazione prima di ogni adunanza** attivo, M³ apre questo popup da solo nei giorni di adunanza, dopo i passaggi di Zoom e il controllo dei cantici, a meno che un dispositivo associato non si sia già connesso quel giorno.
+
+Su un iPad o un iPhone, una vista remota aggiunta alla schermata Home conserva i propri dati separati da quelli di Safari: associala da lì, digitando il codice.
+
+**Predefinito**: `true` (mostrata prima di ogni adunanza)
+
+### Porta e rete {#remote-view-port}
+
+<!-- **Settings**: `remoteViewPort` -->
+
+La porta di rete su cui viene servita la vista remota. Cambiala solo se un altro programma la usa già. Gli indirizzi da aprire sul dispositivo sono elencati sotto questa impostazione, con un pulsante per copiarli, per primo quello con cui questo computer è in rete (non quello di un adattatore virtuale, come quello di WSL, di una macchina virtuale o di una VPN).
+
+Se la pagina si apre su questo computer ma non sul tablet, probabilmente la sta bloccando Windows Firewall. Windows chiede una sola volta se M³ può accettare connessioni e, se quella domanda è stata chiusa, o se M³ è stato consentito solo sulle reti private mentre la rete del computer è pubblica, continua a bloccarla senza chiedere di nuovo. Su Windows, M³ lo segnala sotto gli indirizzi, e **Consenti in Windows Firewall** lascia passare la pagina dopo che Windows ha chiesto l'autorizzazione di un amministratore. La versione del Microsoft Store la consente fin dall'installazione.
+
+**Predefinito**: `8787`
 
 ## Integrazioni {#integrations}
 
@@ -561,7 +637,7 @@ Zoom non offre un'interfaccia di automazione adeguata, quindi M³ controlla l'ap
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-Durante un'adunanza, M³ controlla l'elenco dei partecipanti di Zoom per individuare le mani alzate. Quando qualcuno alza la mano, una notifica in M³ ti permette di **riattivare l'audio** di quel partecipante con un clic e, quando ha finito di parlare, di **disattivargli di nuovo l'audio e abbassargli la mano** con un altro clic. Il pulsante Zoom nell'isola di azione elenca le mani alzate con gli stessi pulsanti. Ogni azione viene eseguita sulla riga di quel partecipante in Zoom, in base al suo nome esatto; se due partecipanti hanno lo stesso nome, M³ non interviene su nessuno dei due.
+Durante un'adunanza, M³ controlla ogni secondo l'elenco dei partecipanti di Zoom per vedere le mani alzate. Mentre condividi in Zoom, Zoom nasconde la finestra dell'adunanza e con essa l'elenco: M³ allora apre l'elenco in una finestra a parte dalla barra degli strumenti di condivisione di Zoom, per continuare a leggerlo. Quando qualcuno alza la mano, una notifica in M³ ti permette di **riattivare l'audio** di quel partecipante con un clic e, quando ha finito di parlare, di **disattivargli di nuovo l'audio e abbassargli la mano** con un altro clic. Il pulsante Zoom nell'isola di azione elenca le mani alzate con gli stessi pulsanti. Ogni azione viene eseguita sulla riga di quel partecipante in Zoom, in base al suo nome esatto; se due partecipanti hanno lo stesso nome, M³ non interviene su nessuno dei due.
 
 Se il [timer dell'adunanza](#meeting-timer) è abilitato, sulla visualizzazione del timer per il presidente appare anche una grande mano con il nome del partecipante, e un pulsante **Avviso mano** nei popup del timer e di Zoom permette di mostrarla manualmente. Questa parte ha bisogno della visualizzazione del timer; le notifiche e i pulsanti funzionano senza di essa.
 
@@ -762,6 +838,50 @@ Mostra una piccola maniglia su ogni elemento multimediale per trascinarlo e rior
 
 **Predefinito**: `true`
 
+### Note dei media {#media-notes}
+
+#### Note sugli elementi multimediali {#enable-media-item-notes}
+
+<!-- **Setting**: `enableMediaItemNotes` -->
+
+Aggiungi una breve nota a qualsiasi elemento multimediale con **Aggiungi una nota** nel suo menu: ad esempio, la parola o la frase che l'oratore userà come segnale per mostrare un'immagine o un video durante il discorso pubblico. La nota compare sotto il nome dell'elemento, solo in M³. Non viene mai mostrata nella finestra multimediale né nella vista remota, non viene mai usata nei nomi dei file esportati e non viene mai inclusa nelle segnalazioni di errore. Il nome dell'elemento resta invariato. Disattivando questa impostazione, le note vengono nascoste senza essere eliminate.
+
+**Predefinito**: `false`
+
+### Immagini Ingrandite {#image-zoom-pan}
+
+Una volta ingrandita un'immagine, trascinandone la miniatura si sposta l'immagine. Queste impostazioni aiutano a spostarla esattamente in orizzontale o in verticale, cosa difficile da ottenere trascinando, soprattutto quando è molto ingrandita. Vedi [Zoom e Pan](/user-guide#zoom-pan).
+
+#### Mostra le frecce sulle immagini ingrandite {#show-image-pan-buttons}
+
+<!-- **Setting**: `showImagePanButtons` -->
+
+Mostra i pulsanti freccia in alto a destra della miniatura di un'immagine ingrandita mentre la punti, per muoversi nell'immagine in linea retta: in alto, in basso, a sinistra o a destra. Fai clic su una freccia per spostarti di poco, oppure tienila premuta per continuare a spostarti. Anche il trascinamento della miniatura continua a funzionare. Le frecce compaiono anche su un'immagine ingrandita nella [vista Prepara](/user-guide#prepare-media).
+
+**Predefinito**: `false`
+
+#### Tieni premuto Maiusc per spostare le immagini ingrandite in linea retta {#enable-image-pan-axis-lock}
+
+<!-- **Setting**: `enableImagePanAxisLock` -->
+
+Mentre trascini la miniatura di un'immagine ingrandita, tieni premuto Maiusc per spostare l'immagine solo in orizzontale o solo in verticale, a seconda della direzione in cui l'hai trascinata di più da quando hai iniziato a trascinarla. Rilascia Maiusc per spostarla di nuovo liberamente. Maiusc + clic seleziona ancora un intervallo di elementi multimediali, e Maiusc + rotellina del mouse continua a regolare lo zoom. Funziona allo stesso modo quando trascini un'immagine nella [vista Prepara](/user-guide#prepare-media).
+
+**Predefinito**: `false`
+
+### Annullamento {#undo}
+
+#### Consenti di annullare le modifiche all'elenco dei media {#enable-media-list-undo}
+
+<!-- **Setting**: `enableMediaListUndo` -->
+
+Dopo che hai nascosto, eliminato o spostato elementi multimediali, M³ mostra per alcuni secondi una notifica con un pulsante **Annulla**. Lo spostamento comprende il trascinamento degli elementi in un nuovo ordine o in un'altra sezione, **Sposta nella sezione**, **Sposta in alto**/**Sposta in basso** e **Reimposta ordine**.
+
+Puoi anche premere Ctrl+Z (Cmd+Z su un Mac) nell'elenco multimediale per annullare le modifiche recenti una alla volta, fino alle ultime 20. Le modifiche possono essere annullate finché non passi a un altro giorno o cambi profilo. In un campo di testo, Ctrl+Z annulla la digitazione, come al solito. Se hai assegnato Ctrl+Z a una delle [scorciatoie da tastiera](#settings-guide-keyboard-shortcuts), questa scorciatoia viene per prima: usa invece il pulsante **Annulla**.
+
+Se nel frattempo l'elenco dei media è cambiato, ad esempio perché i media di un'adunanza sono stati aggiornati e un elemento che verrebbe ripristinato non c'è più, M³ avvisa che la modifica non può più essere annullata e lascia l'elenco così com'è.
+
+**Predefinito**: `false`
+
 ### Azioni rapide prima/dopo l'adunanza {#before-after-meeting-quick-actions}
 
 #### Mostra le azioni rapide per l'adunanza {#enable-meeting-quick-actions}
@@ -788,6 +908,8 @@ Queste impostazioni dovrebbero essere modificate solo se ne comprendi le implica
 
 :::
 
+L'impostazione di accelerazione grafica qui sotto vale per l'intero computer ed è reversibile; si trova in questa sezione solo perché influisce su come viene disegnata l'intera finestra.
+
 #### URL di base {#base-url}
 
 <!-- **Setting**: `baseUrl` -->
@@ -796,19 +918,25 @@ Dominio di base usato per scaricare pubblicazioni e media.
 
 **Predefinito**: `jw.org`
 
-#### Disabilita l'accelerazione hardware {#disable-hardware-acceleration}
+#### Accelerazione grafica {#disable-hardware-acceleration}
 
-<!-- **Setting**: `disableHardwareAcceleration` -->
+<!-- **Setting**: `graphicsMode` -->
 
-Disabilita l'accelerazione hardware dopo aver riavviato M³. Può aiutare a risolvere problemi grafici o arresti anomali su alcuni sistemi, ma per il resto è sconsigliato.
+Scegli come M³ usa la GPU su questo computer. È un'impostazione valida per l'intero computer, non per singolo profilo, e modificarla richiede un riavvio. È sicuro modificarla: scegli il modo che funziona meglio su questo computer.
 
-**Predefinito**: `false`
+**Opzioni**:
+
+- **Accelerazione completa**: tutto viene disegnato e decodificato dalla GPU. Prestazioni ottimali; usala a meno che tu non veda problemi grafici.
+- **Interfaccia software, video hardware**: l'interfaccia viene disegnata dalla CPU mentre la decodifica e la presentazione dei video restano sulla GPU. Mantiene il video fluido, ma lo scorrimento e lo spostamento delle finestre possono essere più lenti. È la soluzione consigliata per problemi grafici, sfarfallii o schermate nere.
+- **Tutto software**: nessun uso della GPU. È l'opzione più lenta per il video; usala solo se gli altri modi mostrano ancora problemi.
+
+**Predefinito**: Accelerazione completa
 
 #### Nascondi il promemoria dell'accelerazione hardware {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
-Nascondi il promemoria per riattivare l'accelerazione hardware dopo che è stata disabilitata manualmente.
+Nasconde il promemoria che un modo grafico software è attivo. Il promemoria riporta all'impostazione grafica, dove l'accelerazione può essere riattivata.
 
 **Predefinito**: `false`
 

@@ -52,11 +52,13 @@ M³ organise automatiquement les médias par type de réunion et section :
 - **Sections de réunion** - Les médias sont regroupés par parties de réunion (Discours public, Joyaux de la Parole de Dieu, etc.)
 - **Sections personnalisées** - Vous pouvez créer des sections personnalisées pour des médias supplémentaires si aucune réunion n'est programmée ce jour-là
 - **Tri manuel** - Faites glisser les éléments multimédias pour les classer dans l'ordre souhaité, et réinitialisez l'ordre si nécessaire
+- **Annulation** - Activez **Permettre d'annuler les modifications de la liste des médias** dans les paramètres pour annuler le masquage, la suppression ou le déplacement de médias, avec le bouton **Annuler** qu'affiche M³ pendant quelques secondes ou avec Ctrl+Z (Cmd+Z sur un Mac)
 - **Lecture en boucle** - Lire un élément multimédia en boucle ou répéter tous les éléments d'une section jusqu'à ce que la lecture soit arrêtée manuellement
+- **Notes pour l'opérateur** - Lorsque l'option **Notes sur les éléments multimédias** est activée dans les Paramètres, ajoutez une courte note à un élément multimédia depuis son menu, comme le mot que l'orateur dira quand il faudra l'afficher. La note s'affiche sous le nom de l'élément, uniquement dans M³ : l'auditoire ne la voit jamais
 
 ### Médias cachés et manquants {#hidden-and-missing-media}
 
-Il est possible de masquer les fichiers multimédias dans la liste sans supprimer les fichiers téléchargés automatiquement. Si des fichiers multimédias ont été masqués par erreur, utilisez l'option **Afficher les médias masqués** pour le jour sélectionné.
+Il est possible de masquer les fichiers multimédias dans la liste sans supprimer les fichiers téléchargés automatiquement. Si des fichiers multimédias ont été masqués par erreur, utilisez l'option **Afficher les médias masqués** pour le jour sélectionné, ou annulez aussitôt le masquage si l'option **Permettre d'annuler les modifications de la liste des médias** est activée.
 
 Si M³ signale des médias manquants, vérifiez d'abord si le contenu devrait devenir disponible à l'approche de la date de la réunion. Vous pouvez également ajouter manuellement l'élément manquant via le menu **Ajouter des médias** ou en le faisant glisser dans la liste des médias.
 
@@ -83,7 +85,7 @@ Le lecteur multimédia fournit des contrôles complets :
 
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
-- **Zoom/panoramique** - Maintenez la touche Ctrl ou Maj enfoncée et utilisez la molette de la souris, ou pincez avec deux doigts sur le pavé tactile, pour zoomer, puis faites glisser pour faire un panoramique (pour les images)
+- **Zoom/panoramique** - Maintenez la touche Ctrl ou Maj enfoncée et utilisez la molette de la souris, ou pincez avec deux doigts sur le pavé tactile, pour zoomer, puis faites glisser pour faire un panoramique (pour les images ; voir [Zoom et panoramique](#zoom-pan) pour un déplacement en ligne droite)
 - **Aperçu en direct** - Lorsque cette option est activée, affiche, dans la fenêtre principale, un aperçu de la fenêtre multimédia que voit l'auditoire
 - **Vitesse de lecture** - Lorsque cette option est activée dans les paramètres, vous pouvez régler la vitesse de lecture audio et vidéo à partir du menu contextuel d'un élément multimédia
 
@@ -91,22 +93,44 @@ Le lecteur multimédia fournit des contrôles complets :
 
 #### Minutage personnalisé {#custom-timing}
 
-Définissez des temps de début et de fin personnalisés pour les médias :
+Définissez des temps de début et de fin personnalisés pour les vidéos et les fichiers audio, afin que seule une partie en soit lue à l'écran. Cela se fait dans la vue Préparer (voir [Préparer un média avant de l'afficher](#prepare-media)) :
 
-<!-- 1. Right-click on a media item
-2. Select "Edit Timing" -->
+1. Cliquez sur la durée en haut à gauche de la miniature de l'élément, ou choisissez **Préparer** dans son menu
+2. Définissez le début et la fin : faites glisser les poignées de la barre verte, saisissez les temps, ou allez à la bonne image et cliquez sur **Commencer ici** ou **Terminer ici**
+3. Fermez la vue. Les modifications s'appliquent au fur et à mesure : **Annuler les modifications** rétablit ce que l'élément avait à l'ouverture de la vue, et **Réinitialiser** lit de nouveau tout le fichier
 
-1. Cliquez sur la durée d'une vidéo en haut à gauche de sa miniature
-2. Définissez les temps de début et de fin
-3. Sauvegardez vos modifications
+La durée affichée sur la miniature indique alors les temps de début et de fin.
 
 #### Zoom et panoramique {#zoom-pan}
 
-Pour les images et vidéos :
+Pour les images :
 
 - **Zoom avant/arrière** - Maintenez la touche Ctrl ou Maj enfoncée et utilisez la molette de la souris, pincez avec deux doigts sur le pavé tactile ou utilisez les contrôles de zoom sur la miniature
 - **Panoramique** - Une fois l'image agrandie, cliquez sur la miniature et faites-la glisser pour déplacer l'image (faites glisser le reste de la ligne pour réorganiser l'élément)
+- **Déplacer en ligne droite** - Pour déplacer une image agrandie exactement horizontalement ou verticalement, activez l'un de ces paramètres ou les deux, sous Interface et raccourcis :
+  - [**Maintenir Maj pour déplacer les images agrandies en ligne droite**](/settings-guide#enable-image-pan-axis-lock) : maintenez la touche Maj enfoncée pendant que vous faites glisser la miniature, et l'image se déplace uniquement dans la direction où vous la faites le plus glisser
+  - [**Afficher des flèches sur les images agrandies**](/settings-guide#show-image-pan-buttons) : des flèches apparaissent en haut à droite de la miniature quand vous la survolez. Cliquez sur l'une d'elles pour vous déplacer un peu dans cette direction, ou maintenez-la enfoncée pour continuer à vous déplacer
 - **Réinitialiser le zoom** - Cliquez pour revenir au zoom original
+
+#### Préparer un média avant de l'afficher {#prepare-media}
+
+Vous pouvez préparer une vidéo, un fichier audio ou une image dans la fenêtre principale, avant que qui que ce soit ne le voie. Choisissez **Préparer** dans son menu (son bouton **…**, ou un clic droit dessus), ou cliquez sur la durée affichée sur sa miniature. La vue qui s'ouvre est marquée **Hors antenne** et entourée d'un cadre vert en pointillés : rien de ce qu'elle contient n'atteint la fenêtre multimédia, et les vidéos y sont lues sans le son.
+
+Pour les vidéos et les fichiers audio :
+
+- **Barre de temps** - Faites-la glisser pour trouver un moment dans le média
+- **Image précédente/suivante** - Reculez ou avancez d'une image à la fois avec les boutons fléchés, ou les touches **←** et **→** (maintenez **Maj** enfoncée pour vous déplacer d'une seconde). Les fichiers audio, eux, se déplacent un peu à la fois
+- **Barre verte** - La partie lue à l'écran. Faites glisser ses poignées pour déplacer le début ou la fin, et le média s'affiche à l'endroit où elles se trouvent. Une poignée sélectionnée se déplace d'une image avec **←** et **→** (d'une seconde avec **Maj**)
+- **Commencer ici / Terminer ici** - Faites de la position actuelle le point où le média commence ou s'arrête à l'écran
+- **Champs Début / Fin** - Saisissez un temps exact, comme `1:05.5` (ou `65.5` secondes), puis appuyez sur **Entrée**. Un début placé après la fin lit jusqu'à la fin du fichier, et une fin placée avant le début lit depuis le début. Un temps que le média ne peut pas avoir est remis à sa valeur précédente
+- **Durée** - Combien de temps le média est lu à l'écran. **Réinitialiser** lit de nouveau tout le fichier
+- **Fréquence d'images** - Tant qu'une vidéo n'a pas été lue un instant dans cette vue, M³ suppose qu'elle a 24 images par seconde. Lisez-la brièvement, et les boutons d'image avancent ou reculent exactement d'une de ses propres images à la fois
+
+Les modifications s'appliquent au fur et à mesure, et la durée affichée sur la miniature suit. **Annuler les modifications** rétablit le début, la fin, le zoom et le panoramique qu'avait l'élément à l'ouverture de la vue. Si un fichier est manquant, son début et sa fin peuvent quand même être définis, en les saisissant ou avec la barre verte.
+
+Pour les images, zoomez avec la molette de la souris, en pinçant le pavé tactile ou avec les boutons de zoom, et faites glisser l'image pour la déplacer. La miniature de l'image suit, tout comme la fenêtre multimédia une fois l'image affichée. Si les paramètres permettant de déplacer les images agrandies en ligne droite sont activés (voir [Zoom et panoramique](#zoom-pan)), les flèches apparaissent ici aussi en haut à droite de l'image agrandie, et maintenir la touche Maj enfoncée pendant le glissement la fait se déplacer uniquement horizontalement ou verticalement.
+
+**Afficher à l'écran** ferme la vue et affiche l'élément, exactement comme son bouton de lecture. Ce bouton n'est pas disponible pendant la lecture d'une vidéo ou d'un fichier audio : arrêtez-la d'abord. L'élément actuellement affiché à l'écran ne peut pas être préparé, car ses modifications apparaîtraient immédiatement.
 
 #### Raccourcis clavier {#user-guide-keyboard-shortcuts}
 
@@ -154,6 +178,10 @@ Le minuteur est une fonctionnalité bêta et ne doit être utilisé que s'il est
 
 La fenêtre contextuelle du minuteur, dans l'îlot d'actions, affiche la liste des parties de la réunion du jour sélectionné. Pour les réunions de semaine, choisissez le nombre de parties des sections « Applique-toi au ministère » et « Vie chrétienne » ; les minutes de chaque section sont réparties également entre ses parties, et chacune d'elles peut ensuite être ajustée librement à l'aide des boutons **+** et **−** ou en cliquant dessus. N'importe quelle partie peut être réglée sur le nombre de minutes de votre choix, y compris 0 pour l'ignorer. Une icône d'avertissement signale les sections dont la durée totale des parties ne correspond pas au temps qui leur est alloué, mais elle ne modifie jamais rien d'elle-même.
 
+Si le nombre de parties n'a pas encore été choisi lorsqu'une partie d'une réunion de semaine est démarrée, M³ le demande d'abord, une fois par réunion. La partie est chronométrée à partir du moment où elle a été démarrée, même pendant que M³ pose la question.
+
+Lorsque [**Chronométrer les conseils à part**](/settings-guide#timer-separate-counsel) est activé, la minute de conseils qui suit la lecture de la Bible et chaque partie de la section « Applique-toi au ministère » apparaît sous cette partie et est chronométrée à part, pour que le président voie combien de temps il lui reste.
+
 Des **parties personnalisées** peuvent être ajoutées n'importe quel jour, pour les rapports du Collège central, les programmes spéciaux ou tout autre élément ne figurant pas dans l'horaire habituel. Les jours sans réunion, le minuteur comporte au départ une partie personnalisée par section de médias personnalisée.
 
 Le nombre de parties, les durées modifiées, les parties personnalisées et les temps enregistrés sont conservés pour chaque journée : ils restent ainsi disponibles après un redémarrage de M³, et les temps d'une réunion ne se mélangent jamais à ceux d'une autre. Les temps enregistrés d'une journée peuvent être effacés en une seule fois à l'aide du bouton **Réinitialiser tous les temps enregistrés pour cette journée**, et un rapport de chronométrage au format PDF peut être exporté à tout moment.
@@ -164,7 +192,7 @@ Dans la fenêtre contextuelle du minuteur, le bouton **Alerte main levée** fait
 
 #### Minuteur sur tablette {#user-guide-timer-remote}
 
-Le [minuteur à distance](/settings-guide#timer-remote), une fonction facultative, diffuse une copie en lecture seule de l'affichage du minuteur sous forme de page web sur votre réseau local. Ouvrez, dans le navigateur d'une tablette ou d'un téléphone placé au pupitre, l'adresse indiquée dans la fenêtre contextuelle du minuteur : l'orateur voit alors le temps restant en toute discrétion, tandis que toutes les commandes restent dans M³. Son affichage ciblé facultatif montre le temps dans un anneau de progression, avec les noms des participants Zoom qui ont levé la main listés à côté. La page garde aussi l'écran de la tablette allumé tant qu'elle est ouverte, afin qu'il ne se verrouille pas en pleine partie.
+L'[affichage à distance](/settings-guide#remote-view), une fonction facultative, montre sur une tablette ou un téléphone placé au pupitre le minuteur, le compte à rebours avant la réunion, les mains levées dans Zoom et, en version bêta, les images et vidéos qu'affiche la fenêtre multimédia : l'orateur voit ainsi le temps restant en toute discrétion, tandis que toutes les commandes restent dans M³. Associez l'appareil une seule fois en scannant le code QR qu'affiche M³ ou en saisissant le code indiqué : le bouton de l'affichage à distance sur l'îlot d'actions ouvre sa fenêtre contextuelle, et M³ l'ouvre de lui-même avant les réunions tant qu'aucun appareil associé ne s'est connecté. Son affichage ciblé montre le temps dans un anneau de progression, avec à côté les noms des participants Zoom qui ont levé la main. La page garde aussi l'écran de la tablette allumé tant qu'elle est ouverte, afin qu'il ne se verrouille pas en pleine partie.
 
 #### Accès rapide {#user-guide-timer-quick-access}
 
@@ -411,7 +439,7 @@ Configurez des raccourcis clavier personnalisés pour une utilisation efficace :
 - Réduisez la résolution maximale
 - Effacez les anciens fichiers mis en cache
 - Vérifiez l'espace disque disponible
-- Si l'application présente des anomalies graphiques ou plante, essayez de désactiver l'accélération matérielle et redémarrez M³
+- Si l'appli présente des anomalies graphiques ou plante, choisissez un autre mode sous [**Accélération graphique**](/settings-guide#disable-hardware-acceleration) et redémarrez M³
 
 #### Problèmes de langue {#user-guide-language-issues}
 

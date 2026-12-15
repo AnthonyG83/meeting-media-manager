@@ -20,14 +20,20 @@
     />
     <DialogZoomAutomationOverlay />
     <DialogZoomCheckPrompt />
+    <DialogZoomCheckResult />
+    <DialogZoomDisplaySetup />
+    <ZoomDisplaySetupTour />
     <DialogFeatureNudge />
+    <DialogMissingDates />
+    <DialogMeetingSongCheck />
     <DialogMusicStartConfirm />
+    <DialogTimerPartCounts v-if="currentSettings?.enableTimerDisplay" />
     <MediaConversionConfirm />
 
     <!-- Main content -->
     <q-page-container class="app-main-scroll main-bg">
       <AnnouncementBanner />
-      <router-view />
+      <PageView />
     </q-page-container>
 
     <MediaPreview />
@@ -36,7 +42,8 @@
     <q-footer
       v-if="
         currentSettings?.enableMediaDisplayButton ||
-        currentSettings?.enableMusicButton
+        currentSettings?.enableMusicButton ||
+        isRemoteViewOn(currentSettings)
       "
       class="q-pb-sm action-island-container"
       :style="
@@ -91,6 +98,7 @@ import type { LanguageValue } from 'src/constants/locales';
 import type {
   DateInfo,
   ElectronIpcListenKey,
+  GraphicsMode,
   MediaItem,
   MediaSectionWithConfig,
   SettingsValues,
@@ -98,8 +106,10 @@ import type {
 
 import {
   useBroadcastChannel,
+  useDebounceFn,
   useEventListener,
   useIntervalFn,
+  useThrottleFn,
   watchDebounced,
   watchImmediate,
   whenever,
@@ -108,9 +118,14 @@ import { queues } from 'boot/globals';
 import ConfirmDialog from 'components/dialog/ConfirmDialog.vue';
 import DialogCongregationSwitcher from 'components/dialog/DialogCongregationSwitcher.vue';
 import DialogFeatureNudge from 'components/dialog/DialogFeatureNudge.vue';
+import DialogMeetingSongCheck from 'components/dialog/DialogMeetingSongCheck.vue';
+import DialogMissingDates from 'components/dialog/DialogMissingDates.vue';
 import DialogMusicStartConfirm from 'components/dialog/DialogMusicStartConfirm.vue';
+import DialogTimerPartCounts from 'components/dialog/DialogTimerPartCounts.vue';
 import DialogZoomAutomationOverlay from 'components/dialog/DialogZoomAutomationOverlay.vue';
 import DialogZoomCheckPrompt from 'components/dialog/DialogZoomCheckPrompt.vue';
+import DialogZoomCheckResult from 'components/dialog/DialogZoomCheckResult.vue';
+import DialogZoomDisplaySetup from 'components/dialog/DialogZoomDisplaySetup.vue';
 import DialogZoomSetupAssistant from 'components/dialog/DialogZoomSetupAssistant.vue';
 import MediaConversionConfirm from 'components/dialog/MediaConversionConfirm.vue';
 import HeaderBase from 'components/header/HeaderBase.vue';
@@ -119,9 +134,21 @@ import TimerDockPanel from 'components/media/TimerDockPanel.vue';
 import ActionIsland from 'components/ui/ActionIsland.vue';
 import AnnouncementBanner from 'components/ui/AnnouncementBanner.vue';
 import NavDrawer from 'components/ui/NavDrawer.vue';
+import PageView from 'components/ui/PageView.vue';
+import ZoomDisplaySetupTour from 'components/ui/ZoomDisplaySetupTour.vue';
 import { storeToRefs } from 'pinia';
 import { useMeta, useQuasar } from 'quasar';
+import {
+  chooseGraphicsMode,
+  refreshGraphicsStatus,
+} from 'src/composables/useGraphicsStatus';
+import useTimer from 'src/composables/useTimer';
 import { SORTER } from 'src/constants/general';
+import {
+  GRAPHICS_MODE_LABEL_KEYS,
+  GRAPHICS_MODE_MIGRATION,
+  GRAPHICS_SETTINGS_ROUTE,
+} from 'src/constants/graphics';
 import {
   cleanCache,
   cleanPersistedStores,
@@ -135,10 +162,11 @@ import {
   remainingTimeBeforeMeetingStart,
   updateLookupPeriod,
 } from 'src/helpers/date';
+import { useDevBus } from 'src/helpers/dev-bus';
 import { DISK_FULL_ERROR_EVENT, errorCatcher } from 'src/helpers/error-catcher';
 import { exportAllDays } from 'src/helpers/export-media';
 import { loadUiLocaleFont, setElementFont } from 'src/helpers/fonts';
-import { watchExternalFolder } from 'src/helpers/fs';
+import { getRendererPlatform, watchExternalFolder } from 'src/helpers/fs';
 import {
   clearMeetingCheckStatusPruneTimers,
   downloadSongbookVideos,
@@ -157,24 +185,36 @@ import {
   removeOrphanedConversions,
 } from 'src/helpers/media-conversion';
 import {
+  keepMediaItemNotes,
+  restoreKeptMediaNotes,
+} from 'src/helpers/media-item-notes';
+import {
   getOrCreateMediaSection,
   removeWatchedMediaSectionInfo,
 } from 'src/helpers/media-sections';
 import { toggleMediaWindowVisibility } from 'src/helpers/mediaPlayback';
 import { triggerMediaWindowAutoHide } from 'src/helpers/mediaWindowAutoHide';
 import {
+  syncMemorialDate,
+  updateMemorialDates,
+} from 'src/helpers/memorial-date';
+import {
   checkLowDiskSpaceAndNotify,
   createTemporaryNotification,
   notifyDiskFull,
   notifyYeartextPreviewFailed,
 } from 'src/helpers/notifications';
+import { syncRemoteView } from 'src/helpers/remote-view';
 import {
-  handleTimerRemoteCommand,
-  syncTimerRemote,
-} from 'src/helpers/timer-remote';
+  isRemoteViewOn,
+  remoteViewShowsMedia,
+} from 'src/helpers/remote-view-data';
+import { remindToConnectSnapInterfaces } from 'src/helpers/snap-connections';
 import { createWatchFolderEventQueue } from 'src/helpers/watch-folder-event-queue';
+import { takeYeartextPreviewOffer } from 'src/helpers/yeartext-preview';
 import {
   cancelZoomRun,
+  openZoomSetupIfNotDone,
   startZoomHostMicMediaSync,
   stopZoomSharingAfterMedia,
   warnIfInstalledZoomOutdated,
@@ -199,10 +239,10 @@ import {
 } from 'src/stores/current-state';
 import { useJwStore } from 'src/stores/jw';
 import { fetchYeartext } from 'src/utils/api';
-import { formatDate, getSpecificWeekday, isInPast } from 'src/utils/date';
+import { formatDate } from 'src/utils/date';
 import { kebabToCamelCase } from 'src/utils/general';
 import { mmmIconMapFn } from 'src/utils/icon-map';
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -231,7 +271,8 @@ const { locale, t } = useI18n({ useScope: 'global' });
 const congregationSettings = useCongregationSettingsStore();
 
 const appSettings = useAppSettingsStore();
-const { displayCameraId } = storeToRefs(appSettings);
+const { displayCameraId, graphicsMode, graphicsModeMigrationNotice } =
+  storeToRefs(appSettings);
 
 const currentState = useCurrentStateStore();
 const {
@@ -251,13 +292,27 @@ const {
 
 const jwStore = useJwStore();
 
-const { updateJwLanguages, updateMemorials } = jwStore;
+const { updateJwLanguages } = jwStore;
 const { lookupPeriod } = storeToRefs(jwStore);
+
+// The media item playing, whichever day it's on.
+const playingMediaItem = computed(() => {
+  const { uniqueId } = mediaPlaying.value;
+  if (!uniqueId) return undefined;
+  for (const day of lookupPeriod.value[currentCongregation.value] ?? []) {
+    for (const section of day.mediaSections ?? []) {
+      const item = section.items?.find((i) => i.uniqueId === uniqueId);
+      if (item) return item;
+    }
+  }
+  return undefined;
+});
 
 const {
   basename,
   dirname,
   ensureMacosFolderPermission,
+  getGraphicsStatus,
   onDownloadCancelled,
   onDownloadCompleted,
   onDownloadError,
@@ -269,7 +324,6 @@ const {
   onMediaWindowRendererGone,
   onPathProbeNetworkWarning,
   onShortcut,
-  onTimerRemoteCommand,
   onTimerWindowClosed,
   onVideoCaptureCrashDetected,
   onWatchFolderError,
@@ -280,11 +334,11 @@ const {
   resolve,
   setAutoStartAtLogin,
   setElectronUrlVariables,
-  setHardwareAcceleration,
+  setGraphicsMode,
   setPathProbeNotificationPaths,
   toggleTimerWindow,
 } = globalThis.electronApi;
-void updateMemorials(online.value);
+void updateMemorialDates(online.value);
 void updateJwLanguages(online.value);
 
 const hasActiveDownloads = () => currentState.hasActiveMediaWork;
@@ -630,6 +684,9 @@ async function handleAddWatchFolderEvent(
     targetSection.items ??= [];
 
     if (!existingItem || !existingSection) {
+      // The note of the file's item taken off the list before, if any (see
+      // removeWatchedItems).
+      restoreKeptMediaNotes(dayObj, itemWithSavedPlacement);
       targetSection.items.push(itemWithSavedPlacement);
       continue;
     }
@@ -674,25 +731,31 @@ async function handleUnlinkWatchFolderEvent(
   if (!changedPath) return;
   // Also the item playing its converted copy, and then that copy.
   const removed = removeWatchedItems(
-    dayObj.mediaSections,
+    dayObj,
     (item) => !!item && isWatchedItemOfFile(item, day, changedPath),
   );
   removeOrphanedConversions(removed.map((item) => item.fileUrl));
   await handleUnlinkCleanup(changedPath);
 }
 
-/** Takes the items `predicate` picks off the list. @returns Those items. */
+/**
+ * Takes the items `predicate` picks off the day's list, keeping their notes
+ * for when the same files are read again: the folder is read again from
+ * scratch each time M³ starts watching it, and a cloud drive can briefly
+ * remove a file it updates. @returns Those items.
+ */
 function removeWatchedItems(
-  sections: MediaSectionWithConfig[],
+  dayObj: DateInfo,
   predicate: (item: MediaItem) => boolean,
 ) {
   const removed: MediaItem[] = [];
-  for (const section of sections) {
+  for (const section of dayObj.mediaSections) {
     if (!section.items) continue;
     removed.push(...section.items.filter(predicate));
     // reassign instead of splicing to reduce reactive churn
     section.items = section.items.filter((item) => !predicate(item));
   }
+  keepMediaItemNotes(dayObj, removed);
   return removed;
 }
 
@@ -756,10 +819,7 @@ const updateWatchFolderRef = async ({
       /* falls through */
 
       case 'unlinkDir':
-        removeWatchedItems(
-          dayObj.mediaSections,
-          (item) => item?.source === 'watched',
-        );
+        removeWatchedItems(dayObj, (item) => item?.source === 'watched');
         break;
 
       case 'unlink':
@@ -840,10 +900,6 @@ const initListeners = () => {
     currentState.setTimerWindowVisible(false);
   });
 
-  // The timer remote's page (when allowed to, and given the PIN) drives the
-  // same timer as the operator: the last command wins.
-  onTimerRemoteCommand(handleTimerRemoteCommand);
-
   onWatchFolderError(() => {
     if (!watchFolderErrorShown.value) {
       watchFolderErrorShown.value = true;
@@ -861,6 +917,8 @@ const initListeners = () => {
       pathProbeNetworkWarningShown.value = true;
       createTemporaryNotification({
         caption: t('path-probe-network-warning-caption'),
+        // Shared with MediaItem's same warning, so the two show as one.
+        group: 'pathProbeNetworkWarning',
         message: t('path-probe-network-warning-message'),
         timeout: 15_000,
         type: 'negative',
@@ -912,11 +970,18 @@ const initListeners = () => {
     if (existing) existing.loaded = args.bytesReceived;
   });
 
-  const goToHardwareAccelerationSetting = () => {
-    void router.push('/settings/disableHardwareAcceleration');
+  const goToGraphicsModeSetting = () => {
+    void router.push(GRAPHICS_SETTINGS_ROUTE);
   };
 
-  onGpuCrashDetected(() => {
+  const showGpuCrashNotification = async () => {
+    let crashedMode: GraphicsMode = 'full';
+    try {
+      crashedMode = (await getGraphicsStatus()).applied;
+    } catch (error) {
+      errorCatcher(error);
+    }
+
     createTemporaryNotification({
       actions: [
         {
@@ -926,9 +991,23 @@ const initListeners = () => {
           },
           label: t('restart-app'),
         },
+        // Only offer this when it is actually a step down from the crashed
+        // mode; from software UI or all software it would do nothing useful.
+        ...(crashedMode === 'full'
+          ? [
+              {
+                color: 'white',
+                handler: () => {
+                  chooseCrashNoticeGraphicsMode('software-ui', crashedMode);
+                  goToGraphicsModeSetting();
+                },
+                label: t('graphics-safe-mode-try-software-ui'),
+              },
+            ]
+          : []),
         {
           color: 'white',
-          handler: goToHardwareAccelerationSetting,
+          handler: goToGraphicsModeSetting,
           label: t('go-to-settings'),
         },
       ],
@@ -938,6 +1017,11 @@ const initListeners = () => {
       timeout: 0,
       type: 'warning',
     });
+  };
+
+  onGpuCrashDetected(() => {
+    refreshGraphicsStatus();
+    void showGpuCrashNotification();
   });
 
   onVideoCaptureCrashDetected(() => {
@@ -949,37 +1033,68 @@ const initListeners = () => {
     });
   });
 
+  // A crash forced a less-accelerated mode for this launch. Let the user keep
+  // it, step back up to software UI, or go look at the setting themselves.
   onHardwareAccelerationTemporaryDisabled(() => {
-    createTemporaryNotification({
-      actions: [
-        {
-          color: 'white',
-          handler: goToHardwareAccelerationSetting,
-          label: t('go-to-settings'),
-        },
-        {
-          color: 'white',
-          icon: 'close',
-          round: true,
-        },
-      ],
-      caption: t('gpu-crash-detected-explain'),
-      group: 'gpu-crash',
-      message: t('gpu-crash-detected'),
-      timeout: 10_000,
-      type: 'warning',
-    });
+    refreshGraphicsStatus();
+    getGraphicsStatus()
+      .then((status) => {
+        if (!status.forcedThisLaunch) return;
+
+        const forcedModeLabel = t(GRAPHICS_MODE_LABEL_KEYS[status.applied]);
+        dismissGraphicsSafeModeNotification?.();
+        dismissGraphicsSafeModeNotification = createTemporaryNotification({
+          actions: [
+            {
+              color: 'white',
+              handler: () => {
+                dismissGraphicsSafeModeNotification?.();
+                chooseCrashNoticeGraphicsMode(status.applied, status.applied);
+              },
+              label: t('graphics-safe-mode-keep', { mode: forcedModeLabel }),
+            },
+            ...(status.applied === 'all-software'
+              ? [
+                  {
+                    color: 'white',
+                    handler: () => {
+                      dismissGraphicsSafeModeNotification?.();
+                      chooseCrashNoticeGraphicsMode(
+                        'software-ui',
+                        status.applied,
+                      );
+                    },
+                    label: t('graphics-safe-mode-try-software-ui'),
+                  },
+                ]
+              : []),
+            {
+              color: 'white',
+              handler: goToGraphicsModeSetting,
+              label: t('go-to-settings'),
+            },
+            {
+              color: 'white',
+              icon: 'close',
+              round: true,
+            },
+          ],
+          caption: t('graphics-safe-mode-explain', { mode: forcedModeLabel }),
+          group: 'graphics-safe-mode',
+          message: t('graphics-safe-mode'),
+          timeout: 0,
+          type: 'warning',
+        });
+      })
+      .catch((error: unknown) => errorCatcher(error));
   });
 
   // A video the media window couldn't decode (MMM-V2-3MH): the file played
   // fine up to that point, so this points at the device's decoder, not the
-  // file. Suggest what actually helps, once per session and never when
-  // hardware acceleration is already off.
+  // file. Suggest what actually helps, once per session and never when M³ is
+  // already running fully in software.
   whenever(gpuDecodeFailed, () => {
-    if (
-      gpuDecodeNoticeShown ||
-      currentSettings.value?.disableHardwareAcceleration
-    ) {
+    if (gpuDecodeNoticeShown || appSettings.graphicsMode === 'all-software') {
       return;
     }
     gpuDecodeNoticeShown = true;
@@ -987,7 +1102,7 @@ const initListeners = () => {
       actions: [
         {
           color: 'white',
-          handler: goToHardwareAccelerationSetting,
+          handler: goToGraphicsModeSetting,
           label: t('go-to-settings'),
         },
         {
@@ -1045,7 +1160,7 @@ const initListeners = () => {
           },
           {
             color: 'white',
-            handler: goToHardwareAccelerationSetting,
+            handler: goToGraphicsModeSetting,
             label: t('go-to-settings'),
           },
         ],
@@ -1127,8 +1242,10 @@ const { data: noDecoderHere } = useBroadcastChannel<
   name: 'media-no-decoder-here',
 });
 
-// Function to check if we should show the yeartext preview notification
-const checkYeartextPreview = () => {
+// Function to check if we should show the yeartext preview notification.
+// onDemand: the Dev actions popup asks for it, whatever the month or the
+// time, even if it was already offered this session.
+const checkYeartextPreview = ({ onDemand = false } = {}) => {
   try {
     // Only run if congregation is selected
     if (!currentCongregation.value) return;
@@ -1142,7 +1259,7 @@ const checkYeartextPreview = () => {
     const month = now.getMonth() + 1; // getMonth is 0-based
 
     // Only run if we're in December
-    if (month !== 12) return;
+    if (month !== 12 && !onDemand) return;
 
     // Get current and next year
     const currentYear = now.getFullYear();
@@ -1232,13 +1349,16 @@ const checkYeartextPreview = () => {
       }
     };
 
+    // Once per session, and not around meeting time
+    if (!onDemand && !takeYeartextPreviewOffer(nextYear)) return;
+
     // Show notification
     createTemporaryNotification({
       actions: [
         {
           color: 'white',
           handler: () => {
-            // Session dismissal handled by not showing again until app restart
+            // Asked again at the next start (see takeYeartextPreviewOffer)
           },
           label: t('later'),
         },
@@ -1257,6 +1377,7 @@ const checkYeartextPreview = () => {
           label: t('yes'),
         },
       ],
+      group: 'yeartext-preview',
       message: t('yeartext-preview-next-year', { year: nextYear }),
       timeout: 0, // Don't auto-dismiss
       type: 'info',
@@ -1319,6 +1440,26 @@ const handleAutoUpdatesToggled = (event: Event) => {
   dismissUpdatesDisabledNotification?.();
   dismissUpdatesDisabledNotification = undefined;
 };
+
+// The remote view plays the media window's pictures and videos itself, in
+// step with it: checked on each change to what plays and each position the
+// media window reports, it's told at once when the media starts (really
+// plays), is paused, stopped, sped up or moved to another point, and every
+// 5 seconds while a video plays (see createRemoteViewGate); twice a second
+// at most while a picture is zoomed or moved (see the watchers further down).
+const pushRemoteViewMedia = () => {
+  if (remoteViewShowsMedia(currentSettings.value)) {
+    useTimer().updateRemoteView();
+  }
+};
+const pushRemoteViewMediaView = useThrottleFn(pushRemoteViewMedia, 500, true);
+// The position alone waits until it settles: dragging the time bar moves
+// it many times a second, and the page only needs where it ends up. While a
+// video plays, it still goes every half second at most (the gate then sends
+// it every 5 seconds, or as soon as it strays from where the page has it).
+const pushRemoteViewPosition = useDebounceFn(pushRemoteViewMedia, 200, {
+  maxWait: 500,
+});
 
 onMounted(() => {
   void cleanTempPathOnStartup();
@@ -1425,6 +1566,16 @@ watchImmediate(
   },
 );
 
+// Dev-only: the Dev actions popup offers next year's yeartext whatever the
+// month or the time, as often as asked (see dev-bus.ts).
+if (import.meta.env.DEV) {
+  useDevBus().on((event) => {
+    if (event.type === 'offer-yeartext-preview') {
+      checkYeartextPreview({ onDemand: true });
+    }
+  });
+}
+
 // Watch for congregation selection and trigger yeartext preview check
 watch(
   [currentCongregation, yeartext, online],
@@ -1509,17 +1660,9 @@ watch(currentCongregation, async (newCongregation, oldCongregation) => {
 
     setElectronUrlVariables(JSON.stringify(jwStore.urlVariables));
 
-    const year = new Date().getFullYear();
-
-    const memorialDate =
-      jwStore.memorials[year] &&
-      !isInPast(getSpecificWeekday(jwStore.memorials[year], 6))
-        ? jwStore.memorials[year]
-        : jwStore.memorials[year + 1];
-
-    if (currentSettings.value && memorialDate) {
-      currentSettings.value.memorialDate = memorialDate;
-    }
+    // With the dates fetched so far; updateMemorialDates() syncs again once
+    // a fetch started at launch is in.
+    syncMemorialDate();
 
     downloadProgress.value = {};
     clearMeetingCheckStatusPruneTimers();
@@ -1610,6 +1753,18 @@ watch(
   ],
   () => {
     void warnIfInstalledZoomOutdated();
+  },
+  { immediate: true },
+);
+
+// In M³'s snap, says how to connect the interfaces the Snap Store doesn't
+// connect by itself, once a profile is open: the keyring's only once OBS
+// Studio is on (see remindToConnectSnapInterfaces).
+watch(
+  () => [currentCongregation.value, currentSettings.value?.obsEnable],
+  ([congregation, obsEnabled]) => {
+    if (!congregation) return;
+    void remindToConnectSnapInterfaces({ obsEnabled: !!obsEnabled });
   },
   { immediate: true },
 );
@@ -1948,9 +2103,19 @@ watchImmediate(
   },
 );
 
-// While M³ shares media in Zoom, mute the host microphone for a video or an
-// audio file, and unmute it after (see followZoomHostMicWithMedia).
-startZoomHostMicMediaSync();
+// A profile loaded with the Zoom Meeting Manager on but never set up opens
+// the setup assistant (see openZoomSetupIfNotDone), on Windows, where Zoom
+// is operated; not over the first-run setup, which offers it itself.
+watchImmediate(currentCongregation, (congregationId) => {
+  if (!congregationId || getRendererPlatform() !== 'win32') return;
+  if (router.currentRoute.value.path === '/setup-wizard') return;
+  openZoomSetupIfNotDone(congregationId);
+});
+
+// While M³ shares media in Zoom, mute the host microphone for most of a
+// video or an audio file, and unmute it after (see
+// followZoomHostMicWithMedia).
+startZoomHostMicMediaSync(() => playingMediaItem.value);
 
 // Keep Zoom's meeting window (and M³'s) where the window layout says.
 watchImmediate(
@@ -1964,21 +2129,65 @@ watchImmediate(
   },
 );
 
-// Serve the timer remote page whenever it's turned on (and restart it on a
-// new port), stop it otherwise.
+// Serve the remote view whenever it's turned on (and restart it on a new
+// port), stop it otherwise; a change to what it shows is pushed to it.
 watchImmediate(
   () => [
     currentCongregation.value,
     currentSettings.value?.enableTimerDisplay,
-    currentSettings.value?.timerRemoteEnable,
-    currentSettings.value?.timerRemoteAllowControl,
-    currentSettings.value?.timerRemoteFocusLayout,
-    currentSettings.value?.timerRemotePin,
-    currentSettings.value?.timerRemotePort,
+    currentSettings.value?.remoteViewEnable,
+    currentSettings.value?.remoteViewShowTimer,
+    currentSettings.value?.remoteViewShowCountdown,
+    currentSettings.value?.remoteViewCountdownMinutes,
+    currentSettings.value?.remoteViewShowHands,
+    currentSettings.value?.remoteViewShowMedia,
+    currentSettings.value?.remoteViewFocusLayout,
+    currentSettings.value?.remoteViewKeepAwake,
+    currentSettings.value?.remoteViewPort,
+    currentSettings.value?.zoomMeetingManagerEnable,
+    currentSettings.value?.zoomMeetingManagerHandAlert,
     locale.value,
   ],
   () => {
-    void syncTimerRemote();
+    void syncRemoteView();
+  },
+);
+
+// The remote view plays the media window's pictures and videos itself, in
+// step with it (see pushRemoteViewMedia): told at once what plays and how,
+// and where it is once that settles (see pushRemoteViewPosition).
+watch(
+  () => [
+    mediaPlaying.value.url,
+    mediaPlaying.value.action,
+    mediaPlaying.value.duration,
+    mediaPlaying.value.playbackRate,
+    mediaPlaying.value.uniqueId,
+    mediaPlaying.value.playToken,
+    mediaPlaying.value.playbackConfirmedToken,
+  ],
+  pushRemoteViewMedia,
+);
+// Each report counts, the same position at a later time included: once a
+// seek is done, the media window reports where it sought to again, from
+// when the video plays on from there.
+watch(
+  () => [
+    mediaPlaying.value.currentPosition,
+    mediaPlaying.value.currentPositionUpdatedAt,
+  ],
+  () => {
+    void pushRemoteViewPosition();
+  },
+);
+watch(
+  () => [
+    mediaPlaying.value.zoom,
+    mediaPlaying.value.pan?.x,
+    mediaPlaying.value.pan?.y,
+  ],
+  () => {
+    void pushRemoteViewMediaView();
   },
 );
 
@@ -2027,42 +2236,166 @@ watch(
 );
 
 let dismissHardwareAccelerationDisabledNotification: (() => void) | undefined;
+let dismissGraphicsSafeModeNotification: (() => void) | undefined;
 
-watchImmediate(
-  () => currentSettings.value?.disableHardwareAcceleration,
-  (newDisableHardwareAcceleration) => {
-    if (newDisableHardwareAcceleration !== undefined) {
-      setHardwareAcceleration(newDisableHardwareAcceleration);
-      // Check if hardware acceleration is disabled via settings on startup
-      if (
-        newDisableHardwareAcceleration &&
-        !currentSettings.value?.suppressHardwareAccelerationReminder
-      ) {
-        dismissHardwareAccelerationDisabledNotification =
-          createTemporaryNotification({
-            actions: [
-              {
-                color: 'white',
-                handler: () => {
-                  void router.push('/settings/disableHardwareAcceleration');
-                },
-                label: t('go-to-settings'),
-              },
-            ],
-            caption: t('hardwareAccelerationDisabledExplain'),
-            message: t('hardwareAccelerationDisabled'),
-            timeout: 10_000,
-            type: 'info',
-          });
-      } else {
-        // The user re-enabled hardware acceleration; the reminder no longer
-        // applies, so dismiss it instead of leaving it to expire on its own.
-        dismissHardwareAccelerationDisabledNotification?.();
-        dismissHardwareAccelerationDisabledNotification = undefined;
-      }
+// The crash notices' mode buttons (see chooseGraphicsMode).
+function chooseCrashNoticeGraphicsMode(
+  mode: GraphicsMode,
+  runningMode: GraphicsMode,
+) {
+  chooseGraphicsMode(mode, runningMode, showGraphicsRestartNotification);
+}
+
+function showGraphicsRestartNotification() {
+  createTemporaryNotification({
+    actions: [
+      {
+        color: 'white',
+        handler: () => {
+          relaunchApp();
+        },
+        label: t('restart-app'),
+      },
+      {
+        color: 'white',
+        icon: 'close',
+        round: true,
+      },
+    ],
+    group: 'graphics-restart',
+    message: t('graphics-restart-required'),
+    timeout: 0,
+    type: 'info',
+  });
+}
+
+// A software graphics mode is a workaround the user should not forget about;
+// the reminder points back to the setting unless they turned it off.
+function updateHardwareAccelerationReminder(graphicsMode: GraphicsMode) {
+  dismissHardwareAccelerationDisabledNotification?.();
+  dismissHardwareAccelerationDisabledNotification = undefined;
+
+  if (
+    graphicsMode === 'full' ||
+    currentSettings.value?.suppressHardwareAccelerationReminder
+  ) {
+    return;
+  }
+
+  dismissHardwareAccelerationDisabledNotification = createTemporaryNotification(
+    {
+      actions: [
+        {
+          color: 'white',
+          handler: () => {
+            void router.push(GRAPHICS_SETTINGS_ROUTE);
+          },
+          label: t('go-to-settings'),
+        },
+      ],
+      caption: t('hardwareAccelerationDisabledExplain'),
+      message: t('hardwareAccelerationDisabled'),
+      timeout: 10_000,
+      type: 'info',
+    },
+  );
+}
+
+// Persist the chosen mode and ask for a restart only when the running process
+// is not already using it. Hydration must not write before migrations have
+// run, or it would overwrite the legacy acceleration choice with the default
+// before the migration can read it.
+watch(
+  graphicsMode,
+  (newGraphicsMode, oldGraphicsMode) => {
+    const isMigrationChange = appSettings.graphicsModeMigrationNotice;
+    const migrationHasRun = appSettings.migrations.includes(
+      GRAPHICS_MODE_MIGRATION,
+    );
+    const isHydration = oldGraphicsMode === undefined;
+
+    // A real change is written at once; remember that the migration must not
+    // replace it later. On hydration the file is only written when it actually
+    // differs from the store, so a crash fallback queued while the renderer
+    // was loading is never cleared behind the user's back.
+    if (!isHydration) {
+      if (!isMigrationChange) appSettings.graphicsModeUserChosen = true;
+      setGraphicsMode(newGraphicsMode);
+      refreshGraphicsStatus();
     }
+
+    // The migration notice already offers a restart; showing the generic
+    // restart prompt next to it as well is noise.
+    if (!isMigrationChange) updateHardwareAccelerationReminder(newGraphicsMode);
+
+    if (isHydration && !migrationHasRun) return;
+
+    getGraphicsStatus()
+      .then((status) => {
+        if (
+          isHydration &&
+          !status.forcedThisLaunch &&
+          status.requested !== newGraphicsMode
+        ) {
+          setGraphicsMode(newGraphicsMode);
+          refreshGraphicsStatus();
+        }
+
+        if (isMigrationChange) return;
+        if (isHydration && status.forcedThisLaunch) return;
+        if (status.applied !== newGraphicsMode) {
+          showGraphicsRestartNotification();
+        }
+      })
+      .catch((error: unknown) => errorCatcher(error));
   },
+  { immediate: true },
 );
+
+// The profile switcher is the usual migration trigger, but a single-profile
+// user may never open it. Run this one at startup so the machine-wide mode and
+// its notice do not stay pending; slower migrations keep their usual trigger.
+onMounted(() => {
+  if (!appSettings.migrations.includes(GRAPHICS_MODE_MIGRATION)) {
+    void appSettings.runMigration(GRAPHICS_MODE_MIGRATION);
+  }
+});
+
+// One-time notice for profiles migrated from the old
+// "disable hardware acceleration" toggle to the new graphics modes.
+watchImmediate(graphicsModeMigrationNotice, (showNotice) => {
+  if (!showNotice) return;
+  createTemporaryNotification({
+    actions: [
+      {
+        color: 'white',
+        handler: () => {
+          relaunchApp();
+        },
+        label: t('restart-app'),
+      },
+      {
+        color: 'white',
+        handler: () => {
+          void router.push(GRAPHICS_SETTINGS_ROUTE);
+        },
+        label: t('go-to-settings'),
+      },
+      {
+        color: 'white',
+        icon: 'close',
+        round: true,
+      },
+    ],
+    caption: t('graphics-mode-migrated-explain'),
+    deferWhileDialogOpen: true,
+    group: 'graphics-mode-migrated',
+    message: t('graphics-mode-migrated'),
+    timeout: 0,
+    type: 'info',
+  });
+  graphicsModeMigrationNotice.value = false;
+});
 
 watchImmediate(
   () => [
@@ -2105,7 +2438,9 @@ watchImmediate(
 // downloading anything.
 useIntervalFn(
   () => {
-    if (currentState.hasActiveDownloads) void checkLowDiskSpaceAndNotify();
+    if (currentState.hasActiveDownloads) {
+      void checkLowDiskSpaceAndNotify({ reminder: true });
+    }
   },
   2 * 60 * 1000,
 );

@@ -44,6 +44,7 @@ Bevor M³ seine Diagnosedaten sendet, entfernt es daraus, was Sie oder Ihre Vers
 - den Namen der Versammlung, ihre Zoom-Meeting-ID und die Namen von Zoom-Teilnehmern;
 - die Einstellungs-PIN und das Passwort für OBS Studio;
 - die Namen der Ordner und Dateien auf Ihrem Computer: Erhalten bleiben nur das Laufwerk oder der oberste Ordner eines Ordners und der Typ einer Datei;
+- die Notizen, die Sie zu Medienelementen hinzufügen;
 - die Adresse in der Einstellung "Adresse der Website", wenn sie nicht die Standardadresse ist;
 - Ihren Benutzernamen in den Ordnerpfaden seiner Berichte.
 
@@ -65,7 +66,7 @@ M³ arbeitet außerdem mit den folgenden Programmen und Funktionen auf Ihrem Com
 
 - **Zoom:** M³ steuert die Zoom-App auf Ihrem Computer. M³ selbst sendet nichts an die Server von Zoom.
 - **OBS Studio:** M³ verbindet sich mit OBS Studio auf Ihrem Computer oder in Ihrem lokalen Netzwerk.
-- **Die Timer-Fernanzeige:** M³ betreibt einen kleinen Webserver in Ihrem lokalen Netzwerk, damit ein anderes Gerät den Zusammenkunfts-Timer anzeigen kann.
+- **Die Fernanzeige:** M³ betreibt einen kleinen Webserver in Ihrem lokalen Netzwerk, damit ein mit M³ gekoppeltes Tablet oder Smartphone den Zusammenkunfts-Timer, den Countdown bis zur Zusammenkunft, die erhobenen Hände in Zoom und, wenn Sie es einschalten, das Bild oder Video im Medienfenster anzeigen kann (nur diese Datei, nur für gekoppelte Geräte und nur, solange sie gezeigt wird). Gekoppelte Geräte werden nur auf Ihrem Computer gespeichert.
 
 Wenn Sie die offizielle Website der Zeugen Jehovas im Webseitenfenster von M³ anzeigen, funktioniert sie so wie in einem Webbrowser.
 

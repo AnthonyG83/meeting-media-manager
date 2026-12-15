@@ -52,11 +52,13 @@ M³ organiseert media automatisch per vergadertype en sectie:
 - **Vergadersecties** - Media is gegroepeerd per vergaderonderdeel (Openbare lezing, Schatten uit Gods Woord, enz.)
 - **Aangepaste secties** - Je kunt aangepaste secties maken voor extra media als er op die specifieke dag geen vergadering gepland is
 - **Handmatig sorteren** - Sleep media-items in de gewenste volgorde, of reset de volgorde als dat nodig is
+- **Ongedaan maken** - Schakel **Wijzigingen in de medialijst ongedaan maken** in de instellingen in om het verbergen, verwijderen of verplaatsen van media ongedaan te maken, met de knop **Ongedaan maken** die M³ een paar seconden toont, of met Ctrl+Z (Cmd+Z op een Mac)
 - **Herhaald afspelen** - Herhaal één media-item of herhaal elk item in een sectie totdat het afspelen handmatig wordt gestopt
+- **Notities voor de mediabediener** - Als **Notities bij media-items** is ingeschakeld in de instellingen, voeg je via het menu van een media-item een korte notitie toe, zoals het woord dat de spreker zegt wanneer het tijd is om het item te tonen. De notitie staat onder de naam van het item, alleen in M³: de toehoorders zien haar nooit
 
 ### Verborgen en ontbrekende media {#hidden-and-missing-media}
 
-Je kunt media in de medialijst van de vergadering verbergen zonder de automatisch gedownloade bestanden te verwijderen. Is media per ongeluk verborgen, gebruik dan **Verborgen media tonen** voor de geselecteerde dag.
+Je kunt media in de medialijst van de vergadering verbergen zonder de automatisch gedownloade bestanden te verwijderen. Is media per ongeluk verborgen, gebruik dan **Verborgen media tonen** voor de geselecteerde dag, of maak het meteen ongedaan als **Wijzigingen in de medialijst ongedaan maken** is ingeschakeld.
 
 Als M³ meldt dat er media ontbreekt, controleer dan eerst of het item naar verwachting dichter bij de vergaderdatum beschikbaar komt. Je kunt het ontbrekende item ook zelf toevoegen via het menu **Media toevoegen** of door het naar de medialijst te slepen.
 
@@ -83,7 +85,7 @@ De mediaspeler biedt uitgebreide bedieningselementen:
 
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
-- **Zoomen/verschuiven** - Houd Ctrl of Shift ingedrukt en gebruik het muiswiel, of knijp op een touchpad, om te zoomen, en sleep dan om te verschuiven (bij afbeeldingen)
+- **Zoomen/verschuiven** - Houd Ctrl of Shift ingedrukt en gebruik het muiswiel, of knijp op een touchpad, om te zoomen, en sleep dan om te verschuiven (bij afbeeldingen; zie [Zoomen en verschuiven](#zoom-pan) om in een rechte lijn te verschuiven)
 - **Livevoorbeeld** - Als dit is ingeschakeld, toont de app een voorbeeld van het mediavenster dat het publiek ziet
 - **Afspeelsnelheid** - Als dit in de instellingen is ingeschakeld, pas je de snelheid van audio en video aan via het contextmenu van het media-item
 
@@ -91,22 +93,44 @@ De mediaspeler biedt uitgebreide bedieningselementen:
 
 #### Aangepaste timing {#custom-timing}
 
-Stel aangepaste start- en eindtijden in voor media:
+Stel aangepaste start- en eindtijden in voor video's en audiobestanden, zodat maar een deel ervan op het scherm wordt afgespeeld. Dit gebeurt in de voorbereidingsweergave (zie [Media voorbereiden voordat je ze toont](#prepare-media)):
 
-<!-- 1. Right-click on a media item
-2. Select "Edit Timing" -->
+1. Klik op de tijdsduur linksboven op de miniatuur van het item, of kies **Voorbereiden** in het menu ervan
+2. Stel de start en het einde in: sleep de grepen van de groene balk, typ de tijden, of ga naar het juiste frame en klik op **Start hier** of **Einde hier**
+3. Sluit de weergave. Wijzigingen worden meteen toegepast: **Wijzigingen ongedaan maken** zet terug wat het item had toen de weergave openging, en **Reset** speelt weer het hele bestand af
 
-1. Klik op de tijdsduur van een video linksboven op de miniatuur
-2. Stel start- en eindtijden in
-3. Sla je wijzigingen op
+De tijdsduur op de miniatuur toont dan de start- en eindtijd.
 
 #### Zoomen en verschuiven {#zoom-pan}
 
-Voor afbeeldingen en video's:
+Voor afbeeldingen:
 
 - **In-/uitzoomen** - Houd Ctrl of Shift ingedrukt en gebruik het muiswiel, knijp op een touchpad of gebruik de zoomknoppen op de miniatuur
 - **Verschuiven** - Klik na het inzoomen op de miniatuur en sleep om de afbeelding te verplaatsen (sleep aan de rest van de rij om de volgorde van het item te wijzigen)
+- **In een rechte lijn verschuiven** - Om een ingezoomde afbeelding precies opzij of omhoog en omlaag te verschuiven, schakel je een of beide van deze instellingen in, onder Interface en sneltoetsen:
+  - [**Shift ingedrukt houden om ingezoomde afbeeldingen in een rechte lijn te verschuiven**](/settings-guide#enable-image-pan-axis-lock): houd Shift ingedrukt terwijl je de miniatuur sleept, en de afbeelding beweegt alleen in de richting waarin je het meest sleept
+  - [**Pijlen tonen op ingezoomde afbeeldingen**](/settings-guide#show-image-pan-buttons): rechtsboven op de miniatuur verschijnen pijlen als je de muisaanwijzer erop houdt. Klik op een pijl om een stukje in die richting te verschuiven, of houd hem ingedrukt om te blijven verschuiven
 - **Zoomniveau herstellen** - Klik om terug te gaan naar het oorspronkelijke zoomniveau
+
+#### Media voorbereiden voordat je ze toont {#prepare-media}
+
+Een video, audiobestand of afbeelding kan in het hoofdvenster klaargezet worden voordat iemand het ziet. Kies **Voorbereiden** in het menu ervan (via de knop **…** of met een klik met de rechtermuisknop erop), of klik op de tijdsduur op de miniatuur. De weergave die opent is gemarkeerd met **Niet live** en een gestreepte groene rand: niets daarin bereikt het mediavenster, en video's worden daar zonder geluid afgespeeld.
+
+Voor video's en audiobestanden:
+
+- **Tijdbalk** - Sleep eraan om een moment in de media te vinden
+- **Vorig/volgend frame** - Ga één frame per keer terug of vooruit met de pijlknoppen, of met de toetsen **←** en **→** (houd **Shift** ingedrukt om één seconde te verspringen). Audiobestanden verspringen in plaats daarvan telkens een klein stukje
+- **Groene balk** - Het deel dat op het scherm wordt afgespeeld. Sleep de grepen om de start of het einde te verschuiven, en de media toont waar ze staan. Een greep met de focus verschuift één frame met **←** en **→** (één seconde met **Shift**)
+- **Start hier / Einde hier** - Maak van de huidige positie het punt waar de media op het scherm begint of stopt
+- **Velden Start / Einde** - Typ een exacte tijd, zoals `1:05.5` (of `65.5` seconden), en druk dan op **Enter**. Een start na het einde speelt tot het einde van het bestand, en een einde vóór de start speelt vanaf het begin. Een tijd die de media niet kan hebben, wordt teruggezet
+- **Duur** - Hoe lang de media op het scherm wordt afgespeeld. **Reset** speelt weer het hele bestand af
+- **Framesnelheid** - Totdat een video even in deze weergave is afgespeeld, gaat M³ uit van 24 frames per seconde. Speel hem kort af, dan verspringen de frameknoppen precies één eigen frame per keer
+
+Wijzigingen worden meteen toegepast, en de tijdsduur op de miniatuur past zich aan. **Wijzigingen ongedaan maken** zet de start, het einde, de zoom en de verschuiving terug die het item had toen de weergave openging. Als een bestand ontbreekt, kun je de start en het einde toch instellen, door ze te typen of met de groene balk.
+
+Bij afbeeldingen zoom je met het muiswiel, door op een touchpad te knijpen of met de zoomknoppen, en sleep je de afbeelding om haar te verschuiven. De miniatuur van de afbeelding past zich aan, en het mediavenster ook zodra de afbeelding getoond wordt. Als de instellingen om ingezoomde afbeeldingen in een rechte lijn te verschuiven zijn ingeschakeld (zie [Zoomen en verschuiven](#zoom-pan)), verschijnen de pijlen ook hier rechtsboven op de ingezoomde afbeelding, en als je Shift ingedrukt houdt tijdens het slepen, beweegt ze alleen opzij of omhoog en omlaag.
+
+**Op het scherm tonen** sluit de weergave en toont het item, net als de afspeelknop ervan. Dit is niet beschikbaar terwijl een video of audiobestand wordt afgespeeld: stop dat eerst. Het item dat nu op het scherm staat, kan niet worden voorbereid, omdat de wijzigingen meteen zichtbaar zouden zijn.
 
 #### Sneltoetsen {#user-guide-keyboard-shortcuts}
 
@@ -154,6 +178,10 @@ De timer is een bètafunctie en mag alleen worden gebruikt als dat plaatselijk i
 
 Het pop-upvenster van de timer op de actiebalk toont de onderdelen van de vergadering op de geselecteerde dag. Kies bij doordeweekse vergaderingen hoeveel onderdelen er zijn bij Leg je toe op de velddienst en Leven als Christenen; de minuten van de sectie worden gelijk verdeeld, en daarna kun je elk onderdeel vrij aanpassen met de knoppen **+** en **−** of door op het onderdeel te klikken. Elk onderdeel kan op elk gewenst aantal minuten worden ingesteld, ook op 0 om het over te slaan. Een waarschuwingspictogram wijst op secties waarvan de onderdelen niet optellen tot de tijd die ervoor staat, maar verandert zelf nooit iets.
 
+Als het aantal onderdelen nog niet is gekozen wanneer een onderdeel van een doordeweekse vergadering wordt gestart, vraagt M³ daar eerst naar, één keer per vergadering. Het onderdeel wordt getimed vanaf het moment dat het werd gestart, ook terwijl M³ het vraagt.
+
+Als [**Raad apart timen**](/settings-guide#timer-separate-counsel) aan staat, staat de minuut raad na het bijbellezen en elk onderdeel bij Leg je toe op de velddienst onder dat onderdeel en wordt die apart getimed, zodat de voorzitter kan zien hoeveel er nog over is.
+
 **Aangepaste onderdelen** kunnen op elke dag worden toegevoegd, voor updates van het Besturende Lichaam, speciale programma's of iets anders dat niet op het gewone schema staat. Op dagen zonder vergadering begint de timer met één aangepast onderdeel per aangepaste mediasectie.
 
 Het aantal onderdelen, gewijzigde tijdsduren, aangepaste onderdelen en geregistreerde tijden worden per dag opgeslagen, zodat ze een herstart van M³ overleven en de tijden van de ene vergadering nooit met die van een andere vermengd raken. De geregistreerde tijden van een dag kun je in één keer wissen met **Alle tijden van deze dag resetten**, en je kunt op elk moment een tijdrapport als PDF exporteren.
@@ -164,7 +192,7 @@ Een knop **Handsignaal** in het pop-upvenster van de timer toont een grote hand 
 
 #### Timer op een tablet {#user-guide-timer-remote}
 
-De optionele [timer op afstand](/settings-guide#timer-remote) biedt een alleen-lezen kopie van de timerweergave aan als webpagina op je lokale netwerk. Open het adres dat in het pop-upvenster van de timer staat in de browser van een tablet of telefoon bij het spreekgestoelte; de spreker ziet dan voor zichzelf hoeveel tijd er nog over is, terwijl alle bediening in M³ blijft. De optionele focusindeling toont de tijd in een voortgangsring, met de namen van Zoom-deelnemers die hun hand hebben opgestoken ernaast. De pagina houdt ook het scherm van de tablet wakker zolang hij open is, zodat het niet vergrendelt midden in een onderdeel.
+De optionele [weergave op afstand](/settings-guide#remote-view) toont de timer, het aftellen tot de vergadering, de opgestoken handen in Zoom en, in bèta, de foto's en video's die het mediavenster toont op een tablet of telefoon bij het spreekgestoelte, zodat de spreker voor zichzelf ziet hoeveel tijd er nog over is, terwijl alle bediening in M³ blijft. Koppel het apparaat één keer door de QR-code te scannen die M³ toont, of door de getoonde code in te typen: de knop van de weergave op afstand op de actiebalk opent het pop-upvenster, en M³ opent het vóór vergaderingen vanzelf tot er een gekoppeld apparaat verbinding maakt. De focusindeling toont de tijd in een voortgangsring, met de namen van Zoom-deelnemers die hun hand hebben opgestoken ernaast. De pagina houdt ook het scherm van de tablet wakker zolang hij open is, zodat het niet vergrendelt midden in een onderdeel.
 
 #### Snelle toegang {#user-guide-timer-quick-access}
 
@@ -411,7 +439,7 @@ Configureer aangepaste sneltoetsen voor een efficiënte werking:
 - Verlaag de maximale resolutie
 - Wis oude bestanden uit de cache
 - Controleer de beschikbare schijfruimte
-- Als de app grafische fouten vertoont of crasht, probeer dan hardwareversnelling uit te schakelen en start M³ opnieuw
+- Als de app grafische problemen vertoont of crasht, kies dan een andere modus onder [**Grafische versnelling**](/settings-guide#disable-hardware-acceleration) en start M³ opnieuw
 
 #### Taalproblemen {#user-guide-language-issues}
 

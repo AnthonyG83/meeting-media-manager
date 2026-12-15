@@ -60,8 +60,10 @@ describe('transformObsPasswords', () => {
         abc: { ...defaultSettings, obsPassword: 'hunter2' },
         def: { ...defaultSettings, obsPassword: null },
       },
+      dateReminderSnoozes: {},
       featureNudges: {},
       quickStartTourSeen: {},
+      setupUnfinished: {},
     };
 
     const result = transformObsPasswords(state, (value) => `T(${value})`);
@@ -74,8 +76,10 @@ describe('transformObsPasswords', () => {
     const state = {
       announcements: {},
       congregations: { abc: { ...defaultSettings, obsPassword: 'hunter2' } },
+      dateReminderSnoozes: {},
       featureNudges: {},
       quickStartTourSeen: {},
+      setupUnfinished: {},
     };
 
     transformObsPasswords(state, (value) => `T(${value})`);
@@ -101,8 +105,10 @@ describe('serializeCongregationSettings / deserializeCongregationSettings', () =
     const state = {
       announcements: {},
       congregations: { abc: { ...defaultSettings, obsPassword: 'hunter2' } },
+      dateReminderSnoozes: {},
       featureNudges: {},
       quickStartTourSeen: {},
+      setupUnfinished: {},
     };
 
     const serialized = serializeCongregationSettings(state);
@@ -125,8 +131,10 @@ describe('serializeCongregationSettings / deserializeCongregationSettings', () =
     const state = {
       announcements: {},
       congregations: { abc: { ...defaultSettings, obsPassword: '' } },
+      dateReminderSnoozes: {},
       featureNudges: {},
       quickStartTourSeen: {},
+      setupUnfinished: {},
     };
 
     const serialized = serializeCongregationSettings(state);
@@ -142,8 +150,10 @@ describe('obsPassword encryption caching', () => {
   const makeStore = (obsPassword: string) => ({
     announcements: {},
     congregations: { abc: { ...defaultSettings, obsPassword } },
+    dateReminderSnoozes: {},
     featureNudges: {},
     quickStartTourSeen: {},
+    setupUnfinished: {},
   });
 
   beforeEach(() => {
@@ -235,8 +245,10 @@ describe('obsPassword encryption caching', () => {
       congregations: {
         abc: { ...defaultSettings, obsPassword: 'enc:hunter2' },
       },
+      dateReminderSnoozes: {},
       featureNudges: {},
       quickStartTourSeen: {},
+      setupUnfinished: {},
     });
 
     // Hydrate: decrypt the persisted ciphertext back to plaintext in memory.
@@ -353,5 +365,77 @@ describe('feature suggestion answers', () => {
     store.deleteCongregation('abc');
 
     expect(store.featureNudges['abc']).toBeUndefined();
+  });
+});
+
+describe('date reminder snoozes', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
+  it('keeps each snooze per profile and reminder', () => {
+    const store = useCongregationSettingsStore();
+
+    store.snoozeDateReminder('abc', 'coWeek', 1000);
+    store.snoozeDateReminder('abc', 'memorialDate', 2000);
+    store.snoozeDateReminder('def', 'coWeek', 3000);
+
+    expect(store.dateReminderSnoozes).toEqual({
+      abc: { coWeek: 1000, memorialDate: 2000 },
+      def: { coWeek: 3000 },
+    });
+  });
+
+  it('never shortens a longer snooze', () => {
+    const store = useCongregationSettingsStore();
+
+    store.snoozeDateReminder('abc', 'memorialDate', 5000);
+    store.snoozeDateReminder('abc', 'memorialDate', 2000);
+
+    expect(store.dateReminderSnoozes['abc']?.memorialDate).toBe(5000);
+  });
+
+  it("forgets a deleted profile's snoozes", () => {
+    const store = useCongregationSettingsStore();
+    store.congregations['abc'] = { ...defaultSettings };
+    store.snoozeDateReminder('abc', 'coWeek', 1000);
+
+    store.deleteCongregation('abc');
+
+    expect(store.dateReminderSnoozes['abc']).toBeUndefined();
+  });
+});
+
+describe('unfinished setup', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
+  it('marks and clears a profile whose setup is unfinished', () => {
+    const store = useCongregationSettingsStore();
+
+    store.setSetupUnfinished('abc', true);
+    store.setSetupUnfinished('def', true);
+    expect(store.setupUnfinished).toEqual({ abc: true, def: true });
+
+    store.setSetupUnfinished('abc', false);
+    expect(store.setupUnfinished).toEqual({ def: true });
+  });
+
+  it("doesn't mark a new profile by itself (demo profiles skip the wizard)", () => {
+    const store = useCongregationSettingsStore();
+    const id = store.createCongregation();
+
+    expect(store.setupUnfinished[id]).toBeUndefined();
+  });
+
+  it('forgets a deleted profile', () => {
+    const store = useCongregationSettingsStore();
+    store.congregations['abc'] = { ...defaultSettings };
+    store.setSetupUnfinished('abc', true);
+
+    store.deleteCongregation('abc');
+
+    expect(store.setupUnfinished['abc']).toBeUndefined();
   });
 });

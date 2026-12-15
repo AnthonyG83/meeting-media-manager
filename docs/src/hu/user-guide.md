@@ -52,11 +52,13 @@ Az M³ automatikusan rendezi a médiát az összejövetel típusa és részei sz
 - **Összejöveteli szakaszok** - A média az összejövetel programrészei szerint van csoportosítva (Nyilvános előadás, Gyöngyszemek Isten Szavából stb.)
 - **Egyéni szakaszok** – Ha az adott napon nincs tervezett összejövetel, egyéni szakaszokat hozhat létre további médiaelemek számára
 - **Kézi sorrend** - Húzza a médiaelemeket a kívánt sorrendbe, vagy szükség esetén állítsa vissza az eredeti sorrendet
+- **Visszavonás** - Kapcsolja be a beállításokban a **Médialista módosításainak visszavonása** beállítást, hogy visszavonhassa a média elrejtését, törlését vagy áthelyezését az M³ által néhány másodpercig megjelenített **Visszavonás** gombbal vagy a Ctrl+Z (Macen Cmd+Z) billentyűkombinációval
 - **Ismételt lejátszás** - Ismételtessen egyetlen médiaelemet vagy egy szakasz összes elemét, amíg kézzel le nem állítja a lejátszást
+- **Jegyzetek a médiakezelő számára** - Ha a beállításokban be van kapcsolva a **Jegyzetek a médiaelemekhez** beállítás, egy médiaelem menüjéből rövid jegyzetet adhat hozzá, például azt a szót, amelyet az előadó akkor mond ki, amikor meg kell jeleníteni az elemet. A jegyzet az elem neve alatt jelenik meg, csak az M³-ban: a hallgatóság soha nem látja
 
 ### Rejtett és hiányzó média {#hidden-and-missing-media}
 
-A média elrejthető az összejövetel médialistájáról anélkül, hogy az automatikusan letöltött fájlok törlődnének. Ha véletlenül rejtett el valamit, használja a kiválasztott napnál a **Rejtett média megjelenítése** lehetőséget.
+A média elrejthető az összejövetel médialistájáról anélkül, hogy az automatikusan letöltött fájlok törlődnének. Ha véletlenül rejtett el valamit, használja a kiválasztott napnál a **Rejtett média megjelenítése** lehetőséget, vagy vonja vissza azonnal, ha a **Médialista módosításainak visszavonása** be van kapcsolva.
 
 Ha az M³ hiányzó médiát jelez, először ellenőrizze, hogy az elem várhatóan elérhetővé válik-e az összejövetel időpontjának közeledtével. A hiányzó elemet kézzel is hozzáadhatja a **Média hozzáadása** menüvel, vagy úgy, hogy behúzza a médialistába.
 
@@ -83,7 +85,7 @@ A médialejátszó többféle vezérlést biztosít:
 
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
-- **Nagyítás/mozgatás** - Nagyításhoz tartsa lenyomva a Ctrl vagy a Shift billentyűt, és görgessen az egérrel, vagy használjon csippentő mozdulatot az érintőpadon, majd húzással mozgassa a képet (képeknél)
+- **Nagyítás/mozgatás** - Nagyításhoz tartsa lenyomva a Ctrl vagy a Shift billentyűt, és görgessen az egérrel, vagy használjon csippentő mozdulatot az érintőpadon, majd húzással mozgassa a képet (képeknél; az egyenes vonalú mozgatáshoz lásd: [Nagyítás és mozgatás](#zoom-pan))
 - **Élő előnézet** - Ha engedélyezve van, a főablakban megjelenik a hallgatóság felé mutatott médiaablak előnézete
 - **Lejátszási sebesség** - Ha a beállításokban engedélyezve van, a médiaelem helyi menüjéből módosíthatja a hang- és videofájlok lejátszási sebességét
 
@@ -91,22 +93,44 @@ A médialejátszó többféle vezérlést biztosít:
 
 #### Egyéni időzítés {#custom-timing}
 
-Állítson be egyéni kezdési és befejezési időpontot a médiaelemekhez:
+Állítson be egyéni kezdési és befejezési időpontot a videókhoz és hangfájlokhoz, hogy csak egy részük játszódjon le a képernyőn. Ez az előkészítő nézetben történik (lásd: [Média előkészítése a megjelenítés előtt](#prepare-media)):
 
-<!-- 1. Right-click on a media item
-2. Select "Edit Timing" -->
+1. Kattintson az elem időtartamára a miniatűr bal felső sarkában, vagy válassza a menüjében az **Előkészítés** lehetőséget
+2. Állítsa be a kezdést és a befejezést: húzza a zöld sáv fogantyúit, írja be az időpontokat, vagy lépjen a megfelelő képkockára, és kattintson a **Kezdés itt** vagy a **Befejezés itt** gombra
+3. Zárja be a nézetet. A módosítások azonnal érvénybe lépnek: a **Módosítások visszavonása** visszaállítja azt, ami az elemnek a nézet megnyitásakor volt, a **Visszaállítás** pedig ismét az egész fájlt lejátssza
 
-1. Kattintson a videó időtartamára a miniatűr bal felső sarkában
-2. Állítsa be a kezdési és befejezési időpontokat
-3. Mentse el a változtatásokat
+A miniatűrön lévő időtartam ezután a kezdési és befejezési időpontot mutatja.
 
 #### Nagyítás és mozgatás {#zoom-pan}
 
-Képek és videók esetén:
+Képek esetén:
 
 - **Nagyítás/kicsinyítés** - Tartsa lenyomva a Ctrl vagy a Shift billentyűt, és görgessen az egérrel, használjon csippentő mozdulatot az érintőpadon, vagy használja a miniatűrön lévő nagyítási vezérlőket
 - **Mozgatás** - Nagyítás után kattintson a miniatűrre, és húzással mozgassa a képet (az elem átrendezéséhez a sor többi részét húzza)
+- **Mozgatás egyenes vonalban** - Ha egy nagyított képet pontosan oldalirányban vagy fel-le szeretne mozgatni, kapcsolja be az alábbi beállítások egyikét vagy mindkettőt a Felület és billentyűparancsok alatt:
+  - [**Nagyított képek egyenes vonalú mozgatása a Shift lenyomva tartásával**](/settings-guide#enable-image-pan-axis-lock): a miniatűr húzása közben tartsa lenyomva a Shift billentyűt, és a kép csak abba az irányba mozog, amerre leginkább húzza
+  - [**Nyilak megjelenítése a nagyított képeken**](/settings-guide#show-image-pan-buttons): a miniatűr jobb felső sarkában nyilak jelennek meg, amikor az egérmutató rajta van. Kattintson egy nyílra, hogy a kép egy kicsit elmozduljon abba az irányba, vagy tartsa lenyomva a folyamatos mozgatáshoz
 - **Nagyítás visszaállítása** - Kattintással visszatérhet az eredeti nagyításhoz
+
+#### Média előkészítése a megjelenítés előtt {#prepare-media}
+
+Egy videó, hangfájl vagy kép a főablakban előkészíthető, mielőtt bárki látná. Válassza a menüjében az **Előkészítés** lehetőséget (a **…** gombbal vagy jobb kattintással), vagy kattintson a miniatűrjén lévő időtartamra. A megnyíló nézetet a **Nem élő** felirat és egy szaggatott zöld keret jelöli: semmi sem jut el belőle a médiamegjelenítésre, és a videók ott hang nélkül játszódnak le.
+
+Videók és hangfájlok esetén:
+
+- **Idősáv** - Húzza, hogy megtaláljon egy adott pillanatot a médiában
+- **Előző/következő képkocka** - Lépjen képkockánként hátra vagy előre a nyílgombokkal, vagy a **←** és a **→** billentyűvel (tartsa lenyomva a **Shift** billentyűt, hogy egy másodpercet lépjen). Hangfájloknál ehelyett kis lépésekben halad
+- **Zöld sáv** - Az a rész, amely a képernyőn lejátszódik. Húzza a fogantyúit a kezdés vagy a befejezés mozgatásához, és a média megmutatja, hol vannak. A fókuszban lévő fogantyú a **←** és a **→** billentyűvel egy képkockát mozdul (a **Shift** billentyűvel egy másodpercet)
+- **Kezdés itt / Befejezés itt** - Az aktuális pozíció lesz az a pont, ahol a média a képernyőn elindul vagy megáll
+- **Kezdés / Befejezés mezők** - Írjon be egy pontos időt, például `1:05.5` (vagy `65.5` másodperc), majd nyomja meg az **Enter** billentyűt. A befejezés utáni kezdés a fájl végéig játszik le, a kezdés előtti befejezés pedig az elejétől. Az olyan időpont, amely a médiában nem létezhet, visszaáll
+- **Időtartam** - Mennyi ideig játszódik le a média a képernyőn. A **Visszaállítás** ismét az egész fájlt lejátssza
+- **Képkockasebesség** - Amíg egy videó ebben a nézetben egy pillanatig le nem játszódott, az M³ másodpercenként 24 képkockát feltételez. Játssza le röviden, és a képkockagombok pontosan a videó saját képkockáinak megfelelően lépnek
+
+A módosítások azonnal érvénybe lépnek, és a miniatűrön lévő időtartam is követi őket. A **Módosítások visszavonása** visszaállítja azt a kezdést, befejezést, nagyítást és pozíciót, amely az elemnek a nézet megnyitásakor volt. Ha egy fájl hiányzik, a kezdése és a befejezése akkor is beállítható, beírással vagy a zöld sávval.
+
+Képeknél az egérgörgővel, csippentéssel az érintőpadon vagy a nagyítási gombokkal nagyíthat, és a kép húzásával mozgathatja. A kép miniatűrje követi a változást, és a kép megjelenítése után a médiamegjelenítés is. Ha be vannak kapcsolva a nagyított képek egyenes vonalú mozgatásához tartozó beállítások (lásd: [Nagyítás és mozgatás](#zoom-pan)), a nyilak itt is megjelennek a nagyított kép jobb felső sarkában, és ha húzás közben lenyomva tartja a Shift billentyűt, a kép csak oldalirányban vagy fel-le mozog.
+
+A **Megjelenítés a képernyőn** bezárja a nézetet, és megjeleníti az elemet, ugyanúgy, mint a lejátszás gombja. Nem érhető el, amíg egy videó vagy hangfájl lejátszása folyik: előbb állítsa le. A képernyőn éppen látható elem nem készíthető elő, mivel a módosításai azonnal látszanának.
 
 #### Billentyűparancsok {#user-guide-keyboard-shortcuts}
 
@@ -154,6 +178,10 @@ Az időzítő béta funkció, és csak helyi jóváhagyással szabad használni.
 
 A műveleti panel időzítő felugró ablaka felsorolja a kiválasztott napi összejövetel programrészeit. A hét közbeni összejövetelnél adja meg, hány programrész van a Fejlődjünk a szolgálatban és a Keresztényi életünk szakaszban; a szakasz percei egyenlően oszlanak el, majd az egyes programrészek szabadon módosíthatók a **+** és **−** gombokkal, vagy a programrészre kattintva. Bármelyik programrész tetszőleges számú percre állítható, akár 0-ra is, ha ki szeretné hagyni. Egy figyelmeztető ikon jelzi azokat a szakaszokat, amelyek programrészeinek összideje nem egyezik a szakaszra szánt idővel, de magától soha nem módosít semmit.
 
+Ha a programrészek száma még nincs kiválasztva, amikor a hét közbeni összejövetel egyik programrészét elindítják, az M³ először ezt kérdezi meg, összejövetelenként egyszer. A programrész idejét attól a pillanattól méri, amikor elindították, akkor is, ha közben az M³ kérdez.
+
+Ha [**A tanácsadás külön mérése**](/settings-guide#timer-separate-counsel) be van kapcsolva, a bibliaolvasás és a „Fejlődjünk a szolgálatban” rész minden programrésze utáni egy perc tanácsadás az adott programrész alatt jelenik meg, és külön méri, hogy az elnök lássa, mennyi van még hátra belőle.
+
 **Egyéni programrészek** bármelyik napon hozzáadhatók, például a vezetőtestület beszámolóihoz, különleges programokhoz vagy bármihez, ami nem szerepel a szokásos programban. Azokon a napokon, amikor nincs összejövetel, az időzítő minden egyéni médiaszakaszhoz egy egyéni programrésszel indul.
 
 A programrészek száma, a módosított időtartamok, az egyéni programrészek és a rögzített időmérések naponként tárolódnak, így az M³ újraindítása után is megmaradnak, és az egyik összejövetel időmérései sosem keverednek egy másikéval. Egy nap rögzített időmérései egy lépésben törölhetők **A nap összes időmérésének visszaállítása** gombbal, és bármikor exportálható egy PDF formátumú időmérési jelentés.
@@ -164,7 +192,7 @@ Az időzítő felugró ablakában található **Kézfelemelés-jelzés** gomb eg
 
 #### Időzítő táblagépen {#user-guide-timer-remote}
 
-A választható [távoli időzítő](/settings-guide#timer-remote) a helyi hálózaton weboldalként teszi elérhetővé az időzítő kijelzőjének csak olvasható másolatát. Nyissa meg az időzítő felugró ablakában látható címet a pulpitusnál lévő táblagép vagy telefon böngészőjében, így az előadó csak saját maga látja a hátralévő időt, a vezérlők pedig mind az M³-ban maradnak. Választható fókuszált elrendezése folyamatjelző gyűrűben mutatja az időt, mellette pedig a kezüket felemelő Zoom-résztvevők nevével. Az oldal nyitva léte alatt ébren is tartja a táblagép képernyőjét, hogy az ne záródjon le egy programpont közben.
+A választható [távoli nézet](/settings-guide#remote-view) a pulpitusnál lévő táblagépen vagy telefonon mutatja az időzítőt, az összejövetel kezdetéig tartó visszaszámlálást, a Zoomban felemelt kezeket és – béta funkcióként – a médiaablakban látható képeket és videókat, így az előadó csak saját maga látja a hátralévő időt, a vezérlők pedig mind az M³-ban maradnak. Párosítsa egyszer az eszközt az M³ által mutatott QR-kód beolvasásával vagy a megjelenő kód beírásával: a műveleti panelen lévő távoli nézet gomb megnyitja a felugró ablakát, az M³ pedig az összejövetelek előtt magától is megnyitja, amíg egy párosított eszköz nem csatlakozik. Fókuszált elrendezése folyamatjelző gyűrűben mutatja az időt, mellette pedig felsorolja a kezüket felemelő Zoom-résztvevők nevét. Az oldal nyitva léte alatt ébren is tartja a táblagép képernyőjét, hogy az ne záródjon le egy programpont közben.
 
 #### Gyors hozzáférés {#user-guide-timer-quick-access}
 
@@ -411,7 +439,7 @@ Konfiguráljon egyéni billentyűparancsokat a hatékony működés érdekében:
 - Csökkentse a maximális felbontást
 - Törölje a régi gyorsítótár-fájlokat
 - Ellenőrizze a rendelkezésre álló lemezterületet
-- Ha az alkalmazásban grafikai hibák jelentkeznek, vagy összeomlik, próbálja meg kikapcsolni a hardveres gyorsítást, és indítsa újra az M³-at
+- Ha az alkalmazás grafikai hibákat mutat vagy összeomlik, válasszon másik módot a [**Grafikus gyorsítás**](/settings-guide#disable-hardware-acceleration) alatt, és indítsa újra az M³-at
 
 #### Nyelvi problémák {#user-guide-language-issues}
 

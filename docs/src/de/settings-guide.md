@@ -177,6 +177,18 @@ Verknüpft das aktuelle Profil wieder mit der Versammlungssuche, damit Tag und U
 
 Synchronisieren Sie das aktuelle und zukünftige Zusammenkunftsprogramm manuell mit den Informationen der offiziellen Website.
 
+### Hilfe beim Einrichten von Zoom für zugeschaltete Teilnehmer {#zoom-display-setup-help}
+
+<!-- **Setting**: `zoomDisplaySetupHelp` -->
+
+Wer einen Programmpunkt per Zoom übernimmt, ist auf dem Bildschirm im Saal im Zoom-Fenster zu sehen, das normalerweise hinter der Medienanzeige verborgen ist: Blenden Sie die Medienanzeige aus, um es zu zeigen. Vor jeder Zusammenkunft fragt M³, ob an diesem Tag jemand per Zoom einen Programmpunkt übernimmt (vor der Zusammenkunft am Wochenende, ob der Redner per Zoom zugeschaltet ist). Wenn ja, hilft M³ Ihnen, das Zoom-Fenster auf dem Bildschirm im Saal vorzubereiten: M³ blendet die Medienanzeige kurz aus, damit Sie prüfen können, ob das Zoom-Fenster dort angezeigt wird und den ganzen Bildschirm ausfüllt, erklärt, wie Sie es andernfalls auf Vollbild schalten (Doppelklick in die Mitte des Zoom-Fensters), blendet die Medienanzeige wieder über dem Zoom-Fenster ein, zeigt Ihnen die Schaltflächen, mit denen Sie sie aus- und einblenden, wenn das Zoom-Fenster gezeigt werden soll, und meldet schließlich, wenn alles bereit ist.
+
+Ist in Zoom **Meeting window view** auf **Dual window** gestellt, zeigt Zoom die Teilnehmer in einem zweiten Fenster an, das auf dem Bildschirm im Saal bleiben kann. Ist der [Zoom Meeting Manager](#zoom-meeting-manager) aktiviert, verschiebt M³ dieses Fenster außerdem für Sie auf den Bildschirm im Saal und schaltet es auf Vollbild.
+
+M³ fragt einmal pro Zusammenkunft, ab etwas mehr als einer Stunde vor ihrem Beginn bis zum Beginn, und nur, solange die Medienanzeige einen eigenen Bildschirm ausfüllt. Um die Frage auszuschalten, wählen Sie **Nicht mehr fragen** und dann **Ausschalten**.
+
+**Standard**: `true`
+
 ## Medien & Wiedergabe {#media-retrieval-and-playback}
 
 ### Getaktete Verbindung {#metered-connection}
@@ -481,19 +493,19 @@ Legen Sie fest, wie der Timer vom Hauptfenster aus erreichbar ist:
 - **Schnellsteuerung beim Zeigen auf die Timer-Schaltfläche**: Wenn Sie mit der Maus auf die Timer-Schaltfläche der Aktionsinsel zeigen, werden der aktuell gemessene Programmpunkt und die Schaltflächen Start, Pause, Stopp und Nächster Teil angezeigt, ohne dass das vollständige Timer-Popup geöffnet wird. Standardmäßig aktiviert.
 - **Timer-Bereich im Hauptfenster anzeigen**: Zeigt die gesamte Liste der Programmpunkte und die Timer-Steuerung in einem am rechten Rand des Hauptfensters angedockten Bedienfeld an, sodass sie immer sichtbar sind. Das vollständige Popup bleibt für die Fenster- und Anzeigeeinstellungen über die Aktionsinsel erreichbar.
 
+### Rat separat messen {#timer-separate-counsel}
+
+<!-- **Setting**: `timerSeparateCounsel` -->
+
+Misst die Minute für den Rat nach der Bibellesung und jedem Programmpunkt in "Uns im Dienst verbessern" als eigenen Programmpunkt. Der Rat wird unter dem Programmpunkt aufgeführt, auf den er folgt, und **Nächster Teil** wechselt vom Programmpunkt des Schülers zum Rat und dann zum nächsten Programmpunkt. So sieht der Vorsitzende, wie viel von der Minute noch übrig ist, während die Zeit des Schülers weiterhin für den Zeitbericht erfasst wird, in dem der Rat eine eigene Zeile erhält.
+
+Der Rat dauert immer eine Minute. Der Zeitplan der Zusammenkunft, die geplanten Startzeiten und die Anzeige, ob die Zusammenkunft dem Zeitplan voraus ist oder im Rückstand liegt, bleiben dieselben wie bei ausgeschalteter Einstellung.
+
+**Standard**: `false`
+
 ### Timer-Fernanzeige {#timer-remote}
 
-<!-- **Settings**: `timerRemoteEnable`, `timerRemoteFocusLayout`, `timerRemotePort` -->
-
-Wenn aktiviert, stellt M³ die Timer-Anzeige als reine Ansicht auf einer Webseite in Ihrem lokalen Netzwerk bereit, für ein Tablet oder Smartphone am Rednerpult: Der Redner sieht die verbleibende Zeit, ohne dass sie auf dem Bildschirm der Versammlung oder in einer Zoom-Freigabe erscheint. Die Seite folgt dem Timer in Echtzeit, einschließlich Countdown vor der Zusammenkunft, Uhr, Überziehungsfarben und Handsignal, und alle Bedienelemente bleiben in M³.
-
-Mit **Fokusansicht für die Timer-Fernanzeige** zeigt die Seite die Zeit stattdessen in einem großen Fortschrittsring: türkis, solange genug Zeit bleibt, gelb in der letzten Minute und dann rot mit der Überziehungszeit (`+02:18`). Die Zoom-Teilnehmer, die die Hand erhoben haben, werden daneben in der Reihenfolge aufgelistet, in der sie sie erhoben haben, die ersten vier mit Namen und die übrigen als Anzahl; jede neue Hand lässt für einige Sekunden ein „Hand erhoben“-Banner aufblitzen, während die Hände aufgelistet bleiben. Die Standardanzeige bleibt die schlichte große Zeitanzeige.
-
-Solange die Seite geöffnet ist, hält sie den Bildschirm des Geräts wach, damit ein Tablet am Rednerpult während eines Programmpunkts nicht sperrt oder dunkel wird. Wo der Browser das auf der einfachen HTTP-Adresse der Seite nicht zulässt, spielt sie stattdessen ein stummes Video ab, um den Bildschirm eingeschaltet zu halten.
-
-Die auf dem Gerät zu öffnenden Adressen sind im Timer-Popup aufgeführt, mit einer Schaltfläche zum Kopieren. Ändern Sie den Port nur, wenn ihn bereits ein anderes Programm verwendet. Beachten Sie, dass jeder im selben Netzwerk die Seite öffnen kann, solange diese Funktion aktiviert ist; sie zeigt jedoch nichts außer dem Timer an.
-
-**Standard**: `false`, Port `8787`
+Die Timer-Fernanzeige ist jetzt die [Fernanzeige](#remote-view) mit einem eigenen Abschnitt in den Einstellungen: Neben dem Timer kann sie den Countdown bis zur Zusammenkunft und die erhobenen Hände in Zoom anzeigen. Profile, in denen die Timer-Fernanzeige eingeschaltet war, haben die Fernanzeige eingeschaltet, mit dem Timer, auf demselben Port. Das Tablet wird einmal mit einem Code gekoppelt (siehe [Geräte koppeln](#remote-view-pairing)).
 
 ### Timer-Anzeigeformate {#timer-display-formats}
 
@@ -514,6 +526,70 @@ Zeigen Sie vor geplanten Zusammenkünften einen Countdown an und lassen Sie opti
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Passen Sie Textgröße und Farben des Timers an und konfigurieren Sie Hinweise auf Überziehungen, etwa andere Farben, Blinken oder die Anzeige nur der überzogenen Zeit im Hochzählmodus.
+
+## Fernanzeige {#remote-view}
+
+### Fernanzeige {#remote-view-enable}
+
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+
+Wenn diese Option eingeschaltet ist, stellt M³ in Ihrem lokalen Netzwerk eine reine Anzeige für ein Tablet oder Smartphone am Rednerpult bereit, damit der Redner die Zeit sieht, ohne dass sie auf dem Bildschirm im Saal oder in einer Zoom-Freigabe erscheint. Die gesamte Steuerung bleibt in M³, und nur [gekoppelte Geräte](#remote-view-pairing) können sie sehen.
+
+Was sie anzeigt, hat für jeden Teil eine eigene Einstellung:
+
+- **Zusammenkunfts-Timer anzeigen**: der Programmpunkt, dessen Zeit gemessen wird, die verbleibende Zeit und die Überziehung, während der Zusammenkunft. Die Option wird nur angeboten, wenn der Zusammenkunfts-Timer eingeschaltet ist.
+- **Countdown bis zur Zusammenkunft anzeigen**: vor der Zusammenkunft ein Countdown bis zu ihrem Beginn, laut dem Zusammenkunftsplan. **Countdown so viele Minuten vorher starten** legt fest, wann er erscheint.
+- **Erhobene Hände aus Zoom anzeigen**: die Zoom-Teilnehmer, die die Hand erhoben haben, in der Reihenfolge, in der sie sie erhoben haben. Die Option wird nur angeboten, wenn der Helfer für erhobene Hände des Zoom Meeting Managers eingeschaltet ist (Windows).
+- **Medienfenster anzeigen** (Beta): die Bilder und Videos, die das Medienfenster zeigt (siehe [Medienfenster](#remote-view-media)).
+
+Wenn nichts anderes anzuzeigen ist, zeigt der Bildschirm die Uhrzeit. Mit **Bildschirm eingeschaltet lassen** (standardmäßig eingeschaltet) hält die Seite den Bildschirm des Geräts wach, solange sie geöffnet ist, damit ein Tablet am Rednerpult während eines Programmpunkts nicht sperrt oder dunkler wird. Das wird hier in M³ eingestellt, nicht auf dem Gerät. Wo der Browser das auf der einfachen HTTP-Adresse der Seite nicht zulässt, spielt sie stattdessen ein stummes Video ab, um den Bildschirm eingeschaltet zu halten.
+
+**Standard**: `false`; wenn eingeschaltet, werden der Timer, der Countdown (ab 10 Minuten vorher) und die erhobenen Hände angezeigt.
+
+### Medienfenster (Beta) {#remote-view-media}
+
+<!-- **Settings**: `remoteViewShowMedia` -->
+
+Zeigt das Bild oder Video, das das Medienfenster zeigt, damit der Redner sieht, was die Versammlung sieht, bei einem Video mit der verbleibenden Zeit. Bei einem Lied werden der Titel und die verbleibende Zeit angezeigt. Der Timer rückt in eine Karte daneben, mit den erhobenen Händen darunter, und auf einem hochkant gehaltenen Smartphone wird alles untereinander angeordnet. Wenn sonst nichts angezeigt wird, nimmt das Medium den ganzen Bildschirm ein.
+
+Das Gerät spielt die Datei selbst ab, stumm, sodass dieser Computer keine zusätzliche Arbeit hat: Ein Bild folgt M³, wenn es vergrößert und verschoben wird, und ein Video startet, sobald es im Medienfenster wirklich abgespielt wird, und folgt dann der Position und Geschwindigkeit von M³. Das Gerät richtet sich nach der Uhr von M³ und misst die Verzögerung des Netzwerks, sodass ein Video nicht um die Übertragungszeit hinterherhinkt; ein kleiner Unterschied wird durch etwas schnelleres oder langsameres Abspielen ausgeglichen, einer von mehr als einer halben Sekunde durch einen Sprung. M³ benachrichtigt das Gerät nur, wenn sich etwas ändert (Wiedergabe, Pause, Stopp, Geschwindigkeit, ein Sprung an eine andere Stelle), und prüft die Position des Videos alle 5 Sekunden. Eine Website, die im Medienfenster gezeigt wird, erscheint nicht auf dem Gerät. Jede Datei ist nur für gekoppelte Geräte erreichbar, unter einer eigens dafür erstellten Adresse, die nicht mehr funktioniert, sobald die Datei nicht mehr gezeigt wird. Ein Gerät, das das Format eines Videos nicht abspielen kann, zeigt stattdessen seinen Titel und die verbleibende Zeit.
+
+**Standard**: `false`.
+
+### Fokusansicht {#remote-view-focus-layout}
+
+<!-- **Settings**: `remoteViewFocusLayout` -->
+
+Zeigt die Zeit in einem großen Fortschrittsring statt der einfachen Zeitanzeige: blaugrün, solange noch genug Zeit bleibt, gelb in der letzten Minute, dann rot mit der Überziehungszeit (`+02:18`). Daneben werden die erhobenen Hände in der Reihenfolge aufgelistet, in der sie erhoben wurden, die ersten vier mit Namen und die übrigen als Anzahl, und bei jeder neuen Hand erscheint für einige Sekunden ein Banner „Hand erhoben“.
+
+**Standard**: `true`
+
+### Geräte koppeln {#remote-view-pairing}
+
+<!-- **Settings**: `remoteViewPairBeforeMeeting`, `remoteViewPair` -->
+
+Ein Tablet oder Smartphone muss einmal gekoppelt werden, bevor es die Fernanzeige sehen kann; bis dahin sieht es nur einen Bildschirm, der nach einem Code fragt. Die Schaltfläche der Fernanzeige auf der Aktionsinsel (oder hier **Gerät koppeln**) öffnet das Popup der Fernanzeige mit einem QR-Code, der zu öffnenden Adresse und einem 6-stelligen Code:
+
+- Scannen Sie den QR-Code mit der Kamera des Geräts, und es ist sofort gekoppelt.
+- Oder öffnen Sie die Adresse im Browser des Geräts und geben Sie den Code ein. Der Code ändert sich jede Minute, und der vorherige funktioniert noch eine weitere Minute.
+
+Codes funktionieren nur, solange dieses Popup in M³ geöffnet ist. Nach 5 falschen Codes innerhalb einer Minute muss ein Gerät eine Minute warten, und M³ warnt Sie, wenn es jemand weiter versucht. Ein gekoppeltes Gerät wird auf diesem Computer gespeichert und verbindet sich beim nächsten Mal von selbst. Dasselbe Popup listet die gekoppelten Geräte auf, zeigt, welche gerade verbunden sind, und lässt Sie sie umbenennen oder eines entfernen, das dann sofort getrennt wird. Ein Gerät, das sich 90 Tage lang nicht verbunden hat, wird entfernt.
+
+Ist **Kopplungsbildschirm vor jeder Zusammenkunft zeigen** eingeschaltet, öffnet M³ dieses Popup an Zusammenkunftstagen von selbst, nach den Zoom-Schritten und der Liederprüfung, es sei denn, ein gekoppeltes Gerät hat sich an diesem Tag bereits verbunden.
+
+Auf einem iPad oder iPhone hat eine zum Home-Bildschirm hinzugefügte Fernanzeige ihre eigenen Daten, getrennt von Safari: Koppeln Sie sie von dort aus, indem Sie den Code eingeben.
+
+**Standard**: `true` (vor jeder Zusammenkunft anzeigen)
+
+### Port und Netzwerk {#remote-view-port}
+
+<!-- **Settings**: `remoteViewPort` -->
+
+Der Netzwerkport, über den die Fernanzeige bereitgestellt wird. Ändern Sie ihn nur, wenn ein anderes Programm ihn bereits verwendet. Die auf dem Gerät zu öffnenden Adressen werden unter dieser Einstellung mit einer Schaltfläche zum Kopieren aufgelistet, zuerst die, mit der dieser Computer im Netzwerk ist (nicht die eines virtuellen Adapters wie dem von WSL, einer virtuellen Maschine oder eines VPN).
+
+Wenn sich die Seite auf diesem Computer öffnen lässt, aber nicht auf dem Tablet, blockiert sie wahrscheinlich die Windows-Firewall. Windows fragt nur einmal, ob M³ Verbindungen annehmen darf, und wenn diese Frage weggeklickt wurde oder M³ nur in privaten Netzwerken zugelassen wurde, während das Netzwerk des Computers öffentlich ist, blockiert Windows weiter, ohne erneut zu fragen. Unter Windows weist M³ unter den Adressen darauf hin, und **In der Windows-Firewall zulassen** lässt die Seite durch, nachdem Windows um die Erlaubnis eines Administrators gebeten hat. Die Version aus dem Microsoft Store lässt sie bei der Installation zu.
+
+**Standard**: `8787`
 
 ## Integrationen {#integrations}
 
@@ -561,7 +637,7 @@ Zoom bietet keine richtige Automatisierungsschnittstelle, daher steuert M³ die 
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-Während einer Zusammenkunft achtet M³ in der Teilnehmerliste von Zoom auf erhobene Hände. Wenn jemand die Hand hebt, können Sie über eine Benachrichtigung in M³ mit einem Klick für diesen Teilnehmer **die Stummschaltung aufheben** und ihn, sobald er fertig gesprochen hat, mit einem weiteren Klick **wieder stummschalten und seine Hand senken**. Die Zoom-Schaltfläche auf der Aktionsinsel listet die erhobenen Hände mit denselben Schaltflächen auf. Jede Aktion wirkt anhand des genauen Namens auf die Zeile genau dieses Teilnehmers in Zoom; haben zwei Teilnehmer denselben Namen, lässt M³ beide unberührt.
+Während einer Zusammenkunft prüft M³ jede Sekunde die Teilnehmerliste von Zoom auf erhobene Hände. Während Sie in Zoom freigeben, blendet Zoom sein Meetingfenster und damit auch die Liste aus: M³ öffnet die Liste dann über die Freigabe-Symbolleiste von Zoom in einem eigenen Fenster, um sie weiter lesen zu können. Wenn jemand die Hand hebt, können Sie über eine Benachrichtigung in M³ mit einem Klick für diesen Teilnehmer **die Stummschaltung aufheben** und ihn, sobald er fertig gesprochen hat, mit einem weiteren Klick **wieder stummschalten und seine Hand senken**. Die Zoom-Schaltfläche auf der Aktionsinsel listet die erhobenen Hände mit denselben Schaltflächen auf. Jede Aktion wirkt anhand des genauen Namens auf die Zeile genau dieses Teilnehmers in Zoom; haben zwei Teilnehmer denselben Namen, lässt M³ beide unberührt.
 
 Ist der [Zusammenkunfts-Timer](#meeting-timer) aktiviert, erscheint für den Vorsitzenden außerdem eine große Hand mit dem Namen des Teilnehmers auf der Timer-Anzeige, und die Schaltfläche **Handsignal** im Timer- und im Zoom-Popup blendet sie manuell ein. Dieser Teil erfordert die Timer-Anzeige; die Benachrichtigungen und Schaltflächen funktionieren auch ohne sie.
 
@@ -762,6 +838,50 @@ Zeigt an jedem Medienelement einen kleinen Griff an, mit dem es sich durch Ziehe
 
 **Standard**: `true`
 
+### Mediennotizen {#media-notes}
+
+#### Notizen zu Medienelementen {#enable-media-item-notes}
+
+<!-- **Setting**: `enableMediaItemNotes` -->
+
+Über **Notiz hinzufügen** im Menü eines Medienelements können Sie diesem eine kurze Notiz hinzufügen: zum Beispiel das Wort oder den Satz, mit dem der Redner während des öffentlichen Vortrags das Stichwort gibt, ein Bild oder ein Video zu zeigen. Die Notiz erscheint unter dem Namen des Elements, nur in M³. Sie wird nie in der Medienanzeige oder in der Fernanzeige angezeigt, nie für die Namen exportierter Dateien verwendet und nie in Fehlerberichte aufgenommen. Der eigene Name des Elements bleibt unverändert. Wenn Sie diese Einstellung ausschalten, werden die Notizen ausgeblendet, aber nicht gelöscht.
+
+**Standard**: `false`
+
+### Hineingezoomte Bilder {#image-zoom-pan}
+
+Sobald ein Bild hineingezoomt ist, verschieben Sie den Bildausschnitt durch Ziehen des Vorschaubilds. Diese Einstellungen helfen, das Bild genau seitlich oder genau nach oben und unten zu verschieben, was beim Ziehen von Hand schwer exakt gelingt, besonders wenn stark hineingezoomt ist. Siehe [Zoomen und Schwenken](/user-guide#zoom-pan).
+
+#### Pfeile auf hineingezoomten Bildern anzeigen {#show-image-pan-buttons}
+
+<!-- **Setting**: `showImagePanButtons` -->
+
+Zeigt oben rechts auf dem Vorschaubild eines hineingezoomten Bildes Pfeilschaltflächen an, solange Sie mit der Maus darauf zeigen, um den Bildausschnitt geradlinig zu verschieben: nach oben, unten, links oder rechts. Klicken Sie auf einen Pfeil, um ein kleines Stück zu verschieben, oder halten Sie ihn gedrückt, um fortlaufend zu verschieben. Das Ziehen des Vorschaubilds funktioniert weiterhin. Die Pfeile erscheinen auch über einem hineingezoomten Bild in der [Vorbereitungsansicht](/user-guide#prepare-media).
+
+**Standard**: `false`
+
+#### Umschalt gedrückt halten, um hineingezoomte Bilder geradlinig zu verschieben {#enable-image-pan-axis-lock}
+
+<!-- **Setting**: `enableImagePanAxisLock` -->
+
+Halten Sie beim Ziehen des Vorschaubilds eines hineingezoomten Bildes Umschalt gedrückt, um das Bild nur seitlich oder nur nach oben und unten zu verschieben, je nachdem, in welche Richtung Sie es seit Beginn des Ziehens am meisten gezogen haben. Lassen Sie Umschalt los, um das Bild wieder frei zu verschieben. Umschalt + Klick wählt weiterhin einen Bereich von Medienelementen aus, und Umschalt + Mausrad zoomt weiterhin. Das funktioniert genauso, wenn Sie ein Bild in der [Vorbereitungsansicht](/user-guide#prepare-media) ziehen.
+
+**Standard**: `false`
+
+### Rückgängig machen {#undo}
+
+#### Änderungen an der Medienliste rückgängig machen {#enable-media-list-undo}
+
+<!-- **Setting**: `enableMediaListUndo` -->
+
+Nachdem Sie Medienelemente ausgeblendet, gelöscht oder verschoben haben, zeigt M³ einige Sekunden lang eine Benachrichtigung mit der Schaltfläche **Rückgängig** an. Zum Verschieben zählen das Ziehen von Elementen in eine neue Reihenfolge oder in einen anderen Abschnitt, **In Abschnitt verschieben**, **Nach oben**/**Nach unten** und **Reihenfolge zurücksetzen**.
+
+Sie können in der Medienliste auch Strg+Z (Cmd+Z auf dem Mac) drücken, um Ihre letzten Änderungen nacheinander rückgängig zu machen, bis zu den letzten 20. Änderungen können rückgängig gemacht werden, bis Sie einen anderen Tag öffnen oder das Profil wechseln. In einem Textfeld macht Strg+Z wie gewohnt Ihre Eingabe rückgängig. Wenn Sie Strg+Z einem der [Tastenkürzel](#settings-guide-keyboard-shortcuts) von M³ zugewiesen haben, hat dieses Tastenkürzel Vorrang: Verwenden Sie stattdessen die Schaltfläche **Rückgängig**.
+
+Wenn sich die Medienliste inzwischen geändert hat, etwa weil die Medien einer Zusammenkunft aktualisiert wurden und ein Element, das wiederhergestellt würde, nicht mehr vorhanden ist, meldet M³, dass die Änderung nicht mehr rückgängig gemacht werden kann, und lässt die Liste unverändert.
+
+**Standard**: `false`
+
 ### Schnelle Aktionen vor/nach Zusammenkünften {#before-after-meeting-quick-actions}
 
 #### Schnelle Aktionen für Zusammenkünfte anzeigen {#enable-meeting-quick-actions}
@@ -788,6 +908,8 @@ Diese Einstellungen sollten nur geändert werden, wenn Sie ihre Auswirkungen ver
 
 :::
 
+Die Einstellung für die Grafikbeschleunigung unten gilt computerweit und ist umkehrbar; sie steht nur deshalb in diesem Abschnitt, weil sie die Darstellung des gesamten Fensters beeinflusst.
+
 #### Basis-URL {#base-url}
 
 <!-- **Setting**: `baseUrl` -->
@@ -796,19 +918,25 @@ Basisdomäne, die zum Herunterladen von Publikationen und Medien verwendet wird.
 
 **Standard**: `jw.org`
 
-#### Hardwarebeschleunigung deaktivieren {#disable-hardware-acceleration}
+#### Grafikbeschleunigung {#disable-hardware-acceleration}
 
-<!-- **Setting**: `disableHardwareAcceleration` -->
+<!-- **Setting**: `graphicsMode` -->
 
-Deaktiviert die Hardwarebeschleunigung nach einem Neustart von M³. Dies kann auf einigen Systemen bei Grafikfehlern oder Abstürzen helfen, wird aber ansonsten nicht empfohlen.
+Wählen Sie, wie M³ die GPU auf diesem Computer nutzt. Dies ist eine computerweite Einstellung, nicht pro Profil, und eine Änderung erfordert einen Neustart. Sie kann bedenkenlos geändert werden: Wählen Sie den Modus, der auf diesem Computer am besten funktioniert.
 
-**Standard**: `false`
+**Optionen**:
+
+- **Volle Beschleunigung**: alles wird von der GPU gezeichnet und dekodiert. Beste Leistung; verwenden Sie diese Option, es sei denn, Sie sehen Grafikprobleme.
+- **Software-Oberfläche, Hardware-Video**: die Benutzeroberfläche wird von der CPU gezeichnet, während Videodekodierung und -darstellung auf der GPU bleiben. Das Video bleibt flüssig, aber Scrollen und das Verschieben von Fenstern können langsamer sein. Das ist die empfohlene Lösung bei Grafikfehlern, Flackern oder schwarzen Bildschirmen.
+- **Alles in Software**: keine GPU-Nutzung. Die langsamste Option für Video; verwenden Sie sie nur, wenn die anderen Modi weiterhin Probleme zeigen.
+
+**Standard**: Volle Beschleunigung
 
 #### Erinnerung an Hardwarebeschleunigung unterdrücken {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
-Blendet die Erinnerung aus, die Hardwarebeschleunigung wieder zu aktivieren, nachdem sie manuell deaktiviert wurde.
+Blendet die Erinnerung aus, dass ein Software-Grafikmodus aktiv ist. Die Erinnerung verweist auf die Grafik-Einstellung, wo die Beschleunigung wieder eingeschaltet werden kann.
 
 **Standard**: `false`
 

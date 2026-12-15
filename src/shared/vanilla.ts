@@ -124,17 +124,24 @@ export const scrubUserPaths = (value: string): string =>
 // future password/secret/token-shaped field without needing this list kept
 // in sync.
 const SENSITIVE_KEY_PATTERN = /api[-_]?key|password|secret|token/i;
+// What the user writes for themselves only: the notes on media items
+// (MediaItem.note), which can quote a talk or name a person. By exact name,
+// unlike the pattern above: `footnote` and `excludeFootnotes` aren't notes.
+const PRIVATE_TEXT_KEYS = new Set(['note']);
 const REDACTED_VALUE = '<redacted>';
+
+const isRedactedKey = (key: string) =>
+  SENSITIVE_KEY_PATTERN.test(key) || PRIVATE_TEXT_KEYS.has(key);
 
 /**
  * Recursively applies {@link scrubUserPaths} to every string value (and
  * object key) in an object/array tree, e.g. a Sentry event (exception messages, stack frame
  * paths, breadcrumbs, extra/context data, etc). Any object key matching
- * {@link SENSITIVE_KEY_PATTERN} (e.g. `obsPassword`) has its value replaced
- * outright instead of being recursed into.
+ * {@link SENSITIVE_KEY_PATTERN} (e.g. `obsPassword`), or a media item's
+ * `note`, has its value replaced outright instead of being recursed into.
  * @param value The value to scrub
  * @returns A deep copy of `value` with home-directory usernames and
- * secret-bearing fields redacted
+ * secret-bearing fields and notes redacted
  */
 export const scrubUserPathsDeep = <T>(value: T): T => {
   if (typeof value === 'string') return scrubUserPaths(value) as T;
@@ -148,9 +155,7 @@ export const scrubUserPathsDeep = <T>(value: T): T => {
         // is keyed by url + save directory, which leaked home-directory
         // usernames in the Pinia state attached to events.
         scrubUserPaths(key),
-        SENSITIVE_KEY_PATTERN.test(key)
-          ? REDACTED_VALUE
-          : scrubUserPathsDeep(val),
+        isRedactedKey(key) ? REDACTED_VALUE : scrubUserPathsDeep(val),
       ]),
     ) as T;
   }
@@ -200,9 +205,11 @@ const logPrefixes = {
   mediaSections: '🗂️ Media Sections',
   migrations: '🧱 Migrations',
   mwMedia: '🌅 Midweek Meeting Media',
+  notifications: '🔔 Notifications',
   obs: '📡 OBS',
   publicationMedia: '📰 Publication Media',
   recording: '🔴 Recording',
+  remoteView: '📱 Remote View',
   sentry: '🐛 Sentry',
   shortcutInput: '🎹 Shortcut Input',
   sqlite: '🗄️ SQLite',
@@ -420,3 +427,31 @@ export const getYeartextFontUrlsFromCss = (
 
   return fontUrls;
 };
+
+// A character that shows as nothing, or as no width of its own: format
+// characters (zero-width space, bidi controls, soft hyphen, the BOM), the
+// separators JSON leaves as they are (line and paragraph separators, the
+// spaces other than U+0020), and controls (which JSON already escapes, kept
+// for anything that reaches this without it). A plain space is deliberately
+// left alone: it's how most names separate their words.
+const INVISIBLE_REPORT_CHARS = /(?!\u0020)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Zs}]/gu;
+
+/**
+ * A string for a report: quoted, with every character that doesn't show
+ * escaped, so two strings that look alike can be told apart (MMM-V2-3PN,
+ * MMM-V2-3PQ). By Unicode category rather than a list, so a character added
+ * to one of those categories is covered too.
+ * @param value The string to describe, or a non-string
+ * @returns It quoted and escaped, or "null"
+ */
+export const describeForReport = (value: unknown) =>
+  typeof value === 'string'
+    ? JSON.stringify(value).replace(INVISIBLE_REPORT_CHARS, (char) => {
+        const code = char.codePointAt(0) ?? 0;
+        // Past the basic plane a \uXXXX escape can't hold the code point, so
+        // the braced form is used rather than a truncated (ambiguous) one.
+        return code > 0xff_ff
+          ? String.raw`\u{${code.toString(16)}}`
+          : String.raw`\u${code.toString(16).padStart(4, '0')}`;
+      })
+    : 'null';

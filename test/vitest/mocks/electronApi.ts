@@ -30,6 +30,10 @@ const fakePath = async (path: string, create = true) => {
 };
 
 export const electronApi: ElectronApi = {
+  allowTimerRemoteThroughFirewall: async () => ({
+    outcome: 'allowed',
+    status: { state: 'allowed' },
+  }),
   appStore: null,
   askForMediaAccess: function () {
     throw new Error('Function not implemented.');
@@ -39,9 +43,10 @@ export const electronApi: ElectronApi = {
   cancelPlaybackConversion: async () => false,
   changeExt,
   checkForUpdates: () => void 0,
+  closeRemoteViewPairing: () => void 0,
   closeSqliteConnection: async () => undefined,
-  closeSqliteConnections: async () => undefined,
 
+  closeSqliteConnections: async () => undefined,
   closeWebsiteWindow: function () {
     throw new Error('Function not implemented.');
   },
@@ -53,6 +58,9 @@ export const electronApi: ElectronApi = {
     throw new Error('Function not implemented.');
   },
   decryptSecretSync: (cipherText) => cipherText,
+  devEmit: function () {
+    // no-op in tests
+  },
   dirname,
   downloadFile: function (url, saveDir, destFilename, lowPriority) {
     throw new Error('Function not implemented.');
@@ -75,6 +83,7 @@ export const electronApi: ElectronApi = {
   focusMediaWindow: function () {
     throw new Error('Function not implemented.');
   },
+  forgetRemoteViewDevice: async () => true,
   fs: fs as unknown as ElectronFsApi,
   getAllScreens: function () {
     throw new Error('Function not implemented.');
@@ -82,6 +91,15 @@ export const electronApi: ElectronApi = {
   getAppDataPath: async () => fakePath('app'),
   getBetaUpdatesPath: async () => fakePath('app/beta-updates', false),
   getBundledFfmpegPath: async () => null,
+  getGraphicsStatus: async () => ({
+    applied: 'full',
+    featureStatus: {},
+    forcedThisLaunch: false,
+    hardwareAccelerationEnabled: true,
+    legacyAccelerationDisabled: false,
+    nextLaunch: 'full',
+    requested: 'full',
+  }),
   getInstalledZoomVersion: async () => null,
   getLocales: async () => [],
   getLocalPathFromFileObject: function (fileObject) {
@@ -94,11 +112,14 @@ export const electronApi: ElectronApi = {
   getMediaWindowCaptureSourceId: function () {
     throw new Error('Function not implemented.');
   },
+  getRemoteViewDevices: async () => [],
   getScreenAccessStatus: function () {
     throw new Error('Function not implemented.');
   },
   getSentryTags: () => ({}),
   getSharedDataPath: async () => fakePath('/app/shared'),
+  getSnapConnections: async () => null,
+  getTimerRemoteFirewallStatus: async () => ({ state: 'unsupported' }),
   getUpdaterState: async () => ({
     phase: null,
     progress: null,
@@ -178,11 +199,11 @@ export const electronApi: ElectronApi = {
   onPathProbeNetworkWarning: function (callback) {
     throw new Error('Function not implemented.');
   },
+  onRemoteViewEvent: function () {
+    return () => void 0;
+  },
   onShortcut: function (callback) {
     throw new Error('Function not implemented.');
-  },
-  onTimerRemoteCommand: function () {
-    return () => void 0;
   },
   onTimerWindowClosed: function () {
     return () => void 0;
@@ -231,6 +252,7 @@ export const electronApi: ElectronApi = {
   openFolderDialog: function () {
     throw new Error('Function not implemented.');
   },
+  openRemoteViewPairing: async () => ({ open: false, urls: [] }),
   openWebsiteWindow: function (lang) {
     throw new Error('Function not implemented.');
   },
@@ -254,9 +276,12 @@ export const electronApi: ElectronApi = {
   relaunchApp: function () {
     throw new Error('Function not implemented.');
   },
+  remoteViewText: () => void 0,
+  remoteViewUpdate: () => void 0,
   removeListeners: function (channel) {
     throw new Error('Function not implemented.');
   },
+  renameRemoteViewDevice: async () => true,
   resolve,
   restartZoomHelper: async () => ({ ok: true }),
   resumeAllDownloads: function () {
@@ -274,26 +299,26 @@ export const electronApi: ElectronApi = {
   setAutoStartAtLogin: function (value) {
     throw new Error('Function not implemented.');
   },
+  setDevFault: function () {
+    // no-op in tests
+  },
   setElectronUrlVariables: function (variables) {
     throw new Error('Function not implemented.');
   },
   setExecutable: function (path) {
     throw new Error('Function not implemented.');
   },
-  setHardwareAcceleration: function (disabled) {
+  setGraphicsMode: function (mode) {
     throw new Error('Function not implemented.');
   },
   setPathProbeNotificationPaths: function (paths) {
     throw new Error('Function not implemented.');
   },
   showFileOnWindows: async () => undefined,
-  startTimerRemote: async () => ({ running: true, urls: [] }),
+  startRemoteView: async () => ({ running: true, urls: [] }),
   startZoomHelper: async () => ({ ok: true }),
-  stopTimerRemote: () => void 0,
+  stopRemoteView: () => void 0,
   stopZoomHelper: () => void 0,
-  timerRemoteConfig: () => void 0,
-  timerRemoteText: () => void 0,
-  timerRemoteUpdate: () => void 0,
   toggleAuthorizedClose: function () {
     throw new Error('Function not implemented.');
   },

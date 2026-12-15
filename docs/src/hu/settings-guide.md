@@ -177,6 +177,18 @@ Ez csak azoknál a profiloknál működik, amelyeket a gyülekezet-kereső segí
 
 Kézzel szinkronizálja az aktuális és a jövőbeli összejövetelek ütemezését a hivatalos honlapon szereplő információkkal.
 
+### Segítség a Zoom beállításához a távoli résztvevők számára {#zoom-display-setup-help}
+
+<!-- **Setting**: `zoomDisplaySetupHelp` -->
+
+Aki a Zoomon keresztül tart programrészt, azt a tévén a Zoom ablakában látják, amely általában a médiamegjelenítés mögött rejtőzik: rejtse el a médiamegjelenítést, hogy megjelenjen. Az M³ minden összejövetel előtt megkérdezi, hogy tart-e aznap valaki programrészt a Zoomon keresztül (a hétvégi összejövetel előtt azt, hogy az előadó a Zoomon keresztül csatlakozik-e). Ha igen, segít előkészíteni a Zoom ablakát a tévén: egy pillanatra elrejti a médiamegjelenítést, hogy ellenőrizhesse, a Zoom ablaka a tévén van-e, és kitölti-e a teljes képernyőt, elmondja, hogyan teheti teljes képernyőre, ha nem (kattintson duplán a Zoom ablakának közepére), újra megjeleníti a médiamegjelenítést a Zoom ablaka fölött, megmutatja azokat a gombokat, amelyekkel elrejtheti és megjelenítheti, amikor a Zoom ablakát kell mutatni, végül pedig jelzi, amikor minden készen áll.
+
+Ha a Zoomban a **Meeting window view** beállítás értéke **Dual window**, a Zoom egy második ablakban mutatja a résztvevőket, amely a tévén maradhat. Ha a [Zoom-értekezletkezelő](#zoom-meeting-manager) be van kapcsolva, az M³ ezenfelül Ön helyett áthelyezi ezt az ablakot a tévére, és teljes képernyőre teszi.
+
+Az M³ összejövetelenként egyszer kérdez, a kezdés előtt valamivel több mint egy órától a kezdésig, és csak akkor, ha a médiamegjelenítés egy saját képernyőt tölt ki. A kérdés kikapcsolásához válassza a **Ne kérdezze többé**, majd a **Kikapcsolás** lehetőséget.
+
+**Alapértelmezett**: `true`
+
 ## Média és lejátszás {#media-retrieval-and-playback}
 
 ### Korlátozott adatkapcsolat {#metered-connection}
@@ -481,19 +493,19 @@ Válassza ki, hogyan érhető el az időzítő a főablakból:
 - **Gyorsvezérlők az időzítőgomb fölé víve az egeret**: ha a műveleti panel időzítőgombja fölé viszi az egeret, megjelenik az éppen mért programrész az Indítás, Szünet, Leállítás és Következő programrész gombokkal, a teljes időzítő felugró ablak megnyitása nélkül. Alapértelmezés szerint be van kapcsolva.
 - **Időzítőpanel megjelenítése a főablakban**: az összejövetel programrészeinek teljes listája és az időzítő vezérlői a főablak jobb oldalán rögzített panelen maradnak, mindig szem előtt. Az ablak- és megjelenítési beállításokhoz a teljes felugró ablak továbbra is elérhető a műveleti panelről.
 
+### A tanácsadás külön mérése {#timer-separate-counsel}
+
+<!-- **Setting**: `timerSeparateCounsel` -->
+
+A bibliaolvasás és a „Fejlődjünk a szolgálatban” rész minden programrésze utáni egy perc tanácsadást külön programrészként méri. A tanácsadás az előtte lévő programrész alatt jelenik meg, a **Következő programrész** pedig a tanuló programrészétől a tanácsadásra, majd a következő programrészre lép. Így az elnök láthatja, mennyi van még hátra a percből, a tanuló saját ideje pedig továbbra is rögzül az időmérési jelentéshez, amelyben a tanácsadás külön sort kap.
+
+A tanácsadás mindig egy percig tart. Az összejövetel időbeosztása, a tervezett kezdési időpontok és az előrehaladást vagy lemaradást jelző kijelzés ugyanaz marad, mint amikor ez a beállítás ki van kapcsolva.
+
+**Alapértelmezett**: `false`
+
 ### Távoli időzítő {#timer-remote}
 
-<!-- **Settings**: `timerRemoteEnable`, `timerRemoteFocusLayout`, `timerRemotePort` -->
-
-Ha be van kapcsolva, az M³ a helyi hálózaton weboldalként teszi elérhetővé az időzítő kijelzőjének csak olvasható másolatát a pulpitusnál lévő táblagép vagy telefon számára: így az előadó látja a hátralévő időt anélkül, hogy az megjelenne a gyülekezet kijelzőjén vagy a Zoom-megosztásban. Az oldal valós időben követi az időzítőt, beleértve az összejövetel előtti visszaszámlálást, az órát, az időtúllépés színeit és a kézfelemelés-jelzést, a vezérlők pedig mind az M³-ban maradnak.
-
-A **távoli időzítő fókuszált elrendezésének** bekapcsolásakor az oldal az időt nagy folyamatjelző gyűrűben jeleníti meg: zöldeskék, amíg van idő, sárga az utolsó percben, majd piros a túllépés mértékével (`+02:18`). A kezüket felemelő Zoom-résztvevők mellette, abban a sorrendben láthatók, ahogy felemelték a kezüket, az első négy névvel, a többi pedig darabszámmal; minden új kéz néhány másodpercre felvillant egy „Kéz felemelve” sávot, miközben a kezek listája megmarad. Az alapértelmezett kijelzés továbbra is a sima nagy idő.
-
-Amíg az oldal nyitva van, ébren tartja az eszköz képernyőjét, így a pulpitusnál lévő táblagép nem záródik le és nem halványul el egy programpont közben. Ahol a böngésző ezt az oldal egyszerű HTTP-címén nem engedi, néma videót játszik le a képernyő bekapcsolva tartásához.
-
-Az eszközön megnyitandó címek az időzítő felugró ablakában vannak felsorolva, egy másolás gombbal együtt. A portot csak akkor módosítsa, ha egy másik program már használja. Vegye figyelembe, hogy amíg ez be van kapcsolva, ugyanazon a hálózaton bárki megnyithatja az oldalt; az oldal azonban csak az időzítőt mutatja.
-
-**Alapértelmezett**: `false`, port: `8787`
+A távoli időzítőből [távoli nézet](#remote-view) lett, saját szakasszal a Beállításokban: az időzítő mellett megjelenítheti az összejövetel kezdetéig tartó visszaszámlálást és a Zoomban felemelt kezeket. Azokban a profilokban, ahol a távoli időzítő be volt kapcsolva, a távoli nézet is be van kapcsolva, az időzítőt mutatja, ugyanazon a porton. A táblagépet egyszer kell párosítani egy kóddal (lásd: [Eszközök párosítása](#remote-view-pairing)).
 
 ### Az időzítő megjelenítési formátumai {#timer-display-formats}
 
@@ -514,6 +526,70 @@ Visszaszámlálás megjelenítése a tervezett összejövetelek előtt, és igé
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Testreszabhatja az időzítő szövegméretét és színeit, valamint beállíthatja az időtúllépés jelzéseit, például az eltérő színeket, a villogást, illetve azt, hogy felfelé számláló módban csak a túllépés mértéke jelenjen meg.
+
+## Távoli nézet {#remote-view}
+
+### Távoli nézet {#remote-view-enable}
+
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+
+Bekapcsolva az M³ csak olvasható képernyőt tesz elérhetővé a helyi hálózaton egy pulpitusnál lévő táblagép vagy telefon számára, így az előadó látja az időt anélkül, hogy az a gyülekezet képernyőjén vagy a Zoom-megosztásban megjelenne. Minden vezérlő az M³-ban marad, és csak a [párosított eszközök](#remote-view-pairing) láthatják.
+
+Mindennek, amit mutat, saját beállítása van:
+
+- **Az összejöveteli időzítő megjelenítése**: az összejövetel alatt a mért programrész, a hátralévő idő és a túllépés. Csak akkor érhető el, ha az összejöveteli időzítő be van kapcsolva.
+- **Visszaszámlálás megjelenítése az összejövetel kezdetéig**: az összejövetel előtt visszaszámlálás a kezdési időpontig, az összejöveteli időbeosztás alapján. **A visszaszámlálás ennyi perccel előtte induljon** határozza meg, mikor jelenik meg.
+- **A Zoomban felemelt kezek megjelenítése**: azok a Zoom-résztvevők, akiknek fel van emelve a kezük, abban a sorrendben, ahogy felemelték. Csak akkor érhető el, ha a Zoom-értekezletkezelő kézfelemelés-segédje be van kapcsolva (Windows).
+- **A médiaablak megjelenítése** (béta): a médiaablakban látható képek és videók (lásd: [Médiaablak](#remote-view-media)).
+
+Ha nincs más megjelenítendő, a képernyő a pontos időt mutatja. A **Képernyő ébren tartása** beállítással (alapértelmezés szerint bekapcsolva) az oldal ébren tartja az eszköz képernyőjét, amíg nyitva van, hogy a pulpitusnál lévő táblagép egy programrész közben ne záródjon le és ne sötétedjen el. Ez itt, az M³-ban állítható be, nem az eszközön. Ahol a böngésző ezt az oldal egyszerű HTTP-címén nem engedi, néma videót játszik le a képernyő bekapcsolva tartásához.
+
+**Alapértelmezett**: `false`; bekapcsolva az időzítő, a visszaszámlálás (10 perccel előtte kezdve) és a felemelt kezek láthatók.
+
+### Médiaablak (béta) {#remote-view-media}
+
+<!-- **Settings**: `remoteViewShowMedia` -->
+
+A médiaablakban látható képet vagy videót mutatja, így az előadó azt látja, amit a gyülekezet, videónál a hátralévő idővel. Éneknél a címét és a hátralévő időt mutatja. Az időzítő egy mellette lévő kártyára kerül, alatta a felemelt kezekkel, álló helyzetben tartott telefonon pedig minden egymás alá kerül. Ha semmi más nem látható, a média kitölti az egész képernyőt.
+
+Az eszköz maga játssza le a fájlt, némítva, így ennek a számítógépnek nincs vele többletmunkája: a kép követi az M³-at, amikor nagyítják vagy mozgatják, a videó pedig akkor indul, amikor a médiaablakban valóban elindul, majd követi az M³ pozícióját és sebességét. Az eszköz az M³ órájához igazodik, és méri a hálózat késését, így a videó nem késik annyival, amennyi idő alatt az adat odaér; a kis eltérést kicsit gyorsabb vagy lassabb lejátszással hozza be, a fél másodpercnél nagyobbat pedig ugrással. Az M³ csak akkor szól az eszköznek, ha valami változik (lejátszás, szünet, leállítás, sebesség, ugrás egy másik pontra), és 5 másodpercenként ellenőrzi a videó pozícióját. A médiaablakban megjelenített weboldal nem jelenik meg az eszközön. Minden fájl csak a párosított eszközök számára érhető el, egy erre a célra létrehozott címen, amely megszűnik működni, amint a fájl már nem látható. Az az eszköz, amely nem tudja lejátszani a videó formátumát, ehelyett a címét és a hátralévő időt mutatja.
+
+**Alapértelmezett**: `false`.
+
+### Fókuszált elrendezés {#remote-view-focus-layout}
+
+<!-- **Settings**: `remoteViewFocusLayout` -->
+
+A sima idő helyett egy nagy folyamatjelző gyűrűben mutatja az időt: kékeszöld, amíg bőven van idő, sárga az utolsó percben, majd piros a túllépés mértékével (`+02:18`). Mellette láthatók a felemelt kezek, a felemelésük sorrendjében, az első négy névvel, a többi pedig számmal, és minden új kéznél néhány másodpercre megjelenik egy „Kéz felemelve” sáv.
+
+**Alapértelmezett**: `true`
+
+### Eszközök párosítása {#remote-view-pairing}
+
+<!-- **Settings**: `remoteViewPairBeforeMeeting`, `remoteViewPair` -->
+
+Egy táblagépet vagy telefont egyszer párosítani kell, mielőtt láthatná a távoli nézetet; addig csak egy kódot kérő képernyőt lát. A műveleti panel távoli nézet gombja (vagy itt az **Eszköz párosítása**) megnyitja a távoli nézet felugró ablakát egy QR-kóddal, a megnyitandó címmel és egy 6 jegyű kóddal:
+
+- Olvassa be a QR-kódot az eszköz kamerájával, és az eszköz azonnal párosítva lesz.
+- Vagy nyissa meg a címet az eszköz böngészőjében, és írja be a kódot. A kód percenként változik, az előző pedig még egy percig működik.
+
+A kódok csak addig működnek, amíg ez a felugró ablak nyitva van az M³-ban. Ha egy percen belül 5 hibás kódot írnak be, az eszköznek egy percet várnia kell, és az M³ figyelmezteti Önt, ha valaki tovább próbálkozik. A párosított eszközt ez a számítógép megjegyzi, és legközelebb magától csatlakozik. Ugyanez a felugró ablak felsorolja a párosított eszközöket és azt, hogy melyik csatlakozik éppen, és lehetővé teszi, hogy átnevezze őket, vagy elfelejtsen egyet, amelynek a kapcsolata ekkor azonnal megszakad. Az M³ elfelejti azt az eszközt, amely 90 napja nem csatlakozott.
+
+Ha **A párosítási képernyő megjelenítése minden összejövetel előtt** be van kapcsolva, az M³ az összejövetelek napján magától megnyitja ezt a felugró ablakot a Zoom-lépések és az énekek ellenőrzése után, hacsak egy párosított eszköz aznap már nem csatlakozott.
+
+iPaden vagy iPhone-on a Főképernyőhöz adott távoli nézet a Safaritól elkülönítve tárolja az adatait: onnan párosítsa, a kód beírásával.
+
+**Alapértelmezett**: `true` (minden összejövetel előtt megjelenik)
+
+### Port és hálózat {#remote-view-port}
+
+<!-- **Settings**: `remoteViewPort` -->
+
+A hálózati port, amelyen a távoli nézet elérhető. Csak akkor módosítsa, ha egy másik program már használja. Az eszközön megnyitandó címek ez alatt a beállítás alatt láthatók, egy másolás gombbal, elöl azzal, amellyel ez a számítógép a hálózaton van (nem egy virtuális adapterével, például a WSL-ével, egy virtuális gépével vagy egy VPN-ével).
+
+Ha az oldal ezen a számítógépen megnyílik, de a táblagépen nem, valószínűleg a Windows tűzfal blokkolja. A Windows csak egyszer kérdezi meg, hogy az M³ fogadhat-e kapcsolatokat, és ha ezt a kérdést elutasították, vagy az M³-at csak magánhálózatokon engedélyezték, miközben a számítógép hálózata nyilvános, akkor újabb kérdés nélkül továbbra is blokkolja. Windowson az M³ figyelmeztet erre a címek alatt, és az **Engedélyezés a Windows tűzfalban** gomb átengedi az oldalt, miután a Windows rendszergazdai engedélyt kért. A Microsoft Store-verzió a telepítéskor engedélyezi.
+
+**Alapértelmezett**: `8787`
 
 ## Integrációk {#integrations}
 
@@ -561,7 +637,7 @@ A Zoom nem kínál megfelelő automatizálási felületet, ezért az M³ az akad
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-Az összejövetel alatt az M³ figyeli a Zoom résztvevőlistáján a felemelt kezeket. Amikor valaki felemeli a kezét, az M³ értesítésében egy kattintással **feloldhatja a résztvevő némítását**, majd amikor befejezte a hozzászólást, egy újabb kattintással **ismét némíthatja, és leengedheti a kezét**. A műveleti panel Zoom-gombja ugyanezekkel a gombokkal sorolja fel a felemelt kezeket. Minden művelet az adott résztvevő saját sorára vonatkozik a Zoomban, a pontos neve alapján; ha két résztvevőnek ugyanaz a neve, az M³ egyikükhöz sem nyúl.
+Összejövetel közben az M³ másodpercenként figyeli a Zoom résztvevőlistáját, hogy észlelje a felemelt kezeket. Amíg Ön a Zoomban megoszt, a Zoom elrejti az értekezletablakát, és vele a listát is: az M³ ilyenkor a Zoom megosztási eszköztáráról egy külön ablakban nyitja meg a listát, hogy tovább olvashassa. Amikor valaki felemeli a kezét, az M³ értesítésében egy kattintással **feloldhatja a résztvevő némítását**, majd amikor befejezte a hozzászólást, egy újabb kattintással **ismét némíthatja, és leengedheti a kezét**. A műveleti panel Zoom-gombja ugyanezekkel a gombokkal sorolja fel a felemelt kezeket. Minden művelet az adott résztvevő saját sorára vonatkozik a Zoomban, a pontos neve alapján; ha két résztvevőnek ugyanaz a neve, az M³ egyikükhöz sem nyúl.
 
 Ha az [összejöveteli időzítő](#meeting-timer) engedélyezve van, az elnök számára az időzítő kijelzőjén is megjelenik egy nagy kéz a résztvevő nevével, az időzítő és a Zoom felugró ablakában pedig a **Kézfelemelés-jelzés** gombbal kézzel is megjeleníthető. Ehhez a részhez szükség van az időzítő kijelzőjére; az értesítések és a gombok nélküle is működnek.
 
@@ -762,6 +838,50 @@ Kis fogantyú megjelenítése minden médiaelemen az átrendezéshez. A médiael
 
 **Alapértelmezett**: `true`
 
+### Médiajegyzetek {#media-notes}
+
+#### Jegyzetek a médiaelemekhez {#enable-media-item-notes}
+
+<!-- **Setting**: `enableMediaItemNotes` -->
+
+Bármelyik médiaelemhez rövid jegyzetet adhat a menüjében található **Jegyzet hozzáadása** paranccsal: például azt a szót vagy kifejezést, amellyel az előadó a nyilvános előadás alatt jelzi, hogy meg kell jeleníteni egy képet vagy videót. A jegyzet az elem neve alatt jelenik meg, csak az M³-ban. Soha nem jelenik meg a médiamegjelenítésen vagy a távoli nézetben, soha nem kerül bele az exportált fájlok nevébe, és soha nem szerepel a hibajelentésekben. Magának az elemnek a neve nem változik. A beállítás kikapcsolása elrejti a jegyzeteket, de nem törli őket.
+
+**Alapértelmezett**: `false`
+
+### Nagyított képek {#image-zoom-pan}
+
+Ha egy kép nagyítva van, a miniatűrje húzásával mozgathatja a képet. Ezek a beállítások segítenek pontosan oldalirányban vagy pontosan fel-le mozgatni, ami kézi húzással nehezen sikerül pontosan, főleg erős nagyításnál. Lásd: [Nagyítás és mozgatás](/user-guide#zoom-pan).
+
+#### Nyilak megjelenítése a nagyított képeken {#show-image-pan-buttons}
+
+<!-- **Setting**: `showImagePanButtons` -->
+
+Nyílgombok megjelenítése a nagyított kép miniatűrjének jobb felső sarkában, amíg az egérmutató rajta van, hogy egyenes vonalban mozgathassa a képet: fel, le, balra vagy jobbra. Kattintson egy nyílra egy kis elmozduláshoz, vagy tartsa lenyomva a folyamatos mozgatáshoz. A miniatűr húzása továbbra is működik. A nyilak az [előkészítő nézetben](/user-guide#prepare-media) is megjelennek a nagyított kép fölött.
+
+**Alapértelmezett**: `false`
+
+#### Nagyított képek egyenes vonalú mozgatása a Shift lenyomva tartásával {#enable-image-pan-axis-lock}
+
+<!-- **Setting**: `enableImagePanAxisLock` -->
+
+Ha egy nagyított kép miniatűrjének húzása közben lenyomva tartja a Shift billentyűt, a kép csak oldalirányban vagy csak fel-le mozog, attól függően, hogy a húzás kezdete óta melyik irányba húzta leginkább. Ha felengedi a Shift billentyűt, a kép ismét szabadon mozgatható. A Shift + kattintás továbbra is médiaelemek egy tartományát jelöli ki, a Shift + egérgörgő pedig továbbra is a nagyításra szolgál. Ugyanígy működik, amikor egy képet az [előkészítő nézetben](/user-guide#prepare-media) húz.
+
+**Alapértelmezett**: `false`
+
+### Visszavonás {#undo}
+
+#### Médialista módosításainak visszavonása {#enable-media-list-undo}
+
+<!-- **Setting**: `enableMediaListUndo` -->
+
+Médiaelemek elrejtése, törlése vagy áthelyezése után az M³ néhány másodpercig egy értesítést jelenít meg a **Visszavonás** gombbal. Áthelyezésnek számít az elemek új sorrendbe vagy másik szakaszba húzása, valamint az **Áthelyezés szakaszba**, a **Felfelé mozgat**/**Lefelé mozgat** és a **Sorrend visszaállítása** is.
+
+A médialistában a Ctrl+Z (Macen Cmd+Z) billentyűkombinációval is visszavonhatja a legutóbbi módosításait egyenként, legfeljebb az utolsó 20-at. A módosítások addig vonhatók vissza, amíg másik napra nem lép vagy profilt nem vált. Szövegmezőben a Ctrl+Z a szokásos módon a gépelést vonja vissza. Ha a Ctrl+Z-t hozzárendelte az M³ egyik [billentyűparancsához](#settings-guide-keyboard-shortcuts), az a billentyűparancs élvez elsőbbséget: használja helyette a **Visszavonás** gombot.
+
+Ha a médialista időközben megváltozott, például mert frissült egy összejövetel médiája, és egy elem, amelyet a visszavonás visszahozna, már nincs meg, az M³ jelzi, hogy a módosítás már nem vonható vissza, és a listát változatlanul hagyja.
+
+**Alapértelmezett**: `false`
+
 ### Összejövetel előtti/utáni gyorsműveletek {#before-after-meeting-quick-actions}
 
 #### Összejöveteli gyorsműveletek megjelenítése {#enable-meeting-quick-actions}
@@ -788,6 +908,8 @@ Ezeket a beállításokat csak akkor módosítsa, ha tisztában van azok követk
 
 :::
 
+Az alábbi grafikus gyorsítás beállítás az egész számítógépre vonatkozik, és visszafordítható; csak azért szerepel ebben a szakaszban, mert hatással van az egész ablak megjelenítésére.
+
 #### Alap-URL {#base-url}
 
 <!-- **Setting**: `baseUrl` -->
@@ -796,19 +918,25 @@ A kiadványok és média letöltésére használt fő domain.
 
 **Alapértelmezett**: `jw.org`
 
-#### Hardveres gyorsítás kikapcsolása {#disable-hardware-acceleration}
+#### Grafikus gyorsítás {#disable-hardware-acceleration}
 
-<!-- **Setting**: `disableHardwareAcceleration` -->
+<!-- **Setting**: `graphicsMode` -->
 
-Az M³ újraindítása után kikapcsolja a hardveres gyorsítást. Ez egyes rendszereken segíthet a grafikai hibák vagy összeomlások esetén, de egyébként nem ajánlott.
+Válassza ki, hogyan használja az M³ a GPU-t ezen a számítógépen. Ez egy számítógépszintű beállítás, nem profilonkénti, és a módosítása újraindítást igényel. Biztonságos módosítani: válassza azt a módot, amelyik a legjobban működik ezen a számítógépen.
 
-**Alapértelmezett**: `false`
+**Opciók**:
+
+- **Teljes gyorsítás**: mindent a GPU rajzol és dekódol. Ez nyújtja a legjobb teljesítményt; akkor használja, ha nem tapasztal grafikai problémákat.
+- **Szoftveres felület, hardveres videó**: a felületet a CPU rajzolja, míg a videó dekódolása és megjelenítése a GPU-n marad. A videó folyamatos marad, de a görgetés és az ablakok mozgatása lassabb lehet. Ez a javasolt megoldás grafikai hibák, villogás vagy fekete képernyők esetén.
+- **Teljesen szoftveres**: egyáltalán nem használ GPU-t. A leglassabb lehetőség videóhoz; csak akkor használja, ha a többi mód továbbra is problémákat mutat.
+
+**Alapértelmezett**: Teljes gyorsítás
 
 #### Hardveres gyorsítás emlékeztető elrejtése {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
-Elrejti a hardveres gyorsítás újbóli bekapcsolására figyelmeztető emlékeztetőt, miután azt kézzel kikapcsolták.
+Elrejti az emlékeztetőt, hogy szoftveres grafikus mód aktív. Az emlékeztető a grafikai beállításra mutat, ahol a gyorsítás újra bekapcsolható.
 
 **Alapértelmezett**: `false`
 

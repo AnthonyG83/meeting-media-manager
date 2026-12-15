@@ -10,6 +10,31 @@ import type {
 } from './meeting-quick-actions';
 import type { TimerCountdownDisplay, TimerTimeOfDayDisplay } from './timer';
 
+/**
+ * How M³ uses the GPU: everything accelerated, interface rasterised on the
+ * CPU while video decoding/presentation stay on the GPU, or no GPU at all.
+ */
+export type GraphicsMode = 'all-software' | 'full' | 'software-ui';
+
+/**
+ * What the main process is running and what it will run next. `requested` is
+ * the setting; `applied` is what this launch actually uses; `nextLaunch` is
+ * what a restart would apply (a crash fallback can make it differ).
+ */
+export interface GraphicsStatus {
+  applied: GraphicsMode;
+  featureStatus: Record<string, string> | { error: string };
+  forcedThisLaunch: boolean;
+  hardwareAccelerationEnabled: boolean | null;
+  /**
+   * This launch started from a file written by a build before graphics
+   * modes, with acceleration turned off by the user (not by a crash).
+   */
+  legacyAccelerationDisabled: boolean;
+  nextLaunch: GraphicsMode;
+  requested: GraphicsMode;
+}
+
 export type MaxRes = (typeof RESOLUTIONS)[number];
 
 export interface OldAppConfig {
@@ -126,7 +151,8 @@ export type SettingsGroupKey =
   | 'integrations'
   | 'interfaceShortcuts'
   | 'mediaRetrievalPlayback'
-  | 'meetingTimer';
+  | 'meetingTimer'
+  | 'remoteView';
 
 export type SettingsGroups = Record<SettingsGroupKey, SettingsGroup>;
 
@@ -154,9 +180,9 @@ export interface SettingsItem {
 }
 
 export type SettingsItemAction =
-  | 'newTimerRemotePin'
   | 'obsConnect'
   | 'openCongregationLookup'
+  | 'openRemoteViewPairing'
   | 'openZoomSetupAssistant'
   | 'openZoomSetupAssistantIfNeeded'
   | 'openZoomWindowLayout'
@@ -180,8 +206,7 @@ export type SettingsItemListKey =
 
 export type SettingsItemOption = 'coTuesdays' | 'futureDate' | 'meetingTime';
 
-export type SettingsItemRule =
-  'notEmpty' | 'pinCode' | 'portNumber' | 'regular';
+export type SettingsItemRule = 'notEmpty' | 'portNumber' | 'regular';
 
 export type SettingsItems = Record<keyof SettingsValues, SettingsItem>;
 
@@ -194,11 +219,13 @@ export type SettingsItemSubgroup =
   | 'dragAndDrop'
   | 'featureSuggestions'
   | 'folderWatcher'
+  | 'imageZoomPan'
   | 'interfaceDisplay'
   | 'keyboardShortcuts'
   | 'language'
   | 'media-display'
   | 'mediaExport'
+  | 'mediaItemNotes'
   | 'meetingRecording'
   | 'meetingSchedule'
   | 'meetingScheduleChange'
@@ -206,6 +233,10 @@ export type SettingsItemSubgroup =
   | 'pinyin'
   | 'playback'
   | 'quickActions'
+  | 'remoteParticipants'
+  | 'remoteViewAccess'
+  | 'remoteViewDisplay'
+  | 'remoteViewNetwork'
   | 'setupWizard'
   | 'setupWizard.backgroundMusic'
   | 'specialDates'
@@ -214,6 +245,7 @@ export type SettingsItemSubgroup =
   | 'timerColors'
   | 'timerCountdown'
   | 'timerDisplay'
+  | 'undo'
   | 'zoomIntegration'
   | 'zoomMeetingManager';
 
@@ -249,16 +281,21 @@ export interface SettingsValues {
   customEventMediaStopShortcut: null | string;
   darkMode: 'auto' | boolean;
   deletePastWatchedFolders: boolean;
-  disableHardwareAcceleration: boolean;
   disableMediaFetching: boolean;
   enableAutomaticMeetingScheduleUpdates: boolean;
   enableCacheAutoClear: boolean;
   enableCustomEvents: boolean;
   enableExtraCache: boolean;
   enableFolderWatcher: boolean;
+  /** Shift + drag moves a zoomed-in image's thumbnail along one axis only. */
+  enableImagePanAxisLock: boolean;
   enableKeyboardShortcuts: boolean;
   enableMediaAutoExport: boolean;
   enableMediaDisplayButton: boolean;
+  /** Notes on media items, for the operator only (MediaItem.note). */
+  enableMediaItemNotes: boolean;
+  /** Undo hiding, deleting and moving media (session only, per day shown). */
+  enableMediaListUndo: boolean;
   enableMediaPreview: boolean;
   enableMediaWindowFadeTransitions: boolean;
   enableMeetingQuickActions: boolean;
@@ -319,6 +356,29 @@ export interface SettingsValues {
   recordingStartShortcut: null | string;
   recordingStopShortcut: null | string;
   relinkCongregationButton: boolean;
+  /**
+   * The remote view's countdown to the meeting's start, from this many
+   * minutes before it (from the meeting schedule, not the timer).
+   */
+  remoteViewCountdownMinutes: number;
+  /** A read-only page on the local network for paired tablets and phones. */
+  remoteViewEnable: boolean;
+  remoteViewFocusLayout: boolean;
+  /** Keep the paired devices' screens on while they show the remote view. */
+  remoteViewKeepAwake: boolean;
+  /** Button: opens the pairing screen (code, QR code, paired devices). */
+  remoteViewPair: null;
+  /**
+   * On meeting days, show the pairing screen after the Zoom steps and the
+   * song check, unless a paired device has already connected that day.
+   */
+  remoteViewPairBeforeMeeting: boolean;
+  remoteViewPort: null | string;
+  remoteViewShowCountdown: boolean;
+  remoteViewShowHands: boolean;
+  /** The pictures and videos the media window shows, on the remote view (beta). */
+  remoteViewShowMedia: boolean;
+  remoteViewShowTimer: boolean;
   resetFeatureSuggestions: null;
   reSyncMeetingScheduleButton: boolean;
   settingsPin: null | string;
@@ -328,7 +388,13 @@ export interface SettingsValues {
   shortcutMediaStop: null | string;
   shortcutMediaWindow: null | string;
   shortcutMusic: null | string;
+  /** Hold-to-pan arrows on a zoomed-in image's thumbnail. */
+  showImagePanButtons: boolean;
   showMediaDragHandle: boolean;
+  /**
+   * Hides the reminder to re-enable hardware acceleration while a software
+   * graphics mode is selected.
+   */
   suppressHardwareAccelerationReminder: boolean;
   timerAutoOpen: boolean;
   timerBackgroundColor: string;
@@ -346,12 +412,11 @@ export interface SettingsValues {
   timerOvertimeIndicator: boolean;
   timerOvertimeShowAmountOnly: boolean;
   timerOvertimeTextColor: string;
-  timerRemoteAllowControl: boolean;
-  timerRemoteEnable: boolean;
-  timerRemoteFocusLayout: boolean;
-  timerRemoteNewPin: null;
-  timerRemotePin: string;
-  timerRemotePort: null | string;
+  /**
+   * Time the minute of counsel after the Bible reading and each Apply
+   * Yourself part as a part of its own. The schedule stays the same.
+   */
+  timerSeparateCounsel: boolean;
   timerShowOnActionIsland: boolean;
   timerShowPlannedStartTimes: boolean;
   timerTextColor: string;
@@ -362,6 +427,11 @@ export interface SettingsValues {
   zoomAskToUnmuteTitle: null | string;
   zoomAutoFocusMediaWindow: boolean;
   zoomCancelAutomationShortcut: null | string;
+  /**
+   * Before each meeting, ask whether anyone on the program is on Zoom, and
+   * help put Zoom's window full screen on the TV, behind the media display.
+   */
+  zoomDisplaySetupHelp: boolean;
   zoomEnable: boolean;
   /** Zoom's plain Raise hand button, on accounts where reactions are off. */
   zoomHandButtonTitle: null | string;
@@ -393,6 +463,7 @@ export interface SettingsValues {
   zoomMicOnTitle: null | string;
   zoomMuteAllTitle: null | string;
   zoomParticipantsButtonTitle: null | string;
+  zoomParticipantsPanelTitle: null | string;
   zoomReactButtonTitle: null | string;
   zoomScreenShareShortcut: null | string;
   zoomShareButtonTitle: null | string;

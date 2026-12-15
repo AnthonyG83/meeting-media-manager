@@ -69,61 +69,6 @@
       />
     </div>
 
-    <!-- Timer remote: where to open the read-only page -->
-    <template v-if="currentSettings?.timerRemoteEnable">
-      <q-separator class="bg-accent-200 q-my-sm" />
-      <p class="card-section-title text-dark-grey q-px-md q-pt-sm">
-        {{ t('timer-remote') }}
-      </p>
-      <div class="q-px-md q-pb-sm">
-        <div class="text-caption text-dark-grey q-mb-xs">
-          {{
-            timerRemoteUrls.length
-              ? t('timer-remote-open-on-device')
-              : t('timer-remote-no-network')
-          }}
-        </div>
-        <div
-          v-for="url in timerRemoteUrls"
-          :key="url"
-          class="row items-center no-wrap q-gutter-x-sm"
-        >
-          <code class="col ellipsis timer-remote__url">{{ url }}</code>
-          <q-btn
-            :aria-label="t('timer-remote-copy')"
-            dense
-            flat
-            icon="mmm-link"
-            round
-            size="sm"
-            @click="copyRemoteUrl(url)"
-          >
-            <q-tooltip :delay="500">{{ t('timer-remote-copy') }}</q-tooltip>
-          </q-btn>
-        </div>
-        <div
-          v-if="currentSettings.timerRemoteAllowControl"
-          class="row items-center no-wrap q-gutter-x-sm q-mt-xs"
-        >
-          <span class="col text-caption">
-            {{
-              t('timer-remote-pin-label', {
-                pin: currentSettings.timerRemotePin,
-              })
-            }}
-          </span>
-          <q-btn
-            dense
-            flat
-            :label="t('timer-remote-new-pin')"
-            no-caps
-            size="sm"
-            @click="renewTimerRemotePin"
-          />
-        </div>
-      </div>
-    </template>
-
     <q-separator class="bg-accent-200 q-my-sm" />
     <!-- What's set up once, out of the way of running the meeting. -->
     <q-expansion-item
@@ -505,10 +450,10 @@ import TimerQuickControls from 'components/media/TimerQuickControls.vue';
 import ActionPopup from 'components/ui/ActionPopup.vue';
 import LiquidSpinner from 'components/ui/LiquidSpinner.vue';
 import { storeToRefs } from 'pinia';
-import { copyToClipboard } from 'quasar';
 import { useScreenLayout } from 'src/composables/useScreenLayout';
 import useTimer from 'src/composables/useTimer';
 import { useTimerAheadBehindText } from 'src/composables/useTimerAheadBehindText';
+import { useTimerReportExport } from 'src/composables/useTimerReportExport';
 import {
   isCoWeek,
   isMeetingDay,
@@ -516,9 +461,6 @@ import {
   isWeMeetingDay,
 } from 'src/helpers/date';
 import { errorCatcher } from 'src/helpers/error-catcher';
-import { createTemporaryNotification } from 'src/helpers/notifications';
-import { renewTimerRemotePin } from 'src/helpers/timer-remote';
-import { exportTimerReport } from 'src/helpers/timer-report';
 import { useAppSettingsStore } from 'src/stores/app-settings';
 import { withTimeout } from 'src/utils/general';
 import { useCurrentStateStore } from 'stores/current-state';
@@ -535,23 +477,8 @@ const {
   currentCongregation,
   currentSettings,
   selectedDateObject,
-  timerRemoteUrls,
   timerWindowVisible,
 } = storeToRefs(currentState);
-
-const copyRemoteUrl = async (url: string) => {
-  try {
-    await copyToClipboard(url);
-    createTemporaryNotification({
-      group: 'timer-remote',
-      icon: 'mmm-link',
-      message: t('timer-remote-copied'),
-      type: 'positive',
-    });
-  } catch (error) {
-    errorCatcher(error, { contexts: { fn: { name: 'copyRemoteUrl' } } });
-  }
-};
 
 const appSettingsStore = useAppSettingsStore();
 const { timerPreferences } = storeToRefs(appSettingsStore);
@@ -571,15 +498,10 @@ const {
   cbsEndTimeRules,
   currentPart,
   customTimerParts,
-  getDuration,
-  getTimeString,
   handleTimerWindowVisibility,
   hasAnyPartTimings,
   lacPartsCount,
-  meetingPartsOptions,
   moveCustomTimerPart,
-  partDurations,
-  partTimings,
   removeCustomTimerPart,
   resetAllPartTimings,
   timerMode,
@@ -599,27 +521,7 @@ const confirmResetAll = () => {
   resetAllConfirmOpen.value = false;
 };
 
-const exportingReport = ref(false);
-
-const exportReport = async () => {
-  if (exportingReport.value) return;
-  exportingReport.value = true;
-  try {
-    await exportTimerReport(
-      {
-        date: selectedDateObject.value?.date,
-        getDuration,
-        getTimeString,
-        partDurations: partDurations.value,
-        parts: meetingPartsOptions.value,
-        partTimings: partTimings.value,
-      },
-      currentSettings.value?.congregationName ?? '',
-    );
-  } finally {
-    exportingReport.value = false;
-  }
-};
+const { exportingReport, exportReport } = useTimerReportExport();
 
 const { getAllScreens, moveTimerWindow } = globalThis.electronApi;
 
@@ -796,10 +698,5 @@ watch(timerWindowVisible, (visible) => {
 <style scoped>
 .border-dashed::before {
   border-style: dashed;
-}
-
-.timer-remote__url {
-  font-size: 0.85em;
-  min-width: 0;
 }
 </style>

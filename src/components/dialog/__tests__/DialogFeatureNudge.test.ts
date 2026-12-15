@@ -10,6 +10,7 @@ import {
   resetFeatureNudgeSession,
 } from 'src/helpers/feature-nudges';
 import { createTemporaryNotification } from 'src/helpers/notifications';
+import { useAttentionStore } from 'stores/attention';
 import { useCongregationSettingsStore } from 'stores/congregation-settings';
 import { useCurrentStateStore } from 'stores/current-state';
 import { useDialogStateStore } from 'stores/dialog-state';
@@ -64,6 +65,9 @@ const mountNudge = async ({
     [CONGREGATION_ID]: {
       ...defaultSettings,
       congregationNameModified: false,
+      // On, so the remote view's suggestion (for every profile without it)
+      // leaves the OBS one to these tests.
+      remoteViewEnable: true,
       ...settings,
     },
   };
@@ -118,7 +122,9 @@ beforeEach(() => {
   // installPinia shares one Pinia across the file
   useCongregationSettingsStore().featureNudges = {};
   useDialogStateStore().closeAllDialogs();
+  useAttentionStore().claims.clear();
   useCurrentStateStore().currentCongregation = '';
+  useCurrentStateStore().congregationSwitcherOpen = false;
   vi.spyOn(globalThis.electronApi, 'getAllScreens').mockResolvedValue([]);
   vi.spyOn(globalThis.electronApi, 'getLowDiskSpaceStatus').mockResolvedValue(
     false,
@@ -232,6 +238,31 @@ describe('DialogFeatureNudge', () => {
     expect(text()).not.toContain('Did you know?');
 
     useDialogStateStore().closeDialog('other');
+    await wait(RETRY_MS);
+    expect(text()).toContain('Did you know?');
+  });
+
+  // A tour isn't a dialog, but the suggestion would cover the buttons it
+  // points at: tours hold the screen instead (see the attention store).
+  it('waits while a tour holds the screen', async () => {
+    await mountNudge();
+    useAttentionStore().claim('zoom-display-tour');
+    await wait(FIRST_TRY_MS);
+    expect(text()).not.toContain('Did you know?');
+
+    useAttentionStore().release('zoom-display-tour');
+    await wait(RETRY_MS);
+    expect(text()).toContain('Did you know?');
+  });
+
+  // Also while it picks a profile by itself at startup, with no dialog.
+  it('waits while the profile picker is up', async () => {
+    await mountNudge();
+    useCurrentStateStore().congregationSwitcherOpen = true;
+    await wait(FIRST_TRY_MS);
+    expect(text()).not.toContain('Did you know?');
+
+    useCurrentStateStore().congregationSwitcherOpen = false;
     await wait(RETRY_MS);
     expect(text()).toContain('Did you know?');
   });

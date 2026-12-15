@@ -44,6 +44,7 @@ Preden M³ pošlje svoje diagnostične podatke, odstrani vse, kar bi lahko ident
 - ime občine, ID številko njenega Zoom shoda in imena udeležencev v Zoomu;
 - kodo PIN za nastavitve in geslo za OBS Studio;
 - imena map in datotek na tvojem računalniku: pri mapi ostane le njen pogon ali najvišja nadrejena mapa, pri datoteki pa le njena vrsta;
+- opombe, ki jih dodaš multimedijskim datotekam;
 - naslov v nastavitvi »Naslov spletnega mesta«, kadar ni privzeti;
 - tvoje uporabniško ime v poteh do map v njegovih poročilih.
 
@@ -65,7 +66,7 @@ Za svoje delovanje se M³ povezuje s spodaj navedenimi strežniki. Kot pri vsake
 
 - **Zoom:** M³ upravlja aplikacijo Zoom na tvojem računalniku. Sam ne pošilja ničesar na Zoomove strežnike.
 - **OBS Studio:** M³ se poveže s programom OBS Studio na tvojem računalniku ali v lokalnem omrežju.
-- **Oddaljeni časovnik:** M³ v tvojem lokalnem omrežju poganja majhen spletni strežnik, da lahko druga naprava prikazuje časovnik shoda.
+- **Oddaljeni prikaz:** M³ v tvojem lokalnem omrežju poganja majhen spletni strežnik, da lahko naprava, ki si jo seznanil z njim (tablica ali telefon), prikazuje časovnik shoda, odštevanje do začetka shoda, dvignjene roke v Zoomu in, če to vklopiš, sliko ali videoposnetek, ki ga prikazuje multimedijsko okno (samo to datoteko, samo seznanjenim napravam in samo, dokler je prikazana). Seznanjene naprave si zapomni samo tvoj računalnik.
 
 Ko uradno spletno mesto Jehovovih prič prikažeš v oknu spletnega mesta v M³, deluje enako kot v spletnem brskalniku.
 

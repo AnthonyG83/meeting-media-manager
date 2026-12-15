@@ -44,6 +44,7 @@ A diagnosztikai adatai elküldése előtt az M³ eltávolítja belőlük mindazt
 - a gyülekezet neve, a Zoom-értekezletazonosítója és a Zoom-résztvevők nevei;
 - a beállítások PIN-kódja és az OBS Studio jelszava;
 - a számítógépén lévő mappák és fájlok neve: egy mappából csak a meghajtó vagy a legfelső szintű mappa, egy fájlból pedig csak a típusa marad meg;
+- a médiaelemekhez hozzáadott jegyzetei;
 - a „Weboldal címe” beállításban megadott cím, ha az nem az alapértelmezett;
 - a felhasználóneve a jelentésekben szereplő mappaútvonalakban.
 
@@ -65,7 +66,7 @@ Ha használja őket, az M³ ezekkel is együttműködik a számítógépén vagy
 
 - **Zoom:** Az M³ vezérli a számítógépén lévő Zoom-alkalmazást. Saját maga semmit sem küld a Zoom szervereire.
 - **OBS Studio:** Az M³ a számítógépén vagy a helyi hálózaton futó OBS Studio alkalmazáshoz csatlakozik.
-- **A távoli időzítő:** Az M³ egy kis webszervert futtat a helyi hálózatán, hogy egy másik eszköz megjeleníthesse az összejöveteli időzítőt.
+- **A távoli nézet:** Az M³ egy kis webszervert futtat a helyi hálózatán, hogy egy vele párosított táblagép vagy telefon megjeleníthesse az összejöveteli időzítőt, az összejövetel kezdetéig tartó visszaszámlálást, a Zoomban felemelt kezeket és – ha bekapcsolja – a médiaablakban látható képet vagy videót (csak azt a fájlt, csak a párosított eszközöknek, és csak amíg látható). A párosított eszközöket csak az Ön számítógépén tárolja az M³.
 
 Ha Jehova Tanúi hivatalos weboldalát az M³ weboldal-ablakában jeleníti meg, az ugyanúgy működik, mint egy webböngészőben.
 

@@ -79,6 +79,11 @@ export interface ZoomCommandResult {
   /** `learn-hand-raised`: the Reactions button's name, when seen. */
   reactButtonTitle?: null | string;
   /**
+   * `second-window-full-screen`: where Zoom's second window was, and
+   * whether it now fills the screen asked for.
+   */
+  secondWindow?: ZoomSecondWindowResult;
+  /**
    * On failure, and from the `snapshot` command: what Zoom showed, for error
    * reports (nothing personal).
    */
@@ -180,6 +185,11 @@ export interface ZoomKnownTitles {
   muteAll?: null | string;
   /** The Participants button, in the toolbar or Zoom's "More" menu. */
   participants?: null | string;
+  /**
+   * The participants panel's title, which is also its entry's in Zoom's
+   * "More" menu, where the toolbar's button can read otherwise.
+   */
+  participantsPanel?: null | string;
   /** The share toolbar's "Stop share" button. */
   stopShare?: null | string;
 }
@@ -352,6 +362,31 @@ export interface ZoomScreenRect {
   y: number;
 }
 
+/**
+ * What `second-window-full-screen` found and did with Zoom's second window
+ * (with Zoom's "Dual window" meeting view on, "Use dual monitors" in older
+ * versions).
+ */
+export interface ZoomSecondWindowResult {
+  /**
+   * Where it was: full screen on the screen asked for already, full
+   * screen on another screen, or in a window (sized to a screen, maybe).
+   */
+  before: 'elsewhere' | 'full-screen' | 'windowed';
+  /** What's visible of it now (physical pixels). */
+  frame: ZoomScreenRect;
+  /**
+   * Whether it's now full screen on the screen asked for: covering it,
+   * taskbar included, without its title bar.
+   */
+  fullScreen: boolean;
+  /**
+   * How it was put full screen: it already was, a double-click sent to it,
+   * or a real one (the mouse moved there and back); null if it wasn't.
+   */
+  via: 'already' | 'click' | 'posted' | null;
+}
+
 /** Test participants joined by scripts/zoom-live/participants.mjs. */
 export interface ZoomTestParticipant {
   audioConnected?: boolean;
@@ -433,6 +468,17 @@ export interface ZoomWindowState {
 }
 
 type ZoomCommandBody =
+  | {
+      /**
+       * Never uses the mouse, should Zoom ignore the double-clicks sent to
+       * its window: for M³ putting it back unasked (nothing on screen says
+       * M³ is operating Zoom then).
+       */
+      postedOnly?: boolean;
+      /** The screen it goes full screen on: the media window's (physical pixels). */
+      screen: ZoomScreenRect;
+      type: 'second-window-full-screen';
+    }
   | {
       /**
        * Only reads the participants panel if it's open already, pressing

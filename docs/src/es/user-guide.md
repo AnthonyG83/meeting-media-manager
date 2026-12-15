@@ -52,11 +52,13 @@ M³ organiza automáticamente los archivos multimedia por tipo de reunión y sec
 - **Secciones de la reunión** - Los archivos multimedia se agrupan por partes de la reunión (Discurso público, Tesoros de la Biblia, etc.)
 - **Secciones personalizadas** - Puedes crear secciones personalizadas para archivos multimedia adicionales si no hay una reunión programada ese día
 - **Orden manual** - Arrastra los archivos multimedia para ponerlos en el orden que necesites o restablece el orden cuando haga falta
+- **Deshacer** - Activa **Permitir deshacer cambios en la lista de archivos multimedia** en la configuración para deshacer las acciones de ocultar, eliminar o mover archivos multimedia, con el botón **Deshacer** que M³ muestra durante unos segundos o con Ctrl+Z (Cmd+Z en Mac)
 - **Reproducción repetida** - Repite un solo archivo multimedia o todos los elementos de una sección hasta que la reproducción se detenga manualmente
+- **Notas para el operador** - Con la opción **Notas en los archivos multimedia** activada en Configuración, añade una nota breve a un archivo multimedia desde su menú, como la palabra que dirá el discursante cuando llegue el momento de mostrarlo. La nota aparece debajo del nombre del archivo, solo en M³: el auditorio nunca la ve
 
 ### Archivos multimedia ocultos y faltantes {#hidden-and-missing-media}
 
-Los archivos multimedia se pueden ocultar de la lista de la reunión sin eliminar los archivos descargados automáticamente. Si ocultas archivos multimedia por error, usa **Mostrar archivos multimedia ocultos** para el día seleccionado.
+Los archivos multimedia se pueden ocultar de la lista de la reunión sin eliminar los archivos descargados automáticamente. Si ocultas archivos multimedia por error, usa **Mostrar archivos multimedia ocultos** para el día seleccionado, o deshazlo de inmediato si la opción **Permitir deshacer cambios en la lista de archivos multimedia** está activada.
 
 Si M³ indica que faltan archivos multimedia, primero comprueba si se espera que estén disponibles cuando se acerque la fecha de la reunión. También puedes añadir manualmente el elemento que falta con el menú **Añadir archivos multimedia** o arrastrándolo a la lista.
 
@@ -83,7 +85,7 @@ El reproductor multimedia ofrece controles completos:
 
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
-- **Zoom/Desplazar** - Mantén pulsada la tecla Ctrl o Mayús y usa la rueda del ratón, o pellizca en el panel táctil, para hacer zoom, luego arrastra para desplazarte (para imágenes)
+- **Zoom/Desplazar** - Mantén pulsada la tecla Ctrl o Mayús y usa la rueda del ratón, o pellizca en el panel táctil, para hacer zoom, luego arrastra para desplazarte (para imágenes; consulta [Zoom y desplazamiento](#zoom-pan) para moverte en línea recta)
 - **Vista previa en vivo** - Cuando está activada, muestra en la aplicación principal una vista previa de la ventana de archivos multimedia que ve el auditorio
 - **Velocidad de reproducción** - Cuando está activada en la configuración, ajusta la velocidad del audio y video desde el menú contextual del archivo multimedia
 
@@ -91,22 +93,44 @@ El reproductor multimedia ofrece controles completos:
 
 #### Tiempos personalizados {#custom-timing}
 
-Establece horas personalizadas de inicio y finalización para los archivos multimedia:
+Establece horas personalizadas de inicio y finalización para los videos y archivos de audio, para que solo se reproduzca una parte en pantalla. Esto se hace en la vista Preparar (consulta [Preparar archivos multimedia antes de mostrarlos](#prepare-media)):
 
-<!-- 1. Right-click on a media item
-2. Select "Edit Timing" -->
+1. Haz clic en la duración, en la esquina superior izquierda de la miniatura del archivo, o elige **Preparar** en su menú
+2. Establece el inicio y el fin: arrastra los controles de la barra verde, escribe los tiempos o ve al fotograma correcto y haz clic en **Empezar aquí** o **Terminar aquí**
+3. Cierra la vista. Los cambios se aplican a medida que los haces: **Deshacer cambios** restaura lo que tenía el archivo cuando se abrió la vista, y **Restablecer** vuelve a reproducir el archivo completo
 
-1. Haz clic en la duración de un video en la esquina superior izquierda de su miniatura
-2. Establece las horas de inicio y finalización
-3. Guarda los cambios
+La duración en la miniatura muestra entonces las horas de inicio y finalización.
 
 #### Zoom y desplazamiento {#zoom-pan}
 
-Para imágenes y videos:
+Para imágenes:
 
 - **Acercar/Alejar** - Mantén pulsada la tecla Ctrl o Mayús y usa la rueda del ratón, pellizca en el panel táctil o usa los controles de zoom en la miniatura
 - **Desplazar** - Una vez ampliado, haz clic y arrastra la miniatura para mover la imagen (arrastra el resto de la fila para cambiar el orden del elemento)
+- **Mover en línea recta** - Para mover una imagen ampliada exactamente en horizontal o en vertical, activa una de estas opciones o ambas, dentro de Interfaz y atajos:
+  - [**Mantener pulsada Mayús para mover las imágenes ampliadas en línea recta**](/settings-guide#enable-image-pan-axis-lock): mantén pulsada la tecla Mayús mientras arrastras la miniatura, y la imagen solo se moverá en la dirección en la que más la estés arrastrando
+  - [**Mostrar flechas en las imágenes ampliadas**](/settings-guide#show-image-pan-buttons): aparecen flechas en la esquina superior derecha de la miniatura cuando pasas el cursor sobre ella. Haz clic en una para moverte un poco en esa dirección o mantenla pulsada para seguir moviéndote
 - **Restablecer zoom** - Haz clic para volver al zoom original
+
+#### Preparar archivos multimedia antes de mostrarlos {#prepare-media}
+
+Puedes preparar un video, un archivo de audio o una imagen en la ventana principal antes de que nadie lo vea. Elige **Preparar** en su menú (su botón **…** o un clic derecho sobre él), o haz clic en la duración de su miniatura. La vista que se abre está marcada como **Fuera del aire** con un marco verde discontinuo: nada de lo que hay en ella llega a la ventana de archivos multimedia, y los videos se reproducen ahí sin sonido.
+
+Para videos y archivos de audio:
+
+- **Barra de tiempo** - Arrástrala para encontrar un momento del archivo
+- **Fotograma anterior/siguiente** - Retrocede o avanza un fotograma cada vez con los botones de flecha o con las teclas **←** y **→** (mantén pulsada **Mayús** para moverte un segundo). Los archivos de audio, en cambio, se mueven poco a poco
+- **Barra verde** - La parte que se reproduce en pantalla. Arrastra sus controles para mover el inicio o el fin, y el archivo muestra dónde están. Un control que tiene el foco se mueve un fotograma con **←** y **→** (un segundo con **Mayús**)
+- **Empezar aquí / Terminar aquí** - Convierte la posición actual en el punto donde el archivo empieza o se detiene en pantalla
+- **Campos Inicio / Fin** - Escribe un tiempo exacto, como `1:05.5` (o `65.5` segundos), y luego pulsa **Enter**. Un inicio posterior al fin reproduce hasta el final del archivo, y un fin anterior al inicio reproduce desde el principio. Un tiempo que el archivo no puede tener se revierte
+- **Duración** - Cuánto tiempo se reproduce el archivo en pantalla. **Restablecer** vuelve a reproducir el archivo completo
+- **Velocidad de fotogramas** - Hasta que un video se reproduce un momento en esta vista, M³ supone que tiene 24 fotogramas por segundo. Reprodúcelo brevemente y los botones de fotograma avanzarán o retrocederán exactamente uno de sus propios fotogramas cada vez
+
+Los cambios se aplican a medida que los haces, y la duración en la miniatura se actualiza. **Deshacer cambios** restaura el inicio, el fin, el zoom y el desplazamiento que tenía el archivo cuando se abrió la vista. Si falta un archivo, aún se pueden establecer su inicio y su fin, escribiéndolos o con la barra verde.
+
+Para las imágenes, haz zoom con la rueda del ratón, pellizcando en el panel táctil o con los botones de zoom, y arrastra la imagen para moverla. La miniatura de la imagen se actualiza, y también la ventana de archivos multimedia cuando se muestra la imagen. Con las opciones para mover imágenes ampliadas en línea recta activadas (consulta [Zoom y desplazamiento](#zoom-pan)), las flechas también aparecen aquí en la esquina superior derecha de la imagen ampliada, y al mantener pulsada Mayús mientras arrastras, la imagen se mueve solo en horizontal o en vertical.
+
+**Mostrar en pantalla** cierra la vista y muestra el archivo, igual que su botón de reproducir. No está disponible mientras se reproduce un video o un archivo de audio: detenlo primero. El archivo que se está mostrando en pantalla no se puede preparar, ya que sus cambios se verían de inmediato.
 
 #### Atajos de teclado {#user-guide-keyboard-shortcuts}
 
@@ -154,6 +178,10 @@ El cronómetro es una función beta y solo debería usarse si se ha aprobado loc
 
 La ventana emergente del cronómetro en la isla de acciones muestra las partes de la reunión del día seleccionado. Para las reuniones de entre semana, elige cuántas partes hay de Seamos mejores maestros y Nuestra vida cristiana; los minutos de la sección se reparten de manera uniforme, y cada parte se puede ajustar libremente con los botones **+** y **−** o haciendo clic sobre ella. Cualquier parte se puede configurar con cualquier número de minutos, incluido 0 para omitirla. Un icono de advertencia señala las secciones cuyas partes no suman el tiempo que tienen asignado, pero nunca cambia nada por su cuenta.
 
+Si todavía no se ha elegido el número de partes cuando se inicia una parte de la reunión de entre semana, M³ lo pregunta primero, una vez por reunión. La parte se cronometra desde el momento en que se inició, incluso mientras M³ pregunta.
+
+Con [**Cronometrar los consejos por separado**](/settings-guide#timer-separate-counsel) activado, el minuto de consejos que sigue a la Lectura de la Biblia y a cada parte de Seamos mejores maestros aparece debajo de esa parte y se cronometra por separado, para que el presidente vea cuánto le queda.
+
 Se pueden añadir **partes personalizadas** cualquier día para informes del Cuerpo Gobernante, programas especiales o cualquier otra cosa que no esté en el programa habitual. Los días sin reunión, el cronómetro inicia con una parte personalizada por cada sección multimedia personalizada.
 
 El número de partes, las duraciones modificadas, las partes personalizadas y los tiempos registrados se guardan para cada día, por lo que se mantienen aunque se reinicie M³ y nunca se mezclan los tiempos de una reunión con los de otra. Los tiempos registrados de un día se pueden borrar todos juntos con **Restablecer todos los tiempos de este día**, y se puede exportar un informe de tiempos en PDF en cualquier momento.
@@ -164,7 +192,7 @@ El botón **Aviso de mano levantada** en la ventana emergente del cronómetro mu
 
 #### El cronómetro en una tableta {#user-guide-timer-remote}
 
-El [control remoto del cronómetro](/settings-guide#timer-remote) opcional sirve una copia de solo lectura de la pantalla del cronómetro como página web en tu red local. Abre la dirección que se muestra en la ventana emergente del cronómetro en el navegador de una tableta o teléfono en el atril, y el discursante verá el tiempo restante de forma privada mientras todos los controles permanecen en M³. Su vista enfocada opcional muestra el tiempo en un anillo de progreso, con los nombres de los participantes de Zoom que han levantado la mano enumerados al lado. La página también mantiene encendida la pantalla de la tableta mientras está abierta, para que no se bloquee a mitad de una parte.
+La [vista remota](/settings-guide#remote-view) opcional muestra en una tableta o teléfono en el atril el cronómetro, la cuenta regresiva para la reunión, las manos levantadas en Zoom y, en beta, las imágenes y los videos que muestra la ventana de multimedia, para que el discursante vea el tiempo restante de forma privada mientras todos los controles permanecen en M³. Vincula el dispositivo una sola vez escaneando el código QR que muestra M³ o escribiendo el código que aparece: el botón de la vista remota en la isla de acciones abre su ventana emergente, y M³ la abre por sí solo antes de las reuniones hasta que se conecte un dispositivo vinculado. Su vista enfocada muestra el tiempo en un anillo de progreso, con los nombres de los participantes de Zoom que han levantado la mano enumerados al lado. La página también mantiene encendida la pantalla de la tableta mientras está abierta, para que no se bloquee a mitad de una parte.
 
 #### Acceso rápido {#user-guide-timer-quick-access}
 
@@ -411,7 +439,7 @@ Configura atajos de teclado personalizados para trabajar con eficiencia:
 - Reduce la resolución máxima
 - Borra archivos antiguos de la caché
 - Comprueba el espacio disponible en disco
-- Si la aplicación muestra fallos gráficos o se bloquea, prueba a desactivar la aceleración por hardware y reinicia M³
+- Si la aplicación muestra fallos gráficos o se bloquea, elige otro modo en [**Aceleración gráfica**](/settings-guide#disable-hardware-acceleration) y reinicia M³
 
 #### Problemas de idioma {#user-guide-language-issues}
 

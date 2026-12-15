@@ -49,7 +49,8 @@ vi.mock('src-electron/main/window/window-main', () => ({
 }));
 
 // Everything else ipc.ts imports is only used inside other channels' handlers.
-vi.mock('src-electron/constants', () => ({}));
+vi.mock('src-electron/constants', () => ({ IS_DEV: false }));
+vi.mock('src-electron/main/dev-faults', () => ({}));
 vi.mock('src-electron/main/dev-menu', () => ({}));
 vi.mock('src-electron/main/disk-space', () => ({}));
 vi.mock('src-electron/main/downloads', () => ({}));
@@ -62,9 +63,11 @@ vi.mock('src-electron/main/screen', () => ({}));
 vi.mock('src-electron/main/session', () => ({}));
 vi.mock('src-electron/main/shortcuts', () => ({}));
 vi.mock('src-electron/main/sqlite', () => ({}));
-vi.mock('src-electron/main/timer-remote', () => ({
-  setTimerRemoteCommandSink: vi.fn(),
+vi.mock('src-electron/main/remote-view', () => ({
+  setRemoteViewEvents: () => undefined,
 }));
+vi.mock('src-electron/main/remote-view-devices', () => ({}));
+vi.mock('src-electron/main/timer-remote-firewall', () => ({}));
 vi.mock('src-electron/main/updater', () => ({}));
 vi.mock('src-electron/main/waf-challenge', () => ({}));
 vi.mock('src-electron/main/window/window-media', () => ({}));

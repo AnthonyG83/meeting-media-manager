@@ -177,6 +177,18 @@ Réassocie le profil actuel à la recherche d'assemblée locale afin que les mis
 
 Synchronisez manuellement l'horaire actuel des réunions et celui à venir avec les informations disponibles sur le site officiel.
 
+### Aider à configurer Zoom pour les participants à distance {#zoom-display-setup-help}
+
+<!-- **Setting**: `zoomDisplaySetupHelp` -->
+
+Une personne qui présente une partie depuis Zoom apparaît sur le téléviseur dans la fenêtre de Zoom, qui est normalement cachée derrière la fenêtre multimédia : masquez la fenêtre multimédia pour l'afficher. Avant chaque réunion, M³ demande si une des parties du jour sera présentée par quelqu'un sur Zoom (avant la réunion de fin de semaine, si l'orateur sera sur Zoom). Si oui, il vous aide à préparer la fenêtre de Zoom sur le téléviseur : il masque un instant la fenêtre multimédia pour que vous puissiez vérifier que la fenêtre de Zoom est sur le téléviseur et remplit tout l'écran, explique comment la mettre en plein écran si ce n'est pas le cas (double-cliquez au milieu de la fenêtre de Zoom), réaffiche la fenêtre multimédia par-dessus la fenêtre de Zoom, vous montre les boutons qui masquent et affichent la fenêtre multimédia au moment d'afficher la fenêtre de Zoom, puis vous indique quand tout est prêt.
+
+Quand l'option **Vue de la fenêtre de réunion** de Zoom est réglée sur **Double fenêtre**, Zoom affiche les participants dans une deuxième fenêtre qui peut rester sur le téléviseur. Lorsque le [gestionnaire de réunions Zoom](#zoom-meeting-manager) est activé, M³ déplace aussi cette fenêtre sur le téléviseur et la met en plein écran à votre place.
+
+M³ pose la question une fois par réunion, à partir d'un peu plus d'une heure avant son début et jusqu'à ce qu'elle commence, et uniquement quand la fenêtre multimédia occupe à elle seule un écran. Pour désactiver la question, choisissez **Ne plus me demander**, puis **Désactiver**.
+
+**Par défaut** : `vrai`
+
 ## Médias et lecture {#media-retrieval-and-playback}
 
 ### Connexion limitée {#metered-connection}
@@ -481,19 +493,19 @@ Choisissez comment accéder au minuteur depuis la fenêtre principale :
 - **Commandes rapides lors du survol du bouton du minuteur** : au survol du bouton du minuteur dans l'îlot d'actions, la partie en cours de chronométrage s'affiche avec les boutons « Démarrer », « Mettre en pause », « Arrêter » et « Partie suivante », sans ouvrir la fenêtre contextuelle complète du minuteur. Option activée par défaut.
 - **Afficher un panneau du minuteur dans la fenêtre principale** : garde la liste complète des parties de la réunion et les commandes du minuteur toujours visibles, dans un panneau ancré sur le côté droit de la fenêtre principale. La fenêtre contextuelle complète reste accessible depuis l'îlot d'actions pour les paramètres de la fenêtre et de l'affichage.
 
+### Chronométrer les conseils à part {#timer-separate-counsel}
+
+<!-- **Setting**: `timerSeparateCounsel` -->
+
+Chronométrer comme une partie à part entière la minute de conseils qui suit la lecture de la Bible et chaque partie de la section « Applique-toi au ministère ». Elle apparaît sous la partie qu'elle suit, et **Partie suivante** passe de la partie de l'élève aux conseils, puis à la partie suivante. Ainsi, le président peut voir combien de temps il lui reste, tandis que le temps de l'élève est toujours enregistré pour le rapport de chronométrage, où les conseils ont leur propre ligne.
+
+Les conseils durent toujours une minute. L'horaire de la réunion, les heures de début prévues et l'indicateur d'avance ou de retard restent les mêmes que lorsque ce paramètre est désactivé.
+
+**Par défaut** : `faux`
+
 ### Minuteur à distance {#timer-remote}
 
-<!-- **Settings**: `timerRemoteEnable`, `timerRemoteFocusLayout`, `timerRemotePort` -->
-
-Lorsque cette option est activée, M³ diffuse une copie en lecture seule de l'affichage du minuteur sous forme de page web sur votre réseau local, pour une tablette ou un téléphone au pupitre : l'orateur voit le temps restant sans que celui-ci apparaisse sur l'écran de l'assemblée locale ou dans un partage Zoom. La page suit le minuteur en temps réel, y compris le compte à rebours avant la réunion, l'horloge, les couleurs de dépassement de temps et l'alerte main levée ; toutes les commandes restent dans M³.
-
-Avec l'**affichage ciblé du minuteur à distance** activé, la page affiche le temps dans un grand anneau de progression : bleu-vert tant qu'il reste du temps, jaune dans la dernière minute, puis rouge avec le temps de dépassement (`+02:18`). Les participants Zoom qui ont levé la main sont listés à côté, dans l'ordre où ils l'ont fait, les quatre premiers par leur nom et le reste par un décompte, et chaque nouvelle main fait clignoter une bannière « Main levée » pendant quelques secondes pendant que les mains restent listées. L'affichage par défaut reste le grand temps simple.
-
-Tant que la page est ouverte, elle garde l'écran de l'appareil allumé, afin qu'une tablette au pupitre ne se verrouille pas et ne s'assombrisse pas en pleine partie. Lorsque le navigateur ne le permet pas sur l'adresse HTTP simple de la page, elle lit une vidéo silencieuse pour maintenir l'écran allumé.
-
-Les adresses à ouvrir sur l'appareil sont indiquées dans la fenêtre contextuelle du minuteur, avec un bouton pour les copier. Ne modifiez le port que si un autre programme l'utilise déjà. Notez que, tant que cette option est activée, toute personne se trouvant sur le même réseau peut ouvrir la page ; celle-ci n'affiche toutefois que le minuteur.
-
-**Par défaut** : `faux`, port `8787`
+Le minuteur à distance est désormais l'[affichage à distance](#remote-view), avec sa propre section dans les Paramètres : en plus du minuteur, il peut afficher le compte à rebours avant la réunion et les mains levées dans Zoom. Les profils dont le minuteur à distance était activé ont l'affichage à distance activé, avec le minuteur, sur le même port. La tablette s'associe une seule fois avec un code (voir [Association des appareils](#remote-view-pairing)).
 
 ### Formats d'affichage du minuteur {#timer-display-formats}
 
@@ -514,6 +526,70 @@ Afficher un compte à rebours avant les réunions et, si désiré, indiquer si l
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Personnalisez la taille et les couleurs du texte du minuteur, et configurez les indicateurs de dépassement de temps tels que les couleurs alternées, le clignotement et la possibilité de n'afficher que le dépassement de temps en mode « Compte croissant ».
+
+## Affichage à distance {#remote-view}
+
+### Affichage à distance {#remote-view-enable}
+
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+
+Lorsque cette option est activée, M³ diffuse sur votre réseau local un écran en lecture seule pour une tablette ou un téléphone au pupitre, afin que l'orateur voie le temps sans que celui-ci apparaisse sur l'écran de l'assemblée locale ou dans un partage Zoom. Toutes les commandes restent dans M³, et seuls les [appareils associés](#remote-view-pairing) peuvent le voir.
+
+Chaque élément affiché a son propre paramètre :
+
+- **Afficher le minuteur de réunion** : la partie chronométrée, le temps restant et le dépassement, pendant la réunion. Il n'est proposé que lorsque le minuteur de réunion est activé.
+- **Afficher le compte à rebours avant la réunion** : avant la réunion, un compte à rebours jusqu'à son heure de début, d'après le programme des réunions. **Démarrer le compte à rebours ce nombre de minutes avant** détermine quand il apparaît.
+- **Afficher les mains levées dans Zoom** : les participants Zoom qui ont levé la main, dans l'ordre où ils l'ont fait. Il n'est proposé que lorsque la gestion des mains levées du Gestionnaire de réunions Zoom est activée (Windows).
+- **Afficher la fenêtre multimédia** (bêta) : les images et vidéos qu'affiche la fenêtre multimédia (voir [Fenêtre multimédia](#remote-view-media)).
+
+Quand il n'y a rien d'autre à afficher, l'écran affiche l'heure. Avec **Garder l'écran allumé** (activé par défaut), la page garde l'écran de l'appareil allumé tant qu'elle est ouverte, afin qu'une tablette au pupitre ne se verrouille pas et ne s'assombrisse pas en pleine partie. Ce réglage se fait ici, dans M³, et non sur l'appareil. Lorsque le navigateur ne le permet pas sur l'adresse HTTP simple de la page, elle lit une vidéo silencieuse pour maintenir l'écran allumé.
+
+**Par défaut** : `faux` ; une fois activé, le minuteur, le compte à rebours (à partir de 10 minutes avant) et les mains levées sont affichés.
+
+### Fenêtre multimédia (bêta) {#remote-view-media}
+
+<!-- **Settings**: `remoteViewShowMedia` -->
+
+Affiche l'image ou la vidéo qu'affiche la fenêtre multimédia, pour que l'orateur voie ce que voit l'assemblée, avec le temps restant d'une vidéo. Pour un cantique, il affiche son titre et le temps restant. Le minuteur passe dans une carte à côté, avec les mains levées en dessous, et sur un téléphone tenu à la verticale, tout est empilé. Quand rien d'autre n'est affiché, le média occupe tout l'écran.
+
+L'appareil lit lui-même le fichier, sans le son, si bien que cet ordinateur n'a aucun travail supplémentaire : une image suit M³ quand on l'agrandit ou la déplace, et une vidéo démarre dès qu'elle est réellement lue dans la fenêtre multimédia, puis suit la position et la vitesse de M³. L'appareil se cale sur l'horloge de M³ en mesurant le délai du réseau, si bien qu'une vidéo n'a pas de retard dû au temps de transmission ; un petit écart est rattrapé en lisant un peu plus vite ou plus lentement, et un écart de plus d'une demi-seconde par un saut. M³ ne prévient l'appareil que lorsque quelque chose change (lecture, pause, arrêt, vitesse, saut à un autre endroit) et vérifie la position de la vidéo toutes les 5 secondes. Un site web affiché dans la fenêtre multimédia n'apparaît pas sur l'appareil. Chaque fichier n'est accessible qu'aux appareils associés, à une adresse créée pour lui qui cesse de fonctionner dès qu'il n'est plus affiché. Un appareil qui ne peut pas lire le format d'une vidéo affiche à la place son titre et le temps restant.
+
+**Par défaut** : `faux`.
+
+### Affichage ciblé {#remote-view-focus-layout}
+
+<!-- **Settings**: `remoteViewFocusLayout` -->
+
+Affiche le temps dans un grand anneau de progression à la place de l'heure simple : bleu-vert tant qu'il reste de la marge, jaune dans la dernière minute, puis rouge avec le temps de dépassement (`+02:18`). Les mains levées sont listées à côté, dans l'ordre où elles ont été levées, les quatre premières avec leur nom et les autres sous forme de nombre, et chaque nouvelle main fait apparaître une bannière « Main levée » pendant quelques secondes.
+
+**Par défaut** : `vrai`
+
+### Association des appareils {#remote-view-pairing}
+
+<!-- **Settings**: `remoteViewPairBeforeMeeting`, `remoteViewPair` -->
+
+Une tablette ou un téléphone doit être associé une fois avant de pouvoir voir l'affichage à distance ; jusque-là, il ne voit qu'un écran qui demande un code. Le bouton de l'affichage à distance sur l'îlot d'actions (ou **Associer un appareil** ici) ouvre la fenêtre contextuelle de l'affichage à distance, avec un code QR, l'adresse à ouvrir et un code à 6 chiffres :
+
+- Scannez le code QR avec l'appareil photo de l'appareil, et il est associé aussitôt.
+- Ou ouvrez l'adresse dans le navigateur de l'appareil et saisissez le code. Le code change toutes les minutes, et le précédent reste valable une minute de plus.
+
+Les codes ne fonctionnent que tant que cette fenêtre contextuelle est ouverte dans M³. Après 5 codes erronés en une minute, un appareil doit attendre une minute, et M³ vous avertit si quelqu'un continue d'essayer. Un appareil associé est mémorisé sur cet ordinateur et se connecte de lui-même la fois suivante. La même fenêtre contextuelle liste les appareils associés et indique ceux qui sont connectés en ce moment ; elle permet de les renommer ou d'en oublier un, ce qui le déconnecte immédiatement. Un appareil qui ne s'est pas connecté depuis 90 jours est oublié.
+
+Avec **Afficher l'écran d'association avant chaque réunion** activé, M³ ouvre cette fenêtre contextuelle de lui-même les jours de réunion, après les étapes Zoom et la vérification des cantiques, sauf si un appareil associé s'est déjà connecté ce jour-là.
+
+Sur un iPad ou un iPhone, un affichage à distance ajouté à l'écran d'accueil garde ses propres données, séparées de celles de Safari : associez-le à partir de là, en saisissant le code.
+
+**Par défaut** : `vrai` (affiché avant chaque réunion)
+
+### Port et réseau {#remote-view-port}
+
+<!-- **Settings**: `remoteViewPort` -->
+
+Port réseau sur lequel l'affichage à distance est accessible. Ne le modifiez que si un autre programme l'utilise déjà. Les adresses à ouvrir sur l'appareil sont listées sous ce paramètre, avec un bouton pour les copier, en commençant par celle avec laquelle cet ordinateur est sur le réseau (et non celle d'un adaptateur virtuel, comme celui de WSL, d'une machine virtuelle ou d'un VPN).
+
+Si la page s'ouvre sur cet ordinateur mais pas sur la tablette, c'est probablement le Pare-feu Windows qui la bloque. Windows demande une seule fois si M³ peut accepter des connexions, et si cette question a été ignorée, ou si M³ n'a été autorisé que sur les réseaux privés alors que le réseau de l'ordinateur est public, il continue de la bloquer sans redemander. Sous Windows, M³ le signale sous les adresses, et **Autoriser dans le Pare-feu Windows** laisse passer la page une fois que Windows a demandé la permission d'un administrateur. La version du Microsoft Store l'autorise dès son installation.
+
+**Par défaut** : `8787`
 
 ## Intégrations {#integrations}
 
@@ -561,7 +637,7 @@ Zoom n'offre pas de véritable interface d'automatisation ; M³ pilote donc l'ap
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-Pendant une réunion, M³ surveille la liste des participants de Zoom pour repérer les mains levées. Lorsqu'une personne lève la main, une notification dans M³ vous permet de **réactiver le micro** de ce participant en un clic, puis, une fois son intervention terminée, de **couper de nouveau son micro et baisser sa main** d'un autre clic. Le bouton Zoom de l'îlot d'actions affiche la liste des mains levées, avec les mêmes boutons. Chaque action s'applique à la ligne de ce participant dans Zoom, identifiée par son nom exact ; si deux participants portent le même nom, M³ ne touche à aucun des deux.
+Pendant une réunion, M³ surveille chaque seconde la liste des participants de Zoom pour repérer les mains levées. Pendant que vous partagez dans Zoom, Zoom masque sa fenêtre de réunion et la liste avec elle : M³ ouvre alors la liste dans une fenêtre à part depuis la barre d'outils de partage de Zoom, pour continuer à la lire. Lorsqu'une personne lève la main, une notification dans M³ vous permet de **réactiver le micro** de ce participant en un clic, puis, une fois son intervention terminée, de **couper de nouveau son micro et baisser sa main** d'un autre clic. Le bouton Zoom de l'îlot d'actions affiche la liste des mains levées, avec les mêmes boutons. Chaque action s'applique à la ligne de ce participant dans Zoom, identifiée par son nom exact ; si deux participants portent le même nom, M³ ne touche à aucun des deux.
 
 Si le [minuteur de réunion](#meeting-timer) est activé, une grande main accompagnée du nom du participant apparaît également sur l'affichage du minuteur, à l'intention du président, et un bouton **Alerte main levée** dans les fenêtres contextuelles du minuteur et de Zoom permet de l'afficher manuellement. La grande main nécessite l'affichage du minuteur ; les notifications et les boutons fonctionnent sans celui-ci.
 
@@ -762,6 +838,50 @@ Afficher une petite poignée sur chaque élément multimédia pour pouvoir le fa
 
 **Par défaut** : `vrai`
 
+### Notes sur les médias {#media-notes}
+
+#### Notes sur les éléments multimédias {#enable-media-item-notes}
+
+<!-- **Setting**: `enableMediaItemNotes` -->
+
+Ajouter une courte note à n'importe quel élément multimédia, avec **Ajouter une note** dans son menu : par exemple, le mot ou l'expression que l'orateur utilisera comme repère pour afficher une image ou une vidéo pendant le discours public. La note s'affiche sous le nom de l'élément, uniquement dans M³. Elle ne s'affiche jamais dans la fenêtre multimédia ni dans l'affichage à distance, n'est jamais utilisée dans les noms des fichiers exportés et n'est jamais incluse dans les rapports d'erreurs. Le nom de l'élément lui-même ne change pas. Désactiver cette option masque les notes sans les supprimer.
+
+**Par défaut** : `faux`
+
+### Images agrandies {#image-zoom-pan}
+
+Une fois qu'une image est agrandie, faire glisser sa miniature déplace l'image. Ces paramètres aident à la déplacer exactement horizontalement ou verticalement, ce qui est difficile à réussir en la faisant glisser, surtout lorsqu'elle est très agrandie. Voir [Zoom et panoramique](/user-guide#zoom-pan).
+
+#### Afficher des flèches sur les images agrandies {#show-image-pan-buttons}
+
+<!-- **Setting**: `showImagePanButtons` -->
+
+Afficher des boutons fléchés en haut à droite de la miniature d'une image agrandie, lorsque vous la survolez, pour vous déplacer dans l'image en ligne droite : vers le haut, le bas, la gauche ou la droite. Cliquez sur une flèche pour vous déplacer un peu, ou maintenez-la enfoncée pour continuer à vous déplacer. Vous pouvez aussi toujours faire glisser la miniature. Les flèches apparaissent aussi sur une image agrandie dans la [vue Préparer](/user-guide#prepare-media).
+
+**Par défaut** : `faux`
+
+#### Maintenir Maj pour déplacer les images agrandies en ligne droite {#enable-image-pan-axis-lock}
+
+<!-- **Setting**: `enableImagePanAxisLock` -->
+
+Pendant que vous faites glisser la miniature d'une image agrandie, maintenez la touche Maj enfoncée pour déplacer l'image uniquement horizontalement ou uniquement verticalement, selon la direction dans laquelle vous l'avez le plus fait glisser depuis le début du glissement. Relâchez Maj pour la déplacer de nouveau librement. Maj + clic sélectionne toujours une plage d'éléments multimédias, et Maj + molette de la souris permet toujours de zoomer. Cela fonctionne de la même façon lorsque vous faites glisser une image dans la [vue Préparer](/user-guide#prepare-media).
+
+**Par défaut** : `faux`
+
+### Annulation {#undo}
+
+#### Permettre d'annuler les modifications de la liste des médias {#enable-media-list-undo}
+
+<!-- **Setting**: `enableMediaListUndo` -->
+
+Après que vous avez masqué, supprimé ou déplacé des éléments multimédias, M³ affiche pendant quelques secondes une notification avec un bouton **Annuler**. Le déplacement comprend le fait de faire glisser des éléments dans un nouvel ordre ou vers une autre section, **Déplacer vers la section**, **Déplacer vers le haut**/**Déplacer vers le bas** et **Réinitialiser le tri**.
+
+Vous pouvez aussi appuyer sur Ctrl+Z (Cmd+Z sur un Mac) dans la liste des médias pour annuler vos modifications récentes une à une, jusqu'aux 20 dernières. Les modifications peuvent être annulées jusqu'à ce que vous passiez à un autre jour ou changiez de profil. Dans un champ de texte, Ctrl+Z annule toujours votre saisie, comme d'habitude. Si vous avez attribué Ctrl+Z à l'un des [raccourcis clavier](#settings-guide-keyboard-shortcuts) de M³, ce raccourci est prioritaire : utilisez plutôt le bouton **Annuler**.
+
+Si la liste des médias a changé entre-temps, par exemple parce que les médias d'une réunion ont été mis à jour et qu'un élément que l'annulation rétablirait n'existe plus, M³ indique que la modification ne peut plus être annulée et laisse la liste telle quelle.
+
+**Par défaut** : `faux`
+
 ### Actions rapides pour avant et après les réunions {#before-after-meeting-quick-actions}
 
 #### Afficher les actions rapides de réunion {#enable-meeting-quick-actions}
@@ -788,6 +908,8 @@ Ces paramètres ne doivent être modifiés que si vous comprenez leurs implicati
 
 :::
 
+Le paramètre d'accélération graphique ci-dessous s'applique à tout l'ordinateur et reste réversible ; il ne figure dans cette section que parce qu'il influe sur le rendu de toute la fenêtre.
+
 #### Adresse du site web {#base-url}
 
 <!-- **Setting**: `baseUrl` -->
@@ -796,19 +918,25 @@ Entrez l'adresse utilisée pour accéder au site officiel des Témoins de Jéhov
 
 **Par défaut** : `jw.org`
 
-#### Désactiver l'accélération matérielle {#disable-hardware-acceleration}
+#### Accélération graphique {#disable-hardware-acceleration}
 
-<!-- **Setting**: `disableHardwareAcceleration` -->
+<!-- **Setting**: `graphicsMode` -->
 
-Désactiver l'accélération matérielle au redémarrage de M³. Cela peut aider à résoudre des problèmes graphiques ou des plantages sur certains systèmes, mais ce n'est pas recommandé dans les autres cas.
+Choisissez comment M³ utilise le GPU sur cet ordinateur. Il s'agit d'un réglage propre à l'ordinateur, et non à un profil ; sa modification nécessite un redémarrage. Il est sans risque de le modifier : choisissez le mode qui fonctionne le mieux sur cet ordinateur.
 
-**Par défaut** : `faux`
+**Options** :
+
+- **Pleine accélération** : tout est dessiné et décodé par le GPU. Meilleures performances ; utilisez ce mode, sauf si vous constatez des problèmes graphiques.
+- **Interface logicielle, vidéo matérielle** : l'interface est dessinée par le CPU, tandis que le décodage et l'affichage des vidéos restent sur le GPU. La vidéo reste fluide, mais le défilement et le déplacement des fenêtres peuvent être plus lents. C'est la solution recommandée en cas d'anomalies graphiques, de scintillements ou d'écrans noirs.
+- **Tout en logiciel** : aucune utilisation du GPU. L'option la plus lente pour la vidéo ; utilisez-la uniquement si les autres modes posent encore problème.
+
+**Par défaut** : Pleine accélération
 
 #### Désactiver le rappel concernant l'accélération matérielle {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
-Masquer le rappel invitant à réactiver l'accélération matérielle après sa désactivation manuelle.
+Masquer le rappel indiquant qu'un mode graphique logiciel est actif. Le rappel renvoie au paramètre graphique, où l'accélération peut être réactivée.
 
 **Par défaut** : `faux`
 

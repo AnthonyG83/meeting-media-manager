@@ -44,6 +44,7 @@ Enne diagnostikaandmete saatmist eemaldab M³ neist selle, mis võiks tuvastada 
 - koguduse nime, selle Zoomi koosoleku ID ja Zoomi osalejate nimed;
 - seadete PIN-koodi ja OBS Studio salasõna;
 - sinu arvutis olevate kaustade ja failide nimed: alles jäävad ainult kausta ketas või ülemise taseme kaust ning faili tüüp;
+- märkmed, mille sa meediaelementidele lisad;
 - seades „Veebisaidi aadress“ oleva aadressi, kui see pole vaikeaadress;
 - sinu kasutajanime selle aruannetes olevates kaustateedes.
 
@@ -65,7 +66,7 @@ M³ töötab ka järgmiste programmide ja funktsioonidega sinu arvutis või koha
 
 - **Zoom:** M³ juhib sinu arvutis olevat Zoomi rakendust. M³ ise ei saada Zoomi serveritesse midagi.
 - **OBS Studio:** M³ ühendub OBS Studioga sinu arvutis või kohalikus võrgus.
-- **Taimeri kaugkuva:** M³ käitab sinu kohalikus võrgus väikest veebiserverit, et mõni teine seade saaks näidata koosoleku taimerit.
+- **Kaugkuva:** M³ käitab sinu kohalikus võrgus väikest veebiserverit, et sellega seotud tahvelarvuti või telefon saaks näidata koosoleku taimerit, tagasilugemist koosoleku alguseni, Zoomis tõstetud käsi ja, kui sa selle sisse lülitad, meediaaknas näidatavat pilti või videot (ainult seda faili, ainult seotud seadmetele ja ainult seni, kuni seda näidatakse). Seotud seadmed jäetakse meelde ainult sinu arvutis.
 
 Kui kuvad Jehoova tunnistajate ametlikku veebisaiti M³ veebisaidi aknas, töötab see samamoodi nagu veebibrauseris.
 

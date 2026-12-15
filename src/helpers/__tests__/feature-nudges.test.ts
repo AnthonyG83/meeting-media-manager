@@ -187,11 +187,42 @@ describe('FEATURE_NUDGES', () => {
       'zoom-window-layout',
       'shared-folder',
       'meeting-timer',
+      'timer-counsel',
+      'remote-view',
+      'remote-view-hands',
       'songbook-videos',
+      'media-notes',
       'auto-start',
       'obs',
       'settings-pin',
+      'media-undo',
     ]);
+  });
+
+  it('suggests the remote view to every profile without it, Zoom or not', () => {
+    expect(eligible('remote-view')).toBe(true);
+    expect(eligible('remote-view', {}, { enableTimerDisplay: true })).toBe(
+      true,
+    );
+    expect(eligible('remote-view', {}, { remoteViewEnable: true })).toBe(false);
+  });
+
+  it("suggests Zoom's raised-hand alert, for the remote view, to Zoom Meeting Manager users", () => {
+    const zoom = { zoomMeetingManagerEnable: true };
+    expect(eligible('remote-view-hands', { platform: 'win32' }, zoom)).toBe(
+      true,
+    );
+    expect(
+      eligible(
+        'remote-view-hands',
+        { platform: 'win32' },
+        { ...zoom, zoomMeetingManagerHandAlert: true },
+      ),
+    ).toBe(false);
+    expect(eligible('remote-view-hands', { platform: 'darwin' }, zoom)).toBe(
+      false,
+    );
+    expect(eligible('remote-view-hands', { platform: 'win32' })).toBe(false);
   });
 
   it('has a title and a plain-language body for each suggestion', () => {
@@ -314,6 +345,24 @@ describe('FEATURE_NUDGES', () => {
     expect(nudge('meeting-timer').beta).toBe(true);
   });
 
+  it('suggests timing the counsel only to profiles using the timer', () => {
+    expect(eligible('timer-counsel', {}, { enableTimerDisplay: true })).toBe(
+      true,
+    );
+    expect(eligible('timer-counsel')).toBe(false);
+    expect(
+      eligible(
+        'timer-counsel',
+        {},
+        { enableTimerDisplay: true, timerSeparateCounsel: true },
+      ),
+    ).toBe(false);
+    expect(nudge('timer-counsel').action).toEqual({
+      setting: 'timerSeparateCounsel',
+      type: 'settings',
+    });
+  });
+
   it('suggests songbook videos only with room and bandwidth for them', () => {
     expect(eligible('songbook-videos')).toBe(true);
     expect(eligible('songbook-videos', { lowDiskSpace: true })).toBe(false);
@@ -326,6 +375,20 @@ describe('FEATURE_NUDGES', () => {
     );
   });
 
+  it('suggests media notes to profiles showing media, until turned on', () => {
+    expect(eligible('media-notes')).toBe(true);
+    expect(eligible('media-notes', {}, { enableMediaItemNotes: true })).toBe(
+      false,
+    );
+    expect(
+      eligible('media-notes', {}, { enableMediaDisplayButton: false }),
+    ).toBe(false);
+    expect(nudge('media-notes').action).toEqual({
+      setting: 'enableMediaItemNotes',
+      type: 'settings',
+    });
+  });
+
   it('suggests starting at login where it works, for a single profile with music at launch', () => {
     expect(eligible('auto-start')).toBe(true);
     expect(eligible('auto-start', { platform: 'darwin' })).toBe(true);
@@ -333,6 +396,13 @@ describe('FEATURE_NUDGES', () => {
     expect(eligible('auto-start', { congregationCount: 2 })).toBe(false);
     expect(eligible('auto-start', {}, { autoStartMusic: false })).toBe(false);
     expect(eligible('auto-start', {}, { autoStartAtLogin: true })).toBe(false);
+  });
+
+  it('suggests undo for the media list until it is turned on', () => {
+    expect(eligible('media-undo')).toBe(true);
+    expect(eligible('media-undo', {}, { enableMediaListUndo: true })).toBe(
+      false,
+    );
   });
 
   it('suggests OBS Studio only when no Zoom integration is on', () => {

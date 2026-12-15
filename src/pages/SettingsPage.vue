@@ -270,6 +270,17 @@
               </div>
 
               <div
+                v-if="
+                  groupId === 'advanced' &&
+                  (!filterActive || graphicsModeMatchesFilter)
+                "
+                id="graphicsMode"
+                class="subgroup-card"
+              >
+                <GraphicsModeSetting />
+              </div>
+
+              <div
                 v-for="run in getGroupRuns(groupId)"
                 :key="`${groupId}-${run.subgroup ?? 'none'}-${run.items[0]?.[0]}`"
                 class="subgroup-card"
@@ -349,6 +360,12 @@
                       >
                         <q-icon name="mmm-warning" size="xs" />
                         {{ t('obs-password-not-encrypted-warning') }}
+                        <template v-if="snapKeyringCommand">
+                          {{ t('snap-connect-command-restart') }}
+                          <code class="snap-connect-command">{{
+                            snapKeyringCommand
+                          }}</code>
+                        </template>
                       </q-item-label>
                       <q-item-label
                         v-if="isSettingDisabled(settingId)"
@@ -378,6 +395,14 @@
                       />
                     </q-item-section>
                   </q-item>
+                  <!-- Where to open the remote view, as on its pairing screen -->
+                  <RemoteViewAddresses
+                    v-if="
+                      settingId === 'remoteViewPort' &&
+                      currentSettings.remoteViewEnable
+                    "
+                    class="q-px-md q-pb-sm"
+                  />
                 </template>
               </div>
               <SettingsMeetingChecklists
@@ -421,6 +446,8 @@ import type {
 import { useEventListener, whenever } from '@vueuse/core';
 import { useRouteParams } from '@vueuse/router';
 import BaseInput from 'components/form-inputs/BaseInput.vue';
+import RemoteViewAddresses from 'components/media/RemoteViewAddresses.vue';
+import GraphicsModeSetting from 'components/settings/GraphicsModeSetting.vue';
 import SettingsMeetingChecklists from 'components/settings/SettingsMeetingChecklists.vue';
 import SettingsPinCard from 'components/settings/SettingsPinCard.vue';
 import SettingsPinGate from 'components/settings/SettingsPinGate.vue';
@@ -428,10 +455,16 @@ import { storeToRefs } from 'pinia';
 import { type QForm, type QInput, useMeta, useQuasar } from 'quasar';
 import DialogCongregationLookup from 'src/components/dialog/DialogCongregationLookup.vue';
 import {
+  GRAPHICS_MODE_EXPLAIN_KEYS,
+  GRAPHICS_MODE_LABEL_KEYS,
+  GRAPHICS_MODES,
+} from 'src/constants/graphics';
+import {
   RESOLUTIONS,
   settingsDefinitions,
   settingsGroups,
 } from 'src/constants/settings';
+import { getSnapConnectCommand } from 'src/constants/snap';
 import { errorCatcher } from 'src/helpers/error-catcher';
 import { getRendererPlatform } from 'src/helpers/fs';
 import { createTemporaryNotification } from 'src/helpers/notifications';
@@ -491,6 +524,26 @@ let settingsFilterClosedAt = 0;
 const autoUpdateEnabled = ref(true);
 const betaUpdatesEnabled = ref(false);
 const { appStore } = globalThis.electronApi;
+
+// In M³'s snap, the keyring stays out of reach until the user connects the
+// password-manager-service interface: the plain-text warning then says how.
+const snapKeyringCommand = ref<null | string>(null);
+
+const loadSnapKeyringCommand = async () => {
+  if (isSecretEncryptionAvailable || appStore !== 'snap-store') return;
+  try {
+    const connections = await globalThis.electronApi.getSnapConnections();
+    if (connections?.['password-manager-service'] === false) {
+      snapKeyringCommand.value = getSnapConnectCommand(
+        'password-manager-service',
+      );
+    }
+  } catch (error) {
+    errorCatcher(error, {
+      contexts: { fn: { name: 'loadSnapKeyringCommand' } },
+    });
+  }
+};
 
 // Set while loadGlobalPreferences() syncs the refs above from disk, so the
 // watch(betaUpdatesEnabled, ...) below can tell a user-initiated toggle
@@ -562,6 +615,7 @@ const stopSpaceForEditableTarget = (event: KeyboardEvent) => {
 onMounted(() => {
   globalThis.addEventListener('openCongregationLookup', openCongregationLookup);
   void loadGlobalPreferences();
+  void loadSnapKeyringCommand();
 });
 
 onBeforeUnmount(() => {
@@ -632,6 +686,24 @@ const normalizedSettingsFilter = computed(() =>
 
 const filterActive = computed(() => !!normalizedSettingsFilter.value);
 
+// graphicsMode lives in the app settings (it is machine-wide), so it is not
+// part of settingsDefinitions and needs its own search match.
+const graphicsModeMatchesFilter = computed(() => {
+  const needle = normalizedSettingsFilter.value;
+  if (!needle) return true;
+
+  const haystack = [
+    t('graphicsMode'),
+    t('graphicsMode-explain'),
+    ...GRAPHICS_MODES.flatMap((mode) => [
+      t(GRAPHICS_MODE_LABEL_KEYS[mode]),
+      t(GRAPHICS_MODE_EXPLAIN_KEYS[mode]),
+    ]),
+  ];
+
+  return haystack.some((value) => value.toLocaleLowerCase().includes(needle));
+});
+
 const addFilteredSettingToGroup = (
   result: Record<string, [keyof SettingsItems, SettingsItem][]>,
   settingId: keyof SettingsItems,
@@ -666,6 +738,7 @@ const hasAnyVisibleSettings = computed(
     // one use site) - quickActionsMatchesFilter.value is unconditionally
     // true with no filter, which would be wrong to OR in outside of search.
     (filterActive.value && quickActionsMatchesFilter.value) ||
+    (filterActive.value && graphicsModeMatchesFilter.value) ||
     Object.values(filteredSettingsByGroup.value).some(
       (settings) => settings.length > 0,
     ),
@@ -673,6 +746,9 @@ const hasAnyVisibleSettings = computed(
 
 const hasVisibleSettings = (groupId: SettingsGroupKey): boolean => {
   if (groupId === 'interfaceShortcuts' && quickActionsMatchesFilter.value) {
+    return true;
+  }
+  if (groupId === 'advanced' && graphicsModeMatchesFilter.value) {
     return true;
   }
   return (filteredSettingsByGroup.value[groupId]?.length ?? 0) > 0;
@@ -1014,9 +1090,9 @@ const getBlockingSettingsMessage = (settingId: keyof SettingsValues): string =>
     .map(({ messageKey, setting }) => t(messageKey, { setting: t(setting) }))
     .join(' ');
 
-const settingParam = useRouteParams<keyof SettingsValues | undefined>(
-  'setting',
-);
+const settingParam = useRouteParams<
+  'graphicsMode' | keyof SettingsValues | undefined
+>('setting');
 
 // Global preferences (see loadGlobalPreferences below) aren't part of
 // settingsDefinitions, so the /settings/:setting deep-link below can't
@@ -1024,6 +1100,7 @@ const settingParam = useRouteParams<keyof SettingsValues | undefined>(
 // DOM ids in the template) to the group that hosts them instead.
 const GLOBAL_PREFERENCE_GROUPS: Partial<Record<string, SettingsGroupKey>> = {
   autoUpdateApp: 'advanced',
+  graphicsMode: 'advanced',
   receiveBetaUpdates: 'advanced',
 };
 
@@ -1061,7 +1138,7 @@ whenever(
   (setting) => {
     if (setting) {
       const group =
-        settingsDefinitions[setting]?.group ??
+        settingsDefinitions[setting as keyof SettingsValues]?.group ??
         GLOBAL_PREFERENCE_GROUPS[setting];
       if (group) selectGroup(group);
     }

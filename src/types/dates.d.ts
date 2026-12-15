@@ -17,7 +17,19 @@ export type CalendarDayStatus =
 
 export interface DateInfo {
   date: Date;
+  /**
+   * The notes on this day's media items that M³ took off the list to fetch
+   * or read them again (refreshing the meeting media, the watched folder
+   * read again), until the items that replace them get them back (see
+   * src/helpers/media-item-notes.ts).
+   */
+  keptMediaNotes?: KeptMediaNote[];
   mediaSections: MediaSectionWithConfig[];
+  /**
+   * The song check's problems the user said were fine for this day ("It's on
+   * purpose"), by songProblemKey (src/helpers/meeting-song-check.ts).
+   */
+  songCheckOkays?: string[];
   status: 'complete' | 'error' | null;
   /** The meeting timer's number of Apply Yourself and Living as Christians parts. */
   timerPartCounts?: TimerPartCounts;
@@ -27,6 +39,13 @@ export interface DateInfo {
   timerParts?: CustomTimerPart[];
   /** When each part was actually started and stopped with the meeting timer. */
   timerPartTimings?: Partial<Record<MeetingPart, MeetingPartTimings>>;
+}
+
+/** A media item's note, kept while M³ rebuilds the item (see DateInfo). */
+export interface KeptMediaNote {
+  /** The item's pubMediaId, or its uniqueId when it has none. */
+  mediaId: string;
+  note: string;
 }
 
 export interface MediaSectionWithConfig {

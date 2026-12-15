@@ -44,6 +44,7 @@ Antes de enviar sus datos de diagnóstico, M³ quita lo que podría identificart
 - el nombre de la congregación, su ID de reunión de Zoom y los nombres de los participantes de Zoom;
 - el PIN de la configuración y la contraseña de OBS Studio;
 - los nombres de las carpetas y archivos de tu computadora: solo se conservan la unidad o la carpeta de nivel superior de una carpeta, y el tipo de un archivo;
+- las notas que añades a los archivos multimedia;
 - la dirección indicada en el ajuste "Dirección del sitio web", cuando no es la predeterminada;
 - tu nombre de usuario, en las rutas de carpetas de sus informes.
 
@@ -65,7 +66,7 @@ Si los usas, M³ también funciona con los siguientes, en tu computadora o en tu
 
 - **Zoom:** M³ controla la aplicación de Zoom en tu computadora. M³ no envía nada por sí mismo a los servidores de Zoom.
 - **OBS Studio:** M³ se conecta a OBS Studio en tu computadora o en tu red local.
-- **El control remoto del cronómetro:** M³ ejecuta un pequeño servidor web en tu red local para que otro dispositivo pueda mostrar el cronómetro de la reunión.
+- **La vista remota:** M³ ejecuta un pequeño servidor web en tu red local para que una tableta o un teléfono que hayas vinculado pueda mostrar el cronómetro de la reunión, la cuenta regresiva para la reunión, las manos levantadas en Zoom y, si lo activas, la imagen o el video que muestra la ventana de multimedia (solo ese archivo, solo a los dispositivos vinculados y solo mientras se muestra). Los dispositivos vinculados se recuerdan solo en tu computadora.
 
 Cuando muestras el sitio web oficial de los testigos de Jehová en la ventana del sitio web de M³, funciona igual que en un navegador web.
 

@@ -44,6 +44,7 @@ Voordat M³ zijn diagnostische gegevens verstuurt, verwijdert het daaruit wat jo
 - de naam en de Zoom-vergadering-ID van de gemeente, en de namen van Zoom-deelnemers;
 - de pincode van de instellingen en het wachtwoord voor OBS Studio;
 - de namen van de mappen en bestanden op je computer: alleen het station of de bovenste map van een map, en het type van een bestand, blijven over;
+- de notities die je aan media-items toevoegt;
 - het adres in de instelling "Website domein", als het niet het standaardadres is;
 - je gebruikersnaam, in de mappaden van zijn rapporten.
 
@@ -65,7 +66,7 @@ M³ werkt ook samen met de volgende programma's en functies op je computer of in
 
 - **Zoom:** M³ bestuurt de Zoom-app op je computer. Het stuurt zelf niets naar de servers van Zoom.
 - **OBS Studio:** M³ maakt verbinding met OBS Studio op je computer of in je lokale netwerk.
-- **De timer op afstand:** M³ draait een kleine webserver in je lokale netwerk, zodat een ander apparaat de vergadertimer kan tonen.
+- **De weergave op afstand:** M³ draait een kleine webserver in je lokale netwerk, zodat een tablet of telefoon die je eraan hebt gekoppeld de vergadertimer, het aftellen tot de vergadering, de opgestoken handen in Zoom en, als je dat inschakelt, de foto of video in het mediavenster kan tonen (alleen dat bestand, alleen aan gekoppelde apparaten en alleen zolang het wordt getoond). Gekoppelde apparaten worden alleen op je computer onthouden.
 
 Als je de officiële website van Jehovah's Getuigen in het websitevenster van M³ weergeeft, werkt die zoals in een webbrowser.
 

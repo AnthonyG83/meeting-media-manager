@@ -12,13 +12,15 @@
       >
         {{ t(part.section) }}
       </q-item-label>
+      <!-- Counsel sits under the part it follows, and can't be edited. -->
       <q-item
         :class="{
           'text-notice-warning': part.warning,
           'timer-parts-list__item--active':
             currentPart === part.value && timerRunning,
         }"
-        clickable
+        :clickable="!isCounselPart(part.value)"
+        :inset-level="isCounselPart(part.value) ? 1 : undefined"
         @click="openEditDialog(part)"
         @contextmenu.prevent="openEditDialog(part)"
       >
@@ -44,7 +46,13 @@
         <q-item-section side>
           <div class="row no-wrap items-center q-gutter-xs">
             <!-- A running part can be given more or less time in one click. -->
-            <template v-if="timerRunning && currentPart === part.value">
+            <template
+              v-if="
+                timerRunning &&
+                currentPart === part.value &&
+                !isCounselPart(part.value)
+              "
+            >
               <q-btn
                 :aria-label="t('decrease-duration')"
                 class="btn-tonal"
@@ -70,7 +78,16 @@
                 <q-tooltip>{{ t('increase-duration') }}</q-tooltip>
               </q-btn>
             </template>
+            <span
+              v-if="isCounselPart(part.value)"
+              class="timer-parts-list__duration text-caption q-px-sm"
+            >
+              {{
+                t('minutes-short', { minutes: partDurations[part.value] ?? 0 })
+              }}
+            </span>
             <q-btn
+              v-else
               class="timer-parts-list__duration"
               dense
               flat
@@ -125,6 +142,19 @@
             >
               <q-tooltip>{{ t('stop-timer') }}</q-tooltip>
             </q-btn>
+            <q-btn
+              v-if="canRemovePart(part.value)"
+              :aria-label="t('delete')"
+              class="btn-tonal"
+              color="negative"
+              dense
+              flat
+              icon="mmm-delete"
+              size="sm"
+              @click.stop="removeCustomTimerPart(part.value)"
+            >
+              <q-tooltip>{{ t('delete') }}</q-tooltip>
+            </q-btn>
           </div>
         </q-item-section>
       </q-item>
@@ -153,7 +183,7 @@
       />
       <q-input
         v-model.number="editDuration"
-        class="bg-accent-100"
+        bg-color="accent-100"
         dense
         :hint="editDuration === 0 ? t('part-skipped') : undefined"
         :label="t('duration-minutes')"
@@ -219,25 +249,35 @@ import type { MeetingPart, MeetingPartOption } from 'src/types';
 import ConfirmDialog from 'components/dialog/ConfirmDialog.vue';
 import { storeToRefs } from 'pinia';
 import useTimer from 'src/composables/useTimer';
+import { isMeetingDay } from 'src/helpers/date';
+import { isCounselPart } from 'src/helpers/meeting-parts';
 import { useCurrentStateStore } from 'stores/current-state';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-withDefaults(defineProps<{ dense?: boolean; dialogId?: string }>(), {
-  dialogId: 'timer-parts',
-});
+const props = withDefaults(
+  defineProps<{
+    dense?: boolean;
+    dialogId?: string;
+    /** Delete buttons on custom parts, where no setup section is beside the list. */
+    removableCustomParts?: boolean;
+  }>(),
+  { dialogId: 'timer-parts' },
+);
 
 const { t } = useI18n();
 
 const {
   adjustPartDuration,
   currentPart,
+  customTimerParts,
   getDuration,
   getPlannedStartTime,
   getTimeString,
   meetingPartsOptions,
   partDurations,
   partTimings,
+  removeCustomTimerPart,
   resetPartTiming,
   selectPart,
   setPartDuration,
@@ -246,7 +286,21 @@ const {
   updateCustomTimerPart,
 } = useTimer();
 
-const { currentSettings } = storeToRefs(useCurrentStateStore());
+const { currentSettings, selectedDateObject } = storeToRefs(
+  useCurrentStateStore(),
+);
+
+// The same rules as the timer popup's custom parts: the part being timed
+// stays, and so does the last part of a day without a meeting, which needs
+// one to time.
+const canRemovePart = (part: MeetingPart) => {
+  if (!props.removableCustomParts || !part.startsWith('custom-')) return false;
+  if (timerRunning.value && currentPart.value === part) return false;
+  return (
+    isMeetingDay(selectedDateObject.value?.date) ||
+    customTimerParts.value.length > 1
+  );
+};
 
 // Custom part labels are shown as "Label (N min.)"; strip that suffix (and
 // the whitespace before it) to edit the bare label. Trimming with string ops
@@ -264,6 +318,7 @@ const editDuration = ref(0);
 const editLabel = ref('');
 
 const openEditDialog = (part: MeetingPartOption) => {
+  if (isCounselPart(part.value)) return;
   editPart.value = part;
   editDuration.value = partDurations.value[part.value] ?? 0;
   editLabel.value = part.value.startsWith('custom-')

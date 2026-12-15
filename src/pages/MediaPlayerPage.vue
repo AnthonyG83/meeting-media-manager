@@ -92,6 +92,7 @@
         @error="handleMediaError(1)"
         @loadedmetadata="playMedia()"
         @pause="handleVideoPause()"
+        @seeked="handleVideoSeeked()"
       >
         <track
           v-if="mediaPlayerSubtitlesUrl && subtitlesVisible"
@@ -144,6 +145,7 @@
         @error="handleMediaError(2)"
         @loadedmetadata="playMedia()"
         @pause="handleVideoPause()"
+        @seeked="handleVideoSeeked()"
       >
         <track
           v-if="mediaPlayerSubtitlesUrl && subtitlesVisible"
@@ -176,6 +178,8 @@
 </template>
 
 <script setup lang="ts">
+import type { MediaPositionReport, SeekRequest } from 'src/types';
+
 import {
   useBroadcastChannel,
   watchDeep,
@@ -203,7 +207,7 @@ import {
 } from 'src/helpers/media-window-zoom-pan';
 import { createTemporaryNotification } from 'src/helpers/notifications';
 import { log } from 'src/shared/vanilla';
-import { sleep } from 'src/utils/general';
+import { latestOnly, sleep } from 'src/utils/general';
 import { mmmIconMapFn } from 'src/utils/icon-map';
 import {
   isAudio,
@@ -213,6 +217,7 @@ import {
   isNoDecoderError,
   isVideo,
   stopMediaStreamTracks,
+  watchVideoFrameRate,
 } from 'src/utils/media';
 import { useJwStore } from 'stores/jw';
 import {
@@ -373,8 +378,8 @@ const { data: mediaPlayerSubtitlesUrl } = useBroadcastChannel<
 });
 
 const { data: seekToData } = useBroadcastChannel<
-  number | undefined,
-  number | undefined
+  SeekRequest | undefined,
+  SeekRequest | undefined
 >({
   name: 'seek-to',
 });
@@ -409,12 +414,29 @@ const { data: slideshowAudioUrl } = useBroadcastChannel<string, string>({
   name: 'slideshow-audio-url',
 });
 
-const { post: postCurrentTime } = useBroadcastChannel<number, number>({
+const { post: postPositionReport } = useBroadcastChannel<
+  MediaPositionReport,
+  MediaPositionReport
+>({
   name: 'current-time',
 });
+// The position goes with when it was read here: the main window gets it a
+// moment later, and the media preview and the remote view count from when it
+// was true (see readPositionReport).
+const postCurrentTime = (time: number) =>
+  postPositionReport({ at: Date.now(), time });
 
 const { post: postDuration } = useBroadcastChannel<number, number>({
   name: 'media-duration',
+});
+
+// The playing video's frame rate, for the main window's media preview,
+// which captures this window at half of it (see getCaptureFrameRate).
+const { post: postFrameRate } = useBroadcastChannel<
+  { frameRate: number; url: string },
+  { frameRate: number; url: string }
+>({
+  name: 'media-frame-rate',
 });
 
 const { data: mediaAction } = useBroadcastChannel<string, string>({
@@ -882,6 +904,19 @@ const handleVideoPause = () => {
   }
 };
 
+// Its seek done, a video plays on from where it was sought to: reported
+// again, from now. The seek's own report (see seekToLatest) goes before the
+// video has got there, and the remote view's devices, which carry a video
+// on from when its position was read, would otherwise run ahead of it by
+// however long the seek took.
+const handleVideoSeeked = () => {
+  try {
+    postCurrentTime(currentMediaElement.value?.currentTime ?? 0);
+  } catch (error) {
+    errorCatcher(error, { contexts: { fn: { name: 'handleVideoSeeked' } } });
+  }
+};
+
 const handleVideoCanPlay = () => {
   log(
     '🔄 [handleVideoCanPlay] Video can play',
@@ -897,7 +932,7 @@ const handleVideoCanPlay = () => {
     return;
   }
 
-  if (mediaAction.value === 'play' && currentMediaElement) {
+  if (mediaAction.value === 'play' && currentMediaElement.value) {
     // Try to start playing if the action is 'play' but video isn't playing yet
     // Add a small delay to ensure the video is fully ready
     setTimeout(() => {
@@ -923,6 +958,34 @@ const fadeOutDurationInMilliseconds = fadeOutDurationInSeconds * 1000;
 // case.
 const OBS_CAMERA_SCENE_REVEAL_DELAY_MS = 600;
 
+let stopFrameRateWatch: (() => void) | undefined;
+
+// Measures the frame rate once the video plays, and reports it with the url
+// it belongs to, so a late report for the previous video can't be taken for
+// this one's.
+const watchFrameRate = (element: HTMLAudioElement | HTMLVideoElement) => {
+  stopFrameRateWatch?.();
+  stopFrameRateWatch = undefined;
+  const url = mediaPlayingUrl.value;
+  if (!url || !(element instanceof HTMLVideoElement)) return;
+
+  stopFrameRateWatch = watchVideoFrameRate(element, (frameRate) => {
+    postFrameRate({ frameRate, url });
+  });
+};
+
+// The playing file's position goes to the main window from one
+// requestAnimationFrame loop at a time. playMedia runs for every file (on its
+// loadedmetadata), and each run used to start a loop of its own that only a
+// trimmed file's end ever stopped: after a few files, several loops posted
+// the position every 300 ms, each post updating the main window's media list.
+let timeUpdateFrame = 0;
+
+const stopTimeUpdates = () => {
+  if (timeUpdateFrame) cancelAnimationFrame(timeUpdateFrame);
+  timeUpdateFrame = 0;
+};
+
 const playMedia = () => {
   log(
     '🔄 [playMedia] Playing media',
@@ -932,7 +995,8 @@ const playMedia = () => {
     currentMediaElement.value?.paused,
   );
   try {
-    if (!currentMediaElement.value) {
+    const element = currentMediaElement.value;
+    if (!element) {
       return;
     }
 
@@ -940,20 +1004,28 @@ const playMedia = () => {
     // Guard against Infinity/NaN (e.g. a live/streaming source, or a file
     // that fails to report a real duration) - consumers (the media preview's
     // progress bar) treat 0 as "unknown" already.
-    const { duration } = currentMediaElement.value;
+    const { duration } = element;
     postDuration(Number.isFinite(duration) ? duration : 0);
+    watchFrameRate(element);
 
+    stopTimeUpdates();
     let lastUpdate = 0;
     const updateInterval = fadeOutDurationInMilliseconds;
-    let rafId = 0;
 
     const updateTime = () => {
-      // Don't continue if we're in the process of ending
-      if (isEnding.value) {
+      // Ending, stopped, or another file took over (its own playMedia runs
+      // the loop now): stop. If this element plays on, its next timeupdate
+      // starts the loop again.
+      if (
+        isEnding.value ||
+        !mediaPlayingUrl.value ||
+        currentMediaElement.value !== element
+      ) {
+        timeUpdateFrame = 0;
         return;
       }
 
-      const currentTime = currentMediaElement.value?.currentTime ?? 0;
+      const { currentTime } = element;
 
       if (Date.now() - lastUpdate > updateInterval) {
         // Throttle time updates
@@ -979,23 +1051,21 @@ const playMedia = () => {
       ) {
         isEnding.value = true;
         endOrLoop();
-        cancelAnimationFrame(rafId);
         // Reset so the ontimeupdate handler below is able to restart this
         // loop on the next native timeupdate event - needed for looped
         // (repeat) playback, where endOrLoop seeks back and keeps playing
-        // instead of ending for good. cancelAnimationFrame() alone doesn't
-        // clear this, so it would otherwise stay a stale truthy id forever.
-        rafId = 0;
+        // instead of ending for good.
+        timeUpdateFrame = 0;
         return;
       }
 
-      rafId = requestAnimationFrame(updateTime);
+      timeUpdateFrame = requestAnimationFrame(updateTime);
     };
 
-    currentMediaElement.value.ontimeupdate = () => {
+    element.ontimeupdate = () => {
       try {
-        if (!rafId) {
-          rafId = requestAnimationFrame(updateTime);
+        if (!timeUpdateFrame) {
+          timeUpdateFrame = requestAnimationFrame(updateTime);
         }
       } catch (e) {
         errorCatcher(e);
@@ -1004,12 +1074,10 @@ const playMedia = () => {
 
     // Loaded again after its audio output failed: where it was, not from
     // the start.
-    const resumeAt = audioOutputRecovery.takeResumeTime(
-      currentMediaElement.value,
-    );
-    currentMediaElement.value.currentTime = resumeAt ?? customMin.value;
+    const resumeAt = audioOutputRecovery.takeResumeTime(element);
+    element.currentTime = resumeAt ?? customMin.value;
     if (playbackRateData.value) {
-      currentMediaElement.value.playbackRate = playbackRateData.value;
+      element.playbackRate = playbackRateData.value;
     }
     if (slideshowAudioElement.value && resumeAt === null) {
       slideshowAudioElement.value.currentTime = 0;
@@ -1416,14 +1484,20 @@ const startWebsiteMirrorStream = async () => {
   playMediaElement(false, true);
 };
 
-whenever(
-  () => seekToData.value,
-  (newSeekTo) => {
-    if (currentMediaElement.value) {
-      currentMediaElement.value.currentTime = newSeekTo;
-    }
-  },
-);
+// Every request moves the media, the start (0) and a place sought before
+// included: each one is a new message (see SeekRequest). Only the latest of
+// a burst is applied (a drag on the time bar sends one per move), and its
+// position goes back at once, not with the next throttled report (up to
+// 300 ms later), so the main window's time bar and time follow the thumb.
+const seekToLatest = latestOnly((position: number) => {
+  const element = currentMediaElement.value;
+  if (!element) return;
+  element.currentTime = position;
+  postCurrentTime(element.currentTime);
+});
+watch(seekToData, (request) => {
+  if (request) seekToLatest(request.position);
+});
 
 whenever(
   () => playbackRateData.value,
@@ -1743,6 +1817,8 @@ onBeforeUnmount(() => {
   cleanupMediaElement(mediaElement2.value);
   cleanupMediaElement(cameraElement.value);
   stopZoomPanAnimation();
+  stopFrameRateWatch?.();
+  stopTimeUpdates();
 });
 </script>
 

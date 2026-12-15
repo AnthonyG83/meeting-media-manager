@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-dynamic-delete */
 import type {
+  DateReminderId,
   FeatureNudgeId,
   FeatureNudgeProfileState,
   FeatureNudgeResponse,
@@ -17,9 +18,22 @@ import { useJwStore } from 'stores/jw';
 interface Store {
   announcements: Partial<Record<string, string[]>>;
   congregations: Partial<Record<string, SettingsValues>>;
+  /**
+   * Until when (ms since epoch) each reminder to add a special date stays
+   * quiet, per profile.
+   */
+  dateReminderSnoozes: Partial<
+    Record<string, Partial<Record<DateReminderId, number>>>
+  >;
   /** Answers to the "Did you know?" feature suggestions, per profile. */
   featureNudges: Partial<Record<string, FeatureNudgeProfileState>>;
   quickStartTourSeen: Partial<Record<string, boolean>>;
+  /**
+   * Profiles whose setup wizard was started but never reached its last step,
+   * e.g. because the app was closed during it. Opening one goes back to the
+   * wizard instead of the settings.
+   */
+  setupUnfinished: Partial<Record<string, boolean>>;
 }
 
 /**
@@ -159,8 +173,10 @@ export const useCongregationSettingsStore = defineStore(
         // to remember to duplicate it.
         const congId = String(id);
         delete this.announcements[congId];
+        delete this.dateReminderSnoozes[congId];
         delete this.featureNudges[congId];
         delete this.quickStartTourSeen[congId];
+        delete this.setupUnfinished[congId];
         delete useJwStore().lookupPeriod[congId];
       },
       dismissAnnouncement(congId: string, id: string) {
@@ -189,6 +205,25 @@ export const useCongregationSettingsStore = defineStore(
       resetFeatureNudges(congId: string) {
         if (!congId) return;
         delete this.featureNudges[congId];
+      },
+      /** Whether the profile's setup wizard is still to be finished. */
+      setSetupUnfinished(congId: string, unfinished: boolean) {
+        if (!congId) return;
+        if (unfinished) {
+          this.setupUnfinished[congId] = true;
+        } else {
+          delete this.setupUnfinished[congId];
+        }
+      },
+      /**
+       * Keeps a profile's reminder to add a special date quiet until `until`
+       * (ms since epoch). Never shortens a longer snooze already in place.
+       */
+      snoozeDateReminder(congId: string, id: DateReminderId, until: number) {
+        if (!congId) return;
+        this.dateReminderSnoozes[congId] ??= {};
+        const snoozes = this.dateReminderSnoozes[congId];
+        snoozes[id] = Math.max(snoozes[id] ?? 0, until);
       },
       stopFeatureNudges(congId: string) {
         if (!congId) return;
@@ -322,8 +357,10 @@ export const useCongregationSettingsStore = defineStore(
       return {
         announcements: {},
         congregations: {},
+        dateReminderSnoozes: {},
         featureNudges: {},
         quickStartTourSeen: {},
+        setupUnfinished: {},
       };
     },
   },

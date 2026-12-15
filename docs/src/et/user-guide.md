@@ -52,11 +52,13 @@ M³ korraldab meedia automaatselt koosoleku tüübi ja sektsiooni järgi:
 - **Koosoleku osad** – Meedia on rühmitatud koosoleku osade järgi (avalik kõne, Aarded Jumala sõnast jne)
 - **Kohandatud osad** – võid luua kohandatud osad täiendavate meediafailide jaoks, kui sellel konkreetsel päeval ei ole ühtegi koosolekut plaanis
 - **Käsitsi sorteerimine** – lohista meediaelemendid soovitud järjekorda või taasta vajaduse korral algne järjekord
+- **Tagasivõtmine** – Lülita seadetes sisse **Meedialoendi muudatuste tagasivõtmine**, et võtta meedia peitmine, kustutamine või liigutamine tagasi nupuga **Võta tagasi**, mida M³ näitab mõne sekundi jooksul, või klahvidega Ctrl+Z (Macis Cmd+Z)
 - **Kordus** – ühe meediaelemendi kordamine või jaotises olevate elementide kordamine, kuni taasesitus käsitsi peatatakse
+- **Märkmed operaatorile** – Kui seadetes on **Meediaelementide märkmed** sisse lülitatud, lisa meediaelemendile selle menüüst lühike märge, näiteks sõna, mille kõneleja ütleb, kui on aeg seda näidata. Märge on näha elemendi nime all ainult M³-s: kuulajad ei näe seda kunagi
 
 ### Peidetud ja puuduvad meediaelemendid {#hidden-and-missing-media}
 
-Meediafailid saab koosolekute nimekirjast peita, ilma et automaatselt alla laaditud faile kustutataks. Kui meedia on kogemata peidetud, kasuta valitud päeva puhul funktsiooni **Näita peidetud meediat**.
+Meediafailid saab koosolekute nimekirjast peita, ilma et automaatselt alla laaditud faile kustutataks. Kui meedia on kogemata peidetud, kasuta valitud päeva puhul funktsiooni **Näita peidetud meediafaile** või võta peitmine kohe tagasi, kui **Meedialoendi muudatuste tagasivõtmine** on sisse lülitatud.
 
 Kui M³ teatab puuduvatest materjalidest, kontrollige esmalt, kas need peaksid saadaval olema lähemalt koosoleku kuupäevale. Võid puuduva elemendi lisada ka käsitsi menüüvaliku **Lisa meedia** kaudu või lohistades selle meedianimekirja.
 
@@ -83,7 +85,7 @@ Meediamängija pakub põhjalikke juhtnuppe:
 
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
-- **Suumimine/nihutamine** - Suumimiseks hoia all Ctrl- või Shift-klahvi ja keera hiirerullikut või kasuta puuteplaadil näpistusžesti, seejärel lohista nihutamiseks (piltide puhul)
+- **Suumimine/nihutamine** - Suumimiseks hoia all Ctrl- või Shift-klahvi ja keera hiirerullikut või kasuta puuteplaadil näpistusžesti, seejärel lohista nihutamiseks (piltide puhul; sirgjooneliseks liigutamiseks vt [Suurenda ja liiguta](#zoom-pan))
 - **Reaalajas eelvaade** – Kui see on sisse lülitatud, kuvatakse peaaknas vaatajaskonna meediaakna eelvaade
 - **Taasesituskiirus** – Kui see on seadetes sisse lülitatud, saad meediaelemendi kontekstimenüüst reguleerida heli ja video taasesituskiirust
 
@@ -91,22 +93,44 @@ Meediamängija pakub põhjalikke juhtnuppe:
 
 #### Kasutaja määratud ajastus {#custom-timing}
 
-Määra meediale kohandatud algus- ja lõpuajad:
+Määra videotele ja helifailidele kohandatud algus- ja lõpuajad, et ekraanil esitataks neist ainult osa. Seda tehakse ettevalmistusvaates (vt [Meedia ettevalmistamine enne näitamist](#prepare-media)):
 
-<!-- 1. Right-click on a media item
-2. Select "Edit Timing" -->
+1. Klõpsa kestusel, mis asub elemendi pisipildi vasakus ülanurgas, või vali selle menüüst **Valmista ette**
+2. Määra algus ja lõpp: lohista rohelise riba käepidemeid, sisesta ajad või mine õigele kaadrile ja klõpsa **Alusta siit** või **Lõpeta siin**
+3. Sulge vaade. Muudatused rakenduvad kohe: **Võta muudatused tagasi** taastab selle, mis elemendil oli vaate avamisel, ja **Lähtesta** esitab jälle kogu faili
 
-1. Klõpsa video kestusel, mis asub pisipildi vasakus ülanurgas
-2. Salvesta alguse ja lõpu ajad
-3. Salvesta muudatused
+Seejärel näitab pisipildil olev kestus algus- ja lõpuaega.
 
 #### Suurenda ja liiguta {#zoom-pan}
 
-Piltide ja videote puhul:
+Piltide puhul:
 
 - **Suurenda/vähenda** - Hoia all Ctrl- või Shift-klahvi ja keera hiirerullikut, kasuta puuteplaadil näpistusžesti või pisipildi suuminuppe
 - **Nihuta** - Kui pilt on suurendatud, klõpsa ja lohista pisipilti, et pilti liigutada (üksuse ümberjärjestamiseks lohista rea ülejäänud osa)
+- **Liiguta sirgjooneliselt** - Suurendatud pildi liigutamiseks täpselt külgsuunas või üles-alla lülita jaotises Kasutajaliides & otseteed sisse üks neist seadetest või mõlemad:
+  - [**Hoia all Shift-klahvi, et liigutada suurendatud pilte sirgjooneliselt**](/settings-guide#enable-image-pan-axis-lock): hoia pisipildi lohistamise ajal all Shift-klahvi ja pilt liigub ainult selles suunas, kuhu sa seda kõige rohkem lohistad
+  - [**Näita suurendatud piltidel nooli**](/settings-guide#show-image-pan-buttons): kui viid hiirekursori pisipildi kohale, ilmuvad selle paremasse ülanurka nooled. Klõpsa ühel neist, et selles suunas veidi liikuda, või hoia seda all, et liikumist jätkata
 - **Suurenduse lähtestamine** – Ühe klõpsuga algvaatele
+
+#### Meedia ettevalmistamine enne näitamist {#prepare-media}
+
+Video, helifaili või pildi saab peaaknas valmis seada enne, kui keegi seda näeb. Vali selle menüüst (nupp **…** või paremklõps sellel) **Valmista ette** või klõpsa selle pisipildil olevale kestusele. Avanev vaade on tähistatud sildiga **Pole eetris** ja rohelise katkendjoonega raamiga: miski selles ei jõua meediaaknasse ja videod mängivad seal ilma helita.
+
+Videote ja helifailide puhul:
+
+- **Ajariba** – Lohista seda, et leida meediast soovitud koht
+- **Eelmine/järgmine kaader** – Liigu noolenuppudega või klahvidega **←** ja **→** ühe kaadri kaupa tagasi või edasi (hoia all **Shift**-klahvi, et liikuda ühe sekundi võrra). Helifailid liiguvad selle asemel vähehaaval
+- **Roheline riba** – Osa, mida ekraanil esitatakse. Lohista selle käepidemeid, et muuta algust või lõppu, ja meedia näitab, kus need asuvad. Fookuses olev käepide liigub klahvidega **←** ja **→** ühe kaadri võrra (**Shift**-klahviga ühe sekundi võrra)
+- **Alusta siit / Lõpeta siin** – Määra praegune asukoht kohaks, kus meedia ekraanil algab või lõpeb
+- **Algus- ja lõpuväljad** – Sisesta täpne aeg, näiteks `1:05.5` (või `65.5` sekundit), ja vajuta **Enter**-klahvi. Kui algus on pärast lõppu, esitatakse fail lõpuni, ja kui lõpp on enne algust, esitatakse see algusest. Aeg, mida meedias olla ei saa, taastatakse
+- **Kestus** – Kui kaua meediat ekraanil esitatakse. **Lähtesta** esitab jälle kogu faili
+- **Kaadrisagedus** – Kuni videot pole selles vaates hetke esitatud, eeldab M³, et sellel on 24 kaadrit sekundis. Esita seda korraks ja kaadrinupud liiguvad täpselt ühe selle enda kaadri kaupa
+
+Muudatused rakenduvad kohe ja pisipildil olev kestus muutub kaasa. **Võta muudatused tagasi** taastab alguse, lõpu, suurenduse ja nihke, mis elemendil oli vaate avamisel. Kui fail puudub, saab selle algust ja lõppu siiski määrata, sisestades need või rohelise riba abil.
+
+Pilte saab suurendada hiirerulliku, puuteplaadi näpistusžesti või suuminuppudega ja pilti saab liigutada seda lohistades. Pildi pisipilt muutub kaasa ja pärast pildi näitamist ka meediaaken. Kui suurendatud piltide sirgjoonelise liigutamise seaded on sisse lülitatud (vt [Suurenda ja liiguta](#zoom-pan)), on nooled ka siin suurendatud pildi paremas ülanurgas ning Shift-klahvi all hoidmine lohistamise ajal hoiab pildi liikumas ainult külgsuunas või üles-alla.
+
+**Näita ekraanil** sulgeb vaate ja näitab elementi, täpselt nagu selle esitamisnupp. See pole saadaval, kui video või helifail mängib: peata see kõigepealt. Elementi, mis on parasjagu ekraanil, ei saa ette valmistada, sest selle muudatused oleksid kohe näha.
 
 #### Kiirklahvid {#user-guide-keyboard-shortcuts}
 
@@ -154,6 +178,10 @@ Taimer on beetafunktsioon ja seda tuleks lubada ainult heakskiidu korral.
 
 Tegevussaare taimeri hüpikaken loetleb valitud päeva koosoleku osad. Nädalasisese koosoleku puhul vali, mitu osa on jaotistes „Valmistume kuulutustööks“ ja „Kristlik eluviis“; jaotise minutid jagatakse osade vahel võrdselt ning seejärel saab iga osa vabalt muuta nuppudega **+** ja **−** või osal klõpsates. Iga osa võib seada mis tahes arvule minutitele, ka 0-le, et see vahele jätta. Hoiatusikoon näitab jaotisi, mille osade kestus ei klapi neile eraldatud ajaga, kuid ise ei muuda see kunagi midagi.
 
+Kui nädalasisese koosoleku osa käivitamisel pole osade arvu veel valitud, küsib M³ seda kõigepealt, iga koosoleku kohta üks kord. Osa aega mõõdetakse alates selle käivitamise hetkest, ka siis, kui M³ küsib.
+
+Kui [**Ajasta nõuanded eraldi**](/settings-guide#timer-separate-counsel) on sisse lülitatud, on Piibli lugemise ja iga „Valmistume kuulutustööks” osa järel antavate nõuannete minut loetletud selle osa all ja seda ajastatakse eraldi, et juhataja näeks, kui palju on veel jäänud.
+
 **Kohandatud osi** saab lisada igal päeval – juhtiva kogu teadeteks, eriprogrammideks või millekski muuks, mida tavapärases ajakavas pole. Päevadel, mil koosolekut pole, alustab taimer iga kohandatud meediajaotise kohta ühe kohandatud osaga.
 
 Osade arv, muudetud kestused, kohandatud osad ja salvestatud ajad hoitakse iga päeva juures eraldi, nii et need säilivad ka pärast M³ taaskäivitamist ega segune kunagi teise koosoleku aegadega. Päeva salvestatud ajad saab korraga kustutada nupuga **Lähtesta selle päeva kõik ajad** ning PDF-ajaaruande saab eksportida igal ajal.
@@ -164,7 +192,7 @@ Taimeri hüpikakna nupp **Käetõstmise märguanne** näitab taimeri ekraanil su
 
 #### Taimer tahvelarvutis {#user-guide-timer-remote}
 
-Valikuline [taimeri kaugkuva](/settings-guide#timer-remote) pakub kohalikus võrgus veebilehena taimeri kuva koopiat, mida saab ainult vaadata. Ava taimeri hüpikaknas näidatud aadress kõnepuldi juures oleva tahvelarvuti või telefoni brauseris – nii näeb kõneleja järelejäänud aega privaatselt, kuid kõik juhtnupud jäävad M³-sse. Selle valikuline fookusvaade kuvab aega edenemisrõngana ja loetleb selle kõrval Zoomi osalejate nimed, kes on käe tõstnud. Leht hoiab avatud olles ka tahvelarvuti ekraani ärkvel, et see programmi keskel lukku ei läheks.
+Valikuline [kaugkuva](/settings-guide#remote-view) näitab kõnepuldi juures olevas tahvelarvutis või telefonis taimerit, tagasilugemist koosoleku alguseni, Zoomis tõstetud käsi ja beetaversioonina meediaaknas näidatavaid pilte ja videoid – nii näeb kõneleja järelejäänud aega privaatselt, kuid kõik juhtnupud jäävad M³-sse. Seo seade ühe korra: skanni M³-s näidatav QR-kood või sisesta näidatud kood. Tegevussaarel olev kaugkuva nupp avab selle hüpikakna ja M³ avab selle enne koosolekuid ise, kuni mõni seotud seade ühendub. Selle fookusvaade kuvab aega edenemisrõngana ja loetleb selle kõrval Zoomi osalejate nimed, kes on käe tõstnud. Leht hoiab avatud olles ka tahvelarvuti ekraani ärkvel, et see programmi keskel lukku ei läheks.
 
 #### Kiirjuurdepääs {#user-guide-timer-quick-access}
 
@@ -410,7 +438,7 @@ Loo endale sobivad kiirklahvid sujuvaks kasutuseks:
 - Vähenda maksimaalset eraldusvõimet
 - Puhasta vanad vahemälufailid
 - Veendu kettaruumi olemasolus
-- Kui rakenduses esineb graafilisi häireid või see jookseb kokku, proovi riistvarakiirendust välja lülitada ja M³ uuesti käivitada
+- Kui rakenduses esineb graafilisi häireid või see jookseb kokku, vali jaotises [**Graafiline kiirendus**](/settings-guide#disable-hardware-acceleration) mõni teine režiim ja käivita M³ uuesti
 
 #### Keeleprobleemid {#user-guide-language-issues}
 

@@ -39,8 +39,8 @@ const makeState = () => ({
       url: 'file:///C:/Users/<user>/Documents/M3/Additional%20Media/01%20-%20A%20talk.mp4',
     },
     mediaWindowCustomBackground: String.raw`C:\Pictures\Hall.jpg`,
+    remoteViewUrls: ['http://192.168.1.20:8787'],
     selectedDate: '2026/11/21',
-    timerRemoteUrls: ['http://192.168.1.20:8787'],
     zoomHelperLogs: ['18:38:01 [Zoom Helper] Process started'],
   },
   'hand-alert': { manual: false, raisedHands: ['Jane Doe', 'John Smith'] },
@@ -140,8 +140,8 @@ describe('redactStateForSentry', () => {
     expect(redacted['current-state']).toMatchObject({
       mediaPlaying: { subtitlesUrl: '', url: '[local file].mp4' },
       mediaWindowCustomBackground: '[local file].jpg',
+      remoteViewUrls: 'FILTERED (length: 1)',
       selectedDate: '2026/11/21',
-      timerRemoteUrls: 'FILTERED (length: 1)',
       zoomHelperLogs: 'FILTERED (length: 1)',
     });
     expect(redacted['hand-alert']).toEqual({
@@ -166,6 +166,55 @@ describe('redactStateForSentry', () => {
       urlVariables: { base: 'jw.org', mediator: 'https://b.jw-cdn.org' },
       yeartexts: 'FILTERED (length: 0)',
     });
+  });
+
+  // The days' media lists hold titles, files and the operator's notes on
+  // media items.
+  it("leaves out the days' media and the operator's notes", () => {
+    const note = 'When Brother A says “harvest”';
+    const state = {
+      ...makeState(),
+      'jw-store': {
+        ...makeState()['jw-store'],
+        lookupPeriod: {
+          'congregation-id': [
+            {
+              date: '2026-12-06',
+              mediaSections: [{ items: [{ note, title: 'A field' }] }],
+            },
+          ],
+          'other-id': [],
+        },
+      },
+      'media-conversion': {
+        ...makeState()['media-conversion'],
+        pendingConfirmation: [
+          { children: [{ note, uniqueId: 'c' }], note, uniqueId: 'a' },
+          { title: 'No note', uniqueId: 'b' },
+        ],
+      },
+    };
+
+    const redacted = redactStateForSentry(state);
+
+    expect(JSON.stringify(redacted)).not.toContain('harvest');
+    expect(
+      (redacted['jw-store'] as { lookupPeriod: unknown }).lookupPeriod,
+    ).toEqual({
+      'congregation-id': 'FILTERED (length: 1)',
+      'other-id': 'FILTERED (length: 0)',
+    });
+    expect(
+      (redacted['media-conversion'] as { pendingConfirmation: unknown })
+        .pendingConfirmation,
+    ).toEqual([
+      {
+        children: [{ note: '[redacted]', uniqueId: 'c' }],
+        note: '[redacted]',
+        uniqueId: 'a',
+      },
+      { title: 'No note', uniqueId: 'b' },
+    ]);
   });
 
   it('leaves the stores it knows nothing about as they are', () => {

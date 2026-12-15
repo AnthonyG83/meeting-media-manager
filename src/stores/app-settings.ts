@@ -1,4 +1,9 @@
-import type { ScreenPreferences, ZoomLayoutPreferences } from 'src/types';
+import type {
+  GraphicsMode,
+  ScreenPreferences,
+  SnapInterface,
+  ZoomLayoutPreferences,
+} from 'src/types';
 
 import { defineStore } from 'pinia';
 import { errorCatcher } from 'src/helpers/error-catcher';
@@ -7,13 +12,33 @@ import { DEFAULT_ZOOM_LAYOUT } from 'src/shared/zoom-layout';
 
 interface Store {
   displayCameraId: null | string;
+  /**
+   * How M³ uses the GPU on this computer. Machine-wide, not per profile: the
+   * main process applies it before any window exists.
+   */
+  graphicsMode: GraphicsMode;
+  /** Set by the graphicsMode migration; MainLayout shows a notice, then clears it. */
+  graphicsModeMigrationNotice: boolean;
+  /**
+   * Whether the user picked a graphics mode themselves. The legacy migration
+   * must not replace an explicit choice (including explicitly choosing the
+   * default "full").
+   */
+  graphicsModeUserChosen: boolean;
   migrations: string[];
   screenPreferences: ScreenPreferences;
+  /**
+   * The snap's interfaces whose "connect it" reminder the user turned off
+   * (see helpers/snap-connections).
+   */
+  snapConnectReminderDismissed: Partial<Record<SnapInterface, boolean>>;
   timerPreferences: ScreenPreferences;
   yeartextPreviewDismissed: Record<number, boolean>;
   /** How the Zoom Meeting Manager arranges M³ and Zoom on this computer's screens. */
   zoomLayout: ZoomLayoutPreferences;
 }
+
+const runningMigrations = new Set<string>();
 
 export const useAppSettingsStore = defineStore('app-settings', {
   actions: {
@@ -32,6 +57,13 @@ export const useAppSettingsStore = defineStore('app-settings', {
 
     async runMigration(type: string) {
       const migrationFn = MIGRATION_REGISTRY[type];
+
+      // The startup graphics migration and ensureMigrations() can race; only
+      // one run may record the key or write the mode.
+      if (this.migrations.includes(type) || runningMigrations.has(type)) {
+        return false;
+      }
+
       if (!migrationFn) {
         errorCatcher(new Error(`Unknown migration type: ${type}`), {
           contexts: {
@@ -43,6 +75,7 @@ export const useAppSettingsStore = defineStore('app-settings', {
         return false;
       }
 
+      runningMigrations.add(type);
       try {
         const success = await migrationFn(this);
         if (success !== false) {
@@ -53,6 +86,8 @@ export const useAppSettingsStore = defineStore('app-settings', {
       } catch (error) {
         errorCatcher(error);
         return false;
+      } finally {
+        runningMigrations.delete(type);
       }
     },
   },
@@ -60,8 +95,12 @@ export const useAppSettingsStore = defineStore('app-settings', {
   persist: true,
   state: (): Store => ({
     displayCameraId: null,
+    graphicsMode: 'full',
+    graphicsModeMigrationNotice: false,
+    graphicsModeUserChosen: false,
     migrations: [],
     screenPreferences: { preferredScreenNumber: 0, preferWindowed: false },
+    snapConnectReminderDismissed: {},
     timerPreferences: { preferredScreenNumber: 0, preferWindowed: true },
     yeartextPreviewDismissed: {},
     zoomLayout: { ...DEFAULT_ZOOM_LAYOUT },

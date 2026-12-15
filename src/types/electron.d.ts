@@ -14,6 +14,7 @@ import type {
   PlaybackConversionRequest,
   PlaybackConversionResult,
 } from 'src/types/media-conversion';
+import type { GraphicsMode, GraphicsStatus } from 'src/types/settings';
 import type {
   ZoomCommand,
   ZoomCommandResult,
@@ -61,6 +62,31 @@ export interface ConversionOptions {
 }
 
 /**
+ * Main-process events the dev-only Dev actions popup can have the main
+ * process send to the main window, so their real handlers show what a user
+ * would see (see devEmit).
+ */
+export type DevEmitChannel =
+  | 'downloadError'
+  | 'gpu-crash-detected'
+  | 'hardware-acceleration-temporary-disabled'
+  | 'media-window-renderer-gone'
+  | 'pathProbeNetworkWarning'
+  | 'update-error'
+  | 'video-capture-crash-detected'
+  | 'watchFolderError'
+  | 'websiteLoadFailed';
+
+/**
+ * Failures the dev-only Dev actions popup can make the main process fake
+ * (see setDevFault):
+ * - failDownloads: every new download fails at once, as if the server
+ *   answered 404;
+ * - lowDiskSpace: the low disk space check finds under 10 GB free.
+ */
+export type DevFault = 'failDownloads' | 'lowDiskSpace';
+
+/**
  * Dev-only commands sent from the main process's Demo menu to the main
  * window. The menu only exists in dev builds and the renderer listener
  * (src/boot/dev-menu.ts) no-ops unless `electronApi.isDev`, so these never
@@ -104,6 +130,13 @@ export type Display = Electron.Display & {
 
 export interface ElectronApi {
   /**
+   * Allows the timer remote through Windows Firewall, after Windows asks for
+   * an administrator's permission, then checks again that it worked.
+   */
+  allowTimerRemoteThroughFirewall: (
+    port: number,
+  ) => Promise<TimerRemoteFirewallAllowResult>;
+  /**
    * The app store this copy of M³ came from, which updates it; null for M³'s
    * own installers, the AppImage and the portable build.
    */
@@ -118,6 +151,8 @@ export interface ElectronApi {
   cancelPlaybackConversion: (id: string) => Promise<boolean>;
   changeExt: typeof changeExt;
   checkForUpdates: () => void;
+  /** Stops accepting pairing codes (M3's pairing screen closed). */
+  closeRemoteViewPairing: () => void;
   closeSqliteConnection: (dbPath: string) => Promise<void>;
   closeSqliteConnections: () => Promise<void>;
   closeWebsiteWindow: () => void;
@@ -132,15 +167,6 @@ export interface ElectronApi {
     request: PlaybackConversionRequest,
   ) => Promise<PlaybackConversionResult>;
   convertHeic: (image: ConversionOptions) => Promise<ArrayBuffer>;
-  /**
-   * Converts a non-video file into a video file.
-   *
-   * @param originalFile - The path to the original non-video file.
-   * @param ffmpegPath - The path to the FFmpeg executable.
-   * @param outputDir - Where to write it: the app's Temp folder (getTempPath),
-   * the only folder the main process accepts.
-   * @returns A promise that resolves to the path of the converted video file.
-   */
   createVideoFromNonVideo: (
     originalFile: string,
     ffmpegPath: string,
@@ -151,6 +177,20 @@ export interface ElectronApi {
    * @param cipherText The stored value to decrypt
    */
   decryptSecretSync: (cipherText: string) => string;
+  /**
+   * Converts a non-video file into a video file.
+   *
+   * @param originalFile - The path to the original non-video file.
+   * @param ffmpegPath - The path to the FFmpeg executable.
+   * @param outputDir - Where to write it: the app's Temp folder (getTempPath),
+   * the only folder the main process accepts.
+   * @returns A promise that resolves to the path of the converted video file.
+   */
+  /**
+   * Dev builds only: has the main process send `channel` to the main window,
+   * as if what it reports had happened. Does nothing in production.
+   */
+  devEmit: (channel: DevEmitChannel, payload?: unknown) => void;
   dirname: typeof dirname;
   downloadFile: (
     url: string,
@@ -201,12 +241,15 @@ export interface ElectronApi {
   fileUrlToPath: (url?: string) => string;
   focusMainWindow: () => void;
   focusMediaWindow: () => void;
+  /** Forgets a paired device: its open remote view stops at once. */
+  forgetRemoteViewDevice: (id: string) => Promise<boolean>;
   fs: ElectronFsApi;
   getAllScreens: () => Promise<Display[]>;
   getAppDataPath: () => Promise<string>;
   getBetaUpdatesPath: () => Promise<string>;
   /** The FFmpeg that ships with M³, if any (see src-electron/main/ffmpeg.ts). */
   getBundledFfmpegPath: () => Promise<null | string>;
+  getGraphicsStatus: () => Promise<GraphicsStatus>;
   /**
    * The installed Zoom's version, from its files (Windows and macOS); null
    * where it can't be told.
@@ -231,6 +274,8 @@ export interface ElectronApi {
    * time. Null if there's no media window (or it's been destroyed).
    */
   getMediaWindowCaptureSourceId: () => Promise<null | string>;
+  /** The devices paired with the remote view (kept per computer). */
+  getRemoteViewDevices: () => Promise<RemoteViewDevice[]>;
   getScreenAccessStatus: () => Promise<MediaAccessStatus>;
   /**
    * The main process's tags for Sentry events (see getSentryTags in
@@ -238,6 +283,19 @@ export interface ElectronApi {
    */
   getSentryTags: () => Record<string, string>;
   getSharedDataPath: () => Promise<null | string>;
+  /**
+   * Which of the snap's interfaces that the user connects themselves are
+   * connected, from snapctl (see src-electron/main/snap.ts). Null outside
+   * M³'s snap.
+   */
+  getSnapConnections: () => Promise<null | SnapConnections>;
+  /**
+   * Whether Windows Firewall lets other devices reach the timer remote on
+   * the networks this computer is on.
+   */
+  getTimerRemoteFirewallStatus: (
+    port: number,
+  ) => Promise<TimerRemoteFirewallStatus>;
   /**
    * Returns the auto-updater's current lifecycle state (downloading /
    * downloaded) so the renderer can catch up on an update that started
@@ -352,13 +410,11 @@ export interface ElectronApi {
     callback: (args: { reloading: boolean }) => void,
   ) => void;
   onPathProbeNetworkWarning: (callback: () => void) => void;
+  /** What the remote view does: devices pairing, the code changing... */
+  onRemoteViewEvent: (callback: (event: RemoteViewEvent) => void) => () => void;
   onShortcut: (
     callback: (args: { shortcut: keyof SettingsValues }) => void,
   ) => void;
-  /** A command from the timer page, already checked by the main process. */
-  onTimerRemoteCommand: (
-    callback: (command: TimerRemoteCommand) => void,
-  ) => () => void;
   onTimerWindowClosed: (callback: () => void) => () => void;
   onUpdateAvailable: (callback: (args: UpdateVersionInfo) => void) => void;
   onUpdateDownloaded: (callback: (args: UpdateVersionInfo) => void) => void;
@@ -405,6 +461,8 @@ export interface ElectronApi {
   ) => Promise<Electron.OpenDialogReturnValue | undefined>;
   openFolder: (path: string) => Promise<string>;
   openFolderDialog: () => Promise<Electron.OpenDialogReturnValue | undefined>;
+  /** Starts showing pairing codes (M3's pairing screen opened). */
+  openRemoteViewPairing: () => Promise<RemoteViewPairingOpened>;
   openWebsiteWindow: (websiteParams?: JwSiteParams) => void;
   parse: typeof parse;
   parseMediaFile: (
@@ -439,7 +497,12 @@ export interface ElectronApi {
   ) => Promise<FileItem[]>;
   registerShortcut: (name: keyof SettingsValues, shortcut: string) => void;
   relaunchApp: () => void;
+  /** The remote view page's few words, in M3's language. */
+  remoteViewText: (text: Record<string, string>) => void;
+  /** The latest state, pushed to every paired remote view. */
+  remoteViewUpdate: (data: RemoteViewData) => void;
   removeListeners: (channel: ElectronIpcListenKey) => void;
+  renameRemoteViewDevice: (id: string, name: string) => Promise<boolean>;
   resolve: typeof resolve;
   restartZoomHelper: () => Promise<ZoomHelperStartResult>;
   resumeAllDownloads: () => void;
@@ -460,6 +523,11 @@ export interface ElectronApi {
    */
   sendKeyTap: (key: string, modifiers?: string[]) => void;
   setAutoStartAtLogin: (value: boolean) => void;
+  /**
+   * Dev builds only: turns one of the main process's faked failures on or
+   * off. Does nothing in production.
+   */
+  setDevFault: (fault: DevFault, on: boolean) => void;
   setElectronUrlVariables: (variables: string) => void;
   /**
    * Gives a file the executable bit, on the platforms that have one.
@@ -469,23 +537,14 @@ export interface ElectronApi {
    *   Windows, which has no such bit.
    */
   setExecutable: (path: string) => Promise<boolean>;
-  setHardwareAcceleration: (disabled: boolean) => void;
+  setGraphicsMode: (mode: GraphicsMode) => void;
   setPathProbeNotificationPaths: (paths: string[]) => void;
   showFileOnWindows: (filePath: string) => Promise<void>;
-  /** Serves the read-only timer page on the local network. */
-  startTimerRemote: (port: number) => Promise<TimerRemoteStatus>;
+  /** Serves the remote view (a read-only page) on the local network. */
+  startRemoteView: (port: number) => Promise<RemoteViewStatus>;
   startZoomHelper: () => Promise<ZoomHelperStartResult>;
-  stopTimerRemote: () => void;
+  stopRemoteView: () => void;
   stopZoomHelper: () => void;
-  /**
-   * Whether the timer page may control the timer, and the PIN it needs to.
-   * Sent whenever either changes; control stays off until it is sent.
-   */
-  timerRemoteConfig: (config: TimerRemoteConfig) => void;
-  /** The timer page's few words, in M3's language. */
-  timerRemoteText: (text: Record<string, string>) => void;
-  /** The latest timer state, pushed to every open timer page. */
-  timerRemoteUpdate: (data: TimerData) => void;
   toggleAuthorizedClose: (authorized: boolean) => void;
   toggleMediaWindow: (show: boolean, enableFadeTransitions?: boolean) => void;
   toggleTimerWindow: (show: boolean) => void;
@@ -580,6 +639,7 @@ export type ElectronFsApi = Pick<
 
 // ipcMain.handle / ipcRenderer.invoke channels
 export type ElectronIpcInvokeKey =
+  | 'allowTimerRemoteThroughFirewall'
   | 'cancelPlaybackConversion'
   | 'closeSqliteConnection'
   | 'closeSqliteConnections'
@@ -591,6 +651,8 @@ export type ElectronIpcInvokeKey =
   | 'executeQuery'
   | 'exportHtmlToPdf'
   | 'extractNestedZipEntry'
+  | 'forgetRemoteViewDevice'
+  | 'get-graphics-status'
   | 'getAllScreens'
   | 'getAppDataPath'
   | 'getBetaUpdatesPath'
@@ -600,8 +662,11 @@ export type ElectronIpcInvokeKey =
   | 'getLowDiskSpaceStatus'
   | 'getMediaWindowCaptureSize'
   | 'getMediaWindowCaptureSourceId'
+  | 'getRemoteViewDevices'
   | 'getScreenAccessStatus'
   | 'getSharedDataPath'
+  | 'getSnapConnections'
+  | 'getTimerRemoteFirewallStatus'
   | 'getUpdaterState'
   | 'getUpdatesDisabledPath'
   | 'getUserDataPath'
@@ -615,14 +680,16 @@ export type ElectronIpcInvokeKey =
   | 'openFileDialog'
   | 'openFolder'
   | 'openFolderDialog'
+  | 'openRemoteViewPairing'
   | 'passWafChallenge'
   | 'registerShortcut'
+  | 'renameRemoteViewDevice'
   | 'restartZoomHelper'
   | 'saveFileDialog'
-  | 'set-hardware-acceleration'
+  | 'set-graphics-mode'
   | 'setExecutable'
+  | 'startRemoteView'
   | 'startSecurityScopedAccess'
-  | 'startTimerRemote'
   | 'startZoomHelper'
   | 'unwatchFolders'
   | 'unzip'
@@ -645,12 +712,12 @@ export type ElectronIpcListenKey =
   | 'media-window-renderer-gone'
   | 'mediaConversionProgress'
   | 'pathProbeNetworkWarning'
+  | 'remoteViewEvent'
   | 'screenChange'
   | 'screenPrefsChange'
   | 'setShouldQuit'
   | 'shortcut'
   | 'syncMeetingSchedule'
-  | 'timerRemoteCommand'
   | 'timerWindowClosed'
   | 'update-available'
   | 'update-download-progress'
@@ -669,7 +736,10 @@ export type ElectronIpcSendKey =
   | 'cancelAllDownloads'
   | 'capturePreloadError'
   | 'checkForUpdates'
+  | 'closeRemoteViewPairing'
+  | 'dev-emit'
   | 'dev-menu-state'
+  | 'dev-set-fault'
   | 'focusMainWindow'
   | 'focusMediaWindow'
   | 'launchZoomMeeting'
@@ -682,14 +752,13 @@ export type ElectronIpcSendKey =
   | 'pauseAllDownloads'
   | 'quitAndInstall'
   | 'relaunchApp'
+  | 'remoteViewText'
+  | 'remoteViewUpdate'
   | 'resumeAllDownloads'
   | 'setElectronUrlVariables'
   | 'setPathProbeNotificationPaths'
-  | 'stopTimerRemote'
+  | 'stopRemoteView'
   | 'stopZoomHelper'
-  | 'timerRemoteConfig'
-  | 'timerRemoteText'
-  | 'timerRemoteUpdate'
   | 'toggleMediaWindow'
   | 'toggleOpenAtLogin'
   | 'toggleTimerWindow'
@@ -760,6 +829,109 @@ export interface PreloadErrorReport {
   error: SerializedPreloadError;
 }
 
+/**
+ * What the remote view's page shows: the timer's state (when the remote view
+ * shows the timer), the raised hands, and the remote view's own settings.
+ */
+export interface RemoteViewData extends TimerData {
+  /**
+   * Counts down to the meeting's start from this many minutes before it
+   * (from the meeting schedule, not the timer); 0 or absent: no countdown.
+   */
+  countdownMinutes?: number;
+  /** The focus layout: a progress ring, and the raised hands beside it. */
+  focusLayout?: boolean;
+  /** Whether the page keeps the device's screen on (an M3 setting). */
+  keepAwake?: boolean;
+  /** What the media window shows, while the remote view shows media (beta). */
+  media?: null | RemoteViewMedia;
+}
+
+/** A device paired with the remote view (see remote-view-devices.ts). */
+export interface RemoteViewDevice {
+  /** The browser's user agent when it paired. */
+  agent: string;
+  /** Whether it has the remote view open right now. */
+  connected: boolean;
+  id: string;
+  lastSeenAt: number;
+  name: string;
+  pairedAt: number;
+}
+
+/** What the remote view tells M3 as it happens. */
+export type RemoteViewEvent =
+  | { address: string; failures: number; type: 'guessing' }
+  | { device: RemoteViewDevice; type: 'paired' }
+  | { devices: RemoteViewDevice[]; type: 'devices' }
+  | { state: RemoteViewPairingState; type: 'pairing' };
+
+/** What the media window shows, for the remote view's media mirror. */
+export interface RemoteViewMedia {
+  /** Seconds; 0 for a picture. */
+  duration: number;
+  /**
+   * Where a trimmed video or song stops (seconds into its file); absent:
+   * at its end.
+   */
+  end?: number;
+  /** A song or other audio file has no picture: its title and time left. */
+  kind: 'audio' | 'image' | 'video';
+  /** Whether it plays again from its start (or its trimmed start) at its end. */
+  loop?: boolean;
+  paused: boolean;
+  /** Seconds into it, as the media window last reported (see positionAt). */
+  position: number;
+  /**
+   * When `position` was the media window's, by this computer's clock (ms):
+   * the page carries it on from then by M3's clock (see /api/clock), so the
+   * network's delay doesn't put a video behind.
+   */
+  positionAt: number;
+  /** Playback speed. */
+  rate: number;
+  /**
+   * The picture or video the device plays itself. From the renderer, the
+   * file's URL; the main process swaps it for the one-time address it serves
+   * that file at (see remote-view-media.ts), so no path reaches a device.
+   */
+  source?: string;
+  /**
+   * Where a trimmed video or song starts (seconds into its file); absent:
+   * at 0.
+   */
+  start?: number;
+  /**
+   * Asked to play, not playing in the media window yet (`paused` until it
+   * does): the page holds its frame without showing it as paused.
+   */
+  starting?: boolean;
+  title?: string;
+  /** How the media window shows a picture: zoomed, and moved (in its widths). */
+  view?: { x: number; y: number; zoom: number };
+}
+
+/** The pairing state when M3 opens its pairing screen, with the addresses. */
+export type RemoteViewPairingOpened = RemoteViewPairingState & {
+  urls: string[];
+};
+
+/**
+ * The code a device can pair with, while M3 shows it: 6 digits, a new one
+ * every minute; the key goes in the QR code's link and works once.
+ */
+export type RemoteViewPairingState =
+  | { code: string; expiresAt: number; key: string; open: true }
+  | { open: false };
+
+export interface RemoteViewStatus {
+  /** `invalid-port`, `port-in-use` or `start-failed`. */
+  error?: string;
+  running: boolean;
+  /** Where the page can be opened from other devices on the network, best first. */
+  urls: string[];
+}
+
 export interface SerializedPreloadError {
   code?: string;
   message: string;
@@ -768,26 +940,48 @@ export interface SerializedPreloadError {
   syscall?: string;
 }
 
-export type TimerRemoteAction =
-  'pause' | 'resume' | 'select' | 'start-next' | 'stop';
+/**
+ * Which of the snap's interfaces that the user connects themselves (see
+ * SNAP_MANUAL_INTERFACES in src/constants/snap.ts) are connected. An
+ * interface snapctl couldn't tell about is left out.
+ */
+export type SnapConnections = Partial<Record<SnapInterface, boolean>>;
 
-export interface TimerRemoteCommand {
-  action: TimerRemoteAction;
-  /** The part to time, for `select`. */
-  part?: string;
+/**
+ * One of the snap's interfaces that the Snap Store doesn't connect by
+ * itself (see SNAP_MANUAL_INTERFACES in src/constants/snap.ts).
+ */
+export type SnapInterface = 'password-manager-service' | 'removable-media';
+
+export interface TimerRemoteFirewallAllowResult {
+  /**
+   * `cancelled`: the permission was refused. `still-blocked`: done, but
+   * something M³ can't change still blocks it, such as an organization's
+   * rule.
+   */
+  outcome: 'allowed' | 'cancelled' | 'failed' | 'still-blocked';
+  /** The firewall's state afterwards. */
+  status: TimerRemoteFirewallStatus;
 }
 
-export interface TimerRemoteConfig {
-  allowControl: boolean;
-  pin: string;
-}
+/**
+ * Whether Windows Firewall lets other devices reach the timer remote, on the
+ * network types this computer is on now: no rule allows it (`not-allowed`), a
+ * rule blocks it (`blocked`), or the firewall blocks every incoming
+ * connection there (`blocks-all`). `unknown` when the computer isn't on a
+ * network or the check couldn't read the firewall; `unsupported` outside
+ * Windows and in the Microsoft Store build, whose package allows it.
+ */
+export type TimerRemoteFirewallState =
+  | 'allowed'
+  | 'blocked'
+  | 'blocks-all'
+  | 'not-allowed'
+  | 'unknown'
+  | 'unsupported';
 
-export interface TimerRemoteStatus {
-  /** `invalid-port`, `port-in-use` or `start-failed`. */
-  error?: string;
-  running: boolean;
-  /** Where the page can be opened from other devices on the network. */
-  urls: string[];
+export interface TimerRemoteFirewallStatus {
+  state: TimerRemoteFirewallState;
 }
 
 export interface UnzipOptions {
