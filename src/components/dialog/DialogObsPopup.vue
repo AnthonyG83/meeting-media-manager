@@ -113,6 +113,7 @@ const {
   obsConnectionState,
   obsSceneListError,
   previousScene,
+  sceneBeforeMedia,
   scenes,
   stageForPrayer,
   stageForPrayerSkipped,
@@ -209,6 +210,11 @@ const getProgramSceneFromType = (sceneType: ObsSceneType) => {
 
 const startMediaScene = () => {
   const settings = currentSettings.value;
+  // Only the shot live before the first media item counts, not media that
+  // replaces other media.
+  if (currentSceneType.value !== 'media') {
+    sceneBeforeMedia.value = currentScene.value;
+  }
   let transition: null | ObsMediaTransition = null;
   if (settings?.obsMediaTransitions) {
     transition = isImage(mediaPlaying.value.url) ? 'cut' : 'fade';
@@ -225,12 +231,14 @@ const startMediaScene = () => {
 
 const endMediaScene = () => {
   mediaTransition.value = null;
+  sceneBeforeMedia.value = '';
   stageForPrayer.value = false;
   stageForPrayerSkipped.value = false;
 };
 
 // Showing or hiding media uses its transition (cut or fade); any other
-// switch uses OBS's own.
+// switch uses OBS's own. Hiding media to a different shot than the one live
+// before it also uses OBS's own, since that camera may still be moving.
 const getSceneTransition = (sceneType: ObsSceneType) => {
   if (sceneType === 'media') return mediaTransition.value;
   return currentSceneType.value === 'media' ? mediaTransition.value : null;
@@ -259,6 +267,14 @@ const setObsScene = async (sceneType?: ObsSceneType, desiredScene?: string) => {
       if (sceneType === 'media') startMediaScene();
       transition = getSceneTransition(sceneType);
       newProgramScene = getProgramSceneFromType(sceneType);
+      if (
+        sceneType === 'camera' &&
+        transition &&
+        sceneBeforeMedia.value &&
+        newProgramScene !== sceneBeforeMedia.value
+      ) {
+        transition = null;
+      }
       if (sceneType === 'camera') endMediaScene();
     } else if (
       desiredScene &&
