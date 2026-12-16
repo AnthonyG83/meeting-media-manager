@@ -470,6 +470,10 @@ const stopMedia = async () => {
 const mountConnected = (overrides: Partial<typeof defaultSettings>) => {
   const obsState = setupObsSettings(overrides);
   obsState.obsConnectionState = 'connected';
+  // The OBS state store outlives each test: start from no scene in use, so a
+  // scene an earlier test left behind isn't the one M³ goes back to.
+  obsState.currentScene = '';
+  obsState.previousScene = '';
   obsState.scenes = [
     { sceneName: 'Camera' },
     { sceneName: 'Media' },
