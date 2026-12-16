@@ -19,6 +19,12 @@ interface Store {
   obsMessage: string;
   obsSceneListError: boolean;
   previousScene: string;
+  /**
+   * The program scene live before the media now showing came up. Going back
+   * to that same shot uses the media's quick transition, since the camera
+   * hasn't moved; any other shot uses OBS's own.
+   */
+  sceneBeforeMedia: string;
   scenes: JsonObject[];
   /**
    * The media showing is the meeting's first or last song: when it ends,
@@ -58,6 +64,7 @@ export const useObsStateStore = defineStore('obs-state', {
       obsMessage: '',
       obsSceneListError: false,
       previousScene: '',
+      sceneBeforeMedia: '',
       scenes: [],
       stageForPrayer: false,
       stageForPrayerSkipped: false,
