@@ -2,6 +2,8 @@
 
 Este guia completo explica todas as definições disponíveis no M³, organizadas por categoria. Compreender estas definições vai ajudá-lo a configurar o M³ para que funcione perfeitamente de acordo com as necessidades da sua congregação.
 
+A maioria das definições pertence ao perfil que está a utilizar. As poucas definições assinaladas com **Todos os perfis** nas definições do M³ são partilhadas por todos os perfis: alterar uma delas altera-a em todos os perfis.
+
 ## Geral {#application-configuration}
 
 ### Língua da Interface {#display-language}
@@ -484,6 +486,19 @@ Ativar uma janela separada de temporizador para cronometrar as partes da reuniã
 
 Configure se a janela do temporizador abre automaticamente, se os temporizadores dos participantes fazem, por predefinição, contagem crescente ou decrescente, se o relógio usa o formato de 12 ou de 24 horas e se o valor atual do temporizador é mostrado no botão do temporizador da ilha de ações.
 
+### Relógio {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Escolha como o relógio mostra a hora, na janela do temporizador e na vista remota:
+
+- **Mostrar a.m./p.m. no relógio**: mostra a.m. ou p.m. junto à hora. Desative para um relógio mais curto que mostra apenas a hora. Só está disponível quando o relógio usa o formato de 12 horas.
+- **Mostrar os segundos no relógio**: mostra os segundos da hora, ou o ponteiro dos segundos no relógio analógico. O temporizador das partes e as contagens decrescentes mostram sempre os seus segundos.
+
+Ambas estão ativadas por predefinição.
+
+Quando os segundos são mostrados, **Mostrar os segundos mais pequenos** torna-os mais pequenos e esbatidos, elevados ao lado dos minutos, para que as horas e os minutos se destaquem. Esta opção está desativada por predefinição e não altera o relógio analógico.
+
 ### Acesso Rápido ao Temporizador {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Mostrar uma contagem decrescente antes das reuniões programadas e, opcionalment
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Personalize o tamanho e as cores do texto do temporizador, e configure indicadores de tempo excedido, como cores alternativas, piscar e mostrar apenas o tempo excedido decorrido no modo de contagem crescente.
+
+Para ter os algarismos o maior possível, defina **Tamanho do temporizador** como **Preencher a janela**. A hora, o temporizador das partes e a contagem decrescente ficam então tão grandes quanto a janela do temporizador permitir, seja qual for o tamanho dela.
 
 ## Vista Remota {#remote-view}
 
@@ -900,6 +917,18 @@ As categorias e as tarefas da lista de verificação dos painéis de antes e de 
 
 Exportar as definições do perfil atual para um ficheiro JSON ou importar um ficheiro de definições de perfil exportado anteriormente. A importação substitui as definições do perfil atual.
 
+### Hora certa {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Se o relógio deste computador estiver atrasado ou adiantado entre 30 segundos e 15 minutos, o M³ guia-se antes pela hora certa, que verifica online, e avisa-o. A contagem decrescente para a reunião, o temporizador da reunião, a música de fundo, as automatizações do Zoom e a vista remota seguem todos a hora certa. Não precisa de fazer nada, e o M³ nunca altera o relógio do computador.
+
+Se o desvio for maior, a data, a hora ou o fuso horário não está bem definido: nesse caso, o M³ avisa-o e guia-se pelo relógio do computador. Sem ligação à Internet, o M³ também se guia pelo relógio do computador.
+
+Esta definição é partilhada por todos os perfis, por isso está assinalada com **Todos os perfis**. Nas definições do M³, encontra-se no cartão **Preferências globais**.
+
+**Predefinição**: `true`
+
 ### Zona de Perigo {#danger-zone}
 
 :::warning Aviso
@@ -908,7 +937,7 @@ Estas definições só devem ser alteradas se compreender as suas consequências
 
 :::
 
-A definição de aceleração gráfica abaixo aplica-se a todo o computador e é reversível; está nesta secção apenas porque afeta a forma como toda a janela é renderizada.
+A definição de aceleração gráfica abaixo é partilhada por todos os perfis, por isso está assinalada com **Todos os perfis**. Nas definições do M³, encontra-se no cartão **Preferências globais**.
 
 #### Endereço do Site {#base-url}
 

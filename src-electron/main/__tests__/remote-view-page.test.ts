@@ -670,6 +670,21 @@ describe('remote view page: the end of a video, and its trim', () => {
     expect(page.video.at).toBeGreaterThan(7.9);
   });
 
+  it("plays a video whose length M3 doesn't know, rather than taking it for ended", async () => {
+    // An iPhone: nothing loads until the page asks it to play. M3 sends a
+    // length of 0 until the media window has read the file's (and for a
+    // file whose length it can't read).
+    const page = await openPage({ video: { preload: false } });
+    const m3 = tv({ duration: 0 });
+    page.stream?.send(m3.data(200));
+    await run(3000);
+    expect(page.video.log.plays).toBeGreaterThan(0);
+    expect(page.video.state.playing).toBe(true);
+    // In step with M3, which is 3 seconds further on.
+    expect(Math.abs(page.video.at - 13)).toBeLessThan(0.1);
+    expect(page.byId('mediaBar').hidden).toBe(true);
+  });
+
   it('plays again from its trimmed start on repeat', async () => {
     const page = await openPage();
     const m3 = tv({ position: 6 });
@@ -833,5 +848,122 @@ describe('remote view page: raised hands', () => {
     await run(500);
     expect(page.byId('hand').hidden).toBe(false);
     expect(page.byId('hands').hidden).toBe(true);
+  });
+});
+
+describe('remote view page: the clock', () => {
+  const clock = { locale: 'en-US', running: false, timerHourFormat: '12h' };
+
+  it("shows the correct time when the computer's clock is off", async () => {
+    vi.setSystemTime(new Date(2026, 11, 15, 18, 50, 0));
+    const page = await openPage();
+    // M3 shows no AM/PM or seconds here, to compare the time alone.
+    const shown = {
+      ...clock,
+      timerClockShowAmPm: false,
+      timerClockShowSeconds: false,
+    };
+    page.stream?.send(shown);
+    await run(1000);
+    expect(page.byId('timeValue').textContent).toBe('6:50');
+
+    page.stream?.send({ ...shown, clockCorrectionMs: 4 * 60_000 });
+    await run(1000);
+    expect(page.byId('timeValue').textContent).toBe('6:54');
+  });
+
+  it('counts down to the meeting by the correct time', async () => {
+    // Tuesday's meeting is at 19:00.
+    vi.setSystemTime(new Date(2026, 11, 15, 18, 50, 0));
+    const page = await openPage();
+    const countdown = {
+      ...clock,
+      countdownMinutes: 15,
+      mwDay: '1',
+      mwStartTime: '19:00',
+    };
+    const left = () => {
+      const [minutes, seconds] = (page.byId('timeValue').textContent ?? '')
+        .split(':')
+        .map(Number);
+      return (minutes ?? 0) * 60 + (seconds ?? 0);
+    };
+    page.stream?.send(countdown);
+    await run(1000);
+    const uncorrected = left();
+    page.stream?.send({ ...countdown, clockCorrectionMs: 4 * 60_000 });
+    await run(1000);
+
+    expect(uncorrected).toBeGreaterThan(9 * 60);
+    expect(uncorrected - left()).toBeGreaterThanOrEqual(4 * 60);
+    expect(uncorrected - left()).toBeLessThanOrEqual(4 * 60 + 3);
+  });
+
+  it('shows AM/PM and the seconds unless they are turned off', async () => {
+    const page = await openPage();
+    page.stream?.send(clock);
+    await run(1000);
+    expect(page.byId('timeValue').textContent).toMatch(
+      /^\d{1,2}:\d{2}:\d{2}\s[AP]M$/u,
+    );
+  });
+
+  it('leaves out AM/PM and the seconds when they are turned off', async () => {
+    const page = await openPage();
+    page.stream?.send({ ...clock, timerClockShowAmPm: false });
+    await run(1000);
+    expect(page.byId('timeValue').textContent).toMatch(/^\d{1,2}:\d{2}:\d{2}$/);
+
+    page.stream?.send({
+      ...clock,
+      timerClockShowAmPm: false,
+      timerClockShowSeconds: false,
+    });
+    await run(1000);
+    expect(page.byId('timeValue').textContent).toMatch(/^\d{1,2}:\d{2}$/);
+  });
+
+  it('keeps the 0 before the hour on a 24-hour clock', async () => {
+    vi.setSystemTime(new Date(2026, 11, 15, 7, 5, 0));
+    const page = await openPage();
+    // Spanish would leave it out by itself.
+    page.stream?.send({
+      ...clock,
+      locale: 'es',
+      timerClockShowSeconds: false,
+      timerHourFormat: '24h',
+    });
+    await run(1000);
+    expect(page.byId('timeValue').textContent).toBe('07:05');
+  });
+
+  it('sets smaller seconds apart, and gives them half the room', async () => {
+    vi.setSystemTime(new Date(2026, 11, 15, 19, 5, 0));
+    const page = await openPage();
+    const characters = () =>
+      Number(page.byId('time').style.getPropertyValue('--chars'));
+    page.stream?.send(clock);
+    await run(1000);
+    expect(page.byId('timeSeconds').textContent).toBe('');
+    expect(characters()).toBe('7:05:01 PM'.length);
+
+    page.stream?.send({ ...clock, timerClockSmallSeconds: true });
+    await run(1000);
+    expect(page.byId('timeValue').textContent).toBe('7:05');
+    expect(page.byId('timeSeconds').textContent).toMatch(/^\d{2}$/);
+    expect(page.byId('timeEnd').textContent).toMatch(/^\sPM$/u);
+    expect(characters()).toBe('7:05 PM'.length + 1);
+  });
+
+  it('has no smaller seconds left over when a part starts', async () => {
+    const page = await openPage();
+    const small = { ...clock, timerClockSmallSeconds: true };
+    page.stream?.send(small);
+    await run(1000);
+    expect(page.byId('timeSeconds').textContent).not.toBe('');
+
+    page.stream?.send({ ...small, running: true, time: '04:30' });
+    await run(1000);
+    expect(page.byId('time').textContent).toBe('04:30');
   });
 });

@@ -2,6 +2,8 @@
 
 Ipinapaliwanag ng kumpletong gabay na ito ang lahat ng setting sa M³, na nakaayos ayon sa kategorya. Kapag naunawaan mo ang mga setting na ito, maise-set up mo ang M³ para gumana nang mahusay ayon sa pangangailangan ng kongregasyon mo.
 
+Ang karamihan ng setting ay para sa profile na ginagamit mo. Ang ilang setting na may markang **Lahat ng profile** sa mga setting ng M³ ay pare-pareho sa lahat ng profile: kapag binago mo ang isa sa mga ito, mababago ito sa lahat ng profile.
+
 ## Pangkalahatan {#application-configuration}
 
 ### Wika ng App {#display-language}
@@ -484,6 +486,19 @@ I-enable ang hiwalay na window ng timer para maorasan ang mga bahagi ng pulong. 
 
 Itakda kung awtomatikong magbubukas ang timer window, kung pataas o pababa ang default na bilang ng mga timer ng mga may bahagi, kung 12-oras o 24-oras ang orasan, at kung ipapakita ang kasalukuyang oras ng timer sa button ng timer sa action island.
 
+### Orasan {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Piliin kung paano ipapakita ng orasan ang oras, sa timer window at sa remote view:
+
+- **Ipakita ang AM/PM sa orasan**: ipinapakita ang AM o PM kasama ng oras. I-off ito para mas maikli ang orasan at oras lang ang ipakita. Lumalabas lang ang option na ito kapag 12-oras ang format ng orasan.
+- **Ipakita ang segundo sa orasan**: ipinapakita ang mga segundo ng oras, o ang kamay ng segundo sa analog na orasan. Laging ipinapakita ng timer ng mga bahagi at ng mga countdown ang mga segundo nila.
+
+Parehong naka-on ang mga ito bilang default.
+
+Kapag ipinapakita ang mga segundo, ginagawa ng **Ipakita nang mas maliit ang segundo** na mas maliit at mas mapusyaw ang mga ito, nakaangat sa tabi ng mga minuto, para mas kapansin-pansin ang oras at minuto. Naka-off ito bilang default, at hindi nito binabago ang analog na orasan.
+
 ### Mabilisang Access sa Timer {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Magpakita ng countdown bago ang mga nakaiskedyul na pulong, at kung gusto mo, ip
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 I-customize ang laki at mga kulay ng text ng timer, at itakda ang mga indicator ng paglampas sa oras, gaya ng ibang mga kulay, pagkislap, at pagpapakita lang kung gaano katagal na lumampas sa oras kapag pataas ang bilang.
+
+Para sa pinakamalaking mga numero, itakda ang **Laki ng timer** sa **Punuin ang window**. Magiging kasinlaki ng kaya ng timer window ang oras, ang timer ng mga bahagi, at ang countdown, anuman ang laki ng window.
 
 ## Remote View {#remote-view}
 
@@ -900,6 +917,18 @@ Sa seksiyon ding ito ng mga setting pinamamahalaan ang mga kategorya at gawain s
 
 I-export sa isang JSON file ang mga setting ng kasalukuyang profile o mag-import ng file ng mga setting ng profile na na-export dati. Kapag nag-import ka, mapapalitan ang mga setting ng kasalukuyang profile.
 
+### Tamang Oras {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Kung huli o abante nang 30 segundo hanggang 15 minuto ang orasan ng computer na ito, ang tamang oras na tinitingnan ng M³ online ang susundin nito, at sasabihin nito iyon sa iyo. Susunod sa tamang oras ang countdown bago ang pulong, ang timer ng pulong, ang background music, ang mga automation sa Zoom, at ang remote view. Wala kang kailangang gawin, at hindi kailanman binabago ng M³ ang mismong orasan ng computer.
+
+Kung mas malaki pa ang diperensiya ng orasan, hindi tama ang pagkaka-set ng petsa, oras, o time zone: sasabihin ito sa iyo ng M³, at ang orasan ng computer ang susundin nito. Kapag walang koneksiyon sa internet, ang orasan din ng computer ang sinusunod ng M³.
+
+Pareho sa lahat ng profile ang setting na ito, kaya may markang **Lahat ng profile** ito. Sa mga setting ng M³, nasa card na **Mga setting para sa buong app** ito.
+
+**Default**: `true`
+
 ### Mag-ingat {#danger-zone}
 
 :::warning Babala
@@ -908,7 +937,7 @@ Baguhin lang ang mga setting na ito kung nauunawaan mo ang magiging epekto nito.
 
 :::
 
-Ang graphics acceleration setting sa ibaba ay para sa buong computer at maibabalik; nasa seksyong ito lang ito dahil naaapektuhan nito kung paano nire-render ang buong window.
+Pareho sa lahat ng profile ang setting ng graphics acceleration sa ibaba, kaya may markang **Lahat ng profile** ito. Sa mga setting ng M³, nasa card na **Mga setting para sa buong app** ito.
 
 #### Address ng Website {#base-url}
 

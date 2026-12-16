@@ -2,6 +2,8 @@
 
 Ce guide complet explique tous les paramètres disponibles dans M³, organisés par catégorie. Comprendre ces paramètres vous aidera à configurer M³ pour qu'il fonctionne parfaitement selon les besoins de votre assemblée locale.
 
+La plupart des paramètres appartiennent au profil que vous utilisez. Les quelques paramètres marqués **Tous les profils** dans les paramètres de M³ sont communs à tous les profils : en modifier un le modifie pour tous les profils.
+
 ## Général {#application-configuration}
 
 ### Langue d'affichage {#display-language}
@@ -484,6 +486,19 @@ Activer une fenêtre de minuteur séparée pour chronométrer les parties d'une 
 
 Configurer si la fenêtre du minuteur s'ouvre automatiquement, si le minuteur des parties compte par défaut en montant ou bien à rebours, si l'horloge utilise le format 12 heures ou 24 heures, et si la valeur actuelle du minuteur devrait être affichée sur le bouton du minuteur dans l'îlot d'actions.
 
+### Horloge {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Choisissez comment l'horloge affiche l'heure, dans la fenêtre du minuteur et dans l'affichage à distance :
+
+- **Afficher AM/PM sur l'horloge** : affiche AM ou PM avec l'heure. Désactivez cette option pour une horloge plus courte qui n'affiche que l'heure. Elle n'est proposée que si l'horloge utilise le format 12 heures.
+- **Afficher les secondes sur l'horloge** : affiche les secondes de l'heure, ou la trotteuse sur l'horloge analogique. Le minuteur des parties et les comptes à rebours affichent toujours leurs secondes.
+
+Les deux options sont activées par défaut.
+
+Lorsque les secondes sont affichées, **Afficher les secondes en plus petit** les rend plus petites et plus pâles, surélevées à côté des minutes, pour faire ressortir les heures et les minutes. Cette option est désactivée par défaut et ne change pas l'horloge analogique.
+
 ### Accès rapide au minuteur {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Afficher un compte à rebours avant les réunions et, si désiré, indiquer si l
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Personnalisez la taille et les couleurs du texte du minuteur, et configurez les indicateurs de dépassement de temps tels que les couleurs alternées, le clignotement et la possibilité de n'afficher que le dépassement de temps en mode « Compte croissant ».
+
+Pour des chiffres aussi grands que possible, réglez **Taille du minuteur** sur **Remplir la fenêtre**. L'heure, le minuteur des parties et le compte à rebours deviennent alors aussi grands que le permet la fenêtre du minuteur, quelle que soit sa taille.
 
 ## Affichage à distance {#remote-view}
 
@@ -900,6 +917,18 @@ Les catégories et les tâches des listes de contrôle, tant pour les rubriques 
 
 Exporter les paramètres du profil actuel vers un fichier JSON, ou importer un fichier de paramètres de profil précédemment exporté. L'importation remplace les paramètres du profil actuel.
 
+### Heure exacte {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Si l'horloge de cet ordinateur retarde ou avance de 30 secondes à 15 minutes, M³ se fie plutôt à l'heure exacte, qu'il vérifie en ligne, et vous en informe. Le compte à rebours avant la réunion, le minuteur de réunion, la musique de fond, les automatisations Zoom et l'affichage à distance la suivent tous. Vous n'avez rien à faire, et M³ ne modifie jamais l'horloge de l'ordinateur.
+
+Si le décalage est plus important, c'est que la date, l'heure ou le fuseau horaire est mal réglé : M³ vous en informe alors et se fie à l'horloge de l'ordinateur. Sans connexion Internet, M³ se fie aussi à l'horloge de l'ordinateur.
+
+Ce paramètre est commun à tous les profils : il est donc marqué **Tous les profils**. Dans les paramètres de M³, il se trouve dans la carte **Préférences globales**.
+
+**Par défaut** : `vrai`
+
 ### Zone à risque {#danger-zone}
 
 :::warning Avertissement
@@ -908,7 +937,7 @@ Ces paramètres ne doivent être modifiés que si vous comprenez leurs implicati
 
 :::
 
-Le paramètre d'accélération graphique ci-dessous s'applique à tout l'ordinateur et reste réversible ; il ne figure dans cette section que parce qu'il influe sur le rendu de toute la fenêtre.
+Le paramètre d'accélération graphique ci-dessous est commun à tous les profils : il est donc marqué **Tous les profils**. Dans les paramètres de M³, il se trouve dans la carte **Préférences globales**.
 
 #### Adresse du site web {#base-url}
 

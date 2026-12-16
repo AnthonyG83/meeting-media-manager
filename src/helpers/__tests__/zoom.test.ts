@@ -21,7 +21,7 @@ const currentSettings = {
   zoomMeetingManagerAutomateMeetingAudioSettings: false,
   zoomMeetingManagerAutomatePostMeetingAudioSettings: false,
   zoomMeetingManagerEnable: true,
-  zoomMeetingManagerMeetingId: '123 456' as null | string,
+  zoomMeetingManagerMeetingId: '123 456 7890' as null | string,
   zoomMeetingManagerMuteHostMicDuringMedia: false,
   zoomMeetingManagerPostMeetingAskToUnmute: true,
   zoomMicOffTitle: 'Unmute' as null | string,
@@ -46,8 +46,6 @@ const { dateMocks, notifyMock, sentryMocks, updateChecklistMock } = vi.hoisted(
     sentryMocks: {
       addBreadcrumb: vi.fn(),
       captureMessage: vi.fn(),
-      // Sentry isn't set up unless a test says so.
-      getClient: vi.fn((): object | undefined => undefined),
     },
     updateChecklistMock: vi.fn(),
   }),
@@ -160,7 +158,6 @@ beforeEach(() => {
   zoomState.cancelRequested = false;
   zoomState.runDepth = 0;
   zoomState.runLabel = null;
-  sentryMocks.getClient.mockReturnValue(undefined);
   Object.assign(mediaPlaying, AT_REST);
   Object.assign(currentSettings, {
     zoomMeetingManagerAutoLaunchMeeting: false,
@@ -714,7 +711,26 @@ describe('Zoom meeting auto-launch', () => {
 
     await autoLaunchZoomMeetingIfNeeded();
 
-    expect(launchZoomMeetingMock).toHaveBeenCalledWith('123 456');
+    // Its digits only: Zoom, given the spaces, says the ID is invalid.
+    expect(launchZoomMeetingMock).toHaveBeenCalledWith('1234567890');
+  });
+
+  it('launches nothing when no meeting ID is in what was typed (MMM-V2-3MW)', async () => {
+    Object.assign(currentSettings, {
+      zoomMeetingManagerAutoLaunchMeeting: true,
+      zoomMeetingManagerMeetingId: 'https://zoom.us/my/kingdom-hall',
+    });
+    meetingFound = false;
+    const { autoLaunchZoomMeetingIfNeeded } = await import('../zoom');
+
+    try {
+      await autoLaunchZoomMeetingIfNeeded();
+    } finally {
+      currentSettings.zoomMeetingManagerMeetingId = '123 456 7890';
+    }
+
+    // Zoom, given a link that way, would keep its Join button greyed out.
+    expect(launchZoomMeetingMock).not.toHaveBeenCalled();
   });
 
   it('does not launch a second meeting', async () => {
@@ -1210,6 +1226,7 @@ describe('Zoom setup assistant', () => {
 
   it('keeps the latest failed actions for the startup check to report', async () => {
     zoomCommandMock.mockResolvedValue({
+      elapsedMs: 840,
       error: 'participants-panel-not-opened',
       ok: false,
       snapshot: { toolbar: ['Mute, Alt+A'] },
@@ -1224,6 +1241,7 @@ describe('Zoom setup assistant', () => {
 
     expect(takeZoomActionFailures()).toContainEqual({
       action: 'mute-all',
+      elapsedMs: 840,
       error: 'participants-panel-not-opened',
       snapshot: { toolbar: ['Mute, Alt+A'] },
     });
@@ -1811,7 +1829,12 @@ describe('the host microphone while media plays', () => {
     const respond = zoomCommandMock.getMockImplementation();
     zoomCommandMock.mockImplementation(async (command) =>
       command.type === 'set-mic'
-        ? { error: 'meeting-toolbar-not-found', ok: false, snapshot }
+        ? {
+            elapsedMs: 320,
+            error: 'meeting-toolbar-not-found',
+            ok: false,
+            snapshot,
+          }
         : (respond?.(command) ?? { ok: true }),
     );
     const { automateZoomMediaSharing, play } = await loadZoom();
@@ -1831,6 +1854,7 @@ describe('the host microphone while media plays', () => {
       expect.objectContaining({
         extra: expect.objectContaining({
           ...snapshot,
+          elapsedMs: 320,
           error: 'meeting-toolbar-not-found',
           wanted: 'mute',
         }),
@@ -1889,6 +1913,135 @@ describe('the host microphone while media plays', () => {
         }),
       ),
     );
+  });
+
+  // MMM-V2-3PQ: the share toolbar's button can only be found by those names.
+  it('leaves it as it is, quietly, while its names are not learned', async () => {
+    Object.assign(currentSettings, {
+      zoomMicOffTitle: null,
+      zoomMicOnTitle: null,
+    });
+    const { automateZoomMediaSharing, play } = await loadZoom();
+
+    expect(await automateZoomMediaSharing(true)).toBe(true);
+    await play(VIDEO, [0, 6, 55]);
+    await automateZoomMediaSharing(false);
+
+    expect(micCommands()).toEqual([]);
+    expect(notifyMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ group: 'zoom-host' }),
+    );
+    expect(sentryMocks.captureMessage).not.toHaveBeenCalled();
+  });
+
+  // MMM-V2-3PS: Zoom closed, or the meeting ended, during the media.
+  it('says the meeting closed, once, when it is gone by the media end', async () => {
+    const { automateZoomMediaSharing, followZoomHostMicWithMedia, play } =
+      await loadZoom();
+    await automateZoomMediaSharing(true);
+    await play(VIDEO, [0, 6]);
+    meetingFound = false;
+    zoomSharing = false;
+    failing = { 'set-mic': 'meeting-not-found' };
+
+    await followZoomHostMicWithMedia(STOPPED);
+    expect(await automateZoomMediaSharing(false)).toBe(true);
+
+    expect(micCommands()).toEqual([false, true]);
+    const lost = notifyMock.mock.calls.filter(
+      ([notice]) => notice.group === 'zoom-meeting-lost',
+    );
+    expect(lost).toEqual([
+      [
+        expect.objectContaining({
+          caption: expect.stringContaining('rejoin it in Zoom'),
+          message: expect.stringContaining('meeting closed'),
+          type: 'negative',
+        }),
+      ],
+    ]);
+    // Not to unmute it in Zoom: there's no meeting to unmute it in.
+    expect(notifyMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ group: 'zoom-host', type: 'negative' }),
+    );
+    expect(commandTypes()).not.toContain('stop-share');
+    expect(sentryMocks.captureMessage).not.toHaveBeenCalled();
+  });
+
+  it('says the meeting closed when it is gone as the media mutes it', async () => {
+    const { automateZoomMediaSharing, play } = await loadZoom();
+    await automateZoomMediaSharing(true);
+    failing = { 'set-mic': 'meeting-not-found' };
+
+    await play(VIDEO, [0, 6]);
+
+    expect(notifyMock).toHaveBeenCalledWith(
+      expect.objectContaining({ group: 'zoom-meeting-lost' }),
+    );
+    expect(notifyMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ group: 'zoom-host' }),
+    );
+    expect(sentryMocks.captureMessage).not.toHaveBeenCalled();
+  });
+
+  // MMM-V2-3PT: Zoom ignored both presses of the share toolbar's button.
+  it('unmutes it once more as the share ends, when Zoom ignored that during the share', async () => {
+    const { automateZoomMediaSharing, followZoomHostMicWithMedia, play } =
+      await loadZoom();
+    await automateZoomMediaSharing(true);
+    await play(VIDEO, [0, 6]);
+    failing = { 'set-mic': 'share-toolbar-mic-not-changed' };
+
+    await followZoomHostMicWithMedia(STOPPED);
+    expect(micCommands()).toEqual([false, true]);
+    expect(notifyMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('couldn’t unmute the host microphone'),
+      }),
+    );
+
+    failing = {};
+    expect(await automateZoomMediaSharing(false)).toBe(true);
+
+    expect(commandTypes().slice(-2)).toEqual(['stop-share', 'set-mic']);
+    expect(micCommands()).toEqual([false, true, true]);
+    // In the same group: it takes the failure's place.
+    expect(notifyMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        group: 'zoom-host',
+        message: 'Host microphone unmuted',
+      }),
+    );
+  });
+
+  it("unmutes it after the next media, when still muted from media it couldn't unmute after", async () => {
+    const respond = zoomCommandMock.getMockImplementation();
+    let micMuted = false;
+    let ignoreUnmute = false;
+    zoomCommandMock.mockImplementation(async (command) => {
+      if (command.type !== 'set-mic') return respond?.(command) ?? { ok: true };
+      if (command.on && ignoreUnmute) {
+        return { error: 'share-toolbar-mic-not-changed', ok: false };
+      }
+      const changed = micMuted === command.on;
+      micMuted = !command.on;
+      return { changed, ok: true };
+    });
+    const { automateZoomMediaSharing, play } = await loadZoom();
+    await automateZoomMediaSharing(true);
+    await play(VIDEO, [0, 6]);
+    ignoreUnmute = true;
+    await play(VIDEO, [55]);
+    ignoreUnmute = false;
+
+    // Muted already: M³'s to unmute all the same.
+    await play(SONG, [0, 6, 55]);
+
+    expect(micCommands()).toEqual([false, true, false, true]);
+    expect(micMuted).toBe(false);
+    // Nothing left to retry as the share ends.
+    await automateZoomMediaSharing(false);
+    expect(micCommands()).toEqual([false, true, false, true]);
   });
 
   it('follows the media playing once started', async () => {
@@ -2313,108 +2466,6 @@ describe('describing Zoom for error reports', () => {
     const { getZoomSnapshot } = await import('../zoom');
 
     expect(await getZoomSnapshot()).toBeNull();
-  });
-});
-
-describe("reporting Zoom's Original sound controls", () => {
-  const probe = {
-    audioMenu: {
-      groups: [3, 4, 4, 2, 1],
-      names: [
-        'Mic modes',
-        'Noise suppression (default), Checked',
-        'Original sound for musicians, Unchecked',
-      ],
-      via: 'share-toolbar' as const,
-    },
-    meetingControls: ['Mute, Alt+A', 'End, Alt+Q'],
-    sharing: true,
-    zoomVersion: '7.2.1.48556',
-  };
-
-  // Whether the overlay was up as each probe reached the helper.
-  let overlayDuringProbes: boolean[] = [];
-
-  /** Answers the probe as `result`, and everything else as before. */
-  const answerProbe = (result: ZoomCommandResult) => {
-    overlayDuringProbes = [];
-    const respond = zoomCommandMock.getMockImplementation();
-    zoomCommandMock.mockImplementation(async (command) => {
-      if (command.type !== 'original-sound-probe') {
-        return respond?.(command) ?? { ok: false };
-      }
-      overlayDuringProbes.push(zoomState.runActive);
-      return result;
-    });
-  };
-
-  const probes = () =>
-    commandTypes().filter((type) => type === 'original-sound-probe');
-
-  it('reports what Zoom shows once, after the first share M³ started, without the overlay', async () => {
-    sentryMocks.getClient.mockReturnValue({});
-    answerProbe({ ok: true, originalSound: probe });
-    const { automateZoomMediaSharing } = await import('../zoom');
-
-    await automateZoomMediaSharing(true);
-    await vi.waitFor(() =>
-      expect(sentryMocks.captureMessage).toHaveBeenCalled(),
-    );
-    await automateZoomMediaSharing(false);
-    await automateZoomMediaSharing(true);
-    await automateZoomMediaSharing(false);
-
-    expect(probes()).toHaveLength(1);
-    expect(sentryMocks.captureMessage).toHaveBeenCalledTimes(1);
-    expect(sentryMocks.captureMessage).toHaveBeenCalledWith(
-      'Zoom original sound controls',
-      {
-        extra: probe,
-        fingerprint: ['zoom-original-sound-controls'],
-        level: 'info',
-        tags: { feature: 'zoom-meeting-manager', zoomVersion: '7.2.1.48556' },
-      },
-    );
-    expect(overlayDuringProbes).toEqual([false]);
-  });
-
-  it("doesn't open Zoom's audio menu when Sentry isn't set up", async () => {
-    answerProbe({ ok: true, originalSound: probe });
-    const { automateZoomMediaSharing } = await import('../zoom');
-
-    expect(await automateZoomMediaSharing(true)).toBe(true);
-    await automateZoomMediaSharing(false);
-
-    expect(probes()).toEqual([]);
-    expect(sentryMocks.captureMessage).not.toHaveBeenCalled();
-  });
-
-  it("doesn't look while M³ hasn't shared anything, nor for a share the user started", async () => {
-    sentryMocks.getClient.mockReturnValue({});
-    answerProbe({ ok: true, originalSound: probe });
-    failing = { 'start-share': 'share-not-started' };
-    const { automateZoomMediaSharing } = await import('../zoom');
-
-    expect(await automateZoomMediaSharing(true)).toBe(false);
-    failing = {};
-    zoomSharing = true;
-    expect(await automateZoomMediaSharing(true)).toBe(true);
-
-    expect(probes()).toEqual([]);
-  });
-
-  it("reports nothing, and doesn't look again, when the helper doesn't answer", async () => {
-    sentryMocks.getClient.mockReturnValue({});
-    answerProbe({ error: 'helper-not-running', ok: false });
-    const { automateZoomMediaSharing } = await import('../zoom');
-
-    await automateZoomMediaSharing(true);
-    await vi.waitFor(() => expect(probes()).toHaveLength(1));
-    await automateZoomMediaSharing(false);
-    await automateZoomMediaSharing(true);
-
-    expect(probes()).toHaveLength(1);
-    expect(sentryMocks.captureMessage).not.toHaveBeenCalled();
   });
 });
 

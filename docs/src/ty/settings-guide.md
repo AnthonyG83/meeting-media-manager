@@ -2,6 +2,8 @@
 
 E fa’ata’a teie arata’i a’ano i te mau fa’anahora’a ato’a i roto i te M³, ma te tufa-’a’ano-hia ’ia au i te mau tuha’a. E tauturu te māramarama-maita’i-ra’a i teie mau fa’anahora’a ia ’oe i te fa’anaho maita’i i te M³ ’ia au i te mau hina’aro o tō ’oe amuira’a.
 
+No te ti’ara’a taata ta ’oe e fa’a’ohipa nei te rahira’a o te mau fa’anahora’a. Te tahi mau fa’anahora’a tei tāpa’ohia **Te mau ti’ara’a taata ato’a** i roto i te mau fa’anahora’a a M³, no te mau ti’ara’a taata ato’a ïa: mai te mea e taui ’oe i te hō’ē o te reira, e taui ato’a te reira no te mau ti’ara’a taata ato’a.
+
 ## Te mau mea matauhia {#application-configuration}
 
 ### Reo fa’a’ite {#display-language}
@@ -484,6 +486,19 @@ Ha’amatinata i te ho’e ha’amāramarama tāime ta’a ’ē nō te faito i 
 
 A fa’anaho i te huru o te ha’amāramarama tāime: ia ’īrava ’ōpani-’ore-hia anei te reira, ia faito i ni’a a’e aore rā i raro te tāime o te mau ta’ata ’orero, ia fa’a’ohipa i te hora 12 aore rā 24, e ia fa’a’ite-hia anei te tāime i ni’a i te tuha’a fa’a’itera’a o te tāime.
 
+### Uati {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+’A mā’iti e nāfea te uati e fa’a’ite ai i te hora, i roto i te ha’amāramarama nō te tai’ora’a ’e i ni’a i te Hi’ora’a mai te ātea:
+
+- **E fa’a’ite i te AM/PM i ni’a i te uati**: e fa’a’ite i te AM ’aore rā te PM i pīha’i iho i te hora. ’A tāpohe i te reira nō te hō’ē uati poto a’e e fa’a’ite noa i te hora. E fa’a’itehia noa teie mā’itira’a ’ia fa’a’ohipa te uati i te hora 12.
+- **E fa’a’ite i te mau tētoni i ni’a i te uati**: e fa’a’ite i te mau tētoni o te hora, ’aore rā te rima tētoni i ni’a i te uati rima. E fa’a’ite noa te tai’ora’a o te mau tuha’a ’e te mau tai’ora’a i raro i tō rātou mau tētoni.
+
+Ua fa’atupuhia mai nā mā’itira’a e piti mai te mātauhia.
+
+’Ia fa’a’itehia te mau tētoni, e fa’ana’ina’i ’e e fa’amōhimohi te **E fa’a’ite i te mau tētoni na’ina’i a’e** i te reira, i ni’a ri’i i pīha’i iho i te mau minuti, ’ia ’ite-maita’i-hia te hora ’e te minuti. Ua tāpohehia te reira mai te mātauhia, ’e ’aita te uati rima e taui.
+
 ### Fa’a’ohipara’a vitiviti i te fa’atere-hora {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ A fa’a’ite i te tāime tāta’u hou te mau putuputura’a i fa’anahohia, 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 A fa’anaho i te rahi e te mau fa’a’ine’ine o te tāreta tāime, e a fa’anaho i te mau fa’aara tāime hau mai te mau fa’a’ine’ine ta’a ’ē, te ’ana’anatae, e te fa’a’itera’a i te tāime hau i ravehia noa i roto i te huru tāta’u i ni’a.
+
+Nō te mau nūmera rahi roa a’e, ’a mā’iti i te **E fa’a’ī i te ha’amāramarama** i roto i te **Fā’itera’a rahi o te fa’atere-hora**. E riro ïa te hora, te tai’ora’a o te mau tuha’a ’e te tai’ora’a i raro ’ei mea rahi mai te au i te ha’amāramarama nō te tai’ora’a, noa atu tōna rahi.
 
 ## Hi’ora’a mai te ātea {#remote-view}
 
@@ -900,6 +917,18 @@ Te mau tuhaa e te mau ohipa no te tapura hiˈopoaraa no te mau pane hou putuputu
 
 A hōro’a i te mau fa’anahora’a o te hōho’a ta’ata i teie nei i roto i te ho’e reni JSON, aore rā a tu’u mai i te ho’e reni fa’anahora’a i fa’ahaere-’ē-hia na. E mono te tāvaha-ra’a i te mau fa’anahora’a o te hoho’a-taata o tei fa’a’ohipa-hia i teie taime.
 
+### Hora tano {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Mai te mea ’ua taere ’aore rā ’ua vitiviti te hora o teie roro uira, mai te 30 tētoni e tae atu i te 15 miniti, e pe’e M³ i te hora tano tāna e hi’opo’a nā ni’a i te itenati, ’e e fa’a’ite mai ’oia ia ’oe. E pe’e te tāpūra’a-muri nō te putuputura’a, te tauatini nō te putuputura’a, te pehe i muri, te mau ’ohipa taime nō Zoom ’e te hi’ora’a mai te ātea i te hora tano. ’Aita e mea e rave nā ’oe, ’e e’ita roa atu M³ e taui i te hora o te roro uira iho.
+
+Mai te mea ’ua rahi atu ā te ta’a-’ē-ra’a, ’aita ïa te tai’o mahana, te hora ’aore rā te vāhi hora i tano: e fa’a’ite mai M³ ia ’oe, ’e e pe’e ’oia i te hora o te roro uira. Ia ’ore te itenati, e pe’e ato’a M³ i te hora o te roro uira.
+
+No te mau ti’ara’a taata ato’a teie fa’anahora’a, no reira ’ua tāpa’ohia **Te mau ti’ara’a taata ato’a**. I roto i te mau fa’anahora’a a M³, tei roto te reira i te ’api **Te mau mea auhia na te ao nei**.
+
+**Fa’anahora’a tumu**: `true`
+
 ### Vāhi ’ati {#danger-zone}
 
 :::warning Fa’aarara’a
@@ -908,7 +937,7 @@ A hōro’a i te mau fa’anahora’a o te hōho’a ta’ata i teie nei i roto 
 
 :::
 
-’O te fa’anahora’a fa’atere-vave-ra’a hōho’a i raro nei, nō te mātini atoa ïa ’e e nehenehe e fa’aho’i; tei roto noa ïa i teie tuhaa nō te mea e fa’a’ite ïa i te huru o te hōho’a o te porotarama atoa.
+No te mau ti’ara’a taata ato’a te fa’anahora’a o te fa’a’itoitora’a hōho’a i raro nei, no reira ua tāpa’ohia **Te mau ti’ara’a taata ato’a**. I roto i te mau fa’anahora’a a M³, tei roto te reira i te ’api **Te mau mea auhia na te ao nei**.
 
 #### Vāhi ha’amatara’a o te upe’a rāve’a {#base-url}
 

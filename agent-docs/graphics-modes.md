@@ -20,16 +20,40 @@ modes plus the GPU feature status.
 
 ## Modes
 
-| Mode           | What it does                                                                              | Cost                                                                                         |
-| -------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `full`         | No switches. Everything is drawn and decoded by the GPU.                                  | None                                                                                         |
-| `software-ui`  | `disable-accelerated-2d-canvas`, `disable-gpu-rasterization`, `disable-oop-rasterization` | Interface raster and canvas move to the CPU; the compositor and video decode stay on the GPU |
-| `all-software` | `app.disableHardwareAcceleration()`, plus `disable-gpu-sandbox` on Linux                  | Slowest; no GPU use at all                                                                   |
+| Mode           | What it does                                                                                                                            | Cost                                                                                                                                                                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `full`         | No switches. Everything is drawn and decoded by the GPU.                                                                                | None                                                                                                                                                                                                                                      |
+| `software-ui`  | `disable-accelerated-2d-canvas`, `disable-gpu-rasterization`, `disable-oop-rasterization`, plus `disable-direct-composition` on Windows | Interface raster and canvas move to the CPU; the compositor and video decode stay on the GPU. On Windows, windows are presented without DirectComposition, so nothing goes on hardware overlay planes and Windows copies each video frame |
+| `all-software` | `app.disableHardwareAcceleration()`, plus `disable-gpu-sandbox` on Linux                                                                | Slowest; no GPU use at all                                                                                                                                                                                                                |
 
 Measurements used to choose the middle stop: two 1080p60 players plus the UI
 and window capture kept 59 fps and 0 dropped frames with `full`, stayed near
 the decode rate with `software-ui`, and fell to roughly 52 fps with ~110
-dropped frames with `all-software` (or with the compositor disabled).
+dropped frames with `all-software` (or with the compositor disabled). The
+`software-ui` figures, and the preview costs in `getMediaPreviewPlan`
+(`src/utils/media.ts`), predate `disable-direct-composition`: re-measure them
+on Windows, Intel graphics first.
+
+### Why `software-ui` disables DirectComposition on Windows
+
+Field report (Windows 11 26H2, Intel UHD 630 with a 2021 driver, Zoom with
+many participants' videos): in `software-ui`, the taskbar, menus and window
+frames vanished, window contents glitched without their frames and the
+pointer stopped redrawing, with nothing logged (no driver reset, no `dwm.exe`
+crash). The next two meetings, in `all-software`, had no glitch. The likely
+mechanism is the desktop compositor's layer stalling while hardware overlay
+(MPO) planes keep showing app content: through DirectComposition, Chromium can
+put M³'s videos on overlay planes alongside Zoom's.
+
+Without DirectComposition, Chromium presents through ANGLE's copy-based
+(`DXGI_SWAP_EFFECT_SEQUENTIAL`) swap chain, so M³ never takes an overlay
+plane, while GPU compositing and hardware video decode (and the
+`video_decode` feature status the preview plan reads) stay as they are. Cost:
+Windows copies each frame (more GPU bandwidth, about one frame of latency).
+Chromium only reads the switch on Windows, so it is only added there. A
+narrower GPU workaround, `disable_direct_composition_video_overlays`, keeps
+DirectComposition but only takes videos off the overlays; it is the fallback
+if `software-ui` turns out measurably slower.
 
 ## Stored file
 
@@ -75,6 +99,22 @@ next launch rather than stepping back up. A crash loop (3+ startup crashes)
 forces `all-software` for one launch. The forced mode is stored separately
 from the requested mode, so the user's own choice is not lost and the next
 launch after the fallback uses it again.
+
+The second GPU crash in a session relaunches M³ right away, so the safer mode
+applies before Chromium gives up on the GPU process and ends the app. It only
+does so when the next launch runs a safer mode than this one: in
+`all-software`, a relaunch would change nothing, and a GPU process that can't
+start at all would have M³ relaunch itself without end (MMM-V2-3Q9).
+
+A GPU process Windows won't start without elevation (`launch-failed` with
+`systemErrorCode` 740) isn't a graphics problem and never reaches the ladder.
+`src-electron/main/elevation-required.ts` handles it, for every kind of child
+process: Windows' **Run this program as an administrator** compatibility
+setting is on for M³'s `.exe`. With M³ open, it sets the `RunAsInvoker`
+compatibility layer, which lets the GPU, sound and other service processes
+start again. Chromium doesn't pass that variable to pages, so a launch with
+the setting on can't show anything: M³ says which setting to turn off, and
+quits.
 
 When a fallback launch starts, the renderer receives
 `hardware-acceleration-temporary-disabled`, shows the safe-mode notice, and can

@@ -12,6 +12,8 @@ import type {
   MediaAccessStatus,
   NavigateWebsiteAction,
   PlaybackConversionRequest,
+  RemoteJwpubRequest,
+  RemoteJwpubSource,
   SettingsValues,
   UnzipOptions,
   UrlVariables,
@@ -35,6 +37,7 @@ import {
   PLATFORM,
   UPDATES_REPOSITORY,
 } from 'src-electron/constants';
+import { getClockState, setClockCorrection } from 'src-electron/main/clock';
 import { setDevFault } from 'src-electron/main/dev-faults';
 import { devEmit, updateDevMenuState } from 'src-electron/main/dev-menu';
 import {
@@ -77,6 +80,7 @@ import {
   cancelPlaybackConversion,
   convertForPlayback,
 } from 'src-electron/main/playback-conversion';
+import { extractFromRemoteJwpub } from 'src-electron/main/remote-jwpub';
 import {
   closeRemoteViewPairing,
   forgetRemoteViewDeviceById,
@@ -172,6 +176,7 @@ import { isZoomCommand } from 'src-electron/main/zoom-helper-process';
 import { getZoomLayoutTargets } from 'src-electron/main/zoom-layout';
 import { handleZoomTestParticipants } from 'src-electron/main/zoom-test-participants';
 import { getInstalledZoomVersion } from 'src-electron/main/zoom-version';
+import { ZOOM_MEETING_ID_PATTERN } from 'src/constants/zoom';
 
 const { openExternal } = shell;
 
@@ -419,7 +424,10 @@ handleIpcSend('zoomWebsiteWindow', (_e, direction: 'in' | 'out') => {
 });
 
 handleIpcSend('launchZoomMeeting', (_e, meetingId: string) => {
-  if (!meetingId) return;
+  // Only a meeting ID: given anything else, Zoom opens nothing, or never
+  // shows the meeting it sets about joining (see ZOOM_MEETING_ID_PATTERN).
+  // The renderer reads it out of what was typed in the settings.
+  if (!ZOOM_MEETING_ID_PATTERN.test(meetingId)) return;
   openExternal(
     `zoommtg://zoom.us/join?confno=${encodeURIComponent(meetingId)}`,
   ).catch((error: unknown) => {
@@ -494,6 +502,10 @@ handleIpcInvoke('getTimerRemoteFirewallStatus', async (_e, port: unknown) =>
 handleIpcInvoke('allowTimerRemoteThroughFirewall', async (_e, port: unknown) =>
   allowTimerRemoteThroughFirewall(port),
 );
+
+handleIpcSend('setClockCorrection', (_e, on: unknown) => {
+  setClockCorrection(on === true);
+});
 
 handleIpcSend('remoteViewText', (_e, text: unknown) => {
   setRemoteViewText(text);
@@ -589,6 +601,7 @@ function handleIpcInvoke<T = unknown>(
 handleIpcInvoke('getAppDataPath', async () => getAppDataPath());
 handleIpcInvoke('getBetaUpdatesPath', async () => getBetaUpdatesPath());
 handleIpcInvoke('getBundledFfmpegPath', () => getBundledFfmpegPath());
+handleIpcInvoke('getClockState', () => getClockState());
 handleIpcInvoke('getLowDiskSpaceStatus', async () => getLowDiskSpaceStatus());
 handleIpcInvoke('getUpdatesDisabledPath', async () => getUpdatesDisabledPath());
 handleIpcInvoke('getUpdaterState', () => getUpdaterState());
@@ -792,6 +805,16 @@ handleIpcInvoke(
     output: string,
     opts: ExtractNestedZipEntryOptions,
   ) => extractNestedZipEntry(input, outerEntryName, output, opts),
+);
+
+handleIpcInvoke(
+  'extractFromRemoteJwpub',
+  async (
+    _e,
+    source: RemoteJwpubSource,
+    outputDir: string,
+    request: RemoteJwpubRequest,
+  ) => extractFromRemoteJwpub(source, outputDir, request),
 );
 
 handleIpcSend('quitAndInstall', () => {

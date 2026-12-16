@@ -193,9 +193,14 @@
                 </q-item>
               </div>
 
-              <!-- Only update toggles: a store build's store updates it. -->
+              <!-- The Advanced settings every profile shares (SHARED_SETTINGS) -->
               <div
-                v-if="groupId === 'advanced' && !appStore"
+                v-if="
+                  groupId === 'advanced' &&
+                  (showUpdatePreferences ||
+                    correctClockMatchesFilter ||
+                    graphicsModeMatchesFilter)
+                "
                 class="subgroup-card subgroup-card--global"
               >
                 <q-item-label class="settings-subgroup-label" header>
@@ -206,13 +211,17 @@
                   {{ t('global-preferences-explain') }}
                 </div>
                 <q-item
+                  v-if="showUpdatePreferences"
                   id="autoUpdateApp"
                   class="rounded-borders"
                   :style="$q.screen.lt.sm ? 'flex-direction: column' : ''"
                   tag="label"
                 >
                   <q-item-section>
-                    <q-item-label>{{ t('auto-update-app') }}</q-item-label>
+                    <q-item-label>
+                      {{ t('auto-update-app') }}
+                      <SharedSettingBadge setting-id="autoUpdateApp" />
+                    </q-item-label>
                     <q-item-label
                       caption
                       :class="{ 'q-pb-sm': $q.screen.lt.sm }"
@@ -237,14 +246,17 @@
                   </q-item-section>
                 </q-item>
                 <q-item
-                  v-if="autoUpdateEnabled"
+                  v-if="showUpdatePreferences && autoUpdateEnabled"
                   id="receiveBetaUpdates"
                   class="rounded-borders"
                   :style="$q.screen.lt.sm ? 'flex-direction: column' : ''"
                   tag="label"
                 >
                   <q-item-section>
-                    <q-item-label>{{ t('receive-beta-updates') }}</q-item-label>
+                    <q-item-label>
+                      {{ t('receive-beta-updates') }}
+                      <SharedSettingBadge setting-id="receiveBetaUpdates" />
+                    </q-item-label>
                     <q-item-label
                       caption
                       :class="{ 'q-pb-sm': $q.screen.lt.sm }"
@@ -267,17 +279,55 @@
                     />
                   </q-item-section>
                 </q-item>
-              </div>
-
-              <div
-                v-if="
-                  groupId === 'advanced' &&
-                  (!filterActive || graphicsModeMatchesFilter)
-                "
-                id="graphicsMode"
-                class="subgroup-card"
-              >
-                <GraphicsModeSetting />
+                <q-item
+                  v-if="correctClockMatchesFilter"
+                  id="correctClock"
+                  class="rounded-borders"
+                  :style="$q.screen.lt.sm ? 'flex-direction: column' : ''"
+                  tag="label"
+                >
+                  <q-item-section>
+                    <q-item-label>
+                      {{ t('correctClock') }}
+                      <SharedSettingBadge setting-id="correctClock" />
+                    </q-item-label>
+                    <q-item-label
+                      caption
+                      :class="{ 'q-pb-sm': $q.screen.lt.sm }"
+                    >
+                      {{ t('correctClock-explain') }}
+                    </q-item-label>
+                    <q-item-label
+                      v-if="clockWarning"
+                      caption
+                      :class="
+                        clockWarning.type === 'warning'
+                          ? 'text-negative'
+                          : 'text-primary'
+                      "
+                    >
+                      {{ clockWarning.message }}
+                    </q-item-label>
+                  </q-item-section>
+                  <q-item-section
+                    side
+                    :style="
+                      ($q.screen.lt.sm ? 'padding-left: 0' : '') +
+                      ';align-items: end'
+                    "
+                  >
+                    <q-toggle
+                      v-model="correctClock"
+                      checked-icon="mmm-check"
+                      :color="correctClock ? 'primary' : 'negative'"
+                      keep-color
+                      name="correctClock"
+                    />
+                  </q-item-section>
+                </q-item>
+                <div v-if="graphicsModeMatchesFilter" id="graphicsMode">
+                  <GraphicsModeSetting />
+                </div>
               </div>
 
               <div
@@ -330,6 +380,7 @@
                           <q-tooltip>{{ t('beta-tooltip') }}</q-tooltip>
                           {{ t('beta') }}
                         </q-badge>
+                        <SharedSettingBadge :setting-id="settingId" />
                       </q-item-label>
                       <q-item-label
                         caption
@@ -451,18 +502,22 @@ import GraphicsModeSetting from 'components/settings/GraphicsModeSetting.vue';
 import SettingsMeetingChecklists from 'components/settings/SettingsMeetingChecklists.vue';
 import SettingsPinCard from 'components/settings/SettingsPinCard.vue';
 import SettingsPinGate from 'components/settings/SettingsPinGate.vue';
+import SharedSettingBadge from 'components/settings/SharedSettingBadge.vue';
 import { storeToRefs } from 'pinia';
 import { type QForm, type QInput, useMeta, useQuasar } from 'quasar';
 import DialogCongregationLookup from 'src/components/dialog/DialogCongregationLookup.vue';
+import { useClockWarning } from 'src/composables/useClockCorrection';
 import {
   GRAPHICS_MODE_EXPLAIN_KEYS,
   GRAPHICS_MODE_LABEL_KEYS,
   GRAPHICS_MODES,
 } from 'src/constants/graphics';
 import {
+  isSharedSetting,
   RESOLUTIONS,
   settingsDefinitions,
   settingsGroups,
+  SHARED_SETTINGS,
 } from 'src/constants/settings';
 import { getSnapConnectCommand } from 'src/constants/snap';
 import { errorCatcher } from 'src/helpers/error-catcher';
@@ -481,9 +536,11 @@ import {
   importProfileSettingsFromFile,
 } from 'src/utils/profile-settings';
 import {
+  areValueDependenciesMet,
   getBlockingSettingReasons,
   getBlockingSettings,
 } from 'src/utils/settings';
+import { useAppSettingsStore } from 'stores/app-settings';
 import { useCurrentStateStore } from 'stores/current-state';
 import { useJwStore } from 'stores/jw';
 import { useObsStateStore } from 'stores/obs-state';
@@ -686,23 +743,60 @@ const normalizedSettingsFilter = computed(() =>
 
 const filterActive = computed(() => !!normalizedSettingsFilter.value);
 
-// graphicsMode lives in the app settings (it is machine-wide), so it is not
-// part of settingsDefinitions and needs its own search match.
-const graphicsModeMatchesFilter = computed(() => {
+/** Whether any of these texts matches the search (true with no search). */
+const textsMatchFilter = (texts: string[]): boolean => {
   const needle = normalizedSettingsFilter.value;
   if (!needle) return true;
 
-  const haystack = [
+  return texts.some((value) => value.toLocaleLowerCase().includes(needle));
+};
+
+// The global preferences card's own texts: searching for them, or for the
+// "All profiles" badge, finds every setting in it.
+const globalPreferencesTexts = () => [
+  t('global-preferences'),
+  t('global-preferences-explain'),
+  t('shared-setting'),
+];
+
+// graphicsMode lives in the app settings (it is machine-wide), so it is not
+// part of settingsDefinitions and needs its own search match.
+const graphicsModeMatchesFilter = computed(() =>
+  textsMatchFilter([
     t('graphicsMode'),
     t('graphicsMode-explain'),
     ...GRAPHICS_MODES.flatMap((mode) => [
       t(GRAPHICS_MODE_LABEL_KEYS[mode]),
       t(GRAPHICS_MODE_EXPLAIN_KEYS[mode]),
     ]),
-  ];
+    ...globalPreferencesTexts(),
+  ]),
+);
 
-  return haystack.some((value) => value.toLocaleLowerCase().includes(needle));
-});
+// Nor is correctClock, for the same reason.
+const { correctClock } = storeToRefs(useAppSettingsStore());
+const clockWarning = useClockWarning();
+const correctClockMatchesFilter = computed(() =>
+  textsMatchFilter([
+    t('correctClock'),
+    t('correctClock-explain'),
+    ...globalPreferencesTexts(),
+  ]),
+);
+
+// The update toggles aren't in settingsDefinitions either. A store build has
+// none: its store updates it.
+const showUpdatePreferences = computed(
+  () =>
+    !appStore &&
+    textsMatchFilter([
+      t('auto-update-app'),
+      t('auto-update-app-explain'),
+      t('receive-beta-updates'),
+      t('receive-beta-updates-explain'),
+      ...globalPreferencesTexts(),
+    ]),
+);
 
 const addFilteredSettingToGroup = (
   result: Record<string, [keyof SettingsItems, SettingsItem][]>,
@@ -738,7 +832,9 @@ const hasAnyVisibleSettings = computed(
     // one use site) - quickActionsMatchesFilter.value is unconditionally
     // true with no filter, which would be wrong to OR in outside of search.
     (filterActive.value && quickActionsMatchesFilter.value) ||
+    (filterActive.value && correctClockMatchesFilter.value) ||
     (filterActive.value && graphicsModeMatchesFilter.value) ||
+    (filterActive.value && showUpdatePreferences.value) ||
     Object.values(filteredSettingsByGroup.value).some(
       (settings) => settings.length > 0,
     ),
@@ -748,7 +844,12 @@ const hasVisibleSettings = (groupId: SettingsGroupKey): boolean => {
   if (groupId === 'interfaceShortcuts' && quickActionsMatchesFilter.value) {
     return true;
   }
-  if (groupId === 'advanced' && graphicsModeMatchesFilter.value) {
+  if (
+    groupId === 'advanced' &&
+    (correctClockMatchesFilter.value ||
+      graphicsModeMatchesFilter.value ||
+      showUpdatePreferences.value)
+  ) {
     return true;
   }
   return (filteredSettingsByGroup.value[groupId]?.length ?? 0) > 0;
@@ -940,6 +1041,7 @@ const settingMatchesFilter = (
     t(group.name),
     t(group.description),
     item.subgroup ? t(item.subgroup) : '',
+    isSharedSetting(settingId) ? t('shared-setting') : '',
     ...listOptionLabels(item),
   ];
 
@@ -1050,6 +1152,9 @@ const shouldShowSetting = (
 
   if (!dependenciesSatisfied) return false;
 
+  // Settings that only mean something with another one set a certain way
+  if (!areValueDependenciesMet(currentSettings.value, settingId)) return false;
+
   // Check invalid settings filter
   const shouldShowInvalid =
     !onlyShowInvalidSettings.value ||
@@ -1094,16 +1199,6 @@ const settingParam = useRouteParams<
   'graphicsMode' | keyof SettingsValues | undefined
 >('setting');
 
-// Global preferences (see loadGlobalPreferences below) aren't part of
-// settingsDefinitions, so the /settings/:setting deep-link below can't
-// resolve their group from there - map their ids (which match the elements'
-// DOM ids in the template) to the group that hosts them instead.
-const GLOBAL_PREFERENCE_GROUPS: Partial<Record<string, SettingsGroupKey>> = {
-  autoUpdateApp: 'advanced',
-  graphicsMode: 'advanced',
-  receiveBetaUpdates: 'advanced',
-};
-
 const invalidSettings = computed(() => getInvalidSettings());
 const invalidSettingsLength = computed(() => invalidSettings.value?.length > 0);
 
@@ -1137,9 +1232,11 @@ whenever(
   settingParam,
   (setting) => {
     if (setting) {
+      // The global preferences aren't in settingsDefinitions: their ids (the
+      // elements' DOM ids in the template) map to their group there.
       const group =
         settingsDefinitions[setting as keyof SettingsValues]?.group ??
-        GLOBAL_PREFERENCE_GROUPS[setting];
+        (isSharedSetting(setting) ? SHARED_SETTINGS[setting] : undefined);
       if (group) selectGroup(group);
     }
     setTimeout(() => {

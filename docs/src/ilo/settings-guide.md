@@ -2,6 +2,8 @@
 
 Ilawlawag daytoy a naan-anay a giya ti amin a setting nga adda iti M³, a naurnos a sigun iti kategoria. No maawatam dagitoy a setting, matulongannaka a mangi-set up iti M³ tapno naan-anay a maitutop iti kasapulan ti kongregasionmo.
 
+Kaaduan kadagiti setting ket kukua ti profile nga us-usarem. Dagiti sumagmamano a setting a namarkaan iti **Amin a profile** kadagiti setting ti M³ ket agpada iti amin a profile: no baliwam ti maysa kadagitoy, mabaliwan iti amin a profile.
+
 ## Sapasap {#application-configuration}
 
 ### Lengguahe ti App {#display-language}
@@ -484,6 +486,19 @@ I-enable ti naisina a window ti timer tapno matiempuan dagiti paset ti gimong. B
 
 I-set up no automatiko a malukatan ti window ti timer, no agbilang a pangato wenno pababa iti default dagiti timer dagiti paset, no 12 nga oras wenno 24 nga oras ti usaren ti relo, ken no maipakita ti agdama nga oras ti timer iti button ti timer iti isla dagiti aksion.
 
+### Relo {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Piliem no kasano nga ipakita ti relo ti oras, iti window ti timer ken iti remote view:
+
+- **Ipakita ti AM/PM iti relo**: ipakitana ti AM wenno PM a kadua ti oras. I-off daytoy tapno umababa ti relo ket ti oras laeng ti maipakita. Maipakita laeng daytoy nga option no 12 nga oras ti usaren ti relo.
+- **Ipakita dagiti segundo iti relo**: ipakitana dagiti segundo ti oras, wenno ti ima ti segundo iti analog a relo. Kanayon nga ipakita ti timer dagiti paset ken dagiti countdown dagiti segundoda.
+
+Agpada a naka-on dagitoy a kas default.
+
+No maipakita dagiti segundo, pagbalinen ida ti **Ipakita a babbabassit dagiti segundo** a babbabassit ken nalidlidem, naipangato iti abay dagiti minuto, tapno ad-adda a madlaw ti oras ken minuto. Naka-off daytoy a kas default, ken saanna a baliwan ti analog a relo.
+
 ### Napartak a Panangusar iti Timer {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Ipakita ti countdown sakbay dagiti naiskediul a gimong, ken no kayatmo, ipakita 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 I-customize ti kadakkel ken kolor ti teksto ti timer, ken i-set up dagiti pagilasinan no lumbes iti oras, kas iti sabali a kolor, panagkiremkirem, ken ti panangipakita laeng no mano ti limbes iti oras iti mode nga agbilang a pangato.
+
+Para iti kadadakkelan a numero, i-set ti **Kadakkel ti timer** iti **Punnuen ti window**. Iti kasta, dumakkel ti oras, ti timer dagiti paset, ken ti countdown agingga iti kabaelan ti window ti timer, aniaman ti kadakkelna.
 
 ## Remote View {#remote-view}
 
@@ -900,6 +917,18 @@ Dagiti kategoria ken aramiden iti checklist para iti panel sakbay ken kalpasan t
 
 I-export dagiti setting ti agdama a profile iti JSON a file, wenno i-import ti file ti setting ti profile a nai-export idi. No mangi-importka, masukatan dagiti setting ti agdama a profile.
 
+### Umiso nga Oras {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+No naladaw wenno nasapa ti relo daytoy a kompiuter iti 30 a segundo agingga iti 15 a minuto, ti umiso nga oras a sukimatenna babaen ti Internet ti suroten ti M³, ket ibagana dayta kenka. Suroten ti countdown ti gimong, ti timer ti gimong, ti background music, dagiti automation iti Zoom, ken ti remote view ti umiso nga oras. Awan ti masapul nga aramidem, ket saan a pulos a baliwan ti M³ ti mismo a relo ti kompiuter.
+
+No dakdakkel pay ti nagdumaan ti relo, saan nga umiso ti pannaka-set ti petsa, oras, wenno time zone: ibaga dayta ti M³ kenka, ket ti relo ti kompiuter ti surotenna. No awan ti koneksion iti Internet, ti relo met laeng ti kompiuter ti suroten ti M³.
+
+Agpada iti amin a profile daytoy a setting, isu a namarkaan iti **Amin a profile**. Kadagiti setting ti M³, adda daytoy iti card a **Dagiti setting para iti intero nga app**.
+
+**Default**: `true`
+
 ### Napeggad a Paset {#danger-zone}
 
 :::warning Pakdaar
@@ -908,7 +937,7 @@ Sukatam laeng dagitoy a setting no maawatam ti mabalin nga ibunga dagitoy.
 
 :::
 
-Ti setting ti acceleration ti graphics iti baba ket para iti intero a kompiuter ken mabalin a maisubli; adda laeng daytoy iti daytoy a seksion gapu ta apektaranna ti panagdrowing ti intero a window.
+Agpada iti amin a profile ti setting ti graphics acceleration iti baba, isu a namarkaan iti **Amin a profile**. Kadagiti setting ti M³, adda daytoy iti card a **Dagiti setting para iti intero nga app**.
 
 #### Address ti Website {#base-url}
 

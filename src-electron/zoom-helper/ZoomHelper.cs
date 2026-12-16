@@ -143,6 +143,9 @@ namespace M3.ZoomHelper
         public const uint WmLButtonUp = 0x0202;
         public const uint WmLButtonDblClk = 0x0203;
         public const uint WmMouseWheel = 0x020A;
+        public const uint WmNull = 0x0000;
+        public const uint SmtoAbortIfHung = 0x0002;
+        [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint msg, UIntPtr wParam, IntPtr lParam, uint flags, uint timeoutMs, out UIntPtr result);
         public const int MkLButton = 0x0001;
         public const uint CwpSkipInvisible = 0x0001;
         public const uint CwpSkipTransparent = 0x0004;
@@ -1419,25 +1422,69 @@ namespace M3.ZoomHelper
             return buttons.Count > 1 ? buttons[1] : null;
         }
 
-        /// <summary>Whether Zoom is sharing. Zoom hides its share toolbar a few
-        /// seconds after the mouse leaves it (and keeps it, hidden, once
-        /// sharing stops), but the annotation layer over what's shared and the
-        /// annotate button beside it stay for as long as the share does.</summary>
+        /// <summary>Whether Zoom is sharing. Its share toolbar shows while it
+        /// does, until Zoom hides it a few seconds after the mouse leaves it
+        /// ("Always show meeting controls" off) or the user hides Zoom's
+        /// floating controls (Ctrl+Alt+Shift+H); Zoom keeps it, hidden, once
+        /// sharing stops. The annotation layer over what's shared and the
+        /// annotate button beside it show for as long as the share does, but
+        /// not while it's paused, and never with annotation turned off. With
+        /// all of them hidden, the meeting window, hidden too, tells (see
+        /// IsHiddenShare): taking that for no meeting at all left the
+        /// microphone muted after media (MMM-V2-3PS).</summary>
         static bool IsSharing()
         {
             return TopWindows(ShareToolbarClass, true).Count > 0 ||
                 TopWindows(AnnotationLayerClass, true).Count > 0 ||
-                TopWindows(AnnotateButtonClass, true).Count > 0;
+                TopWindows(AnnotateButtonClass, true).Count > 0 ||
+                IsHiddenShare();
+        }
+
+        // How long after a hidden share is seen it's checked again (see
+        // IsHiddenShare). As a share stops, Zoom hides its toolbar 30 to 45 ms
+        // before it shows the meeting window again; as a meeting ends during
+        // a share, it hides the meeting window about 125 ms before it closes
+        // the share toolbar (Zoom 7.2.5).
+        const int HiddenShareRecheckMs = 250;
+
+        /// <summary>A share whose windows Zoom all hides (see IsSharing): the
+        /// share toolbar is there, hidden, and so is the meeting window, which
+        /// Zoom hides only while sharing (its mini view shows a thumbnail
+        /// instead, and a minimized window still counts as shown). With
+        /// Zoom's "Dual window", the second window stays up: it isn't the
+        /// meeting window (see IsSecondWindow). Checked twice, a moment
+        /// apart, for the moment a share stops or the meeting ends (see
+        /// HiddenShareRecheckMs). Once the meeting is over, its share toolbar
+        /// is gone, though Zoom keeps a hidden meeting window, toolbar and
+        /// all, for the next one.</summary>
+        static bool IsHiddenShare()
+        {
+            if (!MeetingHiddenForShare()) return false;
+            Thread.Sleep(HiddenShareRecheckMs);
+            return MeetingHiddenForShare();
+        }
+
+        static bool MeetingHiddenForShare()
+        {
+            if (TopWindows(ShareToolbarClass, false).Count == 0) return false;
+            var withToolbar = MeetingWindowsWithToolbar();
+            if (withToolbar.Count == 0 || InMiniView()) return false;
+            return withToolbar.TrueForAll(handle => !Native.IsWindowVisible(handle));
         }
 
         /// <summary>The share toolbar while sharing, shown or hidden (see
         /// IsSharing); IntPtr.Zero when not sharing. With `show`, a hidden one
-        /// is first brought back into view (without the focus), so that what's
-        /// pressed in it can't land on whatever is behind it.</summary>
+        /// is first brought back into view (without the focus), and a folded
+        /// one unfolded (see UnfoldShareToolbar), so that what's pressed in it
+        /// can't land on whatever is behind it.</summary>
         static IntPtr ShareToolbarWindow(bool show)
         {
             var shown = TopWindows(ShareToolbarClass, true);
-            if (shown.Count > 0) return shown[0];
+            if (shown.Count > 0)
+            {
+                if (show) UnfoldShareToolbar(shown[0]);
+                return shown[0];
+            }
             if (!IsSharing()) return IntPtr.Zero;
             var hidden = TopWindows(ShareToolbarClass, false);
             if (hidden.Count == 0) return IntPtr.Zero;
@@ -1446,8 +1493,45 @@ namespace M3.ZoomHelper
             {
                 Native.ShowWindow(handle, Native.SwShowNoActivate);
                 WaitUntil(() => Native.IsWindowVisible(handle), 1000);
+                UnfoldShareToolbar(handle);
             }
             return handle;
+        }
+
+        /// <summary>Docked at the top of the screen, while it shows the share's
+        /// preview, Zoom folds its share toolbar up into the "You are sharing"
+        /// bar (Zoom 7.2.5, Zoom's own docking): its buttons are then above its
+        /// window, off screen, where Zoom turns Invoke down and a click sent to
+        /// them can't be aimed, so the microphone stayed as it was. The mouse
+        /// over that bar unfolds it, and so does a mouse move sent to the bar,
+        /// which leaves the mouse where it is.</summary>
+        static void UnfoldShareToolbar(IntPtr toolbar)
+        {
+            Native.Rect frame;
+            if (!ShareToolbarFolded(toolbar) || !Native.GetWindowRect(toolbar, out frame)) return;
+            // The bar carries "Stop share"; elsewhere is the preview.
+            var stop = StopShareButton(toolbar, false);
+            var onBar = stop != null && stop.Rect.top >= frame.Top && stop.Rect.bottom <= frame.Bottom;
+            PostHover(toolbar, (frame.Left + frame.Right) / 2, onBar ? stop.CenterY : frame.Top + 10);
+            var unfolded = WaitUntil(() => !ShareToolbarFolded(toolbar), 1500);
+            Console.Error.WriteLine("Zoom helper: the share toolbar was folded, " + (unfolded ? "unfolded it" : "it stayed folded"));
+        }
+
+        /// <summary>Whether some of the share toolbar's buttons are out of its
+        /// window, above or below it (see UnfoldShareToolbar).</summary>
+        static bool ShareToolbarFolded(IntPtr toolbar)
+        {
+            Native.Rect frame;
+            if (!Native.GetWindowRect(toolbar, out frame)) return false;
+            try
+            {
+                return Uia.Descendants(Uia.FromHandle(toolbar), Uia.ButtonType)
+                    .Exists(button => button.Area > 0 && (button.Rect.bottom <= frame.Top || button.Rect.top >= frame.Bottom));
+            }
+            catch (Exception)
+            {
+                return false; // the toolbar went away
+            }
         }
 
         /// <summary>What's going on in Zoom. Without `reveal`, it never changes
@@ -1686,15 +1770,19 @@ namespace M3.ZoomHelper
         /// <summary>Puts a two-state toolbar button (the microphone or the camera)
         /// in the state named `on ? onTitle : offTitle`, telling its states
         /// apart by the names captured in M³'s settings. `what` ("mic",
-        /// "video") starts the error names.</summary>
-        static Dictionary<string, object> SetButtonState(Func<El> find, string what, bool on, string onTitle, string offTitle)
+        /// "video") starts the error names. With `repressPosted`, a press that
+        /// Zoom ignored is made again with a click sent to the button's
+        /// window (see below).</summary>
+        static Dictionary<string, object> SetButtonState(Func<El> find, string what, bool on, string onTitle, string offTitle, bool repressPosted = false)
         {
+            onTitle = FirstSegment(onTitle);
+            offTitle = FirstSegment(offTitle);
+            // Checked first: the share toolbar's button is only found by these
+            // names, so without them "not found" would hide why (MMM-V2-3PQ).
+            if (onTitle.Length == 0 || offTitle.Length == 0) throw new ZoomActionError(what + "-titles-not-captured");
             var button = find();
             if (button == null) throw new ZoomActionError(what + "-button-not-found");
             var current = FirstSegment(button.Name);
-            onTitle = FirstSegment(onTitle);
-            offTitle = FirstSegment(offTitle);
-            if (onTitle.Length == 0 || offTitle.Length == 0) throw new ZoomActionError(what + "-titles-not-captured");
             if (current != onTitle && current != offTitle) throw new ZoomActionError(what + "-title-unrecognized:" + current);
             if ((current == onTitle) == on) return Changed(false);
             var wanted = on ? onTitle : offTitle;
@@ -1708,9 +1796,16 @@ namespace M3.ZoomHelper
             // Zoom now and then ignores a press of these buttons (MMM-V2-3MR:
             // unmuting, in Italian and Portuguese). Press once more, but only
             // if the button still reads as before, or a slow first press
-            // would be undone.
+            // would be undone. On the share toolbar, where Zoom ignored that
+            // second Invoke too (MMM-V2-3PT), with a click sent to its window
+            // instead: that toolbar takes those as well, shown or hidden by
+            // Zoom (verified live, Zoom 7.2.5), and Zoom's meeting window
+            // doesn't.
             var unchanged = find();
-            if (unchanged != null && FirstSegment(unchanged.Name) == current) Press(unchanged);
+            if (unchanged != null && FirstSegment(unchanged.Name) == current)
+            {
+                if (!repressPosted || !TryPostClick(unchanged)) Press(unchanged);
+            }
             if (!WaitUntil(reachedWanted, WaitTimeoutMs - RepressAfterMs)) throw new ZoomActionError(what + "-not-changed");
             return Changed(true);
         }
@@ -1730,7 +1825,7 @@ namespace M3.ZoomHelper
         public static Dictionary<string, object> SetMic(bool on, string onTitle, string offTitle)
         {
             if (FindMeetingWindow() == null && IsSharing())
-                return SetButtonState(() => ShareToolbarMicButton(onTitle, offTitle), "share-toolbar-mic", on, onTitle, offTitle);
+                return SetButtonState(() => ShareToolbarMicButton(onTitle, offTitle), "share-toolbar-mic", on, onTitle, offTitle, true);
             var window = RequireMeetingWindow();
             if (!AudioJoined(window)) throw new ZoomActionError("audio-not-joined");
             return SetButtonState(() => MicButton(window), "mic", on, onTitle, offTitle);
@@ -3726,12 +3821,31 @@ namespace M3.ZoomHelper
             if (toolbar == IntPtr.Zero) return Changed(false);
             var stop = StopShareButton(toolbar, true);
             if (stop == null) throw new ZoomActionError("stop-share-button-not-found");
-            // It turns Invoke down, but takes a click sent to it; a real
-            // click if sharing goes on all the same.
+            // It turns Invoke down, but takes a click sent to it. If sharing
+            // goes on all the same: once more, then a real click, each where
+            // the button is by then. Zoom now and then folds its toolbar up
+            // into the "You are screen sharing" bar, which moves the button,
+            // and a click where it was misses it (Zoom 7.2.5). Nothing is
+            // pressed once sharing has stopped.
             Press(stop);
-            if (!WaitUntil(() => !IsSharing(), 2500) && IsSharing()) Click(stop);
+            if (WaitUntil(() => !IsSharing(), 2500)) return Changed(true);
+            var again = StopShareButtonNow();
+            if (again != null) Press(again);
+            if (!WaitUntil(() => !IsSharing(), 2500))
+            {
+                var last = StopShareButtonNow();
+                if (last != null) Click(last);
+            }
             if (!WaitUntil(() => !IsSharing(), WaitTimeoutMs)) throw new ZoomActionError("share-not-stopped");
             return Changed(true);
+        }
+
+        /// <summary>The "Stop share" button where it is now; null once sharing
+        /// has stopped, or if the toolbar can't be read.</summary>
+        static El StopShareButtonNow()
+        {
+            var toolbar = ShareToolbarWindow(true);
+            return toolbar == IntPtr.Zero ? null : StopShareButton(toolbar, false);
         }
 
         static List<El> ShareToolbarButtons()
@@ -4434,14 +4548,23 @@ namespace M3.ZoomHelper
         /// windows (dialogs in the way) and of the share toolbar, and the
         /// names M3 knows. Nothing personal: no window titles, no participant
         /// rows, nothing in a list. Reads only, without moving the mouse or
-        /// focus.</summary>
-        public static Dictionary<string, object> Snapshot()
+        /// focus. After a failed action, also the windows Zoom showed as it
+        /// started (see WindowsBefore), so that one that came up meanwhile
+        /// shows; and, first, how quickly Zoom answers (see
+        /// ZoomAnswerMs).</summary>
+        public static Dictionary<string, object> Snapshot(List<object> windowsBefore = null)
         {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             var snapshot = new Dictionary<string, object>();
             try
             {
+                snapshot["zoomAnswerMs"] = ZoomAnswerMs();
+                if (windowsBefore != null) snapshot["windowsBefore"] = windowsBefore;
                 snapshot["zoomVersion"] = ZoomVersion();
                 snapshot["windows"] = ZoomWindowClasses();
+                snapshot["meetingWindows"] = MeetingWindowStates();
+                var shareToolbars = TopWindows(ShareToolbarClass, false);
+                snapshot["shareToolbarWindow"] = shareToolbars.Count > 0 ? WindowState(shareToolbars[0]) : "none";
                 snapshot["dialogs"] = DialogControlNames();
                 var sharing = IsSharing();
                 snapshot["sharing"] = sharing;
@@ -4465,7 +4588,106 @@ namespace M3.ZoomHelper
             {
                 snapshot["error"] = error.Message;
             }
+            finally
+            {
+                // A slow snapshot means Zoom was still slow to answer.
+                snapshot["snapshotMs"] = watch.ElapsedMilliseconds;
+            }
             return snapshot;
+        }
+
+        // How long Zoom gets to answer the snapshot's first message (see
+        // ZoomAnswerMs).
+        const uint ZoomAnswerTimeoutMs = 1000;
+
+        /// <summary>For the snapshot: how many milliseconds Zoom took to answer
+        /// a message that does nothing, sent to its share toolbar or else its
+        /// meeting window; null if it didn't within a second (busy or hung),
+        /// "no window" without either. UI Automation waits on that same
+        /// answer, and gives up with a timeout (HRESULT 0x80131505) when it
+        /// doesn't come (MMM-V2-3Q8).</summary>
+        static object ZoomAnswerMs()
+        {
+            var windows = TopWindows(ShareToolbarClass, false);
+            if (windows.Count == 0) windows = MeetingWindowsWithToolbar();
+            if (windows.Count == 0) return "no window";
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            UIntPtr result;
+            var answered = Native.SendMessageTimeout(windows[0], Native.WmNull, UIntPtr.Zero, IntPtr.Zero,
+                Native.SmtoAbortIfHung, ZoomAnswerTimeoutMs, out result) != IntPtr.Zero;
+            return answered ? (object)watch.ElapsedMilliseconds : null;
+        }
+
+        /// <summary>The windows Zoom shows as a request starts (their classes,
+        /// see ZoomWindowClasses), for the snapshot if it fails: a dialog or
+        /// a poll that came up meanwhile then shows (MMM-V2-3Q8). Not for
+        /// the requests M3 repeats every second or so, which read only.</summary>
+        public static List<object> WindowsBefore(Dictionary<string, object> request)
+        {
+            var type = GetString(request, "type");
+            return type == null || PolledRequests.Contains(type) ? null : ZoomWindowClasses();
+        }
+
+        static readonly HashSet<string> PolledRequests = new HashSet<string>
+        {
+            "meeting", "ping", "raised-hands", "snapshot", "window-layout",
+        };
+
+        /// <summary>The error code for an exception nothing expected: its type
+        /// and HRESULT, the same in every Windows language (its message isn't:
+        /// "Operation timed out" in English Windows, "Tempo limite da
+        /// operação" in Portuguese), so that each failure is one issue in M3's
+        /// error reports.</summary>
+        public static string UnexpectedError(Exception error)
+        {
+            return "unexpected:" + error.GetType().Name + " 0x" + error.HResult.ToString("X8");
+        }
+
+        /// <summary>The rest of an unexpected exception, for the report: its
+        /// message, in the Windows language, and where it came from: the
+        /// call that threw, then the helper's own methods it ran through,
+        /// innermost first.</summary>
+        public static string UnexpectedDetail(Exception error)
+        {
+            var calls = new List<string>();
+            var frames = new System.Diagnostics.StackTrace(error, false).GetFrames();
+            if (frames != null)
+            {
+                foreach (var frame in frames)
+                {
+                    var method = frame.GetMethod();
+                    if (method == null) continue;
+                    var type = method.DeclaringType;
+                    var helpers = type != null && type.Namespace == "M3.ZoomHelper";
+                    // The call that threw, whoever's it is, then the helper's.
+                    if (calls.Count > 0 && !helpers) continue;
+                    calls.Add((type != null ? type.Name + "." : "") + method.Name);
+                    if (calls.Count == UnexpectedDetailMaxCalls) break;
+                }
+            }
+            return error.Message + (calls.Count > 0 ? " in " + string.Join(" < ", calls.ToArray()) : "");
+        }
+
+        const int UnexpectedDetailMaxCalls = 10;
+
+        /// <summary>For the snapshot: Zoom's meeting-class windows, shown or
+        /// not (see WindowState), ", toolbar" marking those that hold the
+        /// toolbar. The meeting window is hidden while sharing (see
+        /// IsHiddenShare), and Zoom's second window ("Dual window") never
+        /// holds the toolbar.</summary>
+        static List<object> MeetingWindowStates()
+        {
+            var withToolbar = MeetingWindowsWithToolbar();
+            var states = new List<object>();
+            foreach (var handle in TopWindows(MeetingWindowClass, false))
+                states.Add(WindowState(handle) + (withToolbar.Contains(handle) ? ", toolbar" : ""));
+            return states;
+        }
+
+        static string WindowState(IntPtr handle)
+        {
+            if (!Native.IsWindowVisible(handle)) return "hidden";
+            return Native.IsIconic(handle) ? "minimized" : "shown";
         }
 
         static List<object> Names(List<El> elements)
@@ -4557,17 +4779,29 @@ namespace M3.ZoomHelper
             return cachedZoomVersion;
         }
 
-        static string ZoomVersion()
+        /// <summary>The running Zoom's version ("7.2.5.51704"), null if no
+        /// Zoom in this Windows session could be read. Zoom runs several
+        /// Zoom.exe processes (its own, a service, a meeting one it starts
+        /// ahead of time), listed in no set order, and one just starting
+        /// or ending can't be read. So each is tried in turn: one that
+        /// couldn't be read used to give no version at all (MMM-V2-3P9's
+        /// "unknown"). Another user's Zoom isn't the one M3 drives.</summary>
+        public static string ZoomVersion()
         {
-            try
+            int session;
+            using (var self = System.Diagnostics.Process.GetCurrentProcess()) session = self.SessionId;
+            foreach (var process in System.Diagnostics.Process.GetProcessesByName("Zoom"))
             {
-                foreach (var process in System.Diagnostics.Process.GetProcessesByName("Zoom"))
+                try
                 {
-                    var version = process.MainModule.FileVersionInfo.FileVersion;
+                    if (process.SessionId != session) continue;
+                    var module = process.MainModule;
+                    var version = module == null ? null : module.FileVersionInfo.FileVersion;
                     if (!string.IsNullOrEmpty(version)) return version;
                 }
+                catch (Exception) { }
+                finally { process.Dispose(); }
             }
-            catch (Exception) { }
             return null;
         }
 
@@ -4692,356 +4926,6 @@ namespace M3.ZoomHelper
             return close;
         }
 
-        // --- Original sound (diagnostics) ----------------------------------------------
-
-        // Zoom's "Original sound for musicians", which some congregations keep
-        // on for the hall's sound, and which can turn off again. Where each
-        // version has it is to be learned before M3 can keep it on, so M3
-        // reports what Zoom shows (OriginalSoundProbe). Seen so far (French):
-        // - 7.1.9 and 7.2.1: among the audio menu's microphone modes ("Son
-        //   d’origine pour les musiciens, Décoché"), its state only in that
-        //   translated suffix; 7.1.9 also says it's on in the microphone
-        //   button's name.
-        // - 6.5.12: a button in the meeting's top bar ("Son d’origine pour
-        //   les musiciens : désactivé"), which Invoke toggles, but which UI
-        //   Automation only lists while Zoom shows its bars (the mouse over
-        //   the meeting); its audio menu has no such entry.
-
-        const int ProbeMaxNames = 60;
-        const int ProbeBudgetMs = 2000;
-        // How long the audio menu gets to open and list its entries.
-        const int ProbeMenuTimeoutMs = 2000;
-        const int ProbeMenuPollMs = 20;
-        // The meeting details popup: topic, host, passcode, invite link.
-        const string MeetingInfoClass = "ZPMeetingInfoClass";
-
-        static readonly int[] ProbeControlTypes =
-        {
-            Uia.ButtonType, Uia.CheckBoxType, Uia.MenuItemType, Uia.TabItemType, Uia.SplitButtonType, Uia.TextType,
-        };
-
-        /// <summary>What this Zoom shows that could be its Original sound
-        /// control: the audio menu's entries past the microphones and speakers
-        /// (with their states, which Zoom puts in their names), the meeting
-        /// window's controls and texts, and, while sharing, the share
-        /// toolbar's. Opens the audio menu and closes it again; turns nothing
-        /// on or off.</summary>
-        public static Dictionary<string, object> OriginalSoundProbe()
-        {
-            var probe = new Dictionary<string, object>();
-            try
-            {
-                probe["zoomVersion"] = ZoomVersion();
-                var sharing = IsSharing();
-                probe["sharing"] = sharing;
-                if (sharing) probe["shareToolbar"] = ShareToolbarControlNames();
-                var people = new List<string>();
-                probe["meetingControls"] = MeetingControlNames(people);
-                // Whether Zoom showed its bars, and so its top bar's buttons.
-                var window = FindMeetingWindow();
-                probe["barsShown"] = window != null && Uia.FirstByClass(window, ControlPanelClass) != null;
-                probe["audioMenu"] = sharing ? ShareToolbarAudioMenu(people) : MeetingAudioMenu(people);
-            }
-            catch (Exception error)
-            {
-                probe["error"] = error.Message;
-            }
-            return probe;
-        }
-
-        /// <summary>The names of the meeting window's controls and texts,
-        /// capped, shown or not: sharing hides the whole window, and Zoom its
-        /// toolbar while the mouse is away, but each of its child windows can
-        /// still be read by its own handle (see ToolbarWindow). Nothing
-        /// personal: nothing in a list (people, chat), in a named pane (the
-        /// video tiles, named after their people) or in the meeting details
-        /// (topic, host, passcode, link), and no name with a tile's person in
-        /// it. `people` gets those (see TilePeople).</summary>
-        static List<object> MeetingControlNames(List<string> people)
-        {
-            var details = new List<Native.Rect>();
-            var reads = ReadMeetingWindows(details);
-            foreach (var elements in reads) people.AddRange(TilePeople(elements));
-            var names = new List<object>();
-            foreach (var elements in reads)
-            {
-                var covering = CoveringElements(elements);
-                foreach (var element in elements)
-                {
-                    if (names.Count >= ProbeMaxNames) return names;
-                    if (!IsProbedControl(element) || IsPersonal(element, covering, details, people)) continue;
-                    var name = CappedName(element.Name);
-                    if (!names.Contains(name)) names.Add(name);
-                }
-            }
-            return names;
-        }
-
-        /// <summary>The elements of Zoom's meeting windows and of each of their
-        /// child windows, each read by its own handle, for as long as
-        /// ProbeBudgetMs allows. `details` gets where the meeting details
-        /// show, if they do: they're left unread.</summary>
-        static List<List<El>> ReadMeetingWindows(List<Native.Rect> details)
-        {
-            var reads = new List<List<El>>();
-            var elapsed = System.Diagnostics.Stopwatch.StartNew();
-            foreach (var handle in MeetingWindowsAndChildren())
-            {
-                if (elapsed.ElapsedMilliseconds > ProbeBudgetMs) break;
-                if (ClassOf(handle) == MeetingInfoClass)
-                {
-                    AddShownRect(handle, details);
-                    continue;
-                }
-                try { reads.Add(Uia.Descendants(Uia.FromHandle(handle))); }
-                catch (Exception) { } // the window went away
-            }
-            return reads;
-        }
-
-        /// <summary>Zoom's meeting windows, shown or hidden, each followed by
-        /// all its child windows.</summary>
-        static List<IntPtr> MeetingWindowsAndChildren()
-        {
-            var handles = new List<IntPtr>();
-            foreach (var meeting in TopWindows(MeetingWindowClass, false))
-            {
-                handles.Add(meeting);
-                Native.EnumChildWindows(meeting, delegate (IntPtr hwnd, IntPtr lParam)
-                {
-                    handles.Add(hwnd);
-                    return true;
-                }, IntPtr.Zero);
-            }
-            return handles;
-        }
-
-        static void AddShownRect(IntPtr handle, List<Native.Rect> rects)
-        {
-            Native.Rect rect;
-            if (Native.IsWindowVisible(handle) && Native.GetWindowRect(handle, out rect)) rects.Add(rect);
-        }
-
-        /// <summary>The elements whose insides stay out: lists, and named
-        /// panes (the video tiles).</summary>
-        static List<El> CoveringElements(List<El> elements)
-        {
-            return elements.FindAll(element => element.Area > 0 &&
-                (element.ControlType == Uia.ListType || (element.ControlType == Uia.PaneType && element.Name.Length > 0)));
-        }
-
-        static bool IsProbedControl(El element)
-        {
-            return element.Name.Length > 0 && element.Area > 0 && Array.IndexOf(ProbeControlTypes, element.ControlType) >= 0;
-        }
-
-        static bool IsPersonal(El element, List<El> covering, List<Native.Rect> details, List<string> people)
-        {
-            return covering.Exists(outer => Contains(outer.Rect, element))
-                || details.Exists(rect => Within(rect, element))
-                || MentionsAnyone(element.Name, people);
-        }
-
-        /// <summary>Who a window's video tiles are named after, as far as can
-        /// be told: each named pane's name up to its first bracket, or else
-        /// its first comma ("Name(Host, me), Computer audio unmuted,…"), and
-        /// each part of a "Last, First" name. Panes without either are no
-        /// tiles.</summary>
-        static List<string> TilePeople(List<El> elements)
-        {
-            var people = new List<string>();
-            foreach (var pane in elements)
-            {
-                if (pane.ControlType != Uia.PaneType) continue;
-                var person = TilePerson(pane.Name);
-                if (person == null) continue;
-                people.Add(person);
-                foreach (var part in person.Split(','))
-                    if (part.Trim().Length >= 2 && part.Trim() != person) people.Add(part.Trim());
-            }
-            return people;
-        }
-
-        /// <summary>A pane's name up to its first bracket, or else its first
-        /// comma; null if that leaves less than two characters.</summary>
-        static string TilePerson(string paneName)
-        {
-            var end = paneName.IndexOf('(');
-            if (end < 0) end = paneName.IndexOf(',');
-            if (end <= 0) return null;
-            var person = paneName.Substring(0, end).Trim();
-            return person.Length >= 2 ? person : null;
-        }
-
-        static bool MentionsAnyone(string name, List<string> people)
-        {
-            return people.Exists(person => name.IndexOf(person, StringComparison.OrdinalIgnoreCase) >= 0);
-        }
-
-        static bool Within(Native.Rect outer, El inner)
-        {
-            return inner.Rect.left >= outer.Left && inner.Rect.right <= outer.Right
-                && inner.Rect.top >= outer.Top && inner.Rect.bottom <= outer.Bottom;
-        }
-
-        /// <summary>The audio menu, opened from the meeting toolbar's
-        /// microphone arrow (as LeaveAudio does), read and closed again. Not
-        /// when the toolbar can only be read by bringing it back with the
-        /// mouse, or the meeting is minimized.</summary>
-        static Dictionary<string, object> MeetingAudioMenu(List<string> people)
-        {
-            var window = FindMeetingWindow();
-            if (window == null) return MenuUnread("no meeting window");
-            if (Native.IsIconic(window.Raw.CurrentNativeWindowHandle)) return MenuUnread("meeting minimized");
-            if (Uia.FirstByClass(window, ControlPanelClass) == null && ToolbarWindow(window) == null) return MenuUnread("toolbar not readable");
-            if (!AudioJoined(window)) return MenuUnread("audio not joined");
-            var before = TopWindows(MenuClass, true);
-            try
-            {
-                string found;
-                var groups = OpenAudioMenuGroups(window, out found);
-                var menu = DescribeProbedMenu(groups, people);
-                menu["via"] = "meeting-toolbar";
-                return menu;
-            }
-            catch (ZoomActionError error)
-            {
-                return MenuUnread(error.Message);
-            }
-            finally
-            {
-                foreach (var handle in TopWindows(MenuClass, true))
-                    if (!before.Contains(handle)) CloseWithEscape(handle);
-            }
-        }
-
-        /// <summary>The audio menu while sharing, from the share toolbar's
-        /// microphone arrow. Zoom 7.2.1 takes Invoke on that arrow without
-        /// opening anything, but opens the menu for a click sent to it.</summary>
-        static Dictionary<string, object> ShareToolbarAudioMenu(List<string> people)
-        {
-            string why;
-            var arrow = ShareToolbarMicArrow(out why);
-            if (arrow == null) return MenuUnread(why);
-            var before = TopWindows(MenuClass, true);
-            if (!TryPostClick(arrow)) return MenuUnread("microphone arrow not clickable");
-            IntPtr menu;
-            long openedAfterMs;
-            var groups = ReadNewMenu(before, out menu, out openedAfterMs);
-            var result = DescribeProbedMenu(groups, people);
-            result["via"] = "share-toolbar";
-            if (menu == IntPtr.Zero) return MenuUnread("didn't open", result);
-            result["openedAfterMs"] = openedAfterMs;
-            var open = Native.IsWindowVisible(menu);
-            result["closedByZoom"] = !open;
-            if (open)
-            {
-                PostEscape(menu);
-                if (!WaitUntil(() => !Native.IsWindowVisible(menu), 1000)) result["leftOpen"] = true;
-            }
-            return result;
-        }
-
-        /// <summary>The share toolbar's microphone arrow, drawn over the
-        /// microphone button (without it, the first arrow would be the
-        /// camera's), which only shows once joined to computer audio. Null,
-        /// with why, if there's none.</summary>
-        static El ShareToolbarMicArrow(out string why)
-        {
-            why = null;
-            var toolbar = ShareToolbarWindow(true);
-            if (toolbar == IntPtr.Zero)
-            {
-                why = "no share toolbar";
-                return null;
-            }
-            var root = Uia.FromHandle(toolbar);
-            var buttons = Named(Uia.Descendants(root, Uia.ButtonType));
-            if (AudioStateOf(buttons) != AudioState.Joined)
-            {
-                why = "audio not joined";
-                return null;
-            }
-            var arrows = Uia.Descendants(root, Uia.SplitButtonType);
-            if (arrows.Count == 0 || !Contains(buttons[0].Rect, arrows[0]))
-            {
-                why = "no microphone arrow";
-                return null;
-            }
-            return arrows[0];
-        }
-
-        /// <summary>Waits for a menu that isn't among `before` to open, and
-        /// reads it (see ReadMenuUntilSettled). `menu` stays zero if none
-        /// opened in time.</summary>
-        static List<List<El>> ReadNewMenu(List<IntPtr> before, out IntPtr menu, out long openedAfterMs)
-        {
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            menu = IntPtr.Zero;
-            openedAfterMs = -1;
-            while (menu == IntPtr.Zero && watch.ElapsedMilliseconds < ProbeMenuTimeoutMs)
-            {
-                menu = TopWindows(MenuClass, true).Find(handle => !before.Contains(handle));
-                if (menu == IntPtr.Zero) Thread.Sleep(ProbeMenuPollMs);
-            }
-            if (menu == IntPtr.Zero) return new List<List<El>>();
-            openedAfterMs = watch.ElapsedMilliseconds;
-            return ReadMenuUntilSettled(menu, watch);
-        }
-
-        /// <summary>A menu's entries, read as soon as it lists them all (two
-        /// reads in a row with as many), or the most it listed before it
-        /// closed: opened from the share toolbar, Zoom may close it again
-        /// within a fraction of a second.</summary>
-        static List<List<El>> ReadMenuUntilSettled(IntPtr menu, System.Diagnostics.Stopwatch watch)
-        {
-            var groups = new List<List<El>>();
-            var lastCount = -1;
-            while (watch.ElapsedMilliseconds < ProbeMenuTimeoutMs && Native.IsWindowVisible(menu))
-            {
-                var read = ReadMenuGroups(menu);
-                var count = EntryCount(read);
-                if (count > EntryCount(groups)) groups = read;
-                if (count >= 2 && count == lastCount) break;
-                lastCount = count;
-                Thread.Sleep(ProbeMenuPollMs);
-            }
-            return groups;
-        }
-
-        static List<List<El>> ReadMenuGroups(IntPtr menu)
-        {
-            try { return MenuGroups(Uia.FromHandle(menu), true); }
-            catch (Exception) { return new List<List<El>>(); } // closed meanwhile
-        }
-
-        /// <summary>The audio menu for the probe: how many entries in each
-        /// group, and the names in all but the first two (microphones and
-        /// speakers, whose names can carry a person's, see DescribeAudioMenu),
-        /// whole: Zoom puts an option's state at the end of its name.</summary>
-        static Dictionary<string, object> DescribeProbedMenu(List<List<El>> groups, List<string> people)
-        {
-            var sizes = new List<object>();
-            foreach (var group in groups) sizes.Add(group.Count);
-            var names = new List<object>();
-            if (groups.Count >= 4)
-                for (var i = 2; i < groups.Count; i++)
-                    foreach (var item in groups[i])
-                        if (!MentionsAnyone(item.Name, people)) names.Add(CappedName(item.Name));
-            return new Dictionary<string, object> { { "groups", sizes }, { "names", names } };
-        }
-
-        static Dictionary<string, object> MenuUnread(string why)
-        {
-            return MenuUnread(why, new Dictionary<string, object>());
-        }
-
-        static Dictionary<string, object> MenuUnread(string why, Dictionary<string, object> menu)
-        {
-            menu["unread"] = why;
-            return menu;
-        }
-
         // --- Requests ------------------------------------------------------------------
 
         static string GetString(Dictionary<string, object> request, string key)
@@ -5129,8 +5013,6 @@ namespace M3.ZoomHelper
                 case "panel-entries": return PanelEntries();
                 case "test-mute-all-entry": return TestMuteAllEntry(GetString(request, "title"));
                 case "share-toolbar-entries": return ShareToolbarEntries();
-                case "original-sound-probe":
-                    return new Dictionary<string, object> { { "originalSound", OriginalSoundProbe() } };
                 case "test-stop-share-entry": return TestStopShareEntry(GetString(request, "title"));
                 case "start-share":
                     return StartShare(GetString(request, "windowTitle") ?? "", GetString(request, "shareButtonTitle"));
@@ -5173,11 +5055,16 @@ namespace M3.ZoomHelper
                 if (line.Trim().Length == 0) continue;
                 object id = null;
                 Dictionary<string, object> reply;
+                // For a failure's report: how long the action ran, and which
+                // windows Zoom showed as it started (see WindowsBefore).
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                List<object> windowsBefore = null;
                 try
                 {
                     var request = json.DeserializeObject(line) as Dictionary<string, object>;
                     if (request == null) throw new ZoomActionError("invalid-request");
                     request.TryGetValue("id", out id);
+                    windowsBefore = Helper.WindowsBefore(request);
                     reply = Helper.Handle(request);
                     reply["ok"] = true;
                 }
@@ -5185,7 +5072,11 @@ namespace M3.ZoomHelper
                 {
                     reply = new Dictionary<string, object> { { "error", error.Message }, { "ok", false } };
                     // Only an action in Zoom that failed is worth a look at Zoom.
-                    if (error.Message != "unknown-command" && error.Message != "invalid-request") reply["snapshot"] = Helper.Snapshot();
+                    if (error.Message != "unknown-command" && error.Message != "invalid-request")
+                    {
+                        reply["elapsedMs"] = watch.ElapsedMilliseconds;
+                        reply["snapshot"] = Helper.Snapshot(windowsBefore);
+                    }
                 }
                 catch (ArgumentException)
                 {
@@ -5194,7 +5085,14 @@ namespace M3.ZoomHelper
                 catch (Exception error)
                 {
                     Console.Error.WriteLine("Zoom helper error: " + error);
-                    reply = new Dictionary<string, object> { { "error", "unexpected:" + error.Message }, { "ok", false }, { "snapshot", Helper.Snapshot() } };
+                    reply = new Dictionary<string, object>
+                    {
+                        { "detail", Helper.UnexpectedDetail(error) },
+                        { "elapsedMs", watch.ElapsedMilliseconds },
+                        { "error", Helper.UnexpectedError(error) },
+                        { "ok", false },
+                        { "snapshot", Helper.Snapshot(windowsBefore) },
+                    };
                 }
                 reply["id"] = id;
                 stdout.WriteLine(json.Serialize(reply));

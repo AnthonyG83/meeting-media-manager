@@ -2,6 +2,8 @@
 
 Deze uitgebreide gids legt alle instellingen uit die beschikbaar zijn in M³, georganiseerd per categorie. Het begrijpen van deze instellingen zal je helpen om M³ perfect te configureren voor de behoeften van je gemeente.
 
+De meeste instellingen horen bij het profiel dat je gebruikt. De paar instellingen die in de instellingen van M³ met **Alle profielen** zijn gemarkeerd, worden door alle profielen gedeeld: als je er één wijzigt, verandert die voor alle profielen.
+
 ## Algemeen {#application-configuration}
 
 ### Weergave Taal {#display-language}
@@ -484,6 +486,19 @@ Schakel een apart timervenster in om de tijd van vergaderonderdelen bij te houde
 
 Stel in of het timervenster automatisch opent, of timers voor sprekers standaard optellen of aftellen, of de klok de 12- of 24-uursnotatie gebruikt, en of de huidige timerwaarde op de timerknop van de actiebalk wordt getoond.
 
+### Klok {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Kies hoe de klok de tijd toont, in het timervenster en in de weergave op afstand:
+
+- **A.m./p.m. tonen op de klok**: toont a.m. of p.m. bij de tijd. Zet het uit voor een kortere klok die alleen de tijd toont. Deze optie verschijnt alleen als de klok de 12-uursnotatie gebruikt.
+- **Seconden tonen op de klok**: toont de seconden van de tijd, of de secondewijzer op de analoge klok. De timer van de onderdelen en het aftellen tonen altijd hun seconden.
+
+Beide staan standaard aan.
+
+Als de seconden worden getoond, maakt **Seconden kleiner tonen** ze kleiner en minder fel, verhoogd naast de minuten, zodat de uren en minuten opvallen. Dit staat standaard uit en verandert de analoge klok niet.
+
 ### Snelle toegang tot de timer {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Toon een aftelling vóór geplande vergaderingen en laat optioneel zien of de ve
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Pas de tekstgrootte en kleuren van de timer aan en stel indicatoren voor overschrijding in, zoals afwijkende kleuren, knipperen en in optelmodus alleen de verstreken overschrijding tonen.
+
+Zet **Grootte van de timer** op **Venster vullen** voor zo groot mogelijke cijfers. De tijd, de timer van de onderdelen en het aftellen worden dan zo groot als het timervenster toelaat, hoe groot of klein het ook is.
 
 ## Weergave op afstand {#remote-view}
 
@@ -900,6 +917,18 @@ De categorieën en taken van de checklists voor zowel het paneel vóór als het 
 
 Exporteer de instellingen van het huidige profiel naar een JSON-bestand, of importeer een eerder geëxporteerd bestand met profielinstellingen. Importeren vervangt de instellingen van het huidige profiel.
 
+### Juiste tijd {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Als de klok van deze computer 30 seconden tot 15 minuten achter- of voorloopt, gaat M³ in plaats daarvan uit van de juiste tijd, die het online controleert, en laat het je dat weten. Het aftellen tot de vergadering, de vergadertimer, de achtergrondmuziek, de Zoom-automatiseringen en de weergave op afstand volgen allemaal die tijd. Je hoeft niets te doen, en M³ verandert de klok van de computer zelf nooit.
+
+Als de klok meer afwijkt, is de datum, tijd of tijdzone niet goed ingesteld: M³ laat je dat dan weten en gaat uit van de klok van de computer. Ook zonder internetverbinding gaat M³ uit van de klok van de computer.
+
+Deze instelling wordt door alle profielen gedeeld, daarom is ze gemarkeerd met **Alle profielen**. In de instellingen van M³ staat ze op de kaart **Algemene voorkeuren**.
+
+**Standaard**: `true`
+
 ### Gevarenzone {#danger-zone}
 
 :::warning Waarschuwing
@@ -908,7 +937,7 @@ Wijzig deze instellingen alleen als je de gevolgen ervan begrijpt.
 
 :::
 
-De instelling voor grafische versnelling hieronder geldt voor de hele computer en is omkeerbaar; ze staat alleen in deze sectie omdat ze invloed heeft op hoe het hele venster wordt weergegeven.
+De instelling voor grafische versnelling hieronder wordt door alle profielen gedeeld, daarom is ze gemarkeerd met **Alle profielen**. In de instellingen van M³ staat ze op de kaart **Algemene voorkeuren**.
 
 #### Basis-URL {#base-url}
 

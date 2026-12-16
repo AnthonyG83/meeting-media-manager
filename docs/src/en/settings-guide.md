@@ -2,6 +2,8 @@
 
 This comprehensive guide explains all the settings available in M³, organized by category. Understanding these settings will help you configure M³ to work perfectly for your congregation's needs.
 
+Most settings belong to the profile you are using. The few marked **All profiles** in M³'s settings are shared by every profile: changing one of them changes it for all profiles.
+
 ## General {#application-configuration}
 
 ### Display Language {#display-language}
@@ -484,6 +486,19 @@ Enable a separate timer window for timing meeting parts. This is a beta feature 
 
 Configure whether the timer window opens automatically, whether participant timers count up or down by default, whether the clock uses 12-hour or 24-hour time, and whether the current timer value is shown on the action island timer button.
 
+### Clock {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Choose how the clock shows the time of day, in the timer window and on the remote view:
+
+- **Show AM/PM on the clock**: shows AM or PM with the time. Turn it off for a shorter clock that shows the time alone. It's only offered when the clock uses 12-hour time.
+- **Show seconds on the clock**: shows the seconds of the time of day, or the second hand on the analog clock. The part timer and the countdowns always show their seconds.
+
+Both are on by default.
+
+While the seconds are shown, **Show smaller seconds** makes them smaller and dimmer, raised beside the minutes, so the hours and minutes stand out. It's off by default, and it doesn't change the analog clock.
+
 ### Quick Access to the Timer {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Show a countdown before scheduled meetings and optionally display whether the me
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Customize the timer text size and colors, and configure overtime indicators such as alternate colors, blinking, and showing only the elapsed overtime amount in count-up mode.
+
+For the biggest digits, set **Timer size** to **Fill the window**. The time of day, the part timer and the countdown then get as big as the timer window allows, whatever its size.
 
 ## Remote View {#remote-view}
 
@@ -902,6 +919,18 @@ The checklist categories and tasks for both the before-meeting and after-meeting
 
 Export the current profile's settings to a JSON file or import a previously exported profile settings file. Importing replaces the current profile's settings.
 
+### Correct Time {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+If this computer's clock is 30 seconds to 15 minutes slow or fast, M³ goes by the correct time instead, which it checks online, and tells you so. The countdown to the meeting, the meeting timer, the background music, the Zoom automations and the remote view all follow it. There is nothing to do, and M³ never changes the computer's own clock.
+
+If the clock is further off, its date, time or time zone isn't set right: M³ then tells you so, and goes by the computer's clock. Without an internet connection, M³ goes by the computer's clock too.
+
+This setting is shared by every profile, so it is marked **All profiles**. In M³'s settings, it is in the **Global preferences** card.
+
+**Default**: `true`
+
 ### Danger Zone {#danger-zone}
 
 ::: warning Warning
@@ -910,8 +939,7 @@ These settings should only be changed if you understand their implications.
 
 :::
 
-The graphics acceleration setting below is machine-wide and reversible; it is
-in this section only because it affects how the whole window is rendered.
+The graphics acceleration setting below is shared by every profile, so it is marked **All profiles**. In M³'s settings, it is in the **Global preferences** card.
 
 #### Base URL {#base-url}
 

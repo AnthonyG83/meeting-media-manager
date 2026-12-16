@@ -2,6 +2,8 @@
 
 Dieses umfassende Handbuch erklärt alle in M³ verfügbaren Einstellungen, organisiert nach Kategorien. Das Verständnis dieser Einstellungen hilft Ihnen, M³ so zu konfigurieren, dass es perfekt für die Bedürfnisse Ihrer Versammlung funktioniert.
 
+Die meisten Einstellungen gehören zu dem Profil, das Sie gerade verwenden. Die wenigen Einstellungen, die in den Einstellungen von M³ mit **Alle Profile** gekennzeichnet sind, gelten für alle Profile: Wenn Sie eine davon ändern, ändert sie sich für alle Profile.
+
 ## Allgemein {#application-configuration}
 
 ### Anzeigesprache {#display-language}
@@ -484,6 +486,19 @@ Aktivieren Sie ein separates Timer-Fenster zur Zeitmessung der Programmpunkte. D
 
 Legen Sie fest, ob sich das Timer-Fenster automatisch öffnet, ob die Timer der Mitwirkenden standardmäßig hoch- oder herunterzählen, ob die Uhr im 12- oder 24-Stunden-Format angezeigt wird und ob der aktuelle Timerwert auf der Timer-Schaltfläche der Aktionsinsel angezeigt wird.
 
+### Uhr {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Legen Sie fest, wie die Uhr die Uhrzeit anzeigt, im Timer-Fenster und in der Fernanzeige:
+
+- **AM/PM auf der Uhr anzeigen**: Zeigt AM oder PM zur Uhrzeit an. Schalten Sie es aus, damit die Uhr kürzer ist und nur die Uhrzeit zeigt. Wird nur angeboten, wenn die Uhr das 12-Stunden-Format verwendet.
+- **Sekunden auf der Uhr anzeigen**: Zeigt die Sekunden der Uhrzeit an, bei der analogen Uhr den Sekundenzeiger. Der Timer für die Programmpunkte und die Countdowns zeigen ihre Sekunden immer an.
+
+Beides ist standardmäßig aktiviert.
+
+Wenn die Sekunden angezeigt werden, macht **Sekunden kleiner anzeigen** sie kleiner und blasser und stellt sie neben den Minuten hoch, damit Stunden und Minuten hervorstechen. Das ist standardmäßig deaktiviert und ändert die analoge Uhr nicht.
+
 ### Schnellzugriff auf den Timer {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Zeigen Sie vor geplanten Zusammenkünften einen Countdown an und lassen Sie opti
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Passen Sie Textgröße und Farben des Timers an und konfigurieren Sie Hinweise auf Überziehungen, etwa andere Farben, Blinken oder die Anzeige nur der überzogenen Zeit im Hochzählmodus.
+
+Für möglichst große Ziffern stellen Sie **Timer-Größe** auf **Fenster ausfüllen**. Die Uhrzeit, der Timer für die Programmpunkte und der Countdown werden dann so groß, wie es das Timer-Fenster zulässt, egal wie groß es ist.
 
 ## Fernanzeige {#remote-view}
 
@@ -900,6 +917,18 @@ Die Kategorien und Aufgaben der Checklisten für beide Bedienfelder, vor und nac
 
 Exportieren Sie die Einstellungen des aktuellen Profils in eine JSON-Datei oder importieren Sie eine zuvor exportierte Datei mit Profileinstellungen. Das Importieren ersetzt die Einstellungen des aktuellen Profils.
 
+### Genaue Uhrzeit {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Wenn die Uhr dieses Computers 30 Sekunden bis 15 Minuten nach- oder vorgeht, richtet sich M³ stattdessen nach der genauen Uhrzeit, die es online prüft, und informiert Sie darüber. Der Countdown bis zur Zusammenkunft, der Zusammenkunfts-Timer, die Hintergrundmusik, die Zoom-Automatisierungen und die Fernanzeige richten sich alle danach. Sie müssen nichts tun, und M³ ändert nie die Uhr des Computers selbst.
+
+Wenn die Uhr noch mehr abweicht, ist das Datum, die Uhrzeit oder die Zeitzone falsch eingestellt: M³ informiert Sie dann darüber und richtet sich nach der Uhr des Computers. Auch ohne Internetverbindung richtet sich M³ nach der Uhr des Computers.
+
+Diese Einstellung gilt für alle Profile, deshalb ist sie mit **Alle Profile** gekennzeichnet. In den Einstellungen von M³ befindet sie sich in der Karte **Globale Einstellungen**.
+
+**Standard**: `true`
+
 ### Gefahrenzone {#danger-zone}
 
 :::warning Warnung
@@ -908,7 +937,7 @@ Diese Einstellungen sollten nur geändert werden, wenn Sie ihre Auswirkungen ver
 
 :::
 
-Die Einstellung für die Grafikbeschleunigung unten gilt computerweit und ist umkehrbar; sie steht nur deshalb in diesem Abschnitt, weil sie die Darstellung des gesamten Fensters beeinflusst.
+Die Einstellung für die Grafikbeschleunigung weiter unten gilt für alle Profile, deshalb ist sie mit **Alle Profile** gekennzeichnet. In den Einstellungen von M³ befindet sie sich in der Karte **Globale Einstellungen**.
 
 #### Basis-URL {#base-url}
 

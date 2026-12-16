@@ -25,13 +25,16 @@ export interface ZoomCommandResult {
   /** Whether the action changed anything (false: already in that state). */
   changed?: boolean;
   /**
-   * Technical detail for logs, when the helper couldn't start: see
-   * ZoomHelperStartResult.
+   * Technical detail for logs, when the helper couldn't start (see
+   * ZoomHelperStartResult), or after an `unexpected:` error: its message, in
+   * the Windows language, and the calls it came from.
    */
   detail?: string;
   diagnosis?: ZoomDiagnosis;
   /** The `ping` command's echo, to check the helper's text encoding. */
   echo?: null | string;
+  /** When the action failed: how long it ran, in milliseconds. */
+  elapsedMs?: number;
   /** `share-entries`, `panel-entries`, `share-toolbar-entries`: the buttons to pick from. */
   entries?: string[];
   /** A short machine-readable reason, e.g. `meeting-not-found`. */
@@ -56,8 +59,6 @@ export interface ZoomCommandResult {
   ok: boolean;
   /** `test-share-picker`: whether Zoom's share picker opened. */
   opened?: boolean;
-  /** `original-sound-probe`: what Zoom shows that could be its Original sound control. */
-  originalSound?: ZoomOriginalSoundProbe;
   participants?: ZoomParticipantRow[];
   /** `learn-hand-raised`: how Zoom marks a raised hand, in its language. */
   phrase?: null | string;
@@ -137,12 +138,25 @@ export interface ZoomFailureSnapshot {
   dialogs?: Record<string, string[]>;
   error?: string;
   meeting?: boolean;
+  /**
+   * Each of Zoom's meeting-class windows: "shown", "hidden" or "minimized",
+   * with ", toolbar" for those holding the toolbar (the meeting window, never
+   * Zoom's second window). Sharing hides the meeting window.
+   */
+  meetingWindows?: string[];
   /** Names of the buttons under the participants list. */
   panelRow?: string[];
   participantsPanelOpen?: boolean;
   /** While sharing: names of the share toolbar's controls. */
   shareToolbar?: string[];
+  /**
+   * The share toolbar's window: Zoom hides it while sharing at times, and
+   * keeps it, hidden, once sharing stops.
+   */
+  shareToolbarWindow?: 'hidden' | 'minimized' | 'none' | 'shown';
   sharing?: boolean;
+  /** How long the snapshot took: slow when Zoom still was. */
+  snapshotMs?: number;
   titles?: ZoomKnownTitles;
   /** Names of the meeting toolbar's buttons. */
   toolbar?: string[];
@@ -150,6 +164,17 @@ export interface ZoomFailureSnapshot {
   toolbarVisible?: boolean;
   /** Classes of Zoom's visible windows. */
   windows?: string[];
+  /**
+   * After a failed action: the classes of Zoom's visible windows as it
+   * started, so one that came up meanwhile shows.
+   */
+  windowsBefore?: string[];
+  /**
+   * How many milliseconds Zoom took to answer a message that does nothing,
+   * as the snapshot started: null if it didn't within a second (busy or
+   * hung), "no window" without a share toolbar or meeting window to ask.
+   */
+  zoomAnswerMs?: 'no window' | null | number;
   zoomVersion?: null | string;
 }
 
@@ -291,29 +316,6 @@ export interface ZoomMeetingState {
   zoomVersion?: null | string;
 }
 
-/**
- * What Zoom shows that could be its "Original sound for musicians" control
- * (the `original-sound-probe` command), reported once a session to learn
- * where each Zoom version offers it before M³ can keep it on. Zoom's own
- * labels only: no device names, nothing in a video tile or a list, no name
- * with a participant's in it, nothing from the meeting details.
- */
-export interface ZoomOriginalSoundProbe {
-  audioMenu?: ZoomProbedAudioMenu;
-  /**
-   * Whether Zoom showed its meeting bars: Zoom 6.5's Original sound button,
-   * in its top bar, is only listed then.
-   */
-  barsShown?: boolean;
-  error?: string;
-  /** Names of the meeting window's controls and texts, shown or hidden. */
-  meetingControls?: string[];
-  /** While sharing: names of the share toolbar's controls. */
-  shareToolbar?: string[];
-  sharing?: boolean;
-  zoomVersion?: null | string;
-}
-
 export interface ZoomParticipantRow {
   /** Everything Zoom says about the row, in the user's Zoom language. */
   details: string;
@@ -332,26 +334,6 @@ export interface ZoomPlacedWindows {
   /** Whether Windows' own snapping put Zoom and M³ side by side. */
   snapped: boolean;
   zoom?: ZoomScreenRect;
-}
-
-/**
- * Zoom's audio menu, opened by the probe and closed again: how many entries
- * each group has (microphones, speakers, then Zoom's own), and the names of
- * all but the first two groups, whole: Zoom puts an option's state at the
- * end of its name (Zoom 7.2.1: "Original sound for musicians, Unchecked").
- */
-export interface ZoomProbedAudioMenu {
-  /** Whether Zoom closed the menu itself before the probe did. */
-  closedByZoom?: boolean;
-  groups?: number[];
-  /** Whether the menu was still open after the probe's Escape. */
-  leftOpen?: boolean;
-  names?: string[];
-  /** How long the menu took to open, from the share toolbar. */
-  openedAfterMs?: number;
-  /** Why the menu wasn't read, e.g. `audio not joined`. */
-  unread?: string;
-  via?: 'meeting-toolbar' | 'share-toolbar';
 }
 
 /** A rectangle on screen, in physical pixels (not Electron's DIPs). */
@@ -590,7 +572,6 @@ type ZoomCommandBody =
   | { type: 'join-audio' }
   | { type: 'leave-audio' }
   | { type: 'mic-title' }
-  | { type: 'original-sound-probe' }
   | { type: 'panel-entries' }
   | { type: 'share-entries' }
   | { type: 'share-participants' }

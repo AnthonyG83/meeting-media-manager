@@ -2,6 +2,8 @@
 
 Esta guía completa explica toda la configuración disponible en M³, organizada por categorías. Entender estas opciones te ayudará a configurar M³ para que se adapte perfectamente a las necesidades de tu congregación.
 
+La mayor parte de la configuración pertenece al perfil que estás usando. Las pocas opciones marcadas como **Todos los perfiles** en la configuración de M³ las comparten todos los perfiles: si cambias una, cambia en todos los perfiles.
+
 ## General {#application-configuration}
 
 ### Idioma de la interfaz {#display-language}
@@ -484,6 +486,19 @@ Activa una ventana independiente del cronómetro para controlar el tiempo de las
 
 Configura si la ventana del cronómetro se abre automáticamente, si los cronómetros de los participantes cuentan de forma progresiva o regresiva de manera predeterminada, si el reloj usa el formato de 12 o 24 horas y si el valor actual del cronómetro se muestra en el botón del cronómetro de la isla de acciones.
 
+### Reloj {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Elige cómo muestra el reloj la hora, en la ventana del cronómetro y en la vista remota:
+
+- **Mostrar a. m./p. m. en el reloj**: muestra a. m. o p. m. junto a la hora. Desactívalo para que el reloj sea más corto y muestre solo la hora. Solo se ofrece cuando el reloj usa el formato de 12 horas.
+- **Mostrar los segundos en el reloj**: muestra los segundos de la hora, o el segundero en el reloj analógico. El cronómetro de las partes y las cuentas regresivas siempre muestran sus segundos.
+
+Ambas opciones están activadas por defecto.
+
+Cuando se muestran los segundos, **Mostrar los segundos más pequeños** los hace más pequeños y tenues, elevados junto a los minutos, para que destaquen las horas y los minutos. Esta opción está desactivada por defecto y no cambia el reloj analógico.
+
 ### Acceso rápido al cronómetro {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Muestra una cuenta regresiva antes de las reuniones programadas y, si quieres, i
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Personaliza el tamaño y los colores del texto del cronómetro, y configura indicadores de tiempo excedido, como colores alternativos, parpadeo y mostrar solo el tiempo excedido en modo de cuenta progresiva.
+
+Para que los dígitos sean lo más grandes posible, elige **Llenar la ventana** en **Tamaño del cronómetro**. La hora, el cronómetro de las partes y la cuenta regresiva se muestran entonces tan grandes como permita la ventana del cronómetro, sea cual sea su tamaño.
 
 ## Vista remota {#remote-view}
 
@@ -900,6 +917,18 @@ Las categorías y tareas de las listas de los paneles de antes y después de la 
 
 Exporta la configuración del perfil actual a un archivo JSON o importa un archivo de configuración de perfil exportado anteriormente. La importación reemplaza la configuración del perfil actual.
 
+### Hora correcta {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Si el reloj de esta computadora está atrasado o adelantado entre 30 segundos y 15 minutos, M³ se guía por la hora correcta, que comprueba en internet, y te avisa. La cuenta regresiva para la reunión, el cronómetro de la reunión, la música de fondo, las automatizaciones de Zoom y la vista remota siguen la hora correcta. No tienes que hacer nada, y M³ nunca cambia el reloj de la computadora.
+
+Si el desfase es mayor, la fecha, la hora o la zona horaria no está bien configurada: en ese caso, M³ te avisa y se guía por el reloj de la computadora. Sin conexión a internet, M³ también se guía por el reloj de la computadora.
+
+Todos los perfiles comparten esta opción, por eso está marcada como **Todos los perfiles**. En la configuración de M³, está en la tarjeta **Preferencias generales**.
+
+**Predeterminado**: `true`
+
 ### Zona de peligro {#danger-zone}
 
 :::warning Advertencia
@@ -908,7 +937,7 @@ Estas opciones solo deberían cambiarse si entiendes sus implicaciones.
 
 :::
 
-La configuración de aceleración gráfica que aparece a continuación se aplica a toda la computadora y es reversible; está en esta sección solo porque afecta la forma en que se renderiza toda la ventana.
+Todos los perfiles comparten la opción de aceleración gráfica que aparece abajo, por eso está marcada como **Todos los perfiles**. En la configuración de M³, está en la tarjeta **Preferencias generales**.
 
 #### URL base {#base-url}
 

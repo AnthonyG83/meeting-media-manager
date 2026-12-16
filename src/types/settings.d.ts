@@ -162,6 +162,8 @@ export interface SettingsItem {
   /** i18n key of an action button's label (otherwise its value is shown). */
   buttonLabel?: keyof MessageSchema;
   depends?: (keyof SettingsValues)[] | keyof SettingsValues;
+  /** Shown only while these settings have these values, e.g. a 12-hour clock. */
+  dependsOnValue?: Partial<SettingsValues>;
   disableWhen?: (keyof SettingsValues)[] | keyof SettingsValues;
   group: SettingsGroupKey;
   hidden?: boolean;
@@ -206,7 +208,8 @@ export type SettingsItemListKey =
 
 export type SettingsItemOption = 'coTuesdays' | 'futureDate' | 'meetingTime';
 
-export type SettingsItemRule = 'notEmpty' | 'portNumber' | 'regular';
+export type SettingsItemRule =
+  'notEmpty' | 'portNumber' | 'regular' | 'zoomMeetingId';
 
 export type SettingsItems = Record<keyof SettingsValues, SettingsItem>;
 
@@ -398,6 +401,9 @@ export interface SettingsValues {
   suppressHardwareAccelerationReminder: boolean;
   timerAutoOpen: boolean;
   timerBackgroundColor: string;
+  timerClockShowAmPm: boolean;
+  timerClockShowSeconds: boolean;
+  timerClockSmallSeconds: boolean;
   timerCountdownDisplay: TimerCountdownDisplay;
   timerCountdownWarningIndicator: boolean;
   timerDockedPanel: boolean;
@@ -420,6 +426,7 @@ export interface SettingsValues {
   timerShowOnActionIsland: boolean;
   timerShowPlannedStartTimes: boolean;
   timerTextColor: string;
+  /** A CSS size, or FILL_WINDOW_SIZE. */
   timerTextSize: string;
   timerTimeOfDayDisplay: TimerTimeOfDayDisplay;
   weDay: `${number}` | null;

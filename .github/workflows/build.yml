@@ -64,7 +64,7 @@ jobs:
       # first - otherwise every external type is `any` and the type-aware
       # rules report the wrong things.
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           cache: 'yarn'
@@ -212,13 +212,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Setup Node
         if: ${{ !inputs.publish-release }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           cache: 'yarn'
       - name: Setup Node without cache for release publishing
         if: ${{ inputs.publish-release }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
       - name: Install X11 development libraries (Linux only)
@@ -263,13 +263,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Setup Node
         if: ${{ !inputs.publish-release }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           cache: 'yarn'
       - name: Setup Node without cache for release publishing
         if: ${{ inputs.publish-release }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
       - name: Install X11 development libraries (Linux only)
@@ -331,6 +331,9 @@ jobs:
           # diagnostic off instead would build strdup as returning int and
           # truncate the pointer it returns on 64-bit. Linux only: MSVC and
           # clang spell preincludes differently, and only gcc 15 needs it.
+          # The Linux packages leave that compiled module out and use
+          # robotjs' own prebuilds (quasar.config.ts), but the rebuild still
+          # runs, so it still has to compile.
           CFLAGS: ${{ runner.os == 'Linux' && '-include string.h' || '' }}
           GITHUB_TOKEN: ${{ github.token }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -429,13 +432,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Setup Node
         if: ${{ !inputs.publish-release }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           cache: 'yarn'
       - name: Setup Node without cache for release publishing
         if: ${{ inputs.publish-release }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
       - name: Install X11 development libraries
@@ -537,13 +540,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Setup Node
         if: ${{ !inputs.publish-release }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           cache: 'yarn'
       - name: Setup Node without cache for release publishing
         if: ${{ inputs.publish-release }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
       - name: Install dependencies

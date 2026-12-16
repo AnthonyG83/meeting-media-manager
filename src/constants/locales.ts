@@ -14,12 +14,15 @@ export type LanguageValue =
   | 'hu'
   | 'ilo'
   | 'it'
+  | 'ja'
   | 'ko'
   | 'nl'
   | 'pt'
   | 'ptPt'
+  | 'ro'
   | 'ru'
   | 'sl'
+  | 'sw'
   | 'tl'
   | 'ty'
   | 'uk'
@@ -38,12 +41,15 @@ export const enabled: LanguageValue[] = [
   'hu',
   'ilo',
   'it',
+  'ja',
   'ko',
   'nl',
   'pt',
   'ptPt',
+  'ro',
   'ru',
   'sl',
+  'sw',
   'tl',
   'ty',
   'uk',
@@ -157,6 +163,12 @@ export const locales: {
     value: 'it',
   },
   {
+    englishName: 'Japanese',
+    label: '日本語',
+    langcode: 'J',
+    value: 'ja',
+  },
+  {
     englishName: 'Korean',
     label: '한국어',
     langcode: 'KO',
@@ -184,6 +196,12 @@ export const locales: {
     value: 'ptPt',
   },
   {
+    englishName: 'Romanian',
+    label: 'Română',
+    langcode: 'M',
+    value: 'ro',
+  },
+  {
     englishName: 'Russian',
     label: 'русский',
     langcode: 'U',
@@ -196,6 +214,12 @@ export const locales: {
     langcode: 'SV',
     signLangCodes: ['SZJ'],
     value: 'sl',
+  },
+  {
+    englishName: 'Swahili',
+    label: 'Kiswahili',
+    langcode: 'SW',
+    value: 'sw',
   },
   {
     englishName: 'Tagalog',

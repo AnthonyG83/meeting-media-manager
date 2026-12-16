@@ -8,6 +8,11 @@ import type {
   SettingsValues,
   VideoDuration,
 } from 'src/types/electron';
+import type {
+  RemoteJwpubRequest,
+  RemoteJwpubResult,
+  RemoteJwpubSource,
+} from 'src/types/fs';
 import type { UpdaterState, UpdateVersionInfo } from 'src/types/general';
 import type {
   PlaybackConversionProgress,
@@ -44,6 +49,21 @@ import type { TimerData } from './timer';
  */
 export type AppStore =
   'flathub' | 'mac-app-store' | 'microsoft-store' | 'snap-store';
+
+/**
+ * How far off the computer's clock is, as far as M³ knows (see
+ * src-electron/main/clock.ts). Nothing to correct while it isn't known, when
+ * the clock is right, and when the user turned this off.
+ */
+export interface ClockState {
+  /** What to add to the computer's clock to get the correct time. */
+  correctionMs: number;
+  /**
+   * It's off by more than M³ corrects: the date, the time or the time zone
+   * isn't set right.
+   */
+  tooFarOff: boolean;
+}
 
 export interface ConversionOptions {
   /**
@@ -82,9 +102,12 @@ export type DevEmitChannel =
  * (see setDevFault):
  * - failDownloads: every new download fails at once, as if the server
  *   answered 404;
+ * - failPartialJwpubReads: reading single files of a JWPUB on the server
+ *   fails, so the whole JWPUB is downloaded instead;
  * - lowDiskSpace: the low disk space check finds under 10 GB free.
  */
-export type DevFault = 'failDownloads' | 'lowDiskSpace';
+export type DevFault =
+  'failDownloads' | 'failPartialJwpubReads' | 'lowDiskSpace';
 
 /**
  * Dev-only commands sent from the main process's Demo menu to the main
@@ -222,6 +245,15 @@ export interface ElectronApi {
     defaultFileName: string,
   ) => Promise<ExportPdfResult>;
   extname: typeof extname;
+  /**
+   * Extracts the database and/or named files of a JWPUB's contents from
+   * the server with HTTP range requests, without downloading the JWPUB.
+   */
+  extractFromRemoteJwpub: (
+    source: RemoteJwpubSource,
+    outputDir: string,
+    request: RemoteJwpubRequest,
+  ) => Promise<RemoteJwpubResult>;
   extractNestedZipEntry: (
     input: string,
     outerEntryName: string,
@@ -249,6 +281,8 @@ export interface ElectronApi {
   getBetaUpdatesPath: () => Promise<string>;
   /** The FFmpeg that ships with M³, if any (see src-electron/main/ffmpeg.ts). */
   getBundledFfmpegPath: () => Promise<null | string>;
+  /** How far off the computer's clock is (see src/utils/correct-time.ts). */
+  getClockState: () => Promise<ClockState>;
   getGraphicsStatus: () => Promise<GraphicsStatus>;
   /**
    * The installed Zoom's version, from its files (Windows and macOS); null
@@ -372,6 +406,7 @@ export interface ElectronApi {
    * Subscribes to dev-only commands from the main process's Demo menu
    * (present only in dev builds). Returns an unsubscribe function.
    */
+  onClockStateChanged: (callback: (state: ClockState) => void) => () => void;
   onDevMenuCommand: (callback: (command: DevMenuCommand) => void) => () => void;
   onDownloadCancelled: (callback: (args: { id: string }) => void) => void;
   onDownloadCompleted: (
@@ -523,6 +558,8 @@ export interface ElectronApi {
    */
   sendKeyTap: (key: string, modifiers?: string[]) => void;
   setAutoStartAtLogin: (value: boolean) => void;
+  /** Turns measuring how far off the computer's clock is on or off. */
+  setClockCorrection: (on: boolean) => void;
   /**
    * Dev builds only: turns one of the main process's faked failures on or
    * off. Does nothing in production.
@@ -650,6 +687,7 @@ export type ElectronIpcInvokeKey =
   | 'ensureMacosFolderPermission'
   | 'executeQuery'
   | 'exportHtmlToPdf'
+  | 'extractFromRemoteJwpub'
   | 'extractNestedZipEntry'
   | 'forgetRemoteViewDevice'
   | 'get-graphics-status'
@@ -657,6 +695,7 @@ export type ElectronIpcInvokeKey =
   | 'getAppDataPath'
   | 'getBetaUpdatesPath'
   | 'getBundledFfmpegPath'
+  | 'getClockState'
   | 'getInstalledZoomVersion'
   | 'getLocales'
   | 'getLowDiskSpaceStatus'
@@ -700,6 +739,7 @@ export type ElectronIpcInvokeKey =
 // BrowserWindow.webContents.send / ipcRenderer.on channels
 export type ElectronIpcListenKey =
   | 'attemptedClose'
+  | 'clockStateChanged'
   | 'dev-menu-command'
   | 'downloadCancelled'
   | 'downloadCompleted'
@@ -755,6 +795,7 @@ export type ElectronIpcSendKey =
   | 'remoteViewText'
   | 'remoteViewUpdate'
   | 'resumeAllDownloads'
+  | 'setClockCorrection'
   | 'setElectronUrlVariables'
   | 'setPathProbeNotificationPaths'
   | 'stopRemoteView'
@@ -834,6 +875,11 @@ export interface PreloadErrorReport {
  * shows the timer), the raised hands, and the remote view's own settings.
  */
 export interface RemoteViewData extends TimerData {
+  /**
+   * What to add to the computer's clock, which the page follows, for the
+   * time of day (see ClockState); absent: nothing.
+   */
+  clockCorrectionMs?: number;
   /**
    * Counts down to the meeting's start from this many minutes before it
    * (from the meeting schedule, not the timer); 0 or absent: no countdown.

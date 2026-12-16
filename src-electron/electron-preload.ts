@@ -111,6 +111,8 @@ const electronApi: ElectronApi = {
     invoke('executeQuery', db, query, params),
   exportHtmlToPdf: (html, name) => invoke('exportHtmlToPdf', html, name),
   extname,
+  extractFromRemoteJwpub: (source, outputDir, request) =>
+    invoke('extractFromRemoteJwpub', source, outputDir, request),
   extractNestedZipEntry: (i, e, o, op) =>
     invoke('extractNestedZipEntry', i, e, o, op),
   fileUrlToPath,
@@ -122,6 +124,7 @@ const electronApi: ElectronApi = {
   getAppDataPath: () => invoke('getAppDataPath'),
   getBetaUpdatesPath: () => invoke('getBetaUpdatesPath'),
   getBundledFfmpegPath: () => invoke('getBundledFfmpegPath'),
+  getClockState: () => invoke('getClockState'),
   getGraphicsStatus: () => invoke('get-graphics-status'),
   getInstalledZoomVersion: () => invoke('getInstalledZoomVersion'),
   getLocales: () => invoke('getLocales'),
@@ -162,6 +165,7 @@ const electronApi: ElectronApi = {
   moveTimerWindow: (t, w) => send('moveTimerWindow', t, w),
   navigateWebsiteWindow,
   normalize,
+  onClockStateChanged: (cb) => listen('clockStateChanged', cb),
   onDevMenuCommand: (cb) => listen('dev-menu-command', cb),
   onDownloadCancelled: (cb) => listen('downloadCancelled', cb),
   onDownloadCompleted: (cb) => listen('downloadCompleted', cb),
@@ -218,6 +222,7 @@ const electronApi: ElectronApi = {
   sendDevMenuState: (state) => send('dev-menu-state', state),
   sendKeyTap: (k, m) => sendKeyTap(k, m),
   setAutoStartAtLogin: (v) => send('toggleOpenAtLogin', v),
+  setClockCorrection: (on) => send('setClockCorrection', on),
   setDevFault: (fault, on) => send('dev-set-fault', fault, on),
   setElectronUrlVariables: (v) => send('setElectronUrlVariables', v),
   setExecutable: (p) => invoke('setExecutable', p),

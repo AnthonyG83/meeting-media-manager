@@ -27,6 +27,7 @@ import { getRendererPlatform } from 'src/helpers/fs';
 import { getHiddenMediaNames } from 'src/helpers/hidden-media';
 import { dismissAllTemporaryNotifications } from 'src/helpers/notifications';
 import { log } from 'src/shared/vanilla';
+import { correctDate } from 'src/utils/correct-time';
 import { datesAreSame, formatDate } from 'src/utils/date';
 import { downloadsByFilename } from 'src/utils/download-progress';
 import {
@@ -592,10 +593,7 @@ export const useCurrentStateStore = defineStore('current-state', {
     // island button, the popup, and the cache auto-clear guard can never
     // disagree with each other.
     hasActiveMediaWork(): boolean {
-      if (Object.values(this.meetingCheckStatus).includes('checking')) {
-        return true;
-      }
-      return this.hasActiveDownloads;
+      return this.isFetchingMeetingMedia || this.hasActiveDownloads;
     },
     /** The names of the selected day's hidden media items (see getHiddenMediaNames). */
     hiddenMediaNamesForSelectedDate(): string[] {
@@ -605,11 +603,15 @@ export const useCurrentStateStore = defineStore('current-state', {
         (songNumber, name) => `${t('song')} ${songNumber}: ${name}`,
       );
     },
+    /** Whether the media of at least one meeting is being fetched (see fetchMedia). */
+    isFetchingMeetingMedia(): boolean {
+      return Object.values(this.meetingCheckStatus).includes('checking');
+    },
     isSelectedDayToday(): boolean {
       try {
         const selectedDateObj = this.selectedDateObject;
         if (!selectedDateObj?.date) return false;
-        return datesAreSame(selectedDateObj.date, new Date());
+        return datesAreSame(selectedDateObj.date, correctDate());
       } catch (error) {
         errorCatcher(error);
         return false;
@@ -761,7 +763,7 @@ export const useCurrentStateStore = defineStore('current-state', {
       pinyinActive: false,
       remoteViewDevices: [],
       remoteViewUrls: [],
-      selectedDate: formatDate(new Date(), 'YYYY/MM/DD'),
+      selectedDate: formatDate(correctDate(), 'YYYY/MM/DD'),
       settingsPinFailedAttempts: {},
       settingsUnlocked: false,
       timerWindowVisible: false,

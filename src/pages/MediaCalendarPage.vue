@@ -303,6 +303,7 @@ import { stopZoomSharingAfterMedia } from 'src/helpers/zoom';
 import { isExpectedNetworkPathAccessError } from 'src/shared/filesystem-errors';
 import { log, uuid } from 'src/shared/vanilla';
 import { convertImageIfNeeded, convertPdfToImages } from 'src/utils/converters';
+import { correctDate } from 'src/utils/correct-time';
 import {
   dateFromString,
   formatDate,
@@ -700,7 +701,11 @@ const applyReportedPosition = latestOnly((report: MediaPositionReport) => {
   mediaPlaying.value.currentPositionUpdatedAt = report.at;
 });
 
-const { data: durationData } = useBroadcastChannel<number, number>({
+// With the url it's for (see MediaPlayerPage.vue's postDuration).
+const { data: durationData } = useBroadcastChannel<
+  { duration: number; url: string },
+  { duration: number; url: string }
+>({
   name: 'media-duration',
 });
 
@@ -3264,11 +3269,12 @@ watch(
 
 watch(
   () => durationData.value,
-  (newDuration) => {
-    if (typeof newDuration !== 'number') return;
-    mediaPlaying.value.duration = Number.isFinite(newDuration)
-      ? newDuration
-      : 0;
+  (report) => {
+    const duration = report?.duration;
+    if (typeof duration !== 'number') return;
+    // Another file's: what's playing now has its own report coming.
+    if (report?.url !== mediaPlaying.value.url) return;
+    mediaPlaying.value.duration = Number.isFinite(duration) ? duration : 0;
   },
 );
 
@@ -3469,7 +3475,7 @@ onMounted(() => {
 
   // If no date with media is found, go to today's date
   if (!selectedDate.value) {
-    selectedDate.value = formatDate(new Date(), 'YYYY/MM/DD');
+    selectedDate.value = formatDate(correctDate(), 'YYYY/MM/DD');
   }
 
   // Restore pinyin state from persisted media (handles migration from non-persisted state)
@@ -3590,7 +3596,7 @@ watch(
       errorCatcher(error, { contexts: { fn: { name: 'checkMemorialDate' } } });
     });
     if (!selectedDate.value) {
-      selectedDate.value = formatDate(new Date(), 'YYYY/MM/DD');
+      selectedDate.value = formatDate(correctDate(), 'YYYY/MM/DD');
     }
     checkSpecialDates();
     requestQuickStartTour();

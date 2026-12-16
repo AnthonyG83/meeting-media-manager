@@ -8,6 +8,7 @@ import { resetFeatureNudgesForCurrentProfile } from 'src/helpers/feature-nudges'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  areValueDependenciesMet,
   getBlockingSettingReasons,
   getBlockingSettings,
   getDateOptions,
@@ -112,6 +113,24 @@ describe('Settings Utilities', () => {
       expect(result?.length).toBe(1);
     });
 
+    it.each([
+      ['123 4567 8901', true],
+      ['123-456-7890', true],
+      ['https://us02web.zoom.us/j/12345678901?pwd=abc123', true],
+      // Empty is down to notEmpty.
+      ['', true],
+      ['https://zoom.us/my/kingdom-hall', false],
+      ['12345', false],
+    ])(
+      'accepts %j as a Zoom meeting ID: %s (MMM-V2-3MW)',
+      (value, accepted) => {
+        const [rule] = getRules(['zoomMeetingId'], false) ?? [];
+        expect(typeof rule).toBe('function');
+        const validate = rule as (value: string) => boolean | string;
+        expect(validate(value) === true).toBe(accepted);
+      },
+    );
+
     it('should return multiple rules when multiple rules provided', () => {
       const rules: SettingsItemRule[] = ['notEmpty', 'portNumber'];
       const result = getRules(rules, false);
@@ -185,6 +204,33 @@ describe('Settings Utilities', () => {
 
     it('should handle undefined actions', () => {
       expect(() => performActions(undefined)).not.toThrow();
+    });
+  });
+
+  describe('areValueDependenciesMet', () => {
+    it('shows the AM/PM switch only with a 12-hour clock', () => {
+      expect(
+        areValueDependenciesMet(
+          { timerHourFormat: '12h' },
+          'timerClockShowAmPm',
+        ),
+      ).toBe(true);
+      expect(
+        areValueDependenciesMet(
+          { timerHourFormat: '24h' },
+          'timerClockShowAmPm',
+        ),
+      ).toBe(false);
+      expect(areValueDependenciesMet(null, 'timerClockShowAmPm')).toBe(false);
+    });
+
+    it('holds for settings that wait on no other value', () => {
+      expect(
+        areValueDependenciesMet(
+          { timerHourFormat: '24h' },
+          'timerClockShowSeconds',
+        ),
+      ).toBe(true);
     });
   });
 

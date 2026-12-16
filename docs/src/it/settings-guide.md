@@ -2,6 +2,8 @@
 
 Questa guida completa spiega tutte le impostazioni disponibili in M³, organizzate per categoria. Capire queste impostazioni ti aiuterà a configurare M³ in modo che funzioni perfettamente per le esigenze della tua congregazione.
 
+La maggior parte delle impostazioni appartiene al profilo che stai usando. Le poche impostazioni contrassegnate da **Tutti i profili** nelle impostazioni di M³ sono condivise da tutti i profili: se ne modifichi una, cambia per tutti i profili.
+
 ## Generale {#application-configuration}
 
 ### Lingua di visualizzazione {#display-language}
@@ -484,6 +486,19 @@ Abilita una finestra timer separata per cronometrare le parti dell'adunanza. Que
 
 Configura se la finestra del timer si apre automaticamente, se i timer dei partecipanti contano in avanti o alla rovescia per impostazione predefinita, se l'orologio usa il formato a 12 o 24 ore e se il valore corrente del timer viene mostrato sul pulsante del timer nell'isola di azione.
 
+### Orologio {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Scegli come l'orologio mostra l'ora, nella finestra del timer e nella vista remota:
+
+- **Mostra AM/PM sull'orologio**: mostra AM o PM accanto all'ora. Disattivalo per un orologio più corto che mostra solo l'ora. È disponibile solo quando l'orologio usa il formato a 12 ore.
+- **Mostra i secondi sull'orologio**: mostra i secondi dell'ora, o la lancetta dei secondi sull'orologio analogico. Il timer delle parti e i conti alla rovescia mostrano sempre i loro secondi.
+
+Entrambe le opzioni sono attive per impostazione predefinita.
+
+Quando i secondi sono visibili, **Mostra i secondi più piccoli** li rende più piccoli e tenui, rialzati accanto ai minuti, per far risaltare le ore e i minuti. È disattivata per impostazione predefinita e non cambia l'orologio analogico.
+
 ### Accesso rapido al timer {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Mostra un conto alla rovescia prima delle adunanze programmate e, se vuoi, indic
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Personalizza la dimensione e i colori del testo del timer e configura gli indicatori di tempo superato, come colori alternati, lampeggiamento e la visualizzazione del solo tempo superato trascorso in modalità conteggio in avanti.
+
+Per avere le cifre più grandi possibile, imposta **Dimensione timer** su **Riempi la finestra**. L'ora, il timer delle parti e il conto alla rovescia diventano allora grandi quanto lo permette la finestra del timer, qualunque sia la sua dimensione.
 
 ## Vista remota {#remote-view}
 
@@ -900,6 +917,18 @@ Le categorie e le attività delle liste di controllo per i pannelli prima e dopo
 
 Esporta le impostazioni del profilo corrente in un file JSON o importa un file di impostazioni del profilo esportato in precedenza. L'importazione sostituisce le impostazioni del profilo corrente.
 
+### Ora esatta {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Se l'orologio di questo computer è indietro o avanti da 30 secondi a 15 minuti, M³ si basa invece sull'ora esatta, che controlla online, e ti avvisa. Il conto alla rovescia dell'adunanza, il timer dell'adunanza, la musica di sottofondo, le automazioni di Zoom e la vista remota seguono tutti l'ora esatta. Non devi fare nulla, e M³ non modifica mai l'orologio del computer.
+
+Se l'orologio è sfasato di più, la data, l'ora o il fuso orario non è impostato correttamente: in tal caso M³ ti avvisa e si basa sull'orologio del computer. Anche senza connessione a internet M³ si basa sull'orologio del computer.
+
+Questa impostazione è condivisa da tutti i profili, quindi è contrassegnata da **Tutti i profili**. Nelle impostazioni di M³ si trova nella scheda **Preferenze globali**.
+
+**Predefinito**: `true`
+
 ### Zona pericolosa {#danger-zone}
 
 :::warning Attenzione
@@ -908,7 +937,7 @@ Queste impostazioni dovrebbero essere modificate solo se ne comprendi le implica
 
 :::
 
-L'impostazione di accelerazione grafica qui sotto vale per l'intero computer ed è reversibile; si trova in questa sezione solo perché influisce su come viene disegnata l'intera finestra.
+L'impostazione dell'accelerazione grafica qui sotto è condivisa da tutti i profili, quindi è contrassegnata da **Tutti i profili**. Nelle impostazioni di M³ si trova nella scheda **Preferenze globali**.
 
 #### URL di base {#base-url}
 

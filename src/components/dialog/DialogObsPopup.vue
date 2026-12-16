@@ -103,13 +103,8 @@ import { useI18n } from 'vue-i18n';
 const open = defineModel<boolean>({ default: false });
 
 const currentState = useCurrentStateStore();
-const {
-  additionalScenes,
-  configuredScenesAreAllUUIDs,
-  currentSettings,
-  mediaPlaying,
-  selectedDateObject,
-} = storeToRefs(currentState);
+const { additionalScenes, currentSettings, mediaPlaying, selectedDateObject } =
+  storeToRefs(currentState);
 const obsState = useObsStateStore();
 const {
   currentScene,
@@ -249,30 +244,17 @@ const getSceneTransition = (sceneType: ObsSceneType) => {
   return currentSceneType.value === 'media' ? mediaTransition.value : null;
 };
 
-const getSetSceneArguments = (newProgramScene: string) => {
-  const hasSceneUuid = scenes.value?.every((scene) => 'sceneUuid' in scene);
-  const useUuid = hasSceneUuid && configuredScenesAreAllUUIDs.value;
-
-  if (isUUID(newProgramScene) && !useUuid) {
-    log('OBS scene UUID would be sent as sceneName', 'obs', 'warn', {
-      configuredScenesAreAllUUIDs: configuredScenesAreAllUUIDs.value,
-      hasSceneUuid,
-      newProgramScene,
-      obsCameraScene: currentSettings.value?.obsCameraScene,
-      obsImageScene: currentSettings.value?.obsImageScene,
-      obsMediaScene: currentSettings.value?.obsMediaScene,
-      sampleScenes: scenes.value?.slice(0, 3),
-      scenesCount: scenes.value?.length,
-      useUuid,
-    });
-  }
-
-  return {
-    ...(useUuid
-      ? { sceneUuid: newProgramScene }
-      : { sceneName: newProgramScene }),
-  };
-};
+// A scene goes to OBS by UUID or by name according to the value itself, as
+// sceneExists finds it, not to how the selected congregation's scenes are
+// set. The remembered scene keeps the form it had when OBS last switched
+// scenes, which followed the congregation selected then: after switching to
+// a congregation with UUIDs from one with names, it was still "Stage", and
+// sending that as a UUID made OBS answer "No source was found by the UUID of
+// `Stage`" (MMM-V2-3HB).
+const getSetSceneArguments = (newProgramScene: string) =>
+  isUUID(newProgramScene)
+    ? { sceneUuid: newProgramScene }
+    : { sceneName: newProgramScene };
 
 const setObsScene = async (sceneType?: ObsSceneType, desiredScene?: string) => {
   try {
@@ -306,17 +288,8 @@ const setObsScene = async (sceneType?: ObsSceneType, desiredScene?: string) => {
     if (!newProgramScene) return;
 
     if (sceneExists(newProgramScene)) {
-      const args = getSetSceneArguments(newProgramScene);
-
-      // A UUID value must always be sent as sceneUuid, never sceneName.
-      // If configuredScenesAreAllUUIDs was momentarily false (e.g. during
-      // store rehydration, congregation switch, or settings save),
-      // getSetSceneArguments could incorrectly return { sceneName: uuid }.
-      // Force the correct key when the value is unmistakably a UUID.
       await obsSetProgramScene(
-        isUUID(newProgramScene) && 'sceneName' in args
-          ? { sceneUuid: newProgramScene }
-          : args,
+        getSetSceneArguments(newProgramScene),
         transition,
       );
     } else {

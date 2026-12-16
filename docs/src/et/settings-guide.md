@@ -2,6 +2,8 @@
 
 See põhjalik juhend selgitab kõiki M³-s saadaval olevaid sätteid, mis on järjestatud kategooriate kaupa. Nende sättete mõistmine aitab sul M³ seadistada nii, et see vastaks täielikult teie koguduse vajadustele.
 
+Enamik sätteid kuulub profiilile, mida parajasti kasutad. Need vähesed sätted, mis on M³ seadetes märgitud kui **Kõik profiilid**, on kõigil profiilidel ühised: kui muudad neist ühte, muutub see kõigis profiilides.
+
 ## Üldine {#application-configuration}
 
 ### Rakenduse keel {#display-language}
@@ -484,6 +486,19 @@ Luba eraldi taimeri akna kasutamine koosoleku osade ajastamiseks. Taimer on beet
 
 Määrake, kas ajastuse aken avatakse automaatselt, kas osalejate taimerid loevad vaikimisi üles või alla, kas kell kasutab 12- või 24-tunnist ajavormingut ning kas ajastuse hetkeväärtus kuvatakse tegevusala ajastuse nupul.
 
+### Kell {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Vali, kuidas kell näitab kellaaega taimeri aknas ja kaugkuval:
+
+- **Näita kellal AM/PM**: näitab kellaaja juures AM või PM. Lülita välja, et kell oleks lühem ja näitaks ainult aega. See valik on saadaval ainult siis, kui kell kasutab 12-tunnist vormingut.
+- **Näita kellal sekundeid**: näitab kellaaja sekundeid või analoogkellal sekundiosutit. Osade taimer ja loendurid näitavad sekundeid alati.
+
+Mõlemad on vaikimisi sisse lülitatud.
+
+Kui sekundid on näha, muudab **Näita sekundeid väiksemalt** need väiksemaks ja tuhmimaks ning tõstab need minutite kõrval üles, et tunnid ja minutid paistaksid paremini silma. See on vaikimisi välja lülitatud ega muuda analoogkella.
+
 ### Kiirjuurdepääs taimerile {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Näita enne planeeritud koosolekuid tagasiarvestust ja vajaduse korral ka seda, 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Saate kohandada taimeri teksti suurust ja värve ning seadistada üle aja näitajaid, nagu näiteks vahelduvad värvid, vilkumine ja ainult möödunud üle aja kuvamine loendamisrežiimis.
+
+Võimalikult suurte numbrite jaoks vali sätte **Taimeri suurus** väärtuseks **Täida aken**. Kellaaeg, osade taimer ja loendur on siis nii suured, kui taimeri aken võimaldab, olenemata akna suurusest.
 
 ## Kaugkuva {#remote-view}
 
@@ -900,6 +917,18 @@ Mõlema paneeli kontrollnimekirja kategooriaid ja ülesandeid hallatakse samas s
 
 Ekspordi praeguse profiili seaded JSON-failina või impordi varem eksporditud profiili seadefail. Importimine asendab praeguse profiili seaded.
 
+### Õige aeg {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Kui selle arvuti kell on 30 sekundit kuni 15 minutit taga või ees, lähtub M³ selle asemel õigest ajast, mida ta kontrollib internetist, ja annab sulle sellest teada. Õigest ajast lähtuvad koosoleku tagasilugemine, koosoleku taimer, taustamuusika, Zoomi automatiseerimised ja kaugkuva. Sa ei pea midagi tegema ja M³ ei muuda kunagi arvuti enda kella.
+
+Kui kell eksib rohkem, pole kuupäev, kellaaeg või ajavöönd õigesti seadistatud: sel juhul annab M³ sulle sellest teada ja lähtub arvuti kellast. Ka internetiühenduseta lähtub M³ arvuti kellast.
+
+See säte on kõigil profiilidel ühine, seega on see märgitud kui **Kõik profiilid**. M³ seadetes asub see kaardil **Globaalsed eelistused**.
+
+**Vaikimisi**: `lubatud`
+
 ### Ohutsoon {#danger-zone}
 
 :::warning Hoiatus
@@ -908,7 +937,7 @@ Neid seadeid tuleks muuta ainult juhul, kui mõistad nende mõju.
 
 :::
 
-Allpool olev graafilise kiirenduse seade kehtib kogu arvuti kohta ja on tagasipööratav; see asub selles jaotises ainult seetõttu, et mõjutab kogu akna kuvamist.
+Allolev graafikakiirenduse säte on kõigil profiilidel ühine, seega on see märgitud kui **Kõik profiilid**. M³ seadetes asub see kaardil **Globaalsed eelistused**.
 
 #### Baas-URL {#base-url}
 

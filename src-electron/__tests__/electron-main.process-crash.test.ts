@@ -51,12 +51,15 @@ const mocks = vi.hoisted(() => ({
   },
   captureElectronError: vi.fn(),
   captureException: vi.fn(),
+  clearInheritedElevationBypass: vi.fn(),
+  handleElevationRequired: vi.fn(() => false),
   handlers: new Map<string, Handler>(),
   // The hw-accel-disabled.json file.
   hwAccelFile: { value: null as unknown },
   ipcHandle: vi.fn(),
   log: vi.fn(),
   onceHandlers: new Map<string, Handler>(),
+  platform: { value: 'darwin' as NodeJS.Platform },
   startupCrashCount: { value: 0 },
   window: { mainWindow: null as FakeWindow | null },
   writeJsonResilientSync: vi.fn(),
@@ -83,7 +86,10 @@ vi.mock('src-electron/constants', () => ({
   IS_DEMO_MODE: true,
   IS_DEV: false,
   IS_TEST: false,
-  PLATFORM: 'darwin',
+  // Read when the module loads (SOFTWARE_UI_SWITCHES): set it before loadMain.
+  get PLATFORM() {
+    return mocks.platform.value;
+  },
   PRODUCT_NAME: 'Test',
   SENTRY_DSN: undefined,
   SENTRY_ENVIRONMENT: 'test',
@@ -97,6 +103,10 @@ vi.mock('src-electron/main/dev-menu', () => ({ createDevMenu: vi.fn() }));
 vi.mock('src-electron/main/downloads', () => ({
   cancelAllDownloads: vi.fn(),
   resumeAllDownloads: vi.fn(),
+}));
+vi.mock('src-electron/main/elevation-required', () => ({
+  clearInheritedElevationBypass: mocks.clearInheritedElevationBypass,
+  handleElevationRequired: mocks.handleElevationRequired,
 }));
 vi.mock('src-electron/main/ffmpeg', () => ({
   cleanupFfmpegConversions: vi.fn(),
@@ -187,6 +197,10 @@ const rendererGone = (reason: string) => {
 
 const loggedMessages = () => mocks.log.mock.calls.map(([message]) => message);
 
+/** The Chromium switches the launch appended. */
+const appendedSwitches = () =>
+  mocks.app.commandLine.appendSwitch.mock.calls.map(([name]) => name);
+
 /** The per-session crash counts logged, e.g. "GPU crash count this session: 1". */
 const crashCountsLogged = () =>
   loggedMessages().filter(
@@ -242,7 +256,9 @@ describe('electron-main process crash handling', () => {
       mocks.onceHandlers.set(event, handler);
     });
     mocks.app.getGPUFeatureStatus.mockImplementation(() => ({}));
+    mocks.handleElevationRequired.mockReturnValue(false);
     mocks.hwAccelFile.value = null;
+    mocks.platform.value = 'darwin';
     mocks.startupCrashCount.value = 0;
     mocks.writeJsonResilientSync.mockImplementation(
       (_dir: string, _file: string, data: unknown) => {
@@ -354,6 +370,48 @@ describe('electron-main process crash handling', () => {
     await vi.waitFor(() => {
       expect(mocks.captureException).toHaveBeenCalledTimes(1);
     });
+  });
+
+  // MMM-V2-3Q9: a GPU process that couldn't start at all made M³ relaunch
+  // itself over and over, each launch running all software like the last.
+  it.each([
+    ['chosen in the settings', { disabled: true, mode: 'all-software' }],
+    [
+      'forced by the previous launch',
+      { forced: 'all-software', mode: 'full', temporary: true },
+    ],
+  ])(
+    'does not relaunch when already running all software (%s)',
+    async (_, file) => {
+      mocks.hwAccelFile.value = file;
+      await loadMain();
+
+      for (let i = 0; i < 6; i++) childProcessGone('GPU', 'launch-failed');
+
+      expect(mocks.log).toHaveBeenCalledWith(
+        'GPU crash count this session: 6',
+        'electron',
+        'log',
+      );
+      expect(mocks.app.relaunch).not.toHaveBeenCalled();
+      expect(mocks.app.exit).not.toHaveBeenCalled();
+    },
+  );
+
+  it('does not take a process Windows wanted to elevate for a graphics problem', async () => {
+    mocks.handleElevationRequired.mockReturnValue(true);
+    await loadMain();
+    expect(mocks.clearInheritedElevationBypass).toHaveBeenCalledOnce();
+
+    const details = childProcessGone('GPU', 'launch-failed');
+    childProcessGone('GPU', 'launch-failed');
+    await flush();
+
+    expect(mocks.handleElevationRequired).toHaveBeenCalledWith(details);
+    expect(mocks.writeJsonResilientSync).not.toHaveBeenCalled();
+    expect(mocks.captureException).not.toHaveBeenCalled();
+    expect(mocks.app.relaunch).not.toHaveBeenCalled();
+    expect(crashCountsLogged()).toEqual([]);
   });
 
   it.each(['killed', 'clean-exit'])(
@@ -513,6 +571,38 @@ describe('electron-main process crash handling', () => {
       );
     }
   });
+
+  it.each([
+    ['win32', true],
+    ['darwin', false],
+    ['linux', false],
+  ] as const)(
+    'presents without DirectComposition in software UI on %s: %s',
+    async (platform, expected) => {
+      mocks.platform.value = platform;
+      mocks.hwAccelFile.value = { disabled: false, mode: 'software-ui' };
+      await loadMain();
+
+      expect(appendedSwitches().includes('disable-direct-composition')).toBe(
+        expected,
+      );
+    },
+  );
+
+  it.each([
+    { disabled: false, mode: 'full' },
+    { disabled: true, mode: 'all-software' },
+    { disabled: false, forced: 'all-software', mode: 'software-ui' },
+  ])(
+    'keeps DirectComposition on Windows outside software UI (%o)',
+    async (file) => {
+      mocks.platform.value = 'win32';
+      mocks.hwAccelFile.value = file;
+      await loadMain();
+
+      expect(appendedSwitches()).not.toContain('disable-direct-composition');
+    },
+  );
 
   it('logs the GPU feature status only once the GPU process has reported', async () => {
     mocks.hwAccelFile.value = { disabled: false, mode: 'software-ui' };

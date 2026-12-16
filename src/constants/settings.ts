@@ -1,9 +1,17 @@
-import type { SettingsGroups, SettingsItems, SettingsValues } from 'src/types';
+import type {
+  SettingsGroupKey,
+  SettingsGroups,
+  SettingsItems,
+  SettingsValues,
+} from 'src/types';
 
 import { CUSTOM_MEDIA_SECTIONS_ID } from 'src/constants/media';
 
 // Enum Types
 export const RESOLUTIONS = ['240p', '360p', '480p', '720p', '1080p'] as const;
+
+/** The timer size that is as big as the timer window allows. */
+export const FILL_WINDOW_SIZE = 'fill';
 
 /* eslint-disable perfectionist/sort-objects */
 export const settingsGroups: SettingsGroups = {
@@ -457,6 +465,25 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'timerDisplay',
     type: 'list',
   },
+  timerClockShowAmPm: {
+    depends: 'enableTimerDisplay',
+    dependsOnValue: { timerHourFormat: '12h' },
+    group: 'meetingTimer',
+    subgroup: 'timerDisplay',
+    type: 'toggle',
+  },
+  timerClockShowSeconds: {
+    depends: 'enableTimerDisplay',
+    group: 'meetingTimer',
+    subgroup: 'timerDisplay',
+    type: 'toggle',
+  },
+  timerClockSmallSeconds: {
+    depends: ['enableTimerDisplay', 'timerClockShowSeconds'],
+    group: 'meetingTimer',
+    subgroup: 'timerDisplay',
+    type: 'toggle',
+  },
   timerShowOnActionIsland: {
     depends: 'enableTimerDisplay',
     group: 'meetingTimer',
@@ -727,7 +754,7 @@ export const settingsDefinitions: SettingsItems = {
     depends: 'zoomMeetingManagerEnable',
     group: 'integrations',
     platforms: ['win32'],
-    rules: ['notEmpty'],
+    rules: ['notEmpty', 'zoomMeetingId'],
     subgroup: 'zoomMeetingManager',
     type: 'text',
   },
@@ -1474,6 +1501,9 @@ export const defaultSettings: SettingsValues = {
   suppressHardwareAccelerationReminder: false,
   timerAutoOpen: false,
   timerBackgroundColor: '#000000',
+  timerClockShowAmPm: true,
+  timerClockShowSeconds: true,
+  timerClockSmallSeconds: false,
   timerCountdownDisplay: 'digital',
   timerCountdownWarningIndicator: false,
   timerDockedPanel: false,
@@ -1531,3 +1561,24 @@ export const defaultSettings: SettingsValues = {
   zoomVideoOffTitle: null,
   zoomVideoOnTitle: null,
 };
+
+/**
+ * Settings stored once for all profiles (in the app settings or in a file of
+ * their own), not in a profile's settings, with the settings group that shows
+ * each one. The settings page marks them "All profiles" and resolves deep
+ * links to the ones settingsDefinitions lacks from here. A setting shown on
+ * the settings page that every profile shares belongs here.
+ */
+export const SHARED_SETTINGS = {
+  autoUpdateApp: 'advanced',
+  correctClock: 'advanced',
+  graphicsMode: 'advanced',
+  receiveBetaUpdates: 'advanced',
+  remoteViewPair: 'remoteView',
+  zoomMeetingManagerWindowLayout: 'integrations',
+} as const satisfies Record<string, SettingsGroupKey>;
+
+export type SharedSettingId = keyof typeof SHARED_SETTINGS;
+
+export const isSharedSetting = (id: string): id is SharedSettingId =>
+  Object.hasOwn(SHARED_SETTINGS, id);

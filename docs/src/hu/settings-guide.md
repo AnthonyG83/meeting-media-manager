@@ -2,6 +2,8 @@
 
 Ez az átfogó útmutató kategóriák szerint csoportosítva ismerteti az M³-ban elérhető összes beállítást. Ezen beállítások megértése segít abban, hogy az M³-at úgy konfigurálja, hogy az tökéletesen megfeleljen a gyülekezet szükségleteinek.
 
+A legtöbb beállítás ahhoz a profilhoz tartozik, amelyet éppen használ. Az M³ beállításaiban **Minden profil** jelöléssel ellátott néhány beállítást minden profil közösen használja: ha ezek közül egyet módosít, az minden profilnál módosul.
+
 ## Általános {#application-configuration}
 
 ### Alkalmazás megjelenítési nyelve {#display-language}
@@ -484,6 +486,19 @@ Külön időzítőablakot engedélyez az összejövetel programrészeinek időm�
 
 Beállíthatja, hogy az időzítőablak automatikusan megnyíljon-e, hogy a programot tartók időzítője alapértelmezés szerint felfelé számoljon vagy visszaszámoljon, hogy az óra 12 vagy 24 órás formátumot használjon, valamint hogy az időzítő aktuális értéke megjelenjen-e a műveleti panel időzítőgombján.
 
+### Óra {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Válassza ki, hogyan mutassa az óra az időt az időzítőablakban és a távoli nézetben:
+
+- **De./du. megjelenítése az órán**: a napszakot (de. vagy du.) is megjeleníti az idő mellett. Kapcsolja ki egy rövidebb óráért, amely csak az időt mutatja. Csak akkor érhető el, ha az óra 12 órás formátumot használ.
+- **Másodpercek megjelenítése az órán**: megjeleníti az idő másodperceit, illetve az analóg órán a másodpercmutatót. A programrészek időzítője és a visszaszámlálások mindig mutatják a másodperceket.
+
+Alapértelmezés szerint mindkettő be van kapcsolva.
+
+Amikor a másodpercek láthatók, a **Kisebb másodpercek megjelenítése** beállítás kisebbé és halványabbá teszi őket, a percek mellett megemelve, hogy az óra és a perc kiemelkedjen. Alapértelmezés szerint ki van kapcsolva, és az analóg órát nem változtatja meg.
+
 ### Gyors hozzáférés az időzítőhöz {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Visszaszámlálás megjelenítése a tervezett összejövetelek előtt, és igé
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Testreszabhatja az időzítő szövegméretét és színeit, valamint beállíthatja az időtúllépés jelzéseit, például az eltérő színeket, a villogást, illetve azt, hogy felfelé számláló módban csak a túllépés mértéke jelenjen meg.
+
+A lehető legnagyobb számjegyekhez **Az időzítő mérete** beállításnál válassza ezt: **Ablak kitöltése**. Az idő, a programrészek időzítője és a visszaszámlálás ekkor olyan nagy lesz, amekkorát az időzítőablak megenged, bármekkora is az ablak.
 
 ## Távoli nézet {#remote-view}
 
@@ -900,6 +917,18 @@ Az összejövetel előtti és utáni panel ellenőrzőlistáinak kategóriái é
 
 Exportálja az aktuális profil beállításait JSON-fájlba, vagy importáljon egy korábban exportált profilbeállítás-fájlt. Az importálás felülírja az aktuális profil beállításait.
 
+### Pontos idő {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Ha ennek a számítógépnek az órája 30 másodperc és 15 perc közötti értékkel késik vagy siet, az M³ helyette a pontos időt veszi alapul, amelyet az interneten ellenőriz, és erről tájékoztatja Önt. Az összejövetelig tartó visszaszámlálás, az összejöveteli időzítő, a háttérzene, a Zoom-automatizálások és a távoli nézet mind ezt követi. Önnek nincs teendője, és az M³ soha nem állítja át a számítógép óráját.
+
+Ha az óra ennél többet téved, akkor a dátum, az idő vagy az időzóna rosszul van beállítva: az M³ ilyenkor tájékoztatja Önt, és a számítógép óráját veszi alapul. Internetkapcsolat nélkül az M³ szintén a számítógép óráját veszi alapul.
+
+Ezt a beállítást minden profil közösen használja, ezért a **Minden profil** jelölés látható rajta. Az M³ beállításaiban a **Globális beállítások** kártyán található.
+
+**Alapértelmezett**: `true`
+
 ### Veszélyes zóna {#danger-zone}
 
 :::warning Figyelmeztetés
@@ -908,7 +937,7 @@ Ezeket a beállításokat csak akkor módosítsa, ha tisztában van azok követk
 
 :::
 
-Az alábbi grafikus gyorsítás beállítás az egész számítógépre vonatkozik, és visszafordítható; csak azért szerepel ebben a szakaszban, mert hatással van az egész ablak megjelenítésére.
+Az alábbi grafikus gyorsítási beállítást minden profil közösen használja, ezért a **Minden profil** jelölés látható rajta. Az M³ beállításaiban a **Globális beállítások** kártyán található.
 
 #### Alap-URL {#base-url}
 

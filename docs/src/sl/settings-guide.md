@@ -2,6 +2,8 @@
 
 Ta izčrpen vodnik pojasnjuje vse nastavitve, ki so na voljo v M³, razvrščene po kategorijah. Razumevanje teh nastavitev vam bo pomagalo nastaviti M³ tako, da bo popolnoma ustrezal potrebam vaše občine.
 
+Večina nastavitev pripada profilu, ki ga uporabljate. Redke nastavitve, ki so v nastavitvah M³ označene z **Vsi profili**, si delijo vsi profili: če spremenite eno od njih, se spremeni za vse profile.
+
 ## Splošno {#application-configuration}
 
 ### Jezik uporabniškega vmesnika {#display-language}
@@ -484,6 +486,19 @@ Omogoči ločeno okno časovnika za merjenje posameznih delov shoda. To je funkc
 
 Nastavi, ali se okno časovnika odpre samodejno, ali časovniki za udeležence privzeto štejejo navzgor ali navzdol, ali ura uporablja 12‑urni ali 24‑urni format ter ali je trenutna vrednost časovnika prikazana na gumbu časovnika v orodni vrstici.
 
+### Ura {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Izberi, kako naj ura prikazuje čas v oknu časovnika in v oddaljenem prikazu:
+
+- **Na uri prikaži dop./pop.**: ob času prikaže dop. ali pop. Izklopi za krajšo uro, ki prikazuje samo čas. Ta možnost je na voljo le, kadar ura uporablja 12‑urni zapis.
+- **Na uri prikaži sekunde**: prikaže sekunde trenutnega časa oziroma sekundni kazalec na analogni uri. Časovnik točk in odštevanja vedno prikazujejo sekunde.
+
+Obe možnosti sta privzeto vklopljeni.
+
+Kadar so sekunde prikazane, jih možnost **Prikaži manjše sekunde** pomanjša, naredi bolj blede in dvigne ob minutah, da ure in minute izstopajo. Privzeto je izklopljena in ne spremeni analogne ure.
+
 ### Hiter dostop do časovnika {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Prikaži odštevalnik pred načrtovanimi shodi in po želji prikazuj, ali progra
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Prilagodi velikost besedila časovnika in barve ter nastavi indikatorje prekoračitve časa, kot so alternativne barve, utripanje ali prikaz samo prekoračenega časa v načinu štetja navzgor.
+
+Za čim večje števke nastavi **Velikost merilnika časa** na **Zapolni okno**. Trenutni čas, časovnik točk in odštevanje so potem tako veliki, kot dopušča okno časovnika, ne glede na njegovo velikost.
 
 ## Oddaljeni prikaz {#remote-view}
 
@@ -900,6 +917,18 @@ Kategorije in naloge kontrolnega seznama za ploščo pred shodom in ploščo po 
 
 Izvozi nastavitve trenutnega profila v datoteko JSON ali uvozi predhodno izvoženo datoteko z nastavitvami profila. Uvoz zamenja trenutne nastavitve profila.
 
+### Točen čas {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Če ura tega računalnika zaostaja ali prehiteva za 30 sekund do 15 minut, M³ namesto nje upošteva točen čas, ki ga preveri na spletu, in vas o tem obvesti. Po točnem času se ravnajo odštevanje do shoda, časovnik shodov, glasba v ozadju, Zoom avtomatizacije in oddaljeni prikaz. Storiti vam ni treba ničesar, M³ pa ure računalnika nikoli ne spremeni.
+
+Če je odstopanje večje, datum, čas ali časovni pas ni pravilno nastavljen: M³ vas takrat o tem obvesti in upošteva uro računalnika. Tudi brez internetne povezave M³ upošteva uro računalnika.
+
+To nastavitev si delijo vsi profili, zato je označena z **Vsi profili**. V nastavitvah M³ je na kartici **Globalne nastavitve**.
+
+**Privzeto**: `true`
+
 ### Nevarno območje {#danger-zone}
 
 :::warning Opozorilo
@@ -908,7 +937,7 @@ Te nastavitve spreminjajte le, če razumete njihove posledice.
 
 :::
 
-Spodnja nastavitev grafičnega pospeševanja velja za celoten računalnik in je reverzibilna; v tem razdelku je le zato, ker vpliva na upodabljanje celotnega okna.
+Spodnjo nastavitev grafičnega pospeševanja si delijo vsi profili, zato je označena z **Vsi profili**. V nastavitvah M³ je na kartici **Globalne nastavitve**.
 
 #### Osnovni URL {#base-url}
 

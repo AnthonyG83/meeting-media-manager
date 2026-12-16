@@ -114,7 +114,7 @@ vi.mock('src/helpers/notifications', () => ({
 
 const prompt = vi.hoisted(() => ({
   answer: vi.fn(),
-  ask: vi.fn<() => Promise<'run' | 'skip' | 'unanswered'>>(),
+  ask: vi.fn<() => Promise<'not-shown' | 'run' | 'skip' | 'unanswered'>>(),
   // Whether a question waits for its answer (see isAskingBeforeCheckingZoom).
   asking: false,
 }));
@@ -271,6 +271,31 @@ describe('Zoom startup check', () => {
     expect(await runZoomStartupCheck()).toBe('passed');
     expect(prompt.ask).toHaveBeenCalledTimes(2);
     expect(zoom.withZoomRun).toHaveBeenCalledOnce();
+  });
+
+  it('asks again at once after a question that never got its turn', async () => {
+    const { runZoomStartupCheck } = await import('../zoom-startup-check');
+
+    // Another screen was up all along: nobody was asked.
+    prompt.ask.mockResolvedValueOnce('not-shown');
+    expect(await runZoomStartupCheck()).toBe('scheduled');
+    expect(await runZoomStartupCheck()).toBe('passed');
+    expect(prompt.ask).toHaveBeenCalledTimes(2);
+  });
+
+  it('holds nothing back after an unanswered question, until it asks again', async () => {
+    vi.useFakeTimers();
+    const { isZoomCheckStillToCome, runZoomStartupCheck } =
+      await import('../zoom-startup-check');
+    meetingStartsIn(60 * MINUTE);
+    expect(isZoomCheckStillToCome()).toBe(true);
+
+    prompt.ask.mockResolvedValueOnce('unanswered');
+    expect(await runZoomStartupCheck()).toBe('scheduled');
+    expect(isZoomCheckStillToCome()).toBe(false);
+
+    vi.advanceTimersByTime(15 * MINUTE);
+    expect(isZoomCheckStillToCome()).toBe(true);
   });
 
   it.each([
@@ -495,7 +520,7 @@ describe('Zoom startup check', () => {
     const outcome = runZoomStartupCheck();
     await vi.runAllTimersAsync();
     expect(await outcome).toBe('passed');
-    expect(launch).toHaveBeenCalledWith('123 456 7890');
+    expect(launch).toHaveBeenCalledWith('1234567890');
     expect(zoom.runZoomSelfTest).toHaveBeenCalledOnce();
   });
 
@@ -522,7 +547,7 @@ describe('Zoom startup check', () => {
     await vi.runAllTimersAsync();
 
     expect(await outcome).toBe('passed');
-    expect(launch).toHaveBeenCalledWith('123 456 7890');
+    expect(launch).toHaveBeenCalledWith('1234567890');
     expect(zoom.runZoomSelfTest).toHaveBeenCalledWith(
       expect.objectContaining({
         steps: [
@@ -578,7 +603,10 @@ describe('Zoom startup check', () => {
             dialogs: { 'SomeZoomDialog 420x240': ['Join', 'Cancel'] },
             failedActionDetails: [],
             failedActions: [],
-            failedSteps: ['meeting: not open 90 s after opening it'],
+            // What was typed in the settings, without the ID itself.
+            failedSteps: [
+              'meeting: not open 90 s after opening it, its ID typed as 999 999 9999',
+            ],
             meeting: false,
             namesChanged: false,
             problems: ['zoom-check-problem-meeting'],
@@ -625,6 +653,88 @@ describe('Zoom startup check', () => {
     expect(zoomState.checkedCongregations).toEqual([]);
     // Nothing was opened, so there's nothing to look at in Zoom.
     expect(zoom.getZoomSnapshot).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['123 4567 8901', '12345678901'],
+    ['123-4567-8901', '12345678901'],
+    ['https://us02web.zoom.us/j/12345678901?pwd=abc123', '12345678901'],
+  ])(
+    'opens the meeting with the ID in %j, never as typed (MMM-V2-3MW)',
+    async (typed, meetingId) => {
+      vi.useFakeTimers();
+      const { runZoomStartupCheck } = await import('../zoom-startup-check');
+      currentState.currentSettings.zoomMeetingManagerMeetingId = typed;
+      const launch = meetingClosedUntilLaunched();
+
+      const outcome = runZoomStartupCheck();
+      await vi.runAllTimersAsync();
+
+      expect(await outcome).toBe('passed');
+      // Zoom, given the ID with its spaces or dashes, says it's invalid; given
+      // the link, it opens nothing and keeps its Join button greyed out.
+      expect(launch).toHaveBeenCalledExactlyOnceWith(meetingId);
+    },
+  );
+
+  it('opens nothing when no meeting ID is in what was typed, as with none at all', async () => {
+    const { runZoomStartupCheck } = await import('../zoom-startup-check');
+    currentState.currentSettings.zoomMeetingManagerMeetingId =
+      'https://zoom.us/my/kingdom-hall';
+    const launch = meetingClosedUntilLaunched();
+
+    expect(await runZoomStartupCheck()).toBe('scheduled');
+    // Zoom, given a link that way, keeps its Join button greyed out.
+    expect(launch).not.toHaveBeenCalled();
+    expect(prompt.ask).not.toHaveBeenCalled();
+    expect(zoom.withZoomRun).not.toHaveBeenCalled();
+  });
+
+  it('waits for someone to open the meeting when it has no meeting ID', async () => {
+    const { runZoomStartupCheck } = await import('../zoom-startup-check');
+    currentState.currentSettings.zoomMeetingManagerMeetingId = null;
+    zoom.getZoomMeetingState.mockResolvedValue({
+      found: false,
+      sharing: false,
+    });
+
+    expect(await runZoomStartupCheck()).toBe('scheduled');
+    expect(prompt.ask).not.toHaveBeenCalled();
+    // Nobody asked for it: nothing to tell the user.
+    expect(zoom.notify).not.toHaveBeenCalled();
+    expect(useZoomStateStore().checkedCongregations).toEqual([]);
+
+    // Opened by hand later on.
+    zoom.getZoomMeetingState.mockResolvedValue(OPEN);
+    expect(await runZoomStartupCheck()).toBe('passed');
+    expect(prompt.ask).toHaveBeenCalledOnce();
+    expect(await runZoomStartupCheck()).toBe('skipped');
+  });
+
+  it('holds nothing back with no meeting open and no ID to open it', async () => {
+    const { isZoomCheckStillToCome } = await import('../zoom-startup-check');
+    const zoomState = useZoomStateStore();
+    expect(isZoomCheckStillToCome()).toBe(true);
+
+    currentState.currentSettings.zoomMeetingManagerMeetingId = null;
+    expect(isZoomCheckStillToCome()).toBe(false);
+    zoomState.setMeeting({ found: false, sharing: false });
+    expect(isZoomCheckStillToCome()).toBe(false);
+
+    zoomState.setMeeting(OPEN);
+    expect(isZoomCheckStillToCome()).toBe(true);
+  });
+
+  it('says there is no meeting ID when tested again with none in what was typed', async () => {
+    const { runZoomStartupCheck } = await import('../zoom-startup-check');
+    currentState.currentSettings.zoomMeetingManagerMeetingId = '12345';
+    const launch = meetingClosedUntilLaunched();
+
+    expect(await runZoomStartupCheck({ manual: true })).toBe('skipped');
+    expect(launch).not.toHaveBeenCalled();
+    expect(notification()?.caption).toBe(
+      'Set a Zoom meeting ID in the settings to launch the meeting from here.',
+    );
   });
 
   it('checks again when Zoom changed, even if today was checked already', async () => {
@@ -1071,6 +1181,40 @@ describe('Zoom startup check', () => {
             failedActionDetails: ['meeting: exit code 3'],
             failedActions: [
               'meeting: helper-exited',
+              'set-video: video-not-changed',
+            ],
+          }),
+        }),
+      ),
+    );
+  });
+
+  // MMM-V2-3Q8: a UI Automation call timed out, in the Windows language.
+  it("reports how long a failed action ran, and an unexpected error's message and calls", async () => {
+    const { runZoomStartupCheck } = await import('../zoom-startup-check');
+    zoom.getZoomMeetingState.mockResolvedValue(null);
+    zoom.takeZoomActionFailures.mockReturnValue([
+      {
+        action: 'set-mic',
+        detail:
+          'Operation timed out. in CUIAutomation8Class.ElementFromHandleBuildCache < Uia.FromHandle < Helper.ShareToolbarButtons',
+        elapsedMs: 2140,
+        error: 'unexpected:COMException 0x80131505',
+      },
+      { action: 'set-video', error: 'video-not-changed' },
+    ]);
+
+    expect(await runZoomStartupCheck()).toBe('failed');
+    await vi.waitFor(() =>
+      expect(sentry.captureMessage).toHaveBeenCalledWith(
+        'Zoom check failed: automations paused',
+        expect.objectContaining({
+          extra: expect.objectContaining({
+            failedActionDetails: [
+              'set-mic: Operation timed out. in CUIAutomation8Class.ElementFromHandleBuildCache < Uia.FromHandle < Helper.ShareToolbarButtons',
+            ],
+            failedActions: [
+              'set-mic: unexpected:COMException 0x80131505 after 2140 ms',
               'set-video: video-not-changed',
             ],
           }),

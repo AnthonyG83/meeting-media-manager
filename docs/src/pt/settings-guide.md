@@ -2,6 +2,8 @@
 
 Este guia completo explica todas as configurações disponíveis no M³, organizadas por categoria. Entender essas configurações vai ajudar você a configurar o M³ para atender perfeitamente às necessidades da sua congregação.
 
+A maioria das configurações pertence ao perfil que você está usando. As poucas configurações marcadas com **Todos os perfis** nas configurações do M³ são compartilhadas por todos os perfis: mudar uma delas muda em todos os perfis.
+
 ## Geral {#application-configuration}
 
 ### Idioma da interface {#display-language}
@@ -484,6 +486,19 @@ Ativa uma janela de temporizador separada para cronometrar as partes da reunião
 
 Configure se a janela do temporizador abre automaticamente, se os temporizadores dos oradores fazem contagem progressiva ou regressiva por padrão, se o relógio usa o formato de 12 ou 24 horas e se o valor atual do temporizador aparece no botão do temporizador da barra de ações.
 
+### Relógio {#timer-clock}
+
+<!-- **Settings**: `timerClockShowAmPm`, `timerClockShowSeconds`, `timerClockSmallSeconds` -->
+
+Escolha como o relógio mostra a hora, na janela do temporizador e na visualização remota:
+
+- **Mostrar AM/PM no relógio**: mostra AM ou PM junto com a hora. Desative para um relógio mais curto que mostra só a hora. Essa opção só aparece quando o relógio usa o formato de 12 horas.
+- **Mostrar os segundos no relógio**: mostra os segundos da hora, ou o ponteiro dos segundos no relógio analógico. O temporizador das partes e as contagens regressivas sempre mostram os segundos.
+
+As duas opções vêm ativadas por padrão.
+
+Quando os segundos aparecem, **Mostrar os segundos menores** deixa-os menores e mais apagados, elevados ao lado dos minutos, para destacar as horas e os minutos. Essa opção vem desativada por padrão e não muda o relógio analógico.
+
 ### Acesso rápido ao temporizador {#timer-quick-access}
 
 <!-- **Settings**: `timerIslandHoverControls`, `timerDockedPanel` -->
@@ -526,6 +541,8 @@ Mostra uma contagem regressiva antes das reuniões programadas e, opcionalmente,
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
 Personalize o tamanho e as cores do texto do temporizador e configure os indicadores de tempo excedido, como cores alternativas, texto piscando e a exibição apenas do tempo excedido decorrido no modo progressivo.
+
+Para ter os números no maior tamanho possível, defina **Tamanho do temporizador** como **Preencher a janela**. A hora, o temporizador das partes e a contagem regressiva ficam então tão grandes quanto a janela do temporizador permitir, seja qual for o tamanho dela.
 
 ## Visualização remota {#remote-view}
 
@@ -900,6 +917,18 @@ As categorias e tarefas da lista de verificação dos painéis de antes e de dep
 
 Exporte as configurações do perfil atual para um arquivo JSON ou importe um arquivo de configurações de perfil previamente exportado. A importação substitui as configurações do perfil atual.
 
+### Hora certa {#correct-time}
+
+<!-- **Setting**: `correctClock` -->
+
+Se o relógio deste computador estiver atrasado ou adiantado entre 30 segundos e 15 minutos, o M³ se guia pela hora certa, que ele verifica on-line, e avisa você. A contagem regressiva da reunião, o temporizador da reunião, os cânticos de fundo, as automações do Zoom e a visualização remota seguem todos a hora certa. Você não precisa fazer nada, e o M³ nunca muda o relógio do computador.
+
+Se a diferença for maior, a data, a hora ou o fuso horário não está configurado corretamente: nesse caso, o M³ avisa você e se guia pelo relógio do computador. Sem conexão com a internet, o M³ também se guia pelo relógio do computador.
+
+Esta configuração é compartilhada por todos os perfis, por isso está marcada com **Todos os perfis**. Nas configurações do M³, ela fica no cartão **Preferências globais**.
+
+**Padrão**: `true`
+
 ### Zona de perigo {#danger-zone}
 
 :::warning Aviso
@@ -908,7 +937,7 @@ Estas configurações só devem ser alteradas se você entender suas implicaçõ
 
 :::
 
-A configuração de aceleração gráfica abaixo vale para o computador inteiro e é reversível; ela está nesta seção apenas porque afeta como a janela inteira é renderizada.
+A configuração de aceleração gráfica abaixo é compartilhada por todos os perfis, por isso está marcada com **Todos os perfis**. Nas configurações do M³, ela fica no cartão **Preferências globais**.
 
 #### URL base {#base-url}
 

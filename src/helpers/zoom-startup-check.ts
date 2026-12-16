@@ -19,6 +19,7 @@ import {
   describeSnapshotTitles,
   describeZoomTitles,
   diagnoseZoom,
+  getZoomMeetingIdToOpen,
   getZoomMeetingState,
   getZoomSnapshot,
   getZoomTitlesFromSettings,
@@ -45,6 +46,8 @@ import {
   type ZoomSelfTestStepId,
 } from 'src/helpers/zoom-self-test';
 import { log } from 'src/shared/vanilla';
+import { correctDate } from 'src/utils/correct-time';
+import { describeZoomMeetingIdShape } from 'src/utils/zoom';
 import { SCREEN_PRIORITY, useAttentionStore } from 'stores/attention';
 import {
   dismissZoomHelperStartFailedNotice,
@@ -98,19 +101,21 @@ interface Findings {
 
 /**
  * Why a check that needed the user's go-ahead went without it: 'declined',
- * they'd rather not have Zoom tested; 'unanswered', nobody said; 'snoozed',
- * nobody answered the last question, not long ago; 'too-late', too close to
- * the meeting to ask (see LAST_QUESTION_MS).
+ * they'd rather not have Zoom tested; 'unanswered', nobody said;
+ * 'not-shown', another screen stayed up all along, so nobody was asked;
+ * 'snoozed', nobody answered the last question, not long ago; 'too-late',
+ * too close to the meeting to ask (see LAST_QUESTION_MS).
  */
-type NoGoAhead = 'declined' | 'snoozed' | 'too-late' | 'unanswered';
+type NoGoAhead =
+  'declined' | 'not-shown' | 'snoozed' | 'too-late' | 'unanswered';
 
 type NotChecked = NoGoAhead | NothingToCheck;
 
 /**
  * Why a check can't go ahead now: no meeting today, or it's starting or
- * under way (null); 'no-meeting', asked for with no meeting open and no ID
- * to open it; 'sharing', until Zoom stops sharing; or, before the meeting's
- * window, when to check.
+ * under way (null); 'no-meeting', until someone opens the Zoom meeting, with
+ * no ID for M³ to open it; 'sharing', until Zoom stops sharing; or, before
+ * the meeting's window, when to check.
  */
 type NothingToCheck =
   'no-meeting' | 'sharing' | null | { checkInSeconds: number };
@@ -290,7 +295,7 @@ const testEverything = async (signal: AbortSignal): Promise<Findings> => {
  * today.
  */
 const getMeetingWindowTimes = () => {
-  const now = new Date();
+  const now = correctDate();
   // Whichever day is selected in the media calendar.
   const start = getMeetingStartToday(now);
   if (!start) return null;
@@ -381,8 +386,13 @@ const checkMeetingUntilStopped = async (
   const open = !meetingToOpen || (await openMeeting(meetingToOpen, signal));
   if (signal.aborted) return stopped();
   if (!open) {
+    // What was typed in the settings, without the ID: a meeting ID with
+    // spaces, or an invitation link, can tell why (MMM-V2-3MW).
+    const typed = describeZoomMeetingIdShape(
+      useCurrentStateStore().currentSettings?.zoomMeetingManagerMeetingId,
+    );
     return meetingNotFound(
-      `meeting: not open ${MEETING_OPEN_TIMEOUT_MS / 1000} s after opening it`,
+      `meeting: not open ${MEETING_OPEN_TIMEOUT_MS / 1000} s after opening it, its ID typed as ${typed}`,
     );
   }
   if (!mayPress) return checkWithoutPressing(signal);
@@ -410,9 +420,6 @@ const checkMeeting = (meetingToOpen: string | undefined, mayPress: boolean) =>
     ),
   );
 
-const getMeetingId = () =>
-  useCurrentStateStore().currentSettings?.zoomMeetingManagerMeetingId?.trim();
-
 /**
  * What a check can do, given what Zoom shows (null: the helper couldn't
  * tell). On its own, it only runs in the meeting's window (see
@@ -434,9 +441,10 @@ const planCheck = (
     if (opening !== 'now') return { checkInSeconds: opening };
   }
   if (meeting.found) return {};
-  const meetingId = getMeetingId();
-  if (meetingId) return { meetingToOpen: meetingId };
-  return manual ? 'no-meeting' : null;
+  // Only ever a meeting ID M³ can read (see getZoomMeetingIdToOpen): none
+  // in what was typed counts as none at all, which Settings asks for.
+  const meetingId = getZoomMeetingIdToOpen();
+  return meetingId ? { meetingToOpen: meetingId } : 'no-meeting';
 };
 
 const goesAhead = (
@@ -507,6 +515,19 @@ const findProblems = async (
 };
 
 /**
+ * A failed action for the check's report: what it ran into and, when the
+ * helper timed it, how long it ran (a UI Automation timeout takes seconds).
+ */
+const describeFailedAction = ({
+  action,
+  elapsedMs,
+  error,
+}: ZoomActionFailure) => {
+  const ran = elapsedMs === undefined ? '' : ` after ${elapsedMs} ms`;
+  return `${action}: ${error ?? 'failed'}${ran}`;
+};
+
+/**
  * Tells Sentry that a check failed, grouped by what failed, with what each
  * failed step and action ran into (and the helper's own detail, such as why
  * it couldn't start: MMM-V2-3NY's only reached Sentry in a console
@@ -547,9 +568,7 @@ const reportFailedCheck = async (
         failedActionDetails: failures
           .filter(({ detail }) => detail)
           .map(({ action, detail }) => `${action}: ${detail}`),
-        failedActions: failures.map(
-          ({ action, error }) => `${action}: ${error ?? 'failed'}`,
-        ),
+        failedActions: failures.map(describeFailedAction),
         failedSteps: details,
         namesChanged,
         problems,
@@ -739,13 +758,19 @@ const mayCheck = (congregationId: string, manual: boolean) => {
  * Whether today's automatic check is still to come: under way, or it may
  * run on its own (see mayCheck) and it isn't too late for it to ask before
  * the meeting. What else M³ asks about Zoom before the meeting waits for it
- * (see DialogZoomDisplaySetup): the check comes first.
+ * (see DialogZoomDisplaySetup): the check comes first. Not after a question
+ * nobody answered, until it's asked again, nor with no Zoom meeting open and
+ * no ID to open it: what comes after it would wait until a few minutes
+ * before the meeting, if nobody ever answers or opens it.
  */
 export const isZoomCheckStillToCome = () => {
   const congregationId = useCurrentStateStore().currentCongregation;
   if (!congregationId) return false;
-  if (useZoomStateStore().checkRunning) return true;
+  const zoomState = useZoomStateStore();
+  if (zoomState.checkRunning) return true;
   return (
+    Date.now() >= zoomState.checkPromptSnoozedUntil &&
+    (!!zoomState.meeting?.found || !!getZoomMeetingIdToOpen()) &&
     mayCheck(congregationId, false) &&
     getMeetingOpeningWindow() !== null &&
     !isTooLateToAsk()
@@ -779,13 +804,14 @@ const turnOffForMeeting = (congregationId: string): ZoomStartupCheckOutcome => {
 };
 
 /**
- * Asked for with no meeting open, and no meeting ID to open it: nothing to
- * check, which is down to the setup, not to anything broken in Zoom. The
- * user is told, but it isn't reported, and the automations stay as they
- * were.
+ * No meeting open, and no meeting ID to open it: nothing to check, which is
+ * down to the setup, not to anything broken in Zoom. It isn't reported, and
+ * the automations stay as they were. Asked for, the user is told; on its
+ * own, the check runs once someone opens the meeting.
  */
-const sayThereIsNoMeeting = (): ZoomStartupCheckOutcome => {
+const waitForSomeoneToOpen = (manual: boolean): ZoomStartupCheckOutcome => {
   log('Zoom check: no meeting open, and no meeting ID', 'zoom', 'info');
+  if (!manual) return 'scheduled';
   createTemporaryNotification({
     caption: t('zoom-meeting-manager-meeting-id-missing'),
     group: 'zoom-check',
@@ -831,13 +857,15 @@ const settleNotChecked = (
 
   // Today's check is still to do.
   checkLater(congregationId);
-  if (reason === 'no-meeting') return sayThereIsNoMeeting();
+  if (reason === 'no-meeting') return waitForSomeoneToOpen(manual);
   if (reason === 'sharing') return waitForSharingToStop(manual);
   if (reason === 'unanswered') {
     // Also what happens when no dialog is there to answer it: asked again
     // later (see ASK_AGAIN_AFTER_MS), rather than Zoom going untested for
     // the day.
     log('Zoom check: nobody answered, asking again later', 'zoom', 'warn');
+  } else if (reason === 'not-shown') {
+    log('Zoom check: no turn to ask yet, another screen is up', 'zoom', 'info');
   } else if (reason === 'snoozed') {
     const snoozedUntil = useZoomStateStore().checkPromptSnoozedUntil;
     log(

@@ -1,5 +1,4 @@
 import type {
-  FileDownloader,
   JwLangCode,
   MultimediaExtractItem,
   MultimediaItem,
@@ -17,12 +16,18 @@ import { findFile, getPublicationDirectory } from 'src/utils/fs';
 import { decodeEntities } from 'src/utils/general';
 import { useCurrentStateStore } from 'stores/current-state';
 
-let getDbFromJWPUBProvider:
+let getCitedPublicationDbProvider:
   | ((
       publication: PublicationFetcher,
       meetingDate?: string,
-      progressCategory?: FileDownloader['progressCategory'],
     ) => Promise<null | string>)
+  | null = null;
+let ensureCitedPublicationFilesProvider:
+  | ((
+      publication: PublicationFetcher,
+      items: MultimediaItem[],
+      meetingDate?: string,
+    ) => Promise<void>)
   | null = null;
 let getJwLangCodeProvider: ((mepsId?: number) => JwLangCode | null) | null =
   null;
@@ -31,26 +36,41 @@ let getJwLangCodeProvider: ((mepsId?: number) => JwLangCode | null) | null =
  * Registers providers for sqlite utilities to avoid circular dependencies.
  */
 export const registerSqliteProviders = (providers: {
-  getDbFromJWPUB: (
+  ensureCitedPublicationFiles: (
+    publication: PublicationFetcher,
+    items: MultimediaItem[],
+    meetingDate?: string,
+  ) => Promise<void>;
+  getCitedPublicationDb: (
     publication: PublicationFetcher,
     meetingDate?: string,
-    progressCategory?: FileDownloader['progressCategory'],
   ) => Promise<null | string>;
   getJwLangCode: (mepsId?: number) => JwLangCode | null;
 }) => {
-  getDbFromJWPUBProvider = providers.getDbFromJWPUB;
+  ensureCitedPublicationFilesProvider = providers.ensureCitedPublicationFiles;
+  getCitedPublicationDbProvider = providers.getCitedPublicationDb;
   getJwLangCodeProvider = providers.getJwLangCode;
 };
 
-const getDbFromJWPUB = async (
+const getCitedPublicationDb = async (
   publication: PublicationFetcher,
   meetingDate?: string,
-  progressCategory?: FileDownloader['progressCategory'],
 ) => {
-  if (!getDbFromJWPUBProvider) {
-    throw new Error('getDbFromJWPUBProvider not registered');
+  if (!getCitedPublicationDbProvider) {
+    throw new Error('getCitedPublicationDbProvider not registered');
   }
-  return getDbFromJWPUBProvider(publication, meetingDate, progressCategory);
+  return getCitedPublicationDbProvider(publication, meetingDate);
+};
+
+const ensureCitedPublicationFiles = async (
+  publication: PublicationFetcher,
+  items: MultimediaItem[],
+  meetingDate?: string,
+) => {
+  if (!ensureCitedPublicationFilesProvider) {
+    throw new Error('ensureCitedPublicationFilesProvider not registered');
+  }
+  return ensureCitedPublicationFilesProvider(publication, items, meetingDate);
 };
 
 const getJwLangCode = (mepsId?: number) => {
@@ -812,11 +832,78 @@ const getExtractSymbol = (
   return symbol;
 };
 
+/**
+ * The ordinal of the first numbered paragraph ("¶1") of a document, or null
+ * when the document has no numbered paragraphs (e.g. the lessons of the Enjoy
+ * Life Forever book) or the database doesn't store paragraph numbers.
+ */
+const getFirstNumberedParagraphOrdinal = async (
+  db: string,
+  mepsId: number,
+): Promise<null | number> => {
+  const paragraphColumns = await executeQuery<{ name: string }>(
+    db,
+    "PRAGMA table_info('DocumentParagraph')",
+  );
+  if (
+    !paragraphColumns.some((column) => column.name === 'ParagraphNumberLabel')
+  ) {
+    return null;
+  }
+
+  const [row] = await executeQuery<{ FirstNumberedParagraph: null | number }>(
+    db,
+    `SELECT MIN(DocumentParagraph.ParagraphIndex) AS FirstNumberedParagraph
+    FROM DocumentParagraph
+      INNER JOIN Document ON DocumentParagraph.DocumentId = Document.DocumentId
+    WHERE Document.MepsDocumentId = ?
+    AND DocumentParagraph.ParagraphNumberLabel IS NOT NULL
+    AND DocumentParagraph.ParagraphNumberLabel <> ''`,
+    [mepsId],
+  );
+  return row?.FirstNumberedParagraph ?? null;
+};
+
+// The ordinal of the first point of every lesson of the publications whose
+// lessons have no numbered paragraphs, where the "¶1" of the rule below is.
+// Paragraph ordinals are the same in every language. An Enjoy Life Forever
+// lesson opens with its "LESSON" label (and the lesson's picture), its title
+// and one paragraph of introduction; a Love People—Make Disciples lesson with
+// its section, "LESSON" label, title, principle, "What Jesus Did" heading and
+// video. The workbooks cite "lff lesson 46 points 1-2" from ordinal 4 and
+// "lmd lesson N points 1-2" from ordinal 7, for every lmd lesson.
+const UNNUMBERED_LESSON_FIRST_POINT: Partial<Record<string, number>> = {
+  lff: 4,
+  lmd: 7,
+};
+
+/**
+ * Where a reference's media starts. A reference that starts at the top of
+ * its document (at or before ¶1, or at or before the first point of an
+ * unnumbered lesson) also gets the pictures placed above it, under the
+ * title: e.g. the portrait of the Bible writer that opens each chapter of
+ * God's Word Is Truth.
+ */
+const getExtractBeginParagraphOrdinal = (
+  symbol: string,
+  refBeginParagraphOrdinal: number,
+  firstNumberedParagraphOrdinal: null | number,
+): number => {
+  const firstParagraphOrdinal =
+    firstNumberedParagraphOrdinal ?? UNNUMBERED_LESSON_FIRST_POINT[symbol];
+
+  return firstParagraphOrdinal !== undefined &&
+    refBeginParagraphOrdinal <= firstParagraphOrdinal
+    ? 1
+    : refBeginParagraphOrdinal;
+};
+
 const getMultimediaRequestParams = (
   symbol: string,
   extract: MultimediaExtractItem,
   db: string,
   lang: JwLangCode,
+  firstNumberedParagraphOrdinal: null | number,
 ) => {
   const params: MultimediaItemsFetcher = {
     db,
@@ -825,11 +912,11 @@ const getMultimediaRequestParams = (
   };
 
   if (extract.RefBeginParagraphOrdinal) {
-    params.BeginParagraphOrdinal =
-      ['bt', 'lff', 'lmd'].includes(symbol) &&
-      extract.RefBeginParagraphOrdinal < 8
-        ? 1
-        : extract.RefBeginParagraphOrdinal;
+    params.BeginParagraphOrdinal = getExtractBeginParagraphOrdinal(
+      symbol,
+      extract.RefBeginParagraphOrdinal,
+      firstNumberedParagraphOrdinal,
+    );
   }
 
   if (extract.RefEndParagraphOrdinal) {
@@ -860,7 +947,7 @@ const getExtractMultimedia = async (
   if (['it', 'snnw'].includes(symbol)) return empty;
 
   let extractLang = extractLangOrig;
-  let extractDb = await getDbFromJWPUB(
+  let extractDb = await getCitedPublicationDb(
     {
       issue: extract.IssueTagNumber,
       langwritten: extractLang,
@@ -871,7 +958,7 @@ const getExtractMultimedia = async (
 
   if (!extractDb && settings?.langFallback) {
     extractLang = settings.langFallback;
-    extractDb = await getDbFromJWPUB(
+    extractDb = await getCitedPublicationDb(
       {
         issue: extract.IssueTagNumber,
         langwritten: extractLang,
@@ -894,11 +981,19 @@ const getExtractMultimedia = async (
     db: extractDb,
   });
 
+  const firstNumberedParagraphOrdinal = extract.RefBeginParagraphOrdinal
+    ? await getFirstNumberedParagraphOrdinal(
+        extractDb,
+        extract.RefMepsDocumentId,
+      )
+    : null;
+
   const requestParams = getMultimediaRequestParams(
     symbol,
     extract,
     extractDb,
     extractLang,
+    firstNumberedParagraphOrdinal,
   );
 
   const extractItems = (
@@ -939,6 +1034,9 @@ const getExtractMultimedia = async (
 
     extractItems[i] = await addFullFilePathToMultimediaItem(item, extractPub); // NOSONAR: sequential - avoid flooding the network drive
   }
+
+  // Only the database may have been read so far (getCitedPublicationDb).
+  await ensureCitedPublicationFiles(extractPub, extractItems, meetingDate);
 
   return { items: extractItems, mepsLanguagesByMediaItem };
 };
