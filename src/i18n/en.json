@@ -831,6 +831,8 @@
   "obsImageScene-explain": "A scene can be configured in @:obsStudio specifically to display images, for example in a picture-in-picture style. If this is left blank, the default media scene will be used instead.",
   "obsMediaScene": "Media window scene in @:obsStudio",
   "obsMediaScene-explain": "The scene in @:obsStudio that will be used to broadcast media to Zoom participants.",
+  "obsMediaTransitions": "Cut to images, fade to videos",
+  "obsMediaTransitions-explain": "When enabled, @:{'obsStudio'} cuts straight to and from an image, and fades to and from a video or audio file in half a second. @:{'obsStudio'}'s own transition is put back right after, for scene changes made there.",
   "obsPassword": "@:obsWebSocket password",
   "obsPassword-explain": "Find the configured password under Tools > WebSocket Server Settings in @:{'obsStudio'}.",
   "obsPort": "@:obsWebSocket port",

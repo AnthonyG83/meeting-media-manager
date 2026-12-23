@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ObsSceneType } from 'src/types';
+import type { ObsMediaTransition, ObsSceneType } from 'src/types';
 
 import { useEventListener, watchImmediate } from '@vueuse/core';
 import ActionPopup from 'components/ui/ActionPopup.vue';
@@ -72,6 +72,7 @@ import {
   obsConnect,
   obsGetRecordingDirectory,
   obsGetRecordingState,
+  obsSetProgramScene,
 } from 'src/helpers/obs';
 import { log } from 'src/shared/vanilla';
 import { isUUID } from 'src/utils/general';
@@ -92,9 +93,11 @@ const obsState = useObsStateStore();
 const {
   currentScene,
   currentSceneType,
+  mediaTransition,
   obsConnectionState,
   obsSceneListError,
   previousScene,
+  sceneBeforeMedia,
   scenes,
 } = storeToRefs(obsState);
 const { sceneExists } = obsState;
@@ -176,6 +179,33 @@ const getProgramSceneFromType = (sceneType: ObsSceneType) => {
   return scene;
 };
 
+const startMediaScene = () => {
+  const settings = currentSettings.value;
+  // Only the shot live before the first media item counts, not media that
+  // replaces other media.
+  if (currentSceneType.value !== 'media') {
+    sceneBeforeMedia.value = currentScene.value;
+  }
+  let transition: null | ObsMediaTransition = null;
+  if (settings?.obsMediaTransitions) {
+    transition = isImage(mediaPlaying.value.url) ? 'cut' : 'fade';
+  }
+  mediaTransition.value = transition;
+};
+
+const endMediaScene = () => {
+  mediaTransition.value = null;
+  sceneBeforeMedia.value = '';
+};
+
+// Showing or hiding media uses its transition (cut or fade); any other
+// switch uses OBS's own. Hiding media to a different shot than the one live
+// before it also uses OBS's own, since that camera may still be moving.
+const getSceneTransition = (sceneType: ObsSceneType) => {
+  if (sceneType === 'media') return mediaTransition.value;
+  return currentSceneType.value === 'media' ? mediaTransition.value : null;
+};
+
 // A scene goes to OBS by UUID or by name according to the value itself, as
 // sceneExists finds it, not to how the selected congregation's scenes are
 // set. The remembered scene keeps the form it had when OBS last switched
@@ -193,9 +223,21 @@ const setObsScene = async (sceneType?: ObsSceneType, desiredScene?: string) => {
     if (!(await ensureObsConnected())) return;
 
     let newProgramScene: string | undefined = desiredScene;
+    let transition: null | ObsMediaTransition = null;
 
     if (!desiredScene && sceneType) {
+      if (sceneType === 'media') startMediaScene();
+      transition = getSceneTransition(sceneType);
       newProgramScene = getProgramSceneFromType(sceneType);
+      if (
+        sceneType === 'camera' &&
+        transition &&
+        sceneBeforeMedia.value &&
+        newProgramScene !== sceneBeforeMedia.value
+      ) {
+        transition = null;
+      }
+      if (sceneType === 'camera') endMediaScene();
     } else if (
       desiredScene &&
       currentSceneType.value === 'media' &&
@@ -208,9 +250,9 @@ const setObsScene = async (sceneType?: ObsSceneType, desiredScene?: string) => {
     if (!newProgramScene) return;
 
     if (sceneExists(newProgramScene)) {
-      await obsWebSocketInfo.obsWebSocket?.call(
-        'SetCurrentProgramScene',
+      await obsSetProgramScene(
         getSetSceneArguments(newProgramScene),
+        transition,
       );
     } else {
       notifyObsSceneNotFound();

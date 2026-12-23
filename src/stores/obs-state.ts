@@ -1,5 +1,9 @@
 import type { OBSWebSocketError } from 'obs-websocket-js';
-import type { ObsConnectionState, ObsSceneType } from 'src/types';
+import type {
+  ObsConnectionState,
+  ObsMediaTransition,
+  ObsSceneType,
+} from 'src/types';
 import type { JsonObject } from 'type-fest';
 
 import { defineStore } from 'pinia';
@@ -9,10 +13,18 @@ import { isUUID } from 'src/utils/general';
 interface Store {
   currentScene: string;
   currentSceneType: ObsSceneType;
+  /** The transition the media now showing came up with, to hide it too. */
+  mediaTransition: null | ObsMediaTransition;
   obsConnectionState: ObsConnectionState;
   obsMessage: string;
   obsSceneListError: boolean;
   previousScene: string;
+  /**
+   * The program scene live before the media now showing came up. Going back
+   * to that same shot uses the media's quick transition, since the camera
+   * hasn't moved; any other shot uses OBS's own.
+   */
+  sceneBeforeMedia: string;
   scenes: JsonObject[];
 }
 
@@ -40,10 +52,12 @@ export const useObsStateStore = defineStore('obs-state', {
     return {
       currentScene: '',
       currentSceneType: 'camera',
+      mediaTransition: null,
       obsConnectionState: 'notConnected',
       obsMessage: '',
       obsSceneListError: false,
       previousScene: '',
+      sceneBeforeMedia: '',
       scenes: [],
     };
   },

@@ -361,6 +361,7 @@ export interface SettingsValues {
   obsHideIcons: boolean;
   obsImageScene: null | string;
   obsMediaScene: null | string;
+  obsMediaTransitions: boolean;
   obsPassword: null | string;
   obsPort: null | string;
   obsPostponeImages: boolean;

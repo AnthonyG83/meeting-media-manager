@@ -25,6 +25,15 @@ const obsGetRecordingStateMock = vi.hoisted(() =>
   vi.fn<() => Promise<boolean>>(async () => false),
 );
 
+// Forwards to the fake socket, so tests see the scene asked for there too.
+const obsSetProgramSceneMock = vi.hoisted(() =>
+  vi.fn<
+    (sceneArgs: Record<string, string>, transition?: unknown) => Promise<void>
+  >(async (sceneArgs) => {
+    await callMock('SetCurrentProgramScene', sceneArgs);
+  }),
+);
+
 const obsGetRecordingDirectoryMock = vi.hoisted(() =>
   vi.fn<() => Promise<null | string>>(async () => null),
 );
@@ -39,6 +48,7 @@ vi.mock('src/helpers/obs', async (importOriginal) => ({
   obsConnect: vi.fn(),
   obsGetRecordingDirectory: obsGetRecordingDirectoryMock,
   obsGetRecordingState: obsGetRecordingStateMock,
+  obsSetProgramScene: obsSetProgramSceneMock,
   obsStartRecording: vi.fn(),
   obsStopRecording: vi.fn(),
 }));
@@ -430,6 +440,149 @@ describe('DialogObsPopup - image scene', () => {
     expect(callMock).not.toHaveBeenCalledWith(
       'SetCurrentProgramScene',
       expect.anything(),
+    );
+  });
+});
+
+const sendSceneEvent = async (scene: 'camera' | 'media') => {
+  globalThis.dispatchEvent(
+    new CustomEvent('obsSceneEvent', { detail: { scene } }),
+  );
+  await flushPromises();
+};
+
+const playMedia = async (url: string, uniqueId = 'item') => {
+  const currentState = useCurrentStateStore();
+  currentState.mediaPlaying.url = url;
+  currentState.mediaPlaying.uniqueId = uniqueId;
+  await sendSceneEvent('media');
+};
+
+const stopMedia = async () => {
+  const currentState = useCurrentStateStore();
+  currentState.mediaPlaying.url = '';
+  currentState.mediaPlaying.uniqueId = '';
+  await sendSceneEvent('camera');
+};
+
+const mountConnected = (overrides: Partial<typeof defaultSettings>) => {
+  const obsState = setupObsSettings(overrides);
+  obsState.obsConnectionState = 'connected';
+  // The OBS state store outlives each test: start from no scene in use, so a
+  // scene an earlier test left behind isn't the one M³ goes back to.
+  obsState.currentScene = '';
+  obsState.previousScene = '';
+  obsState.scenes = [
+    { sceneName: 'Camera' },
+    { sceneName: 'Media' },
+    { sceneName: 'Lectern' },
+  ];
+  mount(DialogObsPopup, { props: { modelValue: true } });
+  return obsState;
+};
+
+describe('DialogObsPopup - media transitions', () => {
+  it('cuts to an image and back', async () => {
+    mountConnected({ obsMediaTransitions: true });
+
+    await playMedia('file:///media/picture.jpg');
+    expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+      { sceneName: 'Media' },
+      'cut',
+    );
+
+    await stopMedia();
+    expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+      { sceneName: 'Camera' },
+      'cut',
+    );
+  });
+
+  it('fades to a video and back', async () => {
+    mountConnected({ obsMediaTransitions: true });
+
+    await playMedia('file:///media/video.mp4');
+    expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+      { sceneName: 'Media' },
+      'fade',
+    );
+
+    await stopMedia();
+    expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+      { sceneName: 'Camera' },
+      'fade',
+    );
+  });
+
+  it("keeps OBS's own transition when the setting is off", async () => {
+    mountConnected({ obsMediaTransitions: false });
+
+    await playMedia('file:///media/video.mp4');
+    await stopMedia();
+
+    expect(obsSetProgramSceneMock).toHaveBeenNthCalledWith(
+      1,
+      { sceneName: 'Media' },
+      null,
+    );
+    expect(obsSetProgramSceneMock).toHaveBeenNthCalledWith(
+      2,
+      { sceneName: 'Camera' },
+      null,
+    );
+  });
+
+  it('uses the quick transition back to the same shot as before the media', async () => {
+    const obsState = mountConnected({ obsMediaTransitions: true });
+    obsState.currentScene = 'Camera';
+
+    await playMedia('file:///media/video.mp4');
+    await stopMedia();
+
+    expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+      { sceneName: 'Camera' },
+      'fade',
+    );
+  });
+
+  it("uses OBS's own transition back to a different shot than before the media", async () => {
+    const obsState = mountConnected({ obsMediaTransitions: true });
+    obsState.currentScene = 'Lectern';
+
+    await playMedia('file:///media/picture.jpg');
+    await stopMedia();
+
+    expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+      { sceneName: 'Camera' },
+      null,
+    );
+  });
+
+  it('compares with the shot before the first of several media items', async () => {
+    const obsState = mountConnected({ obsMediaTransitions: true });
+    obsState.currentScene = 'Camera';
+
+    await playMedia('file:///media/picture.jpg');
+    obsState.currentScene = 'Media';
+    await playMedia('file:///media/video.mp4');
+    await stopMedia();
+
+    expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+      { sceneName: 'Camera' },
+      'fade',
+    );
+  });
+
+  it("keeps OBS's own transition for a scene picked by hand", async () => {
+    mountConnected({ obsMediaTransitions: true });
+    await flushPromises();
+
+    clickSceneButton('Lectern');
+    await flushPromises();
+
+    expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+      { sceneName: 'Lectern' },
+      null,
     );
   });
 });

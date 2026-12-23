@@ -1091,6 +1091,12 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'obsStudio',
     type: 'toggle',
   },
+  obsMediaTransitions: {
+    depends: ['obsEnable', 'obsPort', 'obsPassword', 'obsMediaScene'],
+    group: 'integrations',
+    subgroup: 'obsStudio',
+    type: 'toggle',
+  },
   obsHideIcons: {
     depends: ['obsEnable', 'obsPort', 'obsPassword'],
     group: 'integrations',
@@ -1487,6 +1493,7 @@ export const defaultSettings: SettingsValues = {
   obsHideIcons: false,
   obsImageScene: null,
   obsMediaScene: null,
+  obsMediaTransitions: false,
   obsPassword: null,
   obsPort: null,
   obsPostponeImages: false,
