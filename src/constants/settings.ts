@@ -664,6 +664,12 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'timerCountdown',
     type: 'toggle',
   },
+  timerAdaptiveShorten: {
+    depends: ['enableTimerDisplay'],
+    group: 'meetingTimer',
+    subgroup: 'timerDisplay',
+    type: 'toggle',
+  },
   timerBackgroundColor: {
     group: 'meetingTimer',
     rules: ['notEmpty'],
@@ -1524,6 +1530,7 @@ export const defaultSettings: SettingsValues = {
   showImagePanButtons: false,
   showMediaDragHandle: true,
   suppressHardwareAccelerationReminder: false,
+  timerAdaptiveShorten: false,
   timerAutoOpen: false,
   timerBackgroundColor: '#000000',
   timerClockShowAmPm: true,

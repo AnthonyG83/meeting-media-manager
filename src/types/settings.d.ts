@@ -416,6 +416,7 @@ export interface SettingsValues {
    * graphics mode is selected.
    */
   suppressHardwareAccelerationReminder: boolean;
+  timerAdaptiveShorten: boolean;
   timerAutoOpen: boolean;
   timerBackgroundColor: string;
   timerClockShowAmPm: boolean;

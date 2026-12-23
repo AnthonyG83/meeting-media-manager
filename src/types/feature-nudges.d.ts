@@ -53,6 +53,7 @@ export type FeatureNudgeId =
   | 'settings-pin'
   | 'shared-folder'
   | 'songbook-videos'
+  | 'timer-adaptive'
   | 'timer-counsel'
   | 'zoom'
   | 'zoom-window-layout';

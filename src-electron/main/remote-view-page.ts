@@ -995,6 +995,10 @@ export const PAGE_JS = String.raw`(function () {
       el.sign.textContent = sign;
       el.value.textContent = shown;
       el.caption.textContent = data.paused ? (text.paused || '') : (data.mode === 'countup' ? (text.elapsed || '') : (text.remaining || ''));
+      // A part shortened to finish on time says what it was planned at.
+      if (data.timerPartPlannedSeconds && text.adaptedFrom) {
+        el.caption.textContent += ' \u00B7 ' + text.adaptedFrom.replace('{time}', formatCountdown(data.timerPartPlannedSeconds));
+      }
       el.eyebrow.textContent = data.paused ? (text.paused || '') : overtime ? (text.overtime || '') : (data.mode === 'countup' ? (text.elapsed || '') : (text.remaining || ''));
     } else if (countdown !== null) {
       el.label.textContent = text.meetingStartsIn || '';

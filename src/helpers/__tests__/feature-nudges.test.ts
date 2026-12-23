@@ -209,6 +209,7 @@ describe('FEATURE_NUDGES', () => {
       'timer-counsel',
       'remote-view',
       'remote-view-hands',
+      'timer-adaptive',
       'songbook-videos',
       'media-notes',
       'auto-start',
@@ -380,6 +381,22 @@ describe('FEATURE_NUDGES', () => {
       setting: 'timerSeparateCounsel',
       type: 'settings',
     });
+  });
+
+  it('suggests adaptive timing only to profiles using the timer', () => {
+    expect(eligible('timer-adaptive', {}, { enableTimerDisplay: true })).toBe(
+      true,
+    );
+    expect(eligible('timer-adaptive', {}, { enableTimerDisplay: false })).toBe(
+      false,
+    );
+    expect(
+      eligible(
+        'timer-adaptive',
+        {},
+        { enableTimerDisplay: true, timerAdaptiveShorten: true },
+      ),
+    ).toBe(false);
   });
 
   it('suggests songbook videos only with room and bandwidth for them', () => {

@@ -284,7 +284,11 @@ const openPage = async (options: PageOptions = {}) => {
   document.body.innerHTML = body;
   document.documentElement.setAttribute(
     'data-text',
-    JSON.stringify({ tapToPlay: 'Tap to play' }),
+    JSON.stringify({
+      adaptedFrom: 'Adjusted from {time}',
+      remaining: 'remaining',
+      tapToPlay: 'Tap to play',
+    }),
   );
   const element = document.getElementById('mediaVideo');
   const video = fakeVideo(
@@ -918,6 +922,22 @@ describe('remote view page: raised hands', () => {
     const portrait = await stylesOn(820, 1180);
     expect(portrait.paddingRight).not.toBe('36%');
     expect(portrait.timeSize).toContain('* 88)');
+  });
+});
+
+describe('remote view page: a part shortened to finish on time', () => {
+  it('says what the part was planned at, under the time', async () => {
+    const page = await openPage();
+    const part = { mode: 'countdown', running: true, time: '07:30' };
+    page.stream?.send(part);
+    await run(1000);
+    expect(page.byId('caption').textContent).toBe('remaining');
+
+    page.stream?.send({ ...part, timerPartPlannedSeconds: 480 });
+    await run(1000);
+    expect(page.byId('caption').textContent).toBe(
+      'remaining · Adjusted from 08:00',
+    );
   });
 });
 

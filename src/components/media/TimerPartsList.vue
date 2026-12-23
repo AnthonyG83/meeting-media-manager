@@ -42,6 +42,18 @@
           <q-item-label v-if="getPartStatusText(part.value)" caption>
             {{ getPartStatusText(part.value) }}
           </q-item-label>
+          <q-item-label v-if="adaptedPartSeconds[part.value]" caption>
+            {{
+              t('timer-adapted-length', {
+                adapted: formatMinutesSeconds(
+                  adaptedPartSeconds[part.value] ?? 0,
+                ),
+                planned: formatMinutesSeconds(
+                  getPartDurationSeconds(part.value),
+                ),
+              })
+            }}
+          </q-item-label>
         </q-item-section>
         <q-item-section side>
           <div class="row no-wrap items-center q-gutter-xs">
@@ -248,7 +260,7 @@ import type { MeetingPart, MeetingPartOption } from 'src/types';
 
 import ConfirmDialog from 'components/dialog/ConfirmDialog.vue';
 import { storeToRefs } from 'pinia';
-import useTimer from 'src/composables/useTimer';
+import useTimer, { formatMinutesSeconds } from 'src/composables/useTimer';
 import { isMeetingDay } from 'src/helpers/date';
 import { isCounselPart } from 'src/helpers/meeting-parts';
 import { useCurrentStateStore } from 'stores/current-state';
@@ -268,10 +280,12 @@ const props = withDefaults(
 const { t } = useI18n();
 
 const {
+  adaptedPartSeconds,
   adjustPartDuration,
   currentPart,
   customTimerParts,
   getDuration,
+  getPartDurationSeconds,
   getPlannedStartTime,
   getTimeString,
   meetingPartsOptions,

@@ -17,6 +17,8 @@ const t = (key: string, named?: Record<string, unknown>) =>
   );
 
 const getPageText = (): Record<string, string> => ({
+  // The page puts the part's planned length where {time} is.
+  adaptedFrom: t('timer-adapted-from', { time: '{time}' }),
   beta: t('beta'),
   elapsed: t('elapsed'),
   handRaised: t('hand-raised'),

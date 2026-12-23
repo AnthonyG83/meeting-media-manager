@@ -1,4 +1,4 @@
-import type { DateInfo } from 'src/types';
+import type { DateInfo, MeetingPart } from 'src/types';
 
 import { createPinia, setActivePinia } from 'pinia';
 import { defaultSettings } from 'src/constants/settings';
@@ -393,12 +393,13 @@ describe('useTimer separate counsel', () => {
 
     await setSeparateCounsel(true);
 
-    // 19:00 song, 19:05 introduction, 19:06 Treasures, 19:16 gems, 19:26
-    // Bible reading (4 min.), then counsel, then the first Apply Yourself part.
-    expect(timer.getPlannedStartTime('counsel-bible-reading')).toBe(at(19, 30));
-    expect(timer.getPlannedStartTime('ayfm-1')).toBe(at(19, 31));
-    expect(plannedWithout).toBe(at(19, 31));
-    expect(timer.getPlannedStartTime('counsel-ayfm-1')).toBe(at(19, 35));
+    // 19:00 song, 19:05 introduction, 19:06 Treasures, 19:16 gems, a minute
+    // for the changeover, 19:27 Bible reading (4 min.), then counsel, then the
+    // first Apply Yourself part.
+    expect(timer.getPlannedStartTime('counsel-bible-reading')).toBe(at(19, 31));
+    expect(timer.getPlannedStartTime('ayfm-1')).toBe(at(19, 32));
+    expect(plannedWithout).toBe(at(19, 32));
+    expect(timer.getPlannedStartTime('counsel-ayfm-1')).toBe(at(19, 36));
   });
 
   it('times the counsel on its own, between its part and the next one', async () => {
@@ -427,7 +428,7 @@ describe('useTimer separate counsel', () => {
   it('judges ahead/behind for the counsel by its planned start', async () => {
     await setSeparateCounsel(true);
     const timer = useTimer();
-    vi.setSystemTime(new Date(2026, 9, 13, 19, 32, 0));
+    vi.setSystemTime(new Date(2026, 9, 13, 19, 33, 0));
     timer.selectPart('counsel-bible-reading');
     expect(timer.aheadBehindMinutes.value).toBe(2);
   });
@@ -640,5 +641,199 @@ describe('useTimer timer window', () => {
     expect(remoteViewUpdate).toHaveBeenLastCalledWith(
       expect.objectContaining({ timerClockSmallSeconds: true }),
     );
+  });
+});
+
+describe('the changeover to the auxiliary class', () => {
+  it('moves the planned start times from the Bible reading onward 1 minute later', () => {
+    const timer = useTimer();
+    const at = (part: MeetingPart) =>
+      new Date(timer.getPlannedStartTime(part) ?? 0).toTimeString().slice(0, 5);
+    // 5 song + 1 intro + 10 Treasures
+    expect(at('gems')).toBe('19:16');
+    // + 10 Gems + 1 changeover
+    expect(at('bible-reading')).toBe('19:27');
+    expect(at('lac-1')).toBe('19:52');
+    expect(at('cbs')).toBe('20:07');
+  });
+
+  it('ends the study at 20:37, where the concluding comments begin, and allows it', () => {
+    const timer = useTimer();
+    expect(timer.cbsCustomEndTime.value).toBe('20:37');
+    expect(timer.cbsEndTimeRules[1]?.('20:37')).toBe(true);
+    expect(timer.cbsEndTimeRules[1]?.('20:38')).not.toBe(true);
+    expect(timer.cbsEndTimeRules[1]?.('20:08')).toBe(true);
+    expect(timer.cbsEndTimeRules[1]?.('20:07')).not.toBe(true);
+  });
+
+  it('plans the weekend meeting to end its study at the final song', async () => {
+    await selectDay(WEEKEND);
+    const timer = useTimer();
+    expect(timer.wtCustomEndTime.value).toBe('11:40');
+    expect(timer.wtEndTimeRules[1]?.('11:40')).toBe(true);
+  });
+});
+
+describe('useTimer adaptive timing', () => {
+  const setSettings = (changes: Record<string, unknown>) => {
+    Object.assign(useCongregationSettingsStore().congregations['cong'] ?? {}, {
+      timerMode: 'countdown',
+      ...changes,
+    });
+  };
+
+  /** Treasures starts 3 minutes late and takes its 10 minutes. */
+  const runLateTreasures = (timer: ReturnType<typeof useTimer>) => {
+    vi.setSystemTime(new Date(2026, 9, 13, 19, 9, 0));
+    timer.selectPart('treasures');
+    vi.advanceTimersByTime(10 * 60_000);
+    timer.stopTimer();
+  };
+
+  it('previews nothing while the setting is off, and keeps the planned lengths', () => {
+    setSettings({ timerAdaptiveShorten: false });
+    const timer = useTimer();
+    runLateTreasures(timer);
+
+    expect(timer.adaptedPartSeconds.value).toEqual({});
+    vi.setSystemTime(new Date(2026, 9, 13, 19, 55, 0));
+    timer.selectPart('lac-1');
+    expect(timer.formattedTime.value).toBe('08:00');
+  });
+
+  it('previews the shortened Living as Christians parts and study before they start', () => {
+    setSettings({ timerAdaptiveShorten: true });
+    const timer = useTimer();
+    expect(timer.adaptedPartSeconds.value).toEqual({});
+
+    runLateTreasures(timer);
+
+    // 3 minutes behind, spread over lac-1 + lac-2 + cbs, each part starting
+    // where the shortened ones before it leave off
+    expect(timer.adaptedPartSeconds.value).toEqual({
+      cbs: 1680,
+      'lac-1': 450,
+      'lac-2': 390,
+    });
+  });
+
+  it('fixes the length when the part starts and does not move it while it runs', () => {
+    setSettings({ timerAdaptiveShorten: true });
+    const timer = useTimer();
+    runLateTreasures(timer);
+
+    vi.setSystemTime(new Date(2026, 9, 13, 19, 55, 0));
+    timer.selectPart('lac-1');
+    expect(timer.formattedTime.value).toBe('07:30');
+    expect(timer.adaptedPartSeconds.value['lac-1']).toBe(450);
+
+    // Running on past its time changes nothing already decided
+    vi.advanceTimersByTime(60_000);
+    expect(timer.formattedTime.value).toBe('06:30');
+    expect(timer.adaptedPartSeconds.value['lac-1']).toBe(450);
+  });
+
+  it('lets a length typed in while the part runs win', () => {
+    setSettings({ timerAdaptiveShorten: true });
+    const timer = useTimer();
+    runLateTreasures(timer);
+    vi.setSystemTime(new Date(2026, 9, 13, 19, 55, 0));
+    timer.selectPart('lac-1');
+
+    timer.setPartDuration('lac-1', 9);
+    expect(timer.formattedTime.value).toBe('09:00');
+  });
+
+  it('leaves a study with an end time set by hand alone', () => {
+    setSettings({ timerAdaptiveShorten: true });
+    const timer = useTimer();
+    timer.cbsCustomEndTime.value = '20:30';
+    runLateTreasures(timer);
+
+    expect(timer.adaptedPartSeconds.value.cbs).toBeUndefined();
+    expect(timer.adaptedPartSeconds.value['lac-1']).toBeDefined();
+  });
+
+  it('takes a part added to the day out of the Living as Christians parts', () => {
+    setSettings({ timerAdaptiveShorten: true });
+    const timer = useTimer();
+    vi.setSystemTime(new Date(2026, 9, 13, 19, 6, 0));
+    timer.selectPart('treasures');
+    vi.advanceTimersByTime(10 * 60_000);
+    timer.stopTimer();
+    expect(timer.adaptedPartSeconds.value).toEqual({});
+
+    const added = timer.addCustomTimerPart();
+    timer.updateCustomTimerPart(added.id, { duration: 10 });
+    expect(timer.adaptedPartSeconds.value['lac-1']).toBe(375);
+    expect(timer.adaptedPartSeconds.value.cbs).toBe(1400);
+  });
+
+  it('gives the weekend overrun to the Watchtower Study', async () => {
+    await selectDay(WEEKEND);
+    setSettings({ timerAdaptiveShorten: true });
+    const timer = useTimer();
+
+    vi.setSystemTime(new Date(2026, 9, 11, 10, 5, 0));
+    timer.selectPart('public-talk');
+    vi.advanceTimersByTime(35 * 60_000);
+    timer.stopTimer();
+
+    expect(timer.adaptedPartSeconds.value).toEqual({ wt: 3300 });
+  });
+
+  const useSeparateCounsel = async () => {
+    setSettings({ timerAdaptiveShorten: true, timerSeparateCounsel: true });
+    await nextTick();
+    return useTimer();
+  };
+
+  it('never shortens the counsel timed on its own', async () => {
+    const timer = await useSeparateCounsel();
+    vi.setSystemTime(new Date(2026, 9, 13, 19, 34, 0));
+    timer.selectPart('counsel-bible-reading');
+
+    expect(timer.formattedTime.value).toBe('01:00');
+    expect(
+      Object.keys(timer.adaptedPartSeconds.value).filter((part) =>
+        part.startsWith('counsel-'),
+      ),
+    ).toEqual([]);
+  });
+
+  it('counts counsel that runs over in the preview', async () => {
+    const timer = await useSeparateCounsel();
+    // On time: 19:27 to 19:31, then a minute of counsel
+    vi.setSystemTime(new Date(2026, 9, 13, 19, 27, 0));
+    timer.selectPart('bible-reading');
+    vi.advanceTimersByTime(4 * 60_000);
+    timer.selectPart('counsel-bible-reading');
+    vi.advanceTimersByTime(60_000);
+    expect(timer.adaptedPartSeconds.value).toEqual({});
+
+    // 3 minutes more than its own
+    vi.advanceTimersByTime(3 * 60_000);
+    timer.stopTimer();
+    expect(timer.adaptedPartSeconds.value).toEqual({
+      cbs: 1680,
+      'lac-1': 450,
+      'lac-2': 390,
+    });
+  });
+
+  it("goes by the corrected time when the computer's clock is off", () => {
+    setSettings({ timerAdaptiveShorten: true });
+    clockState.value = { correctionMs: 3 * 60_000, tooFarOff: false };
+    try {
+      const timer = useTimer();
+      // 19:06 on the computer, 19:09 for the meeting
+      vi.setSystemTime(new Date(2026, 9, 13, 19, 6, 0));
+      timer.selectPart('treasures');
+      vi.advanceTimersByTime(10 * 60_000);
+      timer.stopTimer();
+      expect(timer.adaptedPartSeconds.value['lac-1']).toBe(450);
+    } finally {
+      clockState.value = { correctionMs: 0, tooFarOff: false };
+    }
   });
 });
