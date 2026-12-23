@@ -1079,6 +1079,27 @@ namespace M3.ZoomHelper
             Click(element);
         }
 
+        // Press counts an Invoke, a default action or a posted click as done
+        // once it's sent, and some Zoom versions ignore those on some controls
+        // (the microphone button, the Reactions panel's hand button): where
+        // the effect can be seen, it's checked after this long, and a real
+        // click follows if nothing happened.
+        const int PressCheckMs = 2000;
+
+        /// <summary>Presses a control and waits up to `timeoutMs` for `done`.
+        /// If nothing happened after PressCheckMs, clicks for real what
+        /// `again` finds, if it's on screen (null: nothing to click, the
+        /// control went away or already changed), then waits for the rest of
+        /// the time.</summary>
+        static bool PressAndWait(El element, Func<El> again, Func<bool> done, int timeoutMs)
+        {
+            Press(element);
+            if (WaitUntil(done, Math.Min(PressCheckMs, timeoutMs))) return true;
+            var target = again();
+            if (target != null && IsOnScreen(target)) Click(target);
+            return WaitUntil(done, Math.Max(timeoutMs - PressCheckMs, PressCheckMs));
+        }
+
         static bool SetChecked(El checkbox, bool isChecked)
         {
             var pattern = checkbox.Raw.GetCurrentPattern(Uia.TogglePattern) as IUIAutomationTogglePattern;
@@ -1830,16 +1851,13 @@ namespace M3.ZoomHelper
             var unchanged = find();
             if (unchanged != null && FirstSegment(unchanged.Name) == current)
             {
-                if (!repressPosted || !TryPostClick(unchanged))
+                if (!repressPosted || !TryPostClick(unchanged)) Press(unchanged);
+                if (!WaitUntil(reachedWanted, RepressAfterMs))
                 {
-                    Press(unchanged);
-                }
-                else if (!WaitUntil(reachedWanted, RepressAfterMs))
-                {
-                    // The click sent to the toolbar went unanswered too
-                    // (MMM-V2-3PT): a real click, as the last resort, while
-                    // the button still reads as before and is on screen, so
-                    // it can't undo a slow press or click elsewhere.
+                    // The second press went unanswered too (MMM-V2-3PT): a
+                    // real click, as the last resort, while the button still
+                    // reads as before and is on screen, so it can't undo a
+                    // slow press or click elsewhere.
                     unchanged = find();
                     if (unchanged != null && FirstSegment(unchanged.Name) == current && IsOnScreen(unchanged)) Click(unchanged);
                 }
@@ -2934,6 +2952,32 @@ namespace M3.ZoomHelper
             return foundIt;
         }
 
+        /// <summary>Whether a participant's row already in the baseline shows
+        /// words it didn't then: Zoom took the press of the hand button.</summary>
+        static bool HasAddedWords(El window, Dictionary<string, string> before)
+        {
+            foreach (var row in MeetingRowDetails(window))
+            {
+                string old;
+                if (!before.TryGetValue(row.Key, out old)) continue;
+                var oldSegments = Segments(old);
+                foreach (var segment in Segments(row.Value))
+                    if (!oldSegments.Contains(segment)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Whether one of the words added with the hand has left the
+        /// row again: Zoom took the press that lowers it.</summary>
+        static bool HasLostWord(El window, string name, List<string> added)
+        {
+            string now;
+            if (!MeetingRowDetails(window).TryGetValue(name, out now)) return false;
+            foreach (var word in added)
+                if (!HasWord(now, word)) return true;
+            return false;
+        }
+
         /// <summary>Waits for the words Zoom added when the hand went up to
         /// leave that row again, and reports the one that did: with a word of
         /// its own, that is how Zoom marks a raised hand. False when none went
@@ -3054,7 +3098,7 @@ namespace M3.ZoomHelper
         /// name, unless it's still named `notTitle` (what it said before the
         /// hand went up: a button that didn't turn into "Lower hand" is no
         /// hand button).</summary>
-        static string PressHandButton(El window, string reactTitle, string notTitle, out string learnedReactTitle)
+        static string PressHandButton(El window, string reactTitle, string notTitle, Func<bool> done, out string learnedReactTitle)
         {
             var panel = OpenReactionPanel(window, reactTitle, out learnedReactTitle);
             var hand = WaitFor(() => HandButton(panel), found => found != null, 2000);
@@ -3064,7 +3108,14 @@ namespace M3.ZoomHelper
                 CloseReactionPanel(panel);
                 throw new ZoomActionError("hand-button-not-found");
             }
-            Press(hand);
+            // Clicked for real only while the panel is still open and its
+            // button unchanged: Zoom ignored the press.
+            PressAndWait(hand, () =>
+            {
+                if (TopWindows(ReactionPanelClass, true).Count == 0) return null;
+                var again = HandButton(panel);
+                return again != null && FirstSegment(again.Name) == title ? again : null;
+            }, done, PressCheckMs * 2);
             CloseReactionPanel(panel);
             return title;
         }
@@ -3118,7 +3169,7 @@ namespace M3.ZoomHelper
             if (direct) learnedReactTitle = null;
             else learnedHandTitle = null;
 
-            if (!direct) panelRaiseTitle = PressHandButton(window, reactTitle, null, out learnedReactTitle);
+            if (!direct) panelRaiseTitle = PressHandButton(window, reactTitle, null, () => HasAddedWords(window, before), out learnedReactTitle);
 
             string name;
             List<string> added;
@@ -3135,7 +3186,7 @@ namespace M3.ZoomHelper
             else
             {
                 string ignored;
-                PressHandButton(window, learnedReactTitle, panelRaiseTitle, out ignored);
+                PressHandButton(window, learnedReactTitle, panelRaiseTitle, () => HasLostWord(window, name, added), out ignored);
             }
             // Of the words that appeared with the hand, the one that leaves
             // again with it is Zoom's mark for a raised hand.
@@ -4022,10 +4073,13 @@ namespace M3.ZoomHelper
             var button = find();
             if (button == null) throw new ZoomActionError(what + "-button-not-found");
             var before = FirstSegment(button.Name);
-            Press(button);
             string read = null;
             string previous = null;
-            var changed = WaitUntil(() =>
+            var changed = PressAndWait(button, () =>
+            {
+                var latest = find();
+                return latest != null && FirstSegment(latest.Name) == before ? latest : null;
+            }, () =>
             {
                 previous = read;
                 var latest = find();

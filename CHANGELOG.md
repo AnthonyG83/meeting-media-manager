@@ -46,6 +46,7 @@ For translations of the most important changes, see the [`./release-notes/`](./r
 - 🐞 **Zoom Meeting Manager**: When Zoom ignores the press of its share toolbar's microphone button even after M³ clicks it in the toolbar's window, M³ clicks it once more with the mouse before giving up.
 - 🐞 **Documentation**: Call the media language and the secondary media language by the names the settings show, rather than "meeting language" and "fallback language", in the settings guide, the FAQ, the About page and the user guide.
 - 🐞 **Startup Files**: Keep M³ from leaving temporary files in its data folder each time it closes, while it saves the size and position of its windows. When it starts, M³ removes the ones left there before.
+- 🐞 **Zoom Meeting Manager**: Click the microphone, camera and hand buttons for real when Zoom ignores M³ pressing them, instead of taking them as pressed. In the setup assistant, learning the microphone button and raised hands could fail with some versions of Zoom ("M³ couldn't switch your microphone", "M³ couldn't raise your hand from Zoom's reactions").
 
 ### 🔧 Chores
 
