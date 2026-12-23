@@ -64,6 +64,7 @@ import {
   findVersionsOfPublication,
   fitsPublicationTimes,
 } from 'src/helpers/media-versions';
+import { parseMidweekProgram } from 'src/helpers/meeting-program';
 import { createTemporaryNotification } from 'src/helpers/notifications';
 import { LAST_USED_FILENAME, updateLastUsedDate } from 'src/helpers/usage';
 import {
@@ -78,11 +79,15 @@ import {
   isPhoneStoragePath,
   isPossiblyNetworkFolderPath,
 } from 'src/shared/filesystem-errors';
-import { NETWORK_ERROR_CODES } from 'src/shared/network-errors';
+import {
+  isFetchNetworkError,
+  NETWORK_ERROR_CODES,
+} from 'src/shared/network-errors';
 import { log, sanitizeFilename, uuid } from 'src/shared/vanilla';
 import {
   clearFetchCache,
   fetchMediaItems,
+  fetchMidweekProgram,
   fetchPubMediaLinks,
   fetchRaw,
 } from 'src/utils/api';
@@ -2419,6 +2424,57 @@ const processQueuedMeetingDay = async (day: DateInfo) => {
   });
   applyFetchedSectionTitles(day, fetchResult.sectionTitles);
   updateFetchedMeetingDayStatus(day, fetchResult.error);
+  // Best effort, and not waited for: the media is ready whether or not the
+  // part lengths can be had, and being offline must not slow the next days.
+  if (fetchResult.program) {
+    void importMidweekProgram(day, fetchResult.program);
+  }
+};
+
+/**
+ * Fills the day with the part lengths of the midweek workbook (for the
+ * meeting timer). Anything that goes wrong leaves the day as it was: the
+ * timer then uses its default lengths.
+ */
+export const importMidweekProgram = async (
+  day: DateInfo,
+  source: MidweekProgramSource,
+) => {
+  try {
+    if (day.timerProgramDurations) return;
+    const jwStore = useJwStore();
+    const html = await fetchMidweekProgram(
+      source.mepsDocumentId,
+      source.langwritten,
+      jwStore.urlVariables.base,
+    );
+    if (!html) return;
+
+    const program = parseMidweekProgram(html);
+    if (!program) {
+      log(
+        `The workbook's page for document ${source.mepsDocumentId} could not be read`,
+        'mwMedia',
+        'warn',
+      );
+      return;
+    }
+
+    day.timerProgramCounts = program.counts;
+    day.timerProgramDurations = program.durations;
+    day.timerProgramNoCounsel = program.noCounsel;
+    day.timerProgramTitles = program.titles;
+  } catch (error) {
+    if (isFetchNetworkError(error)) return;
+    errorCatcher(error, {
+      contexts: {
+        fn: {
+          mepsDocumentId: source.mepsDocumentId,
+          name: 'importMidweekProgram',
+        },
+      },
+    });
+  }
 };
 
 // The document title (e.g. the specific Watchtower study article) isn't
@@ -5272,8 +5328,46 @@ interface MeetingMediaFetchResult {
   /** Whether some of the meeting's media may be missing from `media`. */
   incomplete?: boolean;
   media: Record<string, MediaItem[]>;
+  /** Where to find the week's part lengths (midweek meeting only). */
+  program?: MidweekProgramSource;
   sectionTitles?: Partial<Record<MediaSectionIdentifier, string>>;
 }
+
+interface MidweekProgramSource {
+  langwritten: JwLangCode;
+  mepsDocumentId: number;
+}
+
+/**
+ * Where the meeting timer can read the week's part lengths: the workbook
+ * page on WOL, found by the MEPS id of the week's document. Nothing is
+ * fetched here; undefined when the timer doesn't want the lengths. A CO
+ * visit week reads the same: the workbook doesn't change, the CO's talk
+ * only takes the place of the CBS, which the timer then leaves out.
+ */
+const getMidweekProgramSource = async (
+  db: string,
+  docId: number,
+  langwritten: '' | JwLangCode,
+): Promise<MidweekProgramSource | undefined> => {
+  if (!langwritten || isDemoModeActive()) return;
+  try {
+    const settings = useCurrentStateStore().currentSettings;
+    if (settings?.timerImportProgramTimings === false) return;
+
+    const mepsDocumentId = (
+      await executeQuery<{ MepsDocumentId: number }>(
+        db,
+        `SELECT MepsDocumentId FROM Document WHERE DocumentId = ${docId}`,
+      )
+    )[0]?.MepsDocumentId;
+    return mepsDocumentId ? { langwritten, mepsDocumentId } : undefined;
+  } catch (error) {
+    errorCatcher(error, {
+      contexts: { fn: { docId, name: 'getMidweekProgramSource' } },
+    });
+  }
+};
 
 export const getWeMedia = async (
   lookupDate: Date,
@@ -5574,6 +5668,11 @@ export const getMwMedia = async (
       error: incomplete || errors.length > 0,
       incomplete,
       media: groupMediaByOriginalSection(mediaForDay),
+      program: await getMidweekProgramSource(
+        db,
+        docId,
+        publication.langwritten,
+      ),
     };
   } catch (e) {
     errorCatcher(e);

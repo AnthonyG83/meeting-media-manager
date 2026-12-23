@@ -77,6 +77,23 @@
         />
         <div class="row no-wrap items-center">
           <q-btn
+            v-if="hasProgramTimings"
+            :aria-label="t('reset-to-workbook-timings')"
+            color="primary"
+            dense
+            :disable="!hasProgramOverrides || timerRunning"
+            flat
+            icon="mmm-reset"
+            no-caps
+            round
+            size="sm"
+            @click="resetToProgramTimings"
+          >
+            <q-tooltip :delay="500">
+              {{ t('reset-to-workbook-timings') }}
+            </q-tooltip>
+          </q-btn>
+          <q-btn
             :aria-label="t('export-pdf-report')"
             color="primary"
             dense
@@ -148,7 +165,10 @@ const {
   addCustomTimerPart,
   handleTimerWindowVisibility,
   hasAnyPartTimings,
+  hasProgramOverrides,
+  hasProgramTimings,
   resetAllPartTimings,
+  resetToProgramTimings,
   timerRunning,
 } = useTimer();
 
