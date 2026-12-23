@@ -24,7 +24,7 @@ import { isChromiumNetworkError } from 'src/shared/network-errors';
 import { log } from 'src/shared/vanilla';
 import { join, resolve } from 'upath';
 
-type WindowName = 'main' | 'media' | 'timer' | 'website';
+type WindowName = 'main' | 'media' | 'obs-scenes' | 'timer' | 'website';
 
 // Which of M³'s windows each webContents belongs to, for handlers that are
 // only given the webContents (e.g. the preload-error report in security.ts).
@@ -104,7 +104,8 @@ export function createWindow(
 
   // Show the window when it's ready
   win.on('ready-to-show', () => {
-    if (name === 'media') return;
+    // These two are shown by their own module, when wanted.
+    if (name === 'media' || name === 'obs-scenes') return;
     if (name === 'timer') {
       win.showInactive();
       return;
@@ -127,6 +128,9 @@ export function createWindow(
   switch (name) {
     case 'media':
       page = 'media-player';
+      break;
+    case 'obs-scenes':
+      page = 'obs-scenes';
       break;
     case 'timer':
       page = 'timer';

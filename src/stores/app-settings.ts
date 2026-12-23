@@ -33,6 +33,8 @@ interface Store {
    */
   graphicsModeUserChosen: boolean;
   migrations: string[];
+  /** The OBS scene window is collapsed to the action island (per computer). */
+  obsSceneWindowCollapsed: boolean;
   screenPreferences: ScreenPreferences;
   /**
    * The snap's interfaces whose "connect it" reminder the user turned off
@@ -107,6 +109,7 @@ export const useAppSettingsStore = defineStore('app-settings', {
     graphicsModeMigrationNotice: false,
     graphicsModeUserChosen: false,
     migrations: [],
+    obsSceneWindowCollapsed: false,
     screenPreferences: { preferredScreenNumber: 0, preferWindowed: false },
     snapConnectReminderDismissed: {},
     timerPreferences: { preferredScreenNumber: 0, preferWindowed: true },

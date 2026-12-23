@@ -5,7 +5,8 @@ import type { GlobalQuasarIconMapFn } from 'quasar';
  * dropdown arrows, close buttons...) onto the app's own `mmm-*` icon font,
  * and prefixes any other bare icon name with `mmm-`. Installed as
  * `$q.iconMapFn` by every window that renders Quasar components with
- * built-in icons or `mmm-*` ones (MainLayout, MediaPlayerPage, TimerPage).
+ * built-in icons or `mmm-*` ones (MainLayout, MediaPlayerPage,
+ * ObsScenesLayout, TimerPage).
  */
 export const mmmIconMapFn: GlobalQuasarIconMapFn = (iconName) => {
   if (iconName.startsWith('chevron_')) {

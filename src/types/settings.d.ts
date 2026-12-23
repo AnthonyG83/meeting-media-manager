@@ -366,6 +366,8 @@ export interface SettingsValues {
   obsPostponeImages: boolean;
   obsQuickToggle: boolean;
   obsRememberPreviouslyUsedScene: boolean;
+  obsSceneWindow: boolean;
+  obsSceneWindowOnTop: boolean;
   obsSplitMediaWithZoom: boolean;
   obsSwitchSceneAfterMedia: boolean;
   pinyinSongFolder: null | string;

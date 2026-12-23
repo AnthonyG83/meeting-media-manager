@@ -59,12 +59,20 @@
 </template>
 
 <script setup lang="ts">
-import type { ObsSceneType } from 'src/types';
+import type {
+  ObsSceneType,
+  ObsSceneWindowCommand,
+  ObsSceneWindowMode,
+  ObsSceneWindowScene,
+  ObsSceneWindowState,
+} from 'src/types';
 
 import { useEventListener, watchImmediate } from '@vueuse/core';
 import ActionPopup from 'components/ui/ActionPopup.vue';
 import LiquidSpinner from 'components/ui/LiquidSpinner.vue';
 import { storeToRefs } from 'pinia';
+import { useQuasar } from 'quasar';
+import { useObsSceneWindowBridge } from 'src/composables/useObsSceneWindowBridge';
 import { errorCatcher } from 'src/helpers/error-catcher';
 import {
   isTransientObsError,
@@ -77,6 +85,7 @@ import { log } from 'src/shared/vanilla';
 import { isUUID } from 'src/utils/general';
 import { isImage } from 'src/utils/media';
 import { obsWebSocketInfo } from 'src/utils/obs';
+import { useAppSettingsStore } from 'stores/app-settings';
 import { useCurrentStateStore } from 'stores/current-state';
 import { useObsStateStore } from 'stores/obs-state';
 import { useRecordingStore } from 'stores/recording-state';
@@ -106,7 +115,12 @@ const recording = useRecordingStore();
 const { isRecording, togglePending } = storeToRefs(recording);
 const { syncObsRecordingState, toggleRecording } = recording;
 
-const { t } = useI18n();
+const { locale, t } = useI18n();
+
+const $q = useQuasar();
+
+const appSettings = useAppSettingsStore();
+const { obsSceneWindowCollapsed } = storeToRefs(appSettings);
 
 // Connected (the popup only opens then), but the scene list may have failed
 // to load: say so, as the OBS button's tooltip does.
@@ -316,6 +330,92 @@ const sceneColumnClass = computed(() => {
   return sceneCount >= 4 ? 'col-3' : 'col-4';
 });
 
+// The scene window (obsSceneWindow): the same scene buttons and recording
+// controls, in a window of their own next to OBS Studio.
+const sceneWindowMode = computed<ObsSceneWindowMode>(() => {
+  const settings = currentSettings.value;
+  if (!settings?.obsEnable || !settings.obsSceneWindow) return 'closed';
+  return obsSceneWindowCollapsed.value ? 'hidden' : 'shown';
+});
+
+const sceneWindowOnTop = computed(
+  () => currentSettings.value?.obsSceneWindowOnTop !== false,
+);
+
+// getSceneLabel gives OBS's own value for a scene known by UUID.
+const getSceneText = (scene: string) => String(getSceneLabel(scene));
+
+const getSceneKind = (scene: string): ObsSceneWindowScene['kind'] => {
+  const settings = currentSettings.value;
+  if (scene === settings?.obsCameraScene) return 'camera';
+  if (scene === settings?.obsMediaScene) return 'media';
+  if (scene === settings?.obsImageScene) return 'image';
+  return null;
+};
+
+// The scene M³ goes to when the media showing ends.
+const getSceneAfterMedia = () => {
+  const settings = currentSettings.value;
+  const cameraScene = settings?.obsCameraScene || null; // NOSONAR: '' means not set
+  if (settings?.obsRememberPreviouslyUsedScene) {
+    return previousScene.value || cameraScene; // NOSONAR: '' means not set
+  }
+  return cameraScene;
+};
+
+const getLiveMediaScene = () => {
+  const settings = currentSettings.value;
+  const image = isImage(mediaPlaying.value.url);
+  const scene =
+    image && settings?.obsMediaScene && settings.obsImageScene
+      ? settings.obsImageScene
+      : settings?.obsMediaScene;
+  return { image, label: scene ? getSceneText(scene) : t('media-only') };
+};
+
+const getNextScene = (): ObsSceneWindowState['next'] => {
+  if (currentSceneType.value !== 'media') return null;
+  const sceneId = getSceneAfterMedia();
+  if (!sceneId) return null;
+  return { label: getSceneText(sceneId), sceneId };
+};
+
+const sceneWindowState = computed<ObsSceneWindowState>(() => ({
+  activeSceneId: resolvedScene.value || null, // NOSONAR: '' means none
+  connection: obsConnectionState.value,
+  dark: $q.dark.isActive,
+  hideIcons: !!currentSettings.value?.obsHideIcons,
+  live: currentSceneType.value === 'media' ? getLiveMediaScene() : null,
+  locale: locale.value,
+  next: getNextScene(),
+  recording: currentSettings.value?.obsEnableRecordingControls
+    ? { active: isRecording.value, pending: togglePending.value }
+    : null,
+  scenes: sceneList.value.map((scene) => ({
+    id: scene,
+    kind: getSceneKind(scene),
+    label: getSceneText(scene),
+    missing: !sceneExists(scene),
+  })),
+}));
+
+const onSceneWindowCommand = (command: ObsSceneWindowCommand) => {
+  switch (command.type) {
+    case 'collapse':
+      obsSceneWindowCollapsed.value = true;
+      break;
+    case 'pick':
+      void setObsScene(undefined, command.scene);
+      break;
+    case 'reconnect':
+      void obsConnect();
+      break;
+    case 'toggle-recording':
+      void toggleRecording();
+      break;
+  }
+};
+
 useEventListener(globalThis, 'obsConnectFromSettings', obsSettingsConnect, {
   passive: true,
 });
@@ -370,4 +470,11 @@ watchImmediate(
     obsRecordingFolder.value = folder;
   },
 );
+
+useObsSceneWindowBridge({
+  mode: sceneWindowMode,
+  onCommand: onSceneWindowCommand,
+  onTop: sceneWindowOnTop,
+  state: sceneWindowState,
+});
 </script>

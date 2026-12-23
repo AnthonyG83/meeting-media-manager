@@ -1,14 +1,17 @@
+import type * as VueUse from '@vueuse/core';
 import type * as ObsHelpers from 'src/helpers/obs';
+import type { ObsSceneWindowCommand, ObsSceneWindowState } from 'src/types';
 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { installQuasarPlugin } from 'app/test/vitest/helpers/install-quasar-plugin';
 import { installPinia } from 'app/test/vitest/mocks/pinia';
 import { defaultSettings } from 'src/constants/settings';
+import { useAppSettingsStore } from 'stores/app-settings';
 import { useCongregationSettingsStore } from 'stores/congregation-settings';
 import { useCurrentStateStore } from 'stores/current-state';
 import { useObsStateStore } from 'stores/obs-state';
 import { useRecordingStore } from 'stores/recording-state';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import DialogObsPopup from '../DialogObsPopup.vue';
 
@@ -25,6 +28,30 @@ const obsGetRecordingStateMock = vi.hoisted(() =>
   vi.fn<() => Promise<boolean>>(async () => false),
 );
 
+const obsStartRecordingMock = vi.hoisted(() =>
+  vi.fn<() => Promise<boolean>>(async () => true),
+);
+
+// The scene window's channels (see useObsSceneWindowBridge): what the popup
+// sends it, and what it sends back.
+const sceneWindow = vi.hoisted(() => ({
+  command: undefined as unknown as { value: ObsSceneWindowCommand | undefined },
+  postState: vi.fn<(state: ObsSceneWindowState) => void>(),
+}));
+
+vi.mock('@vueuse/core', async (importOriginal) => {
+  const original = await importOriginal<typeof VueUse>();
+  const { ref: vueRef } = await import('vue');
+  sceneWindow.command = vueRef<ObsSceneWindowCommand>();
+  return {
+    ...original,
+    useBroadcastChannel: ({ name }: { name: string }) =>
+      name === 'obs-scene-window-command'
+        ? { data: sceneWindow.command, post: vi.fn() }
+        : { data: vueRef(), post: sceneWindow.postState },
+  };
+});
+
 const obsGetRecordingDirectoryMock = vi.hoisted(() =>
   vi.fn<() => Promise<null | string>>(async () => null),
 );
@@ -39,7 +66,7 @@ vi.mock('src/helpers/obs', async (importOriginal) => ({
   obsConnect: vi.fn(),
   obsGetRecordingDirectory: obsGetRecordingDirectoryMock,
   obsGetRecordingState: obsGetRecordingStateMock,
-  obsStartRecording: vi.fn(),
+  obsStartRecording: obsStartRecordingMock,
   obsStopRecording: vi.fn(),
 }));
 
@@ -431,5 +458,136 @@ describe('DialogObsPopup - image scene', () => {
       'SetCurrentProgramScene',
       expect.anything(),
     );
+  });
+});
+
+const sendSceneEvent = async (scene: 'camera' | 'media') => {
+  globalThis.dispatchEvent(
+    new CustomEvent('obsSceneEvent', { detail: { scene } }),
+  );
+  await flushPromises();
+};
+
+const playMedia = async (url: string, uniqueId = 'item') => {
+  const currentState = useCurrentStateStore();
+  currentState.mediaPlaying.url = url;
+  currentState.mediaPlaying.uniqueId = uniqueId;
+  await sendSceneEvent('media');
+};
+
+const mountConnected = (overrides: Partial<typeof defaultSettings>) => {
+  const obsState = setupObsSettings(overrides);
+  obsState.obsConnectionState = 'connected';
+  obsState.scenes = [
+    { sceneName: 'Camera' },
+    { sceneName: 'Media' },
+    { sceneName: 'Lectern' },
+  ];
+  mount(DialogObsPopup, { props: { modelValue: true } });
+  return obsState;
+};
+
+describe('DialogObsPopup - scene window', () => {
+  // The stores and the channel outlive each test: start from a clean slate.
+  beforeEach(() => {
+    sceneWindow.command.value = undefined;
+    useObsStateStore().$reset();
+    useAppSettingsStore().obsSceneWindowCollapsed = false;
+    const { mediaPlaying } = useCurrentStateStore();
+    mediaPlaying.url = '';
+    mediaPlaying.uniqueId = '';
+  });
+
+  const setObsSceneWindowSpy = () =>
+    vi.spyOn(globalThis.electronApi, 'setObsSceneWindow');
+
+  const lastState = () => sceneWindow.postState.mock.calls.at(-1)?.[0];
+
+  const sendCommand = async (command: ObsSceneWindowCommand) => {
+    sceneWindow.command.value = command;
+    await flushPromises();
+  };
+
+  it('stays closed while the setting is off', async () => {
+    const spy = setObsSceneWindowSpy();
+    mountConnected({ obsSceneWindow: false });
+    await flushPromises();
+
+    expect(spy).toHaveBeenLastCalledWith('closed', true);
+    expect(sceneWindow.postState).not.toHaveBeenCalled();
+  });
+
+  it('shows, on top, and hides once collapsed', async () => {
+    const spy = setObsSceneWindowSpy();
+    mountConnected({ obsSceneWindow: true, obsSceneWindowOnTop: true });
+    await flushPromises();
+    expect(spy).toHaveBeenLastCalledWith('shown', true);
+
+    await sendCommand({ type: 'collapse' });
+
+    expect(useAppSettingsStore().obsSceneWindowCollapsed).toBe(true);
+    expect(spy).toHaveBeenLastCalledWith('hidden', true);
+  });
+
+  it('sends the scenes, with the active one', async () => {
+    mountConnected({ obsSceneWindow: true });
+    await flushPromises();
+
+    expect(lastState()).toMatchObject({
+      connection: 'connected',
+      live: null,
+      scenes: [
+        { id: 'Camera', kind: 'camera', label: 'Stage', missing: false },
+        { id: 'Media', kind: 'media', label: 'Media only', missing: false },
+        { id: 'Lectern', kind: null, label: 'Lectern', missing: false },
+      ],
+    });
+  });
+
+  it('sends it all again when the window (re)loads', async () => {
+    mountConnected({ obsSceneWindow: true });
+    await flushPromises();
+    sceneWindow.postState.mockClear();
+
+    await sendCommand({ type: 'ready' });
+
+    expect(sceneWindow.postState).toHaveBeenCalledOnce();
+  });
+
+  it('switches to the scene picked there', async () => {
+    mountConnected({ obsSceneWindow: true });
+    await flushPromises();
+
+    await sendCommand({ scene: 'Lectern', type: 'pick' });
+
+    expect(callMock).toHaveBeenLastCalledWith('SetCurrentProgramScene', {
+      sceneName: 'Lectern',
+    });
+  });
+
+  it('starts recording from there', async () => {
+    mountConnected({ obsEnableRecordingControls: true, obsSceneWindow: true });
+    await flushPromises();
+
+    await sendCommand({ type: 'toggle-recording' });
+
+    expect(obsStartRecordingMock).toHaveBeenCalled();
+  });
+
+  it('sends the media live and the scene coming up after it', async () => {
+    const obsState = mountConnected({
+      obsRememberPreviouslyUsedScene: true,
+      obsSceneWindow: true,
+      obsSwitchSceneAfterMedia: true,
+    });
+    obsState.previousScene = 'Lectern';
+
+    await playMedia('file:///media/video.mp4');
+
+    expect(lastState()).toMatchObject({
+      activeSceneId: 'Lectern',
+      live: { image: false, label: 'Media only' },
+      next: { label: 'Lectern', sceneId: 'Lectern' },
+    });
   });
 });
