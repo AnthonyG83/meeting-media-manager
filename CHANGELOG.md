@@ -18,6 +18,7 @@ For translations of the most important changes, see the [`./release-notes/`](./r
 - 🛠️ **About**: Show the latest features in a cleaner, easier-to-read card that stays on each feature until you move to the next one, with bold text and code shown as such instead of their Markdown markers. Fade the bottom of a long description only while there's more to read, and shrink the card in a short window rather than scrolling the whole dialog.
 - 🛠️ **Feature Suggestions**: Give the "Did you know?" window the About dialog's card style, with the same badge and the app's usual buttons.
 - 🛠️ **Shared Folder**: Name each meeting's folder with its weekday after its date, such as `2026-12-27 Sunday`, so the folders are easy to follow and still sort by date. Folders named with just the date, or with anything else after it, keep working.
+- 🛠️ **OBS Studio**: A new setting, **Go back to Stage for the prayer after the first and last song**, switches to the stage scene when the meeting's first or last song ends, ready for the prayer, even when M³ would otherwise go back to the scene used before the song. Picking another scene while one of these songs plays asks first. It's off by default, under OBS Studio in Settings.
 
 ### 🐞 Bug Fixes
 

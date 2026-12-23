@@ -367,6 +367,7 @@ export interface SettingsValues {
   obsQuickToggle: boolean;
   obsRememberPreviouslyUsedScene: boolean;
   obsSplitMediaWithZoom: boolean;
+  obsStageAfterFirstLastSong: boolean;
   obsSwitchSceneAfterMedia: boolean;
   pinyinSongFolder: null | string;
   recordingEnable: boolean;

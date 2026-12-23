@@ -1091,6 +1091,18 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'obsStudio',
     type: 'toggle',
   },
+  obsStageAfterFirstLastSong: {
+    depends: [
+      'obsEnable',
+      'obsPort',
+      'obsPassword',
+      'obsMediaScene',
+      'obsCameraScene',
+    ],
+    group: 'integrations',
+    subgroup: 'obsStudio',
+    type: 'toggle',
+  },
   obsHideIcons: {
     depends: ['obsEnable', 'obsPort', 'obsPassword'],
     group: 'integrations',
@@ -1493,6 +1505,7 @@ export const defaultSettings: SettingsValues = {
   obsQuickToggle: false,
   obsRememberPreviouslyUsedScene: true,
   obsSplitMediaWithZoom: false,
+  obsStageAfterFirstLastSong: false,
   obsSwitchSceneAfterMedia: false,
   pinyinSongFolder: null,
   recordingEnable: false,

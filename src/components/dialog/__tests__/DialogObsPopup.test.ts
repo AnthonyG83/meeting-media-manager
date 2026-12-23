@@ -1,4 +1,5 @@
 import type * as ObsHelpers from 'src/helpers/obs';
+import type { DateInfo } from 'src/types';
 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { installQuasarPlugin } from 'app/test/vitest/helpers/install-quasar-plugin';
@@ -6,6 +7,7 @@ import { installPinia } from 'app/test/vitest/mocks/pinia';
 import { defaultSettings } from 'src/constants/settings';
 import { useCongregationSettingsStore } from 'stores/congregation-settings';
 import { useCurrentStateStore } from 'stores/current-state';
+import { useJwStore } from 'stores/jw';
 import { useObsStateStore } from 'stores/obs-state';
 import { useRecordingStore } from 'stores/recording-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -430,6 +432,178 @@ describe('DialogObsPopup - image scene', () => {
     expect(callMock).not.toHaveBeenCalledWith(
       'SetCurrentProgramScene',
       expect.anything(),
+    );
+  });
+});
+
+const sendSceneEvent = async (scene: 'camera' | 'media') => {
+  globalThis.dispatchEvent(
+    new CustomEvent('obsSceneEvent', { detail: { scene } }),
+  );
+  await flushPromises();
+};
+
+const playMedia = async (url: string, uniqueId = 'item') => {
+  const currentState = useCurrentStateStore();
+  currentState.mediaPlaying.url = url;
+  currentState.mediaPlaying.uniqueId = uniqueId;
+  await sendSceneEvent('media');
+};
+
+const stopMedia = async () => {
+  const currentState = useCurrentStateStore();
+  currentState.mediaPlaying.url = '';
+  currentState.mediaPlaying.uniqueId = '';
+  await sendSceneEvent('camera');
+};
+
+const mountConnected = (overrides: Partial<typeof defaultSettings>) => {
+  const obsState = setupObsSettings(overrides);
+  obsState.obsConnectionState = 'connected';
+  // The OBS state store outlives each test: start from no scene in use, so a
+  // scene an earlier test left behind isn't the one M³ goes back to.
+  obsState.currentScene = '';
+  obsState.previousScene = '';
+  obsState.scenes = [
+    { sceneName: 'Camera' },
+    { sceneName: 'Media' },
+    { sceneName: 'Lectern' },
+  ];
+  mount(DialogObsPopup, { props: { modelValue: true } });
+  return obsState;
+};
+
+describe('DialogObsPopup - Stage for the prayer after the first and last song', () => {
+  const SONG = 'file:///media/song.mp4';
+
+  const setupMeeting = (overrides: Partial<typeof defaultSettings> = {}) => {
+    const currentState = useCurrentStateStore();
+    currentState.selectedDate = '2026-10-21';
+    const song = (uniqueId: string) => ({
+      tag: { type: 'song', value: uniqueId },
+      uniqueId,
+    });
+    useJwStore().lookupPeriod[CONGREGATION_ID] = [
+      {
+        date: new Date('2026-10-21T00:00:00'),
+        mediaSections: [
+          { config: { uniqueId: 'opening' }, items: [song('first-song')] },
+          {
+            config: { uniqueId: 'middle' },
+            items: [{ uniqueId: 'video' }, song('middle-song')],
+          },
+          { config: { uniqueId: 'closing' }, items: [song('last-song')] },
+        ],
+        status: 'complete',
+      } as unknown as DateInfo,
+    ];
+
+    const obsState = mountConnected({
+      obsRememberPreviouslyUsedScene: true,
+      obsStageAfterFirstLastSong: true,
+      obsSwitchSceneAfterMedia: true,
+      ...overrides,
+    });
+    // The scene in use before the song, which M³ would otherwise go back to.
+    obsState.previousScene = 'Lectern';
+    return obsState;
+  };
+
+  const findDialogButton = (text: string) => {
+    const button = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('.modal-confirm button'),
+    ).find((el) => el.textContent?.includes(text));
+    if (!button) throw new Error(`No dialog button with text "${text}"`);
+    return button;
+  };
+
+  it.each(['first-song', 'last-song'])(
+    'goes back to Stage after %s, not to the scene used before',
+    async (songId) => {
+      setupMeeting();
+
+      await playMedia(SONG, songId);
+      await stopMedia();
+
+      expect(callMock).toHaveBeenLastCalledWith('SetCurrentProgramScene', {
+        sceneName: 'Camera',
+      });
+    },
+  );
+
+  it('goes back to the scene used before after a middle song', async () => {
+    setupMeeting();
+
+    await playMedia(SONG, 'middle-song');
+    await stopMedia();
+
+    expect(callMock).toHaveBeenLastCalledWith('SetCurrentProgramScene', {
+      sceneName: 'Lectern',
+    });
+  });
+
+  it('goes back to the scene used before when the setting is off', async () => {
+    setupMeeting({ obsStageAfterFirstLastSong: false });
+
+    await playMedia(SONG, 'first-song');
+    await stopMedia();
+
+    expect(callMock).toHaveBeenLastCalledWith('SetCurrentProgramScene', {
+      sceneName: 'Lectern',
+    });
+  });
+
+  it('shows Stage as the scene coming up while the song plays', async () => {
+    setupMeeting();
+
+    await playMedia(SONG, 'first-song');
+
+    expect(isActiveSceneButton('Stage')).toBe(true);
+    expect(isActiveSceneButton('Lectern')).toBe(false);
+  });
+
+  it('asks before another scene replaces Stage, and keeps Stage when told to', async () => {
+    const obsState = setupMeeting();
+    await playMedia(SONG, 'first-song');
+
+    clickSceneButton('Lectern');
+    await flushPromises();
+
+    expect(document.body.textContent).toContain('Skip Stage for the prayer?');
+    findDialogButton('Keep Stage').click();
+    await flushPromises();
+    expect(obsState.stageForPrayerSkipped).toBe(false);
+
+    await stopMedia();
+    expect(callMock).toHaveBeenLastCalledWith('SetCurrentProgramScene', {
+      sceneName: 'Camera',
+    });
+  });
+
+  it('uses the scene picked instead of Stage once confirmed', async () => {
+    setupMeeting();
+    await playMedia(SONG, 'first-song');
+
+    clickSceneButton('Lectern');
+    await flushPromises();
+    findDialogButton('Use Lectern').click();
+    await flushPromises();
+
+    await stopMedia();
+    expect(callMock).toHaveBeenLastCalledWith('SetCurrentProgramScene', {
+      sceneName: 'Lectern',
+    });
+  });
+
+  it("doesn't ask when Stage itself is picked", async () => {
+    setupMeeting();
+    await playMedia(SONG, 'first-song');
+
+    clickSceneButton('Stage');
+    await flushPromises();
+
+    expect(document.body.textContent).not.toContain(
+      'Skip Stage for the prayer?',
     );
   });
 });

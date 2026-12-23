@@ -14,6 +14,13 @@ interface Store {
   obsSceneListError: boolean;
   previousScene: string;
   scenes: JsonObject[];
+  /**
+   * The media showing is the meeting's first or last song: when it ends,
+   * M³ goes back to the camera scene for the prayer (obsStageAfterFirstLastSong).
+   */
+  stageForPrayer: boolean;
+  /** The operator picked another scene for after that song, when warned. */
+  stageForPrayerSkipped: boolean;
 }
 
 export const useObsStateStore = defineStore('obs-state', {
@@ -45,6 +52,8 @@ export const useObsStateStore = defineStore('obs-state', {
       obsSceneListError: false,
       previousScene: '',
       scenes: [],
+      stageForPrayer: false,
+      stageForPrayerSkipped: false,
     };
   },
 });
