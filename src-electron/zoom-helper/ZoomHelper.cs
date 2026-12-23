@@ -535,7 +535,6 @@ namespace M3.ZoomHelper
         static readonly Regex MenuSeparator = new Regex(@"^\d+ of \d+$");
         // "More" menu entries end with a translated "row R, column C N of M ..."
         static readonly Regex GridPositionSuffix = new Regex(@"^(.*?)\s+\S+\s+\d+,\s*\S+\s+\d+\s+\d+\s+\S+\s+\d+(?:\s.*)?$");
-        static readonly Regex SectionHeader = new Regex(@"[(（]\d+[)）]");
         // The participants panel's heading, "Participants (3)" in every
         // language (full-width brackets in Japanese), with its title apart.
         static readonly Regex CountedTitle = new Regex(@"^(.*?)\s*[(（]\d+[)）]\s*$");
@@ -2296,15 +2295,47 @@ namespace M3.ZoomHelper
             return RowsOf(Uia.Descendants(list, Uia.ListItemType), null);
         }
 
+        /// <summary>Which of the list's items are section headers, by their
+        /// names. A count in brackets isn't enough to tell: people are named
+        /// "Smith family (3)" too, and took themselves, and everyone listed
+        /// between two of them, out of the meeting. The waiting room's header
+        /// is always the first item, and the other headers read like it after
+        /// their title (nothing, usually), while a person's row goes on with
+        /// their own state ("Smith family (3), Audio muted, Hand
+        /// raised"). A row with `handPhrase`, Zoom's mark for a raised hand
+        /// (null if it isn't being looked for), is always a person's.</summary>
+        public static List<int> SectionHeaders(IList<string> names, string handPhrase)
+        {
+            var headers = new List<int>();
+            if (names.Count == 0 || !IsHeader(names[0], handPhrase)) return headers;
+            var state = AfterFirstSegment(names[0]);
+            headers.Add(0);
+            for (int i = 1; i < names.Count; i++)
+                if (IsHeader(names[i], handPhrase) && AfterFirstSegment(names[i]) == state) headers.Add(i);
+            // Nothing else reads like it: your own row, listed first.
+            if (headers.Count == 1 && state.Length > 0) headers.Clear();
+            return headers;
+        }
+
+        static bool IsHeader(string name, string handPhrase)
+        {
+            return CountedTitle.IsMatch(SplitSegments(name)[0]) && !HasWord(name, handPhrase);
+        }
+
+        static string AfterFirstSegment(string name)
+        {
+            return Normalized((name ?? "").Substring(SplitSegments(name)[0].Length));
+        }
+
         /// <summary>The rows of the list's items (see ParticipantRows). With
         /// `withWord`, only those whose details have that word, the others
         /// left out before their name is read (one look into the row each).</summary>
         static List<Row> RowsOf(List<El> rows, string withWord)
         {
             var result = new List<Row>();
-            var headers = new List<int>();
-            for (int i = 0; i < rows.Count; i++)
-                if (SectionHeader.IsMatch(SplitSegments(rows[i].Name)[0])) headers.Add(i);
+            var names = new List<string>();
+            foreach (var row in rows) names.Add(row.Name);
+            var headers = SectionHeaders(names, withWord);
             for (int i = 0; i < rows.Count; i++)
             {
                 if (headers.Contains(i)) continue;
