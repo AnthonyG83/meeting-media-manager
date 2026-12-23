@@ -126,9 +126,10 @@ interface ParticipantsRequest {
 // tryZoomParticipantsEntry in src/helpers/zoom.ts): with the names kept, or
 // the picked entry instead, then keeps what the helper learned, then the
 // picked entry once it found the button (to close and reopen the panel).
-// Then looks for the Share button in each toolbar of $ShareIn.
+// Then looks for the Share button in each toolbar of $ShareIn, and for the
+// section headers in each participants list of $SectionsIn.
 const NAMES_PROBE = String.raw`
-param([string]$Interop, [string]$Source, [string]$In, [string]$Out, [string]$ShareIn, [string]$ShareOut, [string]$JoinIn, [string]$JoinOut)
+param([string]$Interop, [string]$Source, [string]$In, [string]$Out, [string]$ShareIn, [string]$ShareOut, [string]$JoinIn, [string]$JoinOut, [string]$SectionsIn, [string]$SectionsOut)
 $ErrorActionPreference = 'Stop'
 [Reflection.Assembly]::LoadFrom($Interop) | Out-Null
 Add-Type -Path $Source -ReferencedAssemblies $Interop, 'System.Web.Extensions', 'WindowsBase'
@@ -181,6 +182,11 @@ foreach ($scenario in $json.DeserializeObject([IO.File]::ReadAllText($JoinIn, [T
   [void]$joinAudioShown.Add([M3.ZoomHelper.Helper]::ShareToolbarShowsJoinAudio([string[]]$scenario['toolbar']))
 }
 [IO.File]::WriteAllText($JoinOut, $json.Serialize($joinAudioShown), (New-Object Text.UTF8Encoding $false))
+$sections = New-Object System.Collections.ArrayList
+foreach ($rows in $json.DeserializeObject([IO.File]::ReadAllText($SectionsIn, [Text.Encoding]::UTF8))) {
+  [void]$sections.Add([M3.ZoomHelper.Helper]::SectionHeaders([string[]]$rows, 'Hand raised'))
+}
+[IO.File]::WriteAllText($SectionsOut, $json.Serialize($sections), (New-Object Text.UTF8Encoding $false))
 `;
 
 const PARTICIPANTS_SCENARIOS: {
@@ -457,6 +463,64 @@ $outputs = New-Object System.Collections.ArrayList
 foreach ($text in $inputs) { [void]$outputs.Add([M3.ZoomHelper.Helper]::MaskNumbers($text)) }
 [IO.File]::WriteAllText($Out, $json.Serialize($outputs), (New-Object Text.UTF8Encoding $false))
 `;
+
+// --- The participants list's section headers -------------------------------
+// Which items of the list are headers: someone named with a number in
+// brackets was taken for one, which hid their raised hand, and those of
+// everyone listed between two of them.
+const SECTION_SCENARIOS: {
+  expected: number[];
+  name: string;
+  rows: string[];
+}[] = [
+  {
+    expected: [],
+    name: 'takes nobody named with a number in brackets for a header',
+    rows: [
+      'Host, Host, me, Audio muted',
+      'Jones (2), Audio muted',
+      'Ann, Audio muted, Hand raised',
+      'Smith family (3), Audio muted, Hand raised',
+    ],
+  },
+  {
+    expected: [],
+    name: "doesn't take your own row for one either, listed first",
+    rows: [
+      'Kingdom Hall (1), Host, me, Audio muted',
+      'Ann, Audio muted, Hand raised',
+      'Smith family (3), Audio muted',
+    ],
+  },
+  {
+    expected: [0, 3],
+    name: 'finds the waiting room and the meeting, whoever is in them',
+    rows: [
+      'Waiting room (2)',
+      'Zed, press Space to admit',
+      'Brown (4), press Space to admit',
+      'In the meeting (3)',
+      'Host, Host, me, Audio muted',
+      'Smith family (3), Audio muted, Hand raised',
+      'Ann, Audio muted',
+    ],
+  },
+  {
+    expected: [0, 2],
+    name: 'finds them with full-width brackets (Japanese)',
+    rows: ['待機室（1）', 'Zed、許可', 'ミーティング中（1）', 'Host、自分'],
+  },
+  {
+    expected: [],
+    name: 'never takes a raised hand for one, even listed first and alike',
+    rows: [
+      'Smith family (3), Audio muted, Hand raised',
+      'Ann, Audio muted, Hand raised',
+      'Jones (2), Audio muted, Hand raised',
+    ],
+  },
+  { expected: [], name: 'finds none in an empty list', rows: [] },
+];
 
 // --- Zoom's version --------------------------------------------------------
 const SUSPENDED_FAKE_ZOOMS = 5;
@@ -920,6 +984,7 @@ describe.runIf(process.platform === 'win32')(
 
     describe("Zoom's toolbar names", () => {
       let replies: ParticipantsReply[][] = [];
+      let sections: number[][] = [];
       let shareButtons: number[] = [];
       let joinAudioShown: boolean[] = [];
 
@@ -940,6 +1005,13 @@ describe.runIf(process.platform === 'win32')(
           const shareOutput = join(probeDir, 'share-buttons.json');
           const joinInput = join(probeDir, 'join-audio-toolbars.json');
           const joinOutput = join(probeDir, 'join-audio-shown.json');
+          const sectionsInput = join(probeDir, 'participant-lists.json');
+          const sectionsOutput = join(probeDir, 'section-headers.json');
+          writeFileSync(
+            sectionsInput,
+            JSON.stringify(SECTION_SCENARIOS.map(({ rows }) => rows)),
+            'utf8',
+          );
           writeFileSync(probe, NAMES_PROBE, 'utf8');
           writeFileSync(
             shareInput,
@@ -986,6 +1058,10 @@ describe.runIf(process.platform === 'win32')(
             joinInput,
             '-JoinOut',
             joinOutput,
+            '-SectionsIn',
+            sectionsInput,
+            '-SectionsOut',
+            sectionsOutput,
           ]);
           if (code !== 0) {
             throw new Error(`The probe exited with ${code}: ${stderr}`);
@@ -999,6 +1075,9 @@ describe.runIf(process.platform === 'win32')(
           joinAudioShown = JSON.parse(
             readFileSync(joinOutput, 'utf8'),
           ) as boolean[];
+          sections = JSON.parse(
+            readFileSync(sectionsOutput, 'utf8'),
+          ) as number[][];
         } finally {
           await removeWhenReleased(probeDir);
         }
@@ -1031,6 +1110,14 @@ describe.runIf(process.platform === 'win32')(
           })),
         )('$name', ({ expected, index }) => {
           expect(joinAudioShown[index]).toBe(expected);
+        });
+      });
+
+      describe("the participants list's section headers", () => {
+        it.each(
+          SECTION_SCENARIOS.map((scenario, index) => ({ ...scenario, index })),
+        )('$name', ({ expected, index }) => {
+          expect(sections[index]).toEqual(expected);
         });
       });
     });

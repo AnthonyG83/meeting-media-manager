@@ -46,6 +46,7 @@ For translations of the most important changes, see the [`./release-notes/`](./r
 - 🐞 **Zoom Meeting Manager**: When Zoom ignores the press of its share toolbar's microphone button even after M³ clicks it in the toolbar's window, M³ clicks it once more with the mouse before giving up.
 - 🐞 **Documentation**: Call the media language and the secondary media language by the names the settings show, rather than "meeting language" and "fallback language", in the settings guide, the FAQ, the About page and the user guide.
 - 🐞 **Startup Files**: Keep M³ from leaving temporary files in its data folder each time it closes, while it saves the size and position of its windows. When it starts, M³ removes the ones left there before.
+- 🐞 **Zoom Meeting Manager**: Show the raised hand of a Zoom participant with a number in brackets in their name, such as "Smith family (3)", and the hands of everyone listed between two such participants. M³ took those names for headings of Zoom's participants list, like "Waiting room (2)".
 
 ### 🔧 Chores
 
