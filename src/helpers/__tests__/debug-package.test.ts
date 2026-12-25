@@ -12,7 +12,7 @@ const piniaState = () => ({
   'app-settings': {
     cacheFolders: 'kept',
     obsDockToken: 'dock-secret',
-    obsSceneGroups: { abc: { tgw: ['Smithtown camera'] } },
+    obsShotPlans: { abc: { parts: { gems: ['Smithtown camera'] } } },
   },
   'congregation-settings': {
     congregations: {
@@ -136,7 +136,7 @@ describe('collectDebugPackageData', () => {
       'obs-state'
     ];
 
-    expect(data.settings).toContain('"obsSceneGroups":"FILTERED (length: 1)"');
+    expect(data.settings).toContain('"obsShotPlans":"FILTERED (length: 1)"');
     expect(data.settings).not.toContain('dock-secret');
     expect(profile).toMatchObject({
       obsCameraScene: 'scene 1',

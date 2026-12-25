@@ -229,12 +229,18 @@ describe('redactStateForSentry', () => {
       redactStateForSentry({
         'app-settings': {
           obsDockToken: 'abc123',
-          obsSceneGroups: { hall: { tgw: ['Smithtown lectern'] } },
+          obsShotPlans: {
+            hall: {
+              parts: { gems: ['Smithtown lectern'] },
+              transition: '',
+              transitions: {},
+            },
+          },
         },
       })['app-settings'],
     ).toEqual({
       obsDockToken: '[redacted]',
-      obsSceneGroups: 'FILTERED (length: 1)',
+      obsShotPlans: 'FILTERED (length: 1)',
     });
   });
 

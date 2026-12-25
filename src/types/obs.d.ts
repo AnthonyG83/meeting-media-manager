@@ -1,12 +1,32 @@
 export type ObsConnectionState =
   'connected' | 'connecting' | 'disconnected' | 'notConnected';
+/** One part of the meeting in the OBS dock's shot plan. */
+export interface ObsDockPart {
+  id: string;
+  label: string;
+  /** The section it's in, for the heading over its first part. */
+  section: null | string;
+  /** The scenes chosen for it, in order, those OBS lacks now included. */
+  shots: string[];
+  /**
+   * The scene between this part and the next one: '' for none, null after
+   * the last part.
+   */
+  transition: null | string;
+}
+
 /** What the OBS dock shows: the scene window's state, with its texts. */
 export type ObsDockState = Omit<ObsSceneWindowState, 'question'> & {
+  /** The selected meeting's parts, none on a day without a meeting. */
+  parts: ObsDockPart[];
   question: null | { scene: string; text: string; use: string };
-  /** The selected meeting's sections, with the scenes chosen for each. */
-  sections: { id: string; label: string; scenes: string[] }[];
+  /** The sections whose number of parts changes from week to week. */
+  sections: Record<string, { count?: number; label: string; max?: number }>;
   text: Record<string, string>;
+  /** The scene that goes between parts, '' for none. */
+  transition: string;
 };
+
 export interface ObsDockStatus {
   error?: 'port-in-use' | 'start-failed';
   running: boolean;
@@ -19,8 +39,11 @@ export type ObsSceneType = 'camera' | 'media';
 
 /** A request from the scene window or the OBS dock, for the main window. */
 export type ObsSceneWindowCommand =
+  | { count: number; section: 'ayfm' | 'lac'; type: 'set-part-count' }
+  | { part: string; scene: null | string; type: 'set-part-transition' }
+  | { part: string; scenes: string[]; type: 'set-part' }
   | { scene: string; type: 'pick' }
-  | { scenes: string[]; section: string; type: 'set-section' }
+  | { scene: string; type: 'set-transition' }
   | { type: 'collapse' }
   | { type: 'keep-stage' }
   | { type: 'ready' }
@@ -69,4 +92,13 @@ export interface ObsSceneWindowState {
   /** Null when M³'s recording controls are off. */
   recording: null | { active: boolean; pending: boolean };
   scenes: ObsSceneWindowScene[];
+}
+
+/** The scenes planned for the parts of a profile's meetings. */
+export interface ObsShotPlan {
+  parts: Record<string, string[]>;
+  /** The scene that goes between parts, '' for none. */
+  transition: string;
+  /** The parts followed by another scene than that one, '' for none. */
+  transitions: Record<string, string>;
 }

@@ -65,22 +65,36 @@ export const parseObsDockCommand = (
   value: unknown,
 ): null | ObsSceneWindowCommand => {
   if (!value || typeof value !== 'object') return null;
-  const { scene, scenes, section, type } = value as Record<string, unknown>;
+  const { count, part, scene, scenes, section, type } = value as Record<
+    string,
+    unknown
+  >;
   switch (type) {
     case 'keep-stage':
     case 'reconnect':
     case 'skip-stage':
-    case 'toggle-recording':
       return { type };
     case 'pick':
       return isText(scene) ? { scene, type } : null;
-    case 'set-section':
-      return isText(section) &&
+    case 'set-part':
+      return isText(part) &&
         Array.isArray(scenes) &&
         scenes.length <= MAX_SCENES &&
         scenes.every(isText)
-        ? { scenes, section, type }
+        ? { part, scenes, type }
         : null;
+    case 'set-part-count':
+      return (section === 'ayfm' || section === 'lac') &&
+        typeof count === 'number' &&
+        Number.isInteger(count)
+        ? { count, section, type }
+        : null;
+    case 'set-part-transition':
+      return isText(part) && (scene === null || scene === '' || isText(scene))
+        ? { part, scene, type }
+        : null;
+    case 'set-transition':
+      return scene === '' || isText(scene) ? { scene, type } : null;
     default:
       return null;
   }

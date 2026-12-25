@@ -7,11 +7,13 @@ import type {
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { installQuasarPlugin } from 'app/test/vitest/helpers/install-quasar-plugin';
 import { installPinia } from 'app/test/vitest/mocks/pinia';
+import { date as quasarDate } from 'quasar';
 import { useObsDock } from 'src/composables/useObsDock';
 import { defaultSettings } from 'src/constants/settings';
 import { useAppSettingsStore } from 'stores/app-settings';
 import { useCongregationSettingsStore } from 'stores/congregation-settings';
 import { useCurrentStateStore } from 'stores/current-state';
+import { useJwStore } from 'stores/jw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, ref } from 'vue';
 
@@ -44,6 +46,18 @@ describe('useObsDock', () => {
   const onCommand = vi.fn<(command: ObsSceneWindowCommand) => void>();
   let send: (command: ObsSceneWindowCommand) => void = () => undefined;
 
+  // 2026-12-01 is a Tuesday: midweek meetings on Tuesdays, weekend on Sundays.
+  const selectDay = (weekday: 0 | 1 | 2) => {
+    const date = new Date(2026, 11, [6, 7, 1][weekday]);
+    useJwStore().lookupPeriod = {
+      hall: [{ date, mediaSections: [], status: null }],
+    };
+    useCurrentStateStore().selectedDate = quasarDate.formatDate(
+      date,
+      'YYYY/MM/DD',
+    );
+  };
+
   const mountDock = () =>
     mount(
       defineComponent({
@@ -54,7 +68,9 @@ describe('useObsDock', () => {
       }),
     );
 
-  const sections = () => update.mock.lastCall?.[0].sections;
+  const lastState = () => update.mock.lastCall?.[0];
+  const part = (id: string) =>
+    lastState()?.parts.find((item) => item.id === id);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -68,11 +84,18 @@ describe('useObsDock', () => {
       updateObsDock: update,
     });
     useCongregationSettingsStore().congregations = {
-      hall: { ...defaultSettings, obsDock: true, obsEnable: true },
+      hall: {
+        ...defaultSettings,
+        mwDay: '1',
+        obsDock: true,
+        obsEnable: true,
+        weDay: '6',
+      },
     };
     useCurrentStateStore().currentCongregation = 'hall';
     useAppSettingsStore().obsDockToken = '';
-    useAppSettingsStore().obsSceneGroups = {};
+    useAppSettingsStore().obsShotPlans = {};
+    selectDay(2);
   });
 
   it('serves the dock while it is on, at an address that stays the same', async () => {
@@ -99,33 +122,80 @@ describe('useObsDock', () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it('keeps the scenes chosen for a section, and those OBS lacks now', async () => {
-    useAppSettingsStore().obsSceneGroups = {
-      hall: { tgw: ['Stage', 'Other collection'] },
-      other: { tgw: ['Table'] },
-    };
+  it("lists the selected meeting's parts, and none without a meeting", async () => {
     mountDock();
     await flushPromises();
-    expect(sections()?.map(({ id }) => id)).toEqual([
-      'tgw',
-      'ayfm',
-      'lac',
-      'pt',
-      'wt',
+    expect(lastState()?.parts.map(({ label }) => label)).toEqual([
+      'Opening song and prayer',
+      'Introduction',
+      '1. Treasures Talk',
+      '2. Gems',
+      '3. Bible Reading',
+      '4. Student part',
+      '5. Student part',
+      '6. Student part',
+      'Song',
+      '7. Living as Christians',
+      '8. Living as Christians',
+      '9. Congregation Bible Study',
+      'Concluding comments',
+      'Closing song and prayer',
     ]);
-    expect(sections()?.[0]?.scenes).toEqual(['Stage']);
+    expect(lastState()?.recording).toBeNull();
 
-    send({
-      scenes: ['Table', 'Lectern', 'Table', 'Unknown'],
-      section: 'tgw',
-      type: 'set-section',
-    });
-    send({ scenes: ['Stage'], section: 'nope', type: 'set-section' });
+    selectDay(0);
     await flushPromises();
-    expect(sections()?.[0]?.scenes).toEqual(['Table', 'Lectern']);
-    expect(useAppSettingsStore().obsSceneGroups).toEqual({
-      hall: { tgw: ['Table', 'Lectern', 'Other collection'] },
-      other: { tgw: ['Table'] },
+    expect(lastState()?.parts.map(({ id }) => id)).toEqual([
+      'we-song-1',
+      'public-talk',
+      'we-song-2',
+      'wt',
+      'we-song-3',
+    ]);
+
+    selectDay(1);
+    await flushPromises();
+    expect(lastState()?.parts).toEqual([]);
+  });
+
+  it('puts the transition between all parts but those with their own', async () => {
+    mountDock();
+    send({ scene: 'Stage', type: 'set-transition' });
+    send({ part: 'gems', scene: 'Table', type: 'set-part-transition' });
+    send({ part: 'treasures', scene: '', type: 'set-part-transition' });
+    await flushPromises();
+    expect(part('introduction')?.transition).toBe('Stage');
+    expect(part('gems')?.transition).toBe('Table');
+    expect(part('treasures')?.transition).toBe('');
+    expect(part('mw-song-3')?.transition).toBeNull();
+
+    send({ part: 'gems', scene: null, type: 'set-part-transition' });
+    await flushPromises();
+    expect(part('gems')?.transition).toBe('Stage');
+  });
+
+  it("keeps each profile's shots, and the number of parts with the day", async () => {
+    const other = { parts: {}, transition: 'Table', transitions: {} };
+    useAppSettingsStore().obsShotPlans = { other };
+    mountDock();
+    send({
+      part: 'gems',
+      scenes: ['Table', 'Stage', 'Table'],
+      type: 'set-part',
+    });
+    send({ part: 'nope', scenes: ['Stage'], type: 'set-part' });
+    send({ count: 4, section: 'ayfm', type: 'set-part-count' });
+    await flushPromises();
+    expect(part('gems')?.shots).toEqual(['Table', 'Stage', 'Table']);
+    expect(part('ayfm-4')?.label).toBe('7. Student part');
+    expect(part('lac-1')?.label).toBe('8. Living as Christians');
+    expect(useAppSettingsStore().obsShotPlans).toEqual({
+      hall: {
+        parts: { gems: ['Table', 'Stage', 'Table'] },
+        transition: '',
+        transitions: {},
+      },
+      other,
     });
     expect(onCommand).not.toHaveBeenCalled();
   });

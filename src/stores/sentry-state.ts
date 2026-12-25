@@ -225,8 +225,8 @@ export const redactStateForSentry = (state: State): State => {
         ...('obsDockToken' in store && {
           obsDockToken: redactValue(store.obsDockToken),
         }),
-        ...('obsSceneGroups' in store && {
-          obsSceneGroups: countEntries(store.obsSceneGroups),
+        ...('obsShotPlans' in store && {
+          obsShotPlans: countEntries(store.obsShotPlans),
         }),
       })),
       'congregation-settings': redactCongregationSettings(

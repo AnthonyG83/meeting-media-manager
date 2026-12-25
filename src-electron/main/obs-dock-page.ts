@@ -18,12 +18,12 @@ export const DOCK_HTML = `<!doctype html>
 <nav id="tabs" class="tabs" hidden></nav>
 <main id="main">
   <div id="notice" class="notice"><b id="noticeTitle">M³</b><p id="noticeText"></p><div id="noticeActions" class="actions"></div></div>
-  <div id="grid" class="grid" hidden></div>
+  <div id="palette" class="palette" hidden><p id="howTo"></p><div id="grid" class="grid"></div></div>
+  <div id="plan" class="plan" hidden></div>
 </main>
-<div id="remove" class="remove" hidden></div>
 <footer id="footer" hidden>
+  <button id="next-shot" type="button"></button>
   <button id="edit" type="button"></button>
-  <button id="record" type="button"></button>
 </footer>
 <script src="dock.js"></script>
 </body>
@@ -45,41 +45,73 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 6px 0;flex:none}
 .tabs button{border:1px solid var(--line);background:none;border-radius:6px;padding:4px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#14161c;border-color:var(--ink);font-weight:600}
-.dragging .tabs button[data-section]{border-style:dashed;border-color:var(--amber)}
 .tabs button.over{background:var(--amber);color:#14161c}
-main{flex:1;min-height:0;overflow-y:auto;padding:6px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+main.wide{flex-direction:row}
+.palette{flex:1;min-height:0;min-width:0;overflow-y:auto;padding:6px}
+.palette p{margin:0 0 6px;color:var(--soft)}
+.arranging .palette{flex:0 1 42%;border-bottom:1px solid var(--line)}
+.arranging .wide .palette{border-bottom:0;border-right:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px}
-.scene{border:1px solid var(--line);background:var(--panel);border-radius:6px;min-height:34px;padding:4px 7px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.scene{border:1px solid var(--line);background:var(--panel);border-radius:6px;min-height:34px;padding:4px 7px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;max-width:100%}
 .scene:hover{border-color:var(--blue)}
 .scene.live{background:var(--red);border-color:var(--red);color:#fff}
 .scene.next{outline:2px dashed var(--amber);outline-offset:-2px}
 .scene.missing{color:#ff8f92;border-color:var(--red)}
-.scene.before{box-shadow:-4px 0 0 var(--amber)}
 .scene.held{opacity:.35}
 .scene.chosen{border-color:var(--blue);background:#234a8c}
+.plan{flex:1 1 58%;min-height:0;min-width:0;overflow-y:auto;padding:6px}
+.wide .rows{columns:270px;column-gap:10px}
+.plan h3{margin:8px 0 4px;font-size:12px;font-weight:600;color:var(--soft);display:flex;align-items:center;gap:4px;break-after:avoid}
+.plan h3 span{flex:1;min-width:0}
+.plan h3 button{border:1px solid var(--line);background:var(--panel);border-radius:5px;width:28px;height:26px;padding:0}
+.plan h3 button:disabled{opacity:.4;cursor:default}
+.part{background:#252832;border-radius:6px;padding:5px 7px 6px;break-inside:avoid;border:1px solid transparent}
+.part.here{border-color:var(--ink)}
+.part>b{display:block;margin-bottom:4px;font-weight:600}
+.shots{display:flex;flex-wrap:wrap;gap:5px}
+.shot{display:flex;max-width:100%;min-width:0}
+.shot .scene.here{outline:2px solid var(--ink);outline-offset:-2px}
+.arranging .shot .scene{border-radius:6px 0 0 6px;cursor:grab}
+.shot .x{border:1px solid var(--line);border-left:0;background:var(--panel);border-radius:0 6px 6px 0;width:26px;padding:0;color:var(--soft)}
+.shot.before{box-shadow:-4px 0 0 var(--amber)}
+.add{border:1px dashed var(--line);background:none;border-radius:6px;min-height:34px;padding:4px 9px;color:var(--soft)}
+.add.ready{border-color:var(--blue);color:var(--ink)}
+.over{border-color:var(--amber)!important;background:#4a3a1c!important}
+.trans{display:flex;align-items:center;gap:6px;padding:3px 7px;color:var(--soft);font-size:12px;break-inside:avoid;border:1px solid transparent;border-radius:6px;min-height:10px}
+.trans .scene{min-height:26px;font-size:12px;font-weight:500;padding:2px 7px}
+.trans .add{min-height:26px;padding:2px 7px}
+.between{border:1px solid var(--line);margin-bottom:4px;font-size:13px}
 .ghost{position:fixed;z-index:9;pointer-events:none;background:var(--blue);color:#fff;border-radius:6px;padding:6px 10px;font-weight:600;box-shadow:0 4px 14px #0009}
 .notice{text-align:center;padding:12px 6px}
 .notice p{margin:4px 0 10px;color:var(--soft)}
 .actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .actions button,footer button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 10px}
 .actions button:first-child{background:var(--blue);border-color:var(--blue);color:#08132b;font-weight:600}
-.remove{flex:none;margin:0 6px 6px;border:1px dashed var(--red);border-radius:6px;padding:9px;text-align:center;color:#ff8f92}
-.remove.over{background:var(--red);color:#fff}
 footer{flex:none;display:flex;gap:6px;padding:6px;border-top:1px solid var(--line)}
 footer button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#record.on{background:var(--red);border-color:var(--red);color:#fff}
+#next-shot{flex:3;background:var(--blue);border-color:var(--blue);color:#08132b;font-weight:600;text-align:start;min-height:40px;padding:3px 10px}
+#next-shot small{display:block;font-weight:400}
 `;
 
 export const DOCK_JS = `
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var ALL = 'all';
   var DRAG_PX = 6;
+  var EDGE_PX = 36;
+  var EDGE_WAIT_MS = 350;
+  var WIDE_PX = 560;
+  var root = $('main').parentElement;
   var state = null;
   var online = false;
-  var tab = ALL;
-  var editing = false;
+  var tab = 'meeting';
+  var arranging = false;
+  // Where the meeting is in the plan: the key of the shot last picked in it.
+  var here = '';
+  var hereBefore = '';
+  // The scene clicked while arranging, for the part clicked next.
+  var held = '';
   var drag = null;
   var justDragged = false;
 
@@ -91,98 +123,247 @@ export const DOCK_JS = `
     }).catch(function () {});
   }
 
-  function button(label, onClick) {
-    var el = document.createElement('button');
-    el.type = 'button';
-    el.textContent = label;
-    if (onClick) el.addEventListener('click', onClick);
+  function make(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text) el.textContent = text;
     return el;
   }
 
-  function section(id) {
-    return (state.sections || []).filter(function (s) { return s.id === id; })[0];
+  function button(label, onClick, className) {
+    var el = make('button', className, label);
+    el.type = 'button';
+    el.addEventListener('click', function () { if (!justDragged) onClick(); });
+    return el;
   }
 
-  function scene(id) {
+  function fill(el, children) {
+    el.replaceChildren.apply(el, children);
+  }
+
+  function sceneOf(id) {
     return state.scenes.filter(function (s) { return s.id === id; })[0];
   }
 
-  function setScenes(sectionId, scenes) {
-    // Shown at once; M3 sends it back too.
-    var target = section(sectionId);
-    if (target) target.scenes = scenes;
-    send({ scenes: scenes, section: sectionId, type: 'set-section' });
+  function partOf(id) {
+    return state.parts.filter(function (p) { return p.id === id; })[0];
+  }
+
+  // Changes show at once; M3 sends them back too.
+  function setPart(id, shots) {
+    partOf(id).shots = shots;
+    send({ part: id, scenes: shots, type: 'set-part' });
     render();
   }
 
-  function addTo(sectionId, sceneId, before) {
-    var target = section(sectionId);
-    if (!target || sceneId === before) return;
-    var scenes = target.scenes.filter(function (id) { return id !== sceneId; });
-    var index = before ? scenes.indexOf(before) : -1;
-    if (index < 0) scenes.push(sceneId);
-    else scenes.splice(index, 0, sceneId);
-    setScenes(sectionId, scenes);
+  function setTransition(id, scene) {
+    if (id) {
+      var usual = scene === state.transition;
+      partOf(id).transition = scene;
+      send({ part: id, scene: usual ? null : scene, type: 'set-part-transition' });
+    } else {
+      state.parts.forEach(function (part) {
+        if (part.transition === state.transition) part.transition = scene;
+      });
+      // The last part has none.
+      state.parts[state.parts.length - 1].transition = null;
+      state.transition = scene;
+      send({ scene: scene, type: 'set-transition' });
+    }
+    render();
   }
 
-  function removeFrom(sectionId, sceneId) {
-    var target = section(sectionId);
-    if (!target) return;
-    setScenes(sectionId, target.scenes.filter(function (id) { return id !== sceneId; }));
+  function put(target, scene, from) {
+    if (target.transition !== undefined) {
+      setTransition(target.transition, scene);
+      return;
+    }
+    var shots = partOf(target.part).shots.slice();
+    var index = target.index === undefined ? shots.length : target.index;
+    if (from && from.part === target.part) {
+      shots.splice(from.index, 1);
+      if (from.index < index) index--;
+    } else if (from) {
+      var others = partOf(from.part).shots.slice();
+      others.splice(from.index, 1);
+      setPart(from.part, others);
+    }
+    shots.splice(index, 0, scene);
+    setPart(target.part, shots);
+  }
+
+  // The plan as one list, for the next button. A part without shots doesn't
+  // make two transitions in a row.
+  function steps() {
+    var list = [];
+    state.parts.forEach(function (part) {
+      part.shots.forEach(function (scene, index) {
+        if (sceneOf(scene)) list.push({ key: part.id + '#' + index, label: part.label, scene: scene });
+      });
+      var last = list[list.length - 1];
+      if (part.transition && sceneOf(part.transition) && last && !last.transition) {
+        list.push({ key: part.id + '>', label: state.text.transition, scene: part.transition, transition: true });
+      }
+    });
+    return list;
+  }
+
+  function nextStep() {
+    var list = steps();
+    var keys = list.map(function (step) { return step.key; });
+    return list[keys.indexOf(here) + 1];
+  }
+
+  function go(key, scene) {
+    hereBefore = here;
+    here = key;
+    send({ scene: scene, type: 'pick' });
+    render();
+    var el = document.querySelector('.scene.here');
+    if (el) el.scrollIntoView({ block: 'nearest' });
   }
 
   function notice(title, text, actions) {
     $('notice').hidden = false;
     $('noticeTitle').textContent = title;
     $('noticeText').textContent = text;
-    $('noticeActions').replaceChildren.apply($('noticeActions'), actions || []);
+    fill($('noticeActions'), actions || []);
   }
 
-  function renderTabs(text) {
-    var tabs = [{ id: ALL, label: text.all }].concat(state.sections);
-    $('tabs').replaceChildren.apply($('tabs'), tabs.map(function (item) {
-      var el = button(item.label, function () {
-        tab = item.id;
-        editing = false;
-        render();
-      });
-      el.title = item.label;
-      el.setAttribute('aria-pressed', String(tab === item.id));
-      if (item.id !== ALL) el.dataset.section = item.id;
-      return el;
-    }));
-  }
-
-  function sceneButton(item, chosen) {
-    var el = button(item.label, function () {
-      if (justDragged) return;
-      if (!editing) send({ scene: item.id, type: 'pick' });
-      else if (chosen) removeFrom(tab, item.id);
-      else addTo(tab, item.id);
-    });
-    el.className = 'scene';
+  // In the plan (with a key), only the shot the meeting is at shows as live:
+  // the same scene can be in many parts.
+  function sceneButton(id, onClick, key) {
+    var item = sceneOf(id);
+    var el = button(item.label, onClick, 'scene');
     el.title = item.label;
-    el.dataset.scene = item.id;
-    if (editing) {
-      el.setAttribute('aria-pressed', String(chosen));
-      el.classList.toggle('chosen', chosen);
-      if (chosen) el.textContent = '✓ ' + item.label;
-      return el;
+    el.dataset.scene = id;
+    if (!arranging && (key === undefined || key === here)) {
+      el.classList.toggle('live', item.label === state.live);
+      el.classList.toggle('next', !!state.next && state.next.sceneId === id);
     }
-    el.classList.toggle('live', item.label === state.live);
-    el.classList.toggle('next', !!state.next && state.next.sceneId === item.id);
     el.classList.toggle('missing', item.missing);
     return el;
+  }
+
+  function removeButton(label, onClick) {
+    var el = button('×', onClick, 'x');
+    el.title = state.text.remove;
+    el.setAttribute('aria-label', state.text.remove + ': ' + label);
+    return el;
+  }
+
+  function shot(id, key, onRemove) {
+    var wrap = make('div', 'shot');
+    var el = sceneButton(id, function () { if (!arranging) go(key, id); }, key);
+    el.classList.toggle('here', !arranging && key === here);
+    wrap.append(el);
+    if (arranging) wrap.append(removeButton(sceneOf(id).label, onRemove));
+    return wrap;
+  }
+
+  function addButton(target) {
+    var el = button(held ? '+ ' + sceneOf(held).label : state.text.dropHere, function () {
+      if (held) put(target, held);
+    }, 'add');
+    el.classList.toggle('ready', !!held);
+    return el;
+  }
+
+  function transitionRow(id, scene) {
+    var row = make('div', id ? 'trans' : 'trans between');
+    row.dataset.transition = id;
+    row.append(make('span', '', id ? '↓ ' + state.text.transition : state.text.between));
+    if (scene && sceneOf(scene)) {
+      row.append(shot(scene, id + '>', function () { setTransition(id, ''); }));
+    } else if (id) {
+      row.append(make('span', '', state.text.noTransition));
+    }
+    if (arranging && (held || !scene) && (!id || held)) {
+      row.append(addButton({ transition: id }));
+    }
+    return row;
+  }
+
+  function countButton(id, by, label, sign) {
+    var info = state.sections[id];
+    var el = button(sign, function () {
+      send({ count: info.count + by, section: id, type: 'set-part-count' });
+    });
+    el.title = label;
+    el.setAttribute('aria-label', label + ': ' + info.label);
+    el.disabled = info.count + by < 1 || info.count + by > info.max;
+    return el;
+  }
+
+  function renderPlan() {
+    var rows = [];
+    var current = null;
+    if (arranging) rows.push(transitionRow('', state.transition));
+    state.parts.forEach(function (part) {
+      if (part.section && part.section !== current) {
+        var info = state.sections[part.section];
+        var heading = make('h3');
+        heading.append(make('span', '', info.label));
+        if (arranging && info.count) {
+          heading.append(
+            countButton(part.section, -1, state.text.removePart, '−'),
+            countButton(part.section, 1, state.text.addPart, '+')
+          );
+        }
+        rows.push(heading);
+      }
+      current = part.section || current;
+      var row = make('section', 'part');
+      row.dataset.part = part.id;
+      row.classList.toggle('here', !arranging && here.indexOf(part.id + '#') === 0);
+      row.append(make('b', '', part.label));
+      var shots = make('div', 'shots');
+      part.shots.forEach(function (scene, index) {
+        // Not in OBS now (another scene collection): kept, not shown.
+        if (!sceneOf(scene)) return;
+        var el = shot(scene, part.id + '#' + index, function () {
+          setPart(part.id, part.shots.filter(function (_, i) { return i !== index; }));
+        });
+        el.dataset.index = index;
+        shots.append(el);
+      });
+      if (arranging) shots.append(addButton({ part: part.id }));
+      if (shots.childElementCount) row.append(shots);
+      rows.push(row);
+      if (part.transition === null) return;
+      if (part.transition ? sceneOf(part.transition) : arranging && state.transition) {
+        rows.push(transitionRow(part.id, part.transition));
+      }
+    });
+    var list = make('div', 'rows');
+    fill(list, rows);
+    fill($('plan'), [list]);
+  }
+
+  function renderTabs() {
+    var tabs = [['meeting', state.text.meeting], ['all', state.text.all]];
+    fill($('tabs'), tabs.map(function (item) {
+      var el = button(item[1], function () { tab = item[0]; render(); });
+      el.setAttribute('aria-pressed', String(tab === item[0]));
+      return el;
+    }));
   }
 
   function render() {
     if (drag && drag.ghost) return;
     var text = state ? state.text : null;
     var ready = online && !!state && state.connection === 'connected';
+    var asking = ready && !!state.question;
+    var planned = ready && state.parts.length > 0;
+    if (!planned) arranging = false;
+    if (!arranging) held = '';
+    var meeting = tab === 'meeting' || arranging;
+    root.classList.toggle('arranging', arranging);
     $('status').hidden = !ready;
-    $('tabs').hidden = !ready || !!state.question;
-    $('grid').hidden = !ready || !!state.question;
-    $('footer').hidden = !ready || !!state.question;
+    $('tabs').hidden = !ready || asking || arranging;
+    $('palette').hidden = !ready || asking || (meeting && !arranging);
+    $('plan').hidden = !planned || asking || !meeting;
+    $('footer').hidden = !planned || asking || !meeting;
     $('notice').hidden = true;
     if (!online || !state) {
       notice('M³', text ? text.offline : '…');
@@ -200,102 +381,156 @@ export const DOCK_JS = `
     $('nextChip').hidden = !state.next;
     $('nextTitle').textContent = text.next;
     $('next').textContent = state.next ? state.next.label : '';
-    if (state.question) {
+    if (asking) {
       notice(text.questionTitle, state.question.text, [
-        button(text.keepStage, function () { send({ type: 'keep-stage' }); }),
+        button(text.keepStage, function () {
+          here = hereBefore;
+          send({ type: 'keep-stage' });
+        }),
         button(state.question.use, function () { send({ type: 'skip-stage' }); })
       ]);
       return;
     }
-    if (tab !== ALL && !section(tab)) { tab = ALL; editing = false; }
-    renderTabs(text);
-    var inSection = tab === ALL ? null : section(tab).scenes;
-    var shown = inSection && !editing ? inSection.map(scene).filter(Boolean) : state.scenes;
-    $('grid').replaceChildren.apply($('grid'), shown.map(function (item) {
-      return sceneButton(item, !!inSection && inSection.indexOf(item.id) >= 0);
+    if (held && !sceneOf(held)) held = '';
+    renderTabs();
+    $('howTo').hidden = !arranging;
+    $('howTo').textContent = text.howTo;
+    fill($('grid'), state.scenes.map(function (item) {
+      var el = sceneButton(item.id, function () {
+        if (!arranging) { send({ scene: item.id, type: 'pick' }); return; }
+        held = held === item.id ? '' : item.id;
+        render();
+      });
+      if (arranging) {
+        el.classList.toggle('chosen', held === item.id);
+        el.setAttribute('aria-pressed', String(held === item.id));
+      }
+      return el;
     }));
-    if (inSection && !shown.length) notice(section(tab).label, text.empty);
-    $('edit').hidden = !inSection;
-    $('edit').textContent = editing ? text.done : text.choose;
-    $('record').hidden = !state.recording;
-    if (state.recording) {
-      $('record').textContent = state.recording.active ? text.stopRecording : text.startRecording;
-      $('record').classList.toggle('on', state.recording.active);
-      $('record').disabled = state.recording.pending;
+    if (!planned) {
+      if (meeting) notice(text.meeting, text.noMeeting);
+      return;
     }
-    $('footer').hidden = $('edit').hidden && $('record').hidden;
+    renderPlan();
+    $('edit').textContent = arranging ? text.done : text.arrange;
+    var step = arranging ? null : nextStep();
+    $('next-shot').hidden = !step;
+    if (step) fill($('next-shot'), [
+      make('small', '', text.nextShot + ' · ' + step.label),
+      document.createTextNode(sceneOf(step.scene).label)
+    ]);
   }
 
-  // Dragging a scene: onto a section's tab to add it there, onto another
-  // scene of a section to move it, onto the bar below to take it out.
-  // Pointer events rather than HTML drag and drop, which OBS's browser may
-  // not pass on to a dock.
+  // Dragging, only while arranging: a scene, or a shot already in the plan,
+  // onto a part, a shot (to go before it) or a transition. Pointer events
+  // rather than HTML drag and drop, which OBS's browser may not pass on to a
+  // dock.
   function clearMarks() {
     document.querySelectorAll('.over,.before').forEach(function (el) {
       el.classList.remove('over', 'before');
     });
   }
 
-  function findTarget(event) {
-    var el = document.elementFromPoint(event.clientX, event.clientY);
-    if (!el) return null;
-    var tabEl = el.closest('[data-section]');
-    if (tabEl) return { el: tabEl, mark: 'over', section: tabEl.dataset.section };
-    if (tab === ALL) return null;
-    if (el.closest('#remove')) return { el: $('remove'), mark: 'over', remove: true };
-    var sceneEl = el.closest('[data-scene]');
-    if (sceneEl && sceneEl.dataset.scene !== drag.scene) {
-      return { before: sceneEl.dataset.scene, el: sceneEl, mark: 'before', section: tab };
+  // Between two rows, or on a heading: the closest one.
+  function nearestRow() {
+    var best = null;
+    var bestDistance = Infinity;
+    document.querySelectorAll('#plan [data-part],#plan [data-transition]').forEach(function (el) {
+      var box = el.getBoundingClientRect();
+      var distance = Math.hypot(
+        Math.max(box.left - drag.x, 0, drag.x - box.right),
+        Math.max(box.top - drag.y, 0, drag.y - box.bottom)
+      );
+      if (distance < bestDistance) { best = el; bestDistance = distance; }
+    });
+    return best;
+  }
+
+  function findTarget() {
+    var el = document.elementFromPoint(drag.x, drag.y);
+    if (!el || !el.closest('#plan')) return null;
+    if (!el.closest('[data-transition],[data-part]')) el = nearestRow();
+    var row = el.closest('[data-transition]');
+    if (row) return { el: row, mark: 'over', to: { transition: row.dataset.transition } };
+    var part = el.closest('[data-part]');
+    var before = el.closest('[data-index]');
+    if (before) {
+      return { el: before, mark: 'before', to: { index: Number(before.dataset.index), part: part.dataset.part } };
     }
-    return null;
+    return { el: part, mark: 'over', to: { part: part.dataset.part } };
+  }
+
+  function markTarget() {
+    clearMarks();
+    var target = findTarget();
+    if (target) target.el.classList.add(target.mark);
+  }
+
+  // The list scrolls while something is held near its top or bottom.
+  function scrollPlan() {
+    var plan = $('plan');
+    var box = plan.getBoundingClientRect();
+    if (drag.x < box.left || drag.x > box.right) return;
+    var by = 0;
+    if (drag.y > box.bottom - EDGE_PX) by = 9;
+    else if (drag.y > box.top && drag.y < box.top + EDGE_PX) by = -9;
+    // Not at once: a scene dragged in from the list above crosses the edge.
+    if (!by) drag.edgeSince = 0;
+    else if (!drag.edgeSince) drag.edgeSince = Date.now();
+    if (!by || Date.now() - drag.edgeSince < EDGE_WAIT_MS) return;
+    plan.scrollTop += by;
+    markTarget();
   }
 
   function endDrag() {
     if (!drag) return;
     if (drag.ghost) {
       drag.ghost.remove();
+      clearInterval(drag.timer);
       justDragged = true;
       setTimeout(function () { justDragged = false; }, 0);
     }
     drag = null;
     clearMarks();
-    document.body.classList.remove('dragging');
-    $('remove').hidden = true;
     render();
   }
 
-  $('grid').addEventListener('pointerdown', function (event) {
+  $('main').addEventListener('pointerdown', function (event) {
     var el = event.target.closest('[data-scene]');
-    if (!el || editing || event.button !== 0 || event.pointerType === 'touch') return;
-    drag = { el: el, scene: el.dataset.scene, x: event.clientX, y: event.clientY };
+    if (!arranging || !el || event.button !== 0 || event.pointerType === 'touch') return;
+    var index = el.closest('[data-index]');
+    var part = el.closest('[data-part]');
+    drag = {
+      el: el,
+      from: index && part ? { index: Number(index.dataset.index), part: part.dataset.part } : null,
+      scene: el.dataset.scene,
+      startX: event.clientX,
+      startY: event.clientY
+    };
   });
   window.addEventListener('pointermove', function (event) {
     if (!drag) return;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
     if (!drag.ghost) {
-      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_PX) return;
-      drag.ghost = document.createElement('div');
-      drag.ghost.className = 'ghost';
-      drag.ghost.textContent = drag.el.textContent;
-      document.body.append(drag.ghost);
-      document.body.classList.add('dragging');
+      if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < DRAG_PX) return;
+      drag.ghost = make('div', 'ghost', drag.el.textContent);
       drag.el.classList.add('held');
-      $('remove').hidden = tab === ALL;
+      drag.timer = setInterval(scrollPlan, 30);
+      root.append(drag.ghost);
     }
-    drag.ghost.style.left = event.clientX + 10 + 'px';
-    drag.ghost.style.top = event.clientY + 10 + 'px';
-    clearMarks();
-    var target = findTarget(event);
-    if (target) target.el.classList.add(target.mark);
+    drag.ghost.style.left = drag.x + 10 + 'px';
+    drag.ghost.style.top = drag.y + 10 + 'px';
+    markTarget();
   });
-  window.addEventListener('pointerup', function (event) {
+  window.addEventListener('pointerup', function () {
     if (!drag) return;
-    var target = drag.ghost ? findTarget(event) : null;
-    var moved = drag.scene;
     if (!drag.ghost) { drag = null; return; }
+    var target = findTarget();
+    var scene = drag.scene;
+    var from = drag.from;
     endDrag();
-    if (!target) return;
-    if (target.remove) removeFrom(tab, moved);
-    else addTo(target.section, moved, target.before);
+    if (target) put(target.to, scene, target.to.transition === undefined ? from : null);
   });
   window.addEventListener('pointercancel', endDrag);
   window.addEventListener('blur', endDrag);
@@ -303,8 +538,15 @@ export const DOCK_JS = `
     if (event.key === 'Escape') endDrag();
   });
 
-  $('edit').addEventListener('click', function () { editing = !editing; render(); });
-  $('record').addEventListener('click', function () { send({ type: 'toggle-recording' }); });
+  $('edit').addEventListener('click', function () { arranging = !arranging; render(); });
+  $('next-shot').addEventListener('click', function () {
+    var step = nextStep();
+    if (step) go(step.key, step.scene);
+  });
+
+  new ResizeObserver(function () {
+    $('main').classList.toggle('wide', $('main').clientWidth >= WIDE_PX);
+  }).observe($('main'));
 
   function connect() {
     var source = new EventSource('events');

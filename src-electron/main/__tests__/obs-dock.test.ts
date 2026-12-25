@@ -55,12 +55,15 @@ describe('parseObsDockCommand', () => {
       parseObsDockCommand({ extra: 1, scene: 'Lectern', type: 'pick' }),
     ).toEqual({ scene: 'Lectern', type: 'pick' });
     expect(
+      parseObsDockCommand({ part: 'gems', scenes: ['A'], type: 'set-part' }),
+    ).toEqual({ part: 'gems', scenes: ['A'], type: 'set-part' });
+    expect(
       parseObsDockCommand({
-        scenes: ['A'],
-        section: 'tgw',
-        type: 'set-section',
+        part: 'gems',
+        scene: '',
+        type: 'set-part-transition',
       }),
-    ).toEqual({ scenes: ['A'], section: 'tgw', type: 'set-section' });
+    ).toEqual({ part: 'gems', scene: '', type: 'set-part-transition' });
   });
 
   it.each([
@@ -70,8 +73,12 @@ describe('parseObsDockCommand', () => {
     { type: 'pick' },
     { scene: 4, type: 'pick' },
     { type: 'collapse' },
-    { scenes: 'A', section: 'tgw', type: 'set-section' },
-    { scenes: [1], section: 'tgw', type: 'set-section' },
+    { part: 'gems', scenes: 'A', type: 'set-part' },
+    { part: 'gems', scenes: [1], type: 'set-part' },
+    { count: 1.5, section: 'ayfm', type: 'set-part-count' },
+    { count: 2, section: 'tgw', type: 'set-part-count' },
+    { type: 'set-transition' },
+    { type: 'toggle-recording' },
   ])('refuses %j', (value) => {
     expect(parseObsDockCommand(value)).toBeNull();
   });

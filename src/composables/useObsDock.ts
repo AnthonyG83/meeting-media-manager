@@ -2,13 +2,25 @@ import type {
   ObsDockState,
   ObsSceneWindowCommand,
   ObsSceneWindowState,
+  ObsShotPlan,
 } from 'src/types';
 
 import { watchImmediate } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
-import { MW_MEETING_SECTIONS, WE_MEETING_SECTIONS } from 'src/constants/media';
+import useTimer from 'src/composables/useTimer';
 import { errorCatcher } from 'src/helpers/error-catcher';
+import {
+  defaultPartCounts,
+  MAX_AYFM_PARTS,
+  MAX_LAC_PARTS,
+} from 'src/helpers/meeting-parts';
 import { createTemporaryNotification } from 'src/helpers/notifications';
+import {
+  getShotPlanParts,
+  newShotPlan,
+  type ShotPlanPart,
+} from 'src/helpers/obs-shot-plan';
+import { formatZoomPartName } from 'src/helpers/zoom-part-steps';
 import { getObsDockPort, newObsDockToken } from 'src/utils/obs-dock';
 import { useAppSettingsStore } from 'stores/app-settings';
 import { useCurrentStateStore } from 'stores/current-state';
@@ -24,79 +36,149 @@ interface Options {
 /**
  * Serves the OBS dock (see src-electron/main/obs-dock.ts) while it's on,
  * sends it what to show, and carries out what's picked there. Keeps the
- * scenes chosen for each meeting section. Used once, by the main window's
+ * scenes planned for each part of the meeting. Used once, by the main window's
  * OBS popup, which owns the scene switching.
  * @param options What to show, and what to do on a request
  */
 export function useObsDock({ onCommand, state }: Options) {
   const { t } = useI18n();
-  const { currentCongregation, currentSettings, selectedDayMeetingType } =
+  const { currentCongregation, currentSettings, selectedDateObject } =
     storeToRefs(useCurrentStateStore());
-  const { obsDockToken, obsSceneGroups } = storeToRefs(useAppSettingsStore());
+  const { obsDockToken, obsShotPlans } = storeToRefs(useAppSettingsStore());
 
   const port = computed(() => getObsDockPort(currentSettings.value));
 
-  const groups = computed(
-    () => obsSceneGroups.value[currentCongregation.value] ?? {},
+  const plan = computed<ObsShotPlan>(
+    () => obsShotPlans.value[currentCongregation.value] ?? newShotPlan(),
   );
 
-  // The selected day's sections; all of them on a day without a meeting, so
-  // they can be set up ahead.
-  const sectionIds = computed(() => {
-    if (selectedDayMeetingType.value === 'we') return WE_MEETING_SECTIONS;
-    if (selectedDayMeetingType.value === 'mw') return MW_MEETING_SECTIONS;
-    return [...MW_MEETING_SECTIONS, ...WE_MEETING_SECTIONS];
-  });
+  // The day's number of parts, as the meeting timer has it.
+  const counts = computed(
+    () => selectedDateObject.value?.timerPartCounts ?? defaultPartCounts,
+  );
+
+  const parts = computed(() =>
+    getShotPlanParts(selectedDateObject.value?.date, counts.value),
+  );
+
+  const nameOf = ({ part, song }: ShotPlanPart) => {
+    if (song === 'middle') return t('obs-dock-song');
+    if (song === 'opening') return t('obs-dock-song-opening');
+    if (song === 'closing') return t('obs-dock-song-closing');
+    return formatZoomPartName(t, { part }, counts.value);
+  };
 
   const dockState = computed<ObsDockState>(() => {
-    const { question, scenes } = state.value;
-    const known = new Set(scenes.map(({ id }) => id));
+    const { question } = state.value;
+    const { transition, transitions } = plan.value;
     return {
       ...state.value,
+      parts: parts.value.map((item, index) => ({
+        id: item.id,
+        label: nameOf(item),
+        section: item.section,
+        shots: plan.value.parts[item.id] ?? [],
+        transition:
+          index === parts.value.length - 1
+            ? null
+            : (transitions[item.id] ?? transition),
+      })),
       question: question && {
         scene: question.scene,
         text: t('obs-skip-stage-for-prayer-explain', { scene: question.scene }),
         use: t('obs-use-scene', { scene: question.scene }),
       },
-      sections: sectionIds.value.map((id) => ({
-        id,
-        label: t(id),
-        scenes: (groups.value[id] ?? []).filter((scene) => known.has(scene)),
-      })),
+      // The recording controls stay in M3.
+      recording: null,
+      sections: {
+        ayfm: {
+          count: counts.value.ayfm,
+          label: t('ayfm'),
+          max: MAX_AYFM_PARTS,
+        },
+        lac: { count: counts.value.lac, label: t('lac'), max: MAX_LAC_PARTS },
+        tgw: { label: t('tgw') },
+      },
       text: {
+        addPart: t('obs-dock-add-part'),
         all: t('obs-dock-all'),
-        choose: t('obs-dock-choose'),
+        arrange: t('obs-dock-arrange'),
+        between: t('obs-dock-between'),
         done: t('obs-dock-done'),
-        empty: t('obs-dock-empty'),
+        dropHere: t('obs-dock-drop-here'),
+        howTo: t('obs-dock-arrange-explain'),
         keepStage: t('obs-keep-stage'),
         live: t('obs-live'),
+        meeting: t('obs-dock-meeting'),
         next: t('obs-after-media'),
+        nextShot: t('obs-dock-next-shot'),
+        noMeeting: t('obs-dock-no-meeting'),
         notConnected: t('obs-not-connected'),
         notConnectedExplain: t('obs-not-connected-explain'),
+        noTransition: t('obs-dock-no-transition'),
         offline: t('obs-dock-offline'),
         questionTitle: t('obs-skip-stage-for-prayer'),
         reconnect: t('obs-reconnect'),
-        startRecording: t('start-recording'),
-        stopRecording: t('stop-recording'),
+        remove: t('obs-dock-remove-shot'),
+        removePart: t('obs-dock-remove-part'),
+        transition: t('obs-dock-transition'),
       },
+      transition,
     };
   });
 
-  const setSection = (section: string, scenes: string[]) => {
-    const known = new Set(state.value.scenes.map(({ id }) => id));
-    // Scenes OBS doesn't have right now (another scene collection) stay.
-    const hidden = (groups.value[section] ?? []).filter(
-      (scene) => !known.has(scene),
-    );
-    obsSceneGroups.value = {
-      ...obsSceneGroups.value,
-      [currentCongregation.value]: {
-        ...groups.value,
-        [section]: [
-          ...new Set([...scenes.filter((s) => known.has(s)), ...hidden]),
-        ],
-      },
+  const savePlan = (changes: Partial<ObsShotPlan>) => {
+    obsShotPlans.value = {
+      ...obsShotPlans.value,
+      [currentCongregation.value]: { ...plan.value, ...changes },
     };
+  };
+
+  const isPart = (id: string) => parts.value.some((part) => part.id === id);
+
+  /**
+   * Carries out what's arranged in the dock.
+   * @param command The command
+   * @returns Whether it was such a command
+   */
+  const arrange = (command: ObsSceneWindowCommand) => {
+    switch (command.type) {
+      case 'set-part':
+        if (isPart(command.part)) {
+          savePlan({
+            parts: { ...plan.value.parts, [command.part]: command.scenes },
+          });
+        }
+        return true;
+      case 'set-part-count': {
+        // Kept with the day: the meeting timer lists the same parts.
+        if (!selectedDateObject.value) return true;
+        const { ayfmPartsCount, lacPartsCount } = useTimer();
+        if (command.section === 'ayfm') ayfmPartsCount.value = command.count;
+        else lacPartsCount.value = command.count;
+        return true;
+      }
+      case 'set-part-transition': {
+        if (!isPart(command.part)) return true;
+        const transitions = Object.fromEntries(
+          Object.entries(plan.value.transitions).filter(
+            ([part]) => part !== command.part,
+          ),
+        );
+        savePlan({
+          transitions:
+            command.scene === null
+              ? transitions
+              : { ...transitions, [command.part]: command.scene },
+        });
+        return true;
+      }
+      case 'set-transition':
+        savePlan({ transition: command.scene });
+        return true;
+      default:
+        return false;
+    }
   };
 
   const start = async (wantedPort: number) => {
@@ -123,13 +205,7 @@ export function useObsDock({ onCommand, state }: Options) {
   };
 
   const removeListener = globalThis.electronApi.onObsDockCommand((command) => {
-    if (command.type === 'set-section') {
-      if (sectionIds.value.some((id) => id === command.section)) {
-        setSection(command.section, command.scenes);
-      }
-      return;
-    }
-    onCommand(command);
+    if (!arrange(command)) onCommand(command);
   });
   onBeforeUnmount(() => {
     removeListener();
