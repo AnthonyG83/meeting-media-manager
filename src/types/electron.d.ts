@@ -48,6 +48,12 @@ import type {
   resolve,
 } from 'upath';
 
+import type {
+  ObsDockState,
+  ObsDockStatus,
+  ObsSceneWindowCommand,
+  ObsSceneWindowMode,
+} from './obs';
 import type { TimerData } from './timer';
 
 /**
@@ -467,8 +473,12 @@ export interface ElectronApi {
   onMediaWindowRendererGone: (
     callback: (args: { reloading: boolean }) => void,
   ) => void;
-  onPathProbeNetworkWarning: (callback: () => void) => void;
   /** What the remote view does: devices pairing, the code changing... */
+  /** Listens for what's picked in the OBS dock; returns a function that stops listening. */
+  onObsDockCommand: (
+    callback: (command: ObsSceneWindowCommand) => void,
+  ) => () => void;
+  onPathProbeNetworkWarning: (callback: () => void) => void;
   onRemoteViewEvent: (callback: (event: RemoteViewEvent) => void) => () => void;
   onShortcut: (
     callback: (args: { shortcut: keyof SettingsValues }) => void,
@@ -607,11 +617,16 @@ export interface ElectronApi {
    */
   setExecutable: (path: string) => Promise<boolean>;
   setGraphicsMode: (mode: GraphicsMode) => void;
+  /** Shows, hides (collapsed) or closes M³'s OBS scene window. */
+  setObsSceneWindow: (mode: ObsSceneWindowMode, alwaysOnTop: boolean) => void;
   setPathProbeNotificationPaths: (paths: string[]) => void;
   showFileOnWindows: (filePath: string) => Promise<void>;
   /** Serves the remote view (a read-only page) on the local network. */
+  /** Serves the OBS dock's page to this computer. */
+  startObsDock: (port: number, token: string) => Promise<ObsDockStatus>;
   startRemoteView: (port: number) => Promise<RemoteViewStatus>;
   startZoomHelper: () => Promise<ZoomHelperStartResult>;
+  stopObsDock: () => void;
   stopRemoteView: () => void;
   stopZoomHelper: () => void;
   toggleAuthorizedClose: (authorized: boolean) => void;
@@ -625,6 +640,8 @@ export interface ElectronApi {
     output: string,
     opts?: UnzipOptions,
   ) => Promise<UnzipResult[]>;
+  /** Sends the OBS dock what to show. */
+  updateObsDock: (state: ObsDockState) => void;
   watchFolder: (path: string) => Promise<void>;
   /** Runs one complete Zoom action through the Zoom helper. */
   zoomCommand: (command: ZoomCommand) => Promise<ZoomCommandResult>;
@@ -763,6 +780,7 @@ export type ElectronIpcInvokeKey =
   | 'sendDebugPackage'
   | 'set-graphics-mode'
   | 'setExecutable'
+  | 'startObsDock'
   | 'startRemoteView'
   | 'startSecurityScopedAccess'
   | 'startZoomHelper'
@@ -787,6 +805,7 @@ export type ElectronIpcListenKey =
   | 'log'
   | 'media-window-renderer-gone'
   | 'mediaConversionProgress'
+  | 'obsDockCommand'
   | 'pathProbeNetworkWarning'
   | 'remoteViewEvent'
   | 'screenChange'
@@ -836,7 +855,9 @@ export type ElectronIpcSendKey =
   | 'resumeAllDownloads'
   | 'setClockCorrection'
   | 'setElectronUrlVariables'
+  | 'setObsSceneWindow'
   | 'setPathProbeNotificationPaths'
+  | 'stopObsDock'
   | 'stopRemoteView'
   | 'stopZoomHelper'
   | 'toggleMediaWindow'
@@ -845,6 +866,7 @@ export type ElectronIpcSendKey =
   | 'toggleWebsiteWindow'
   | 'unregisterAllShortcuts'
   | 'unregisterShortcut'
+  | 'updateObsDock'
   | 'websiteWindowClosed'
   | 'zoomWebsiteWindow';
 

@@ -208,6 +208,7 @@ export const electronApi: ElectronApi = {
   onMediaWindowRendererGone: function (callback) {
     throw new Error('Function not implemented.');
   },
+  onObsDockCommand: () => () => void 0,
   onPathProbeNetworkWarning: function (callback) {
     throw new Error('Function not implemented.');
   },
@@ -326,12 +327,15 @@ export const electronApi: ElectronApi = {
   setGraphicsMode: function (mode) {
     throw new Error('Function not implemented.');
   },
+  setObsSceneWindow: () => void 0,
   setPathProbeNotificationPaths: function (paths) {
     throw new Error('Function not implemented.');
   },
   showFileOnWindows: async () => undefined,
+  startObsDock: async () => ({ running: true }),
   startRemoteView: async () => ({ running: true, urls: [] }),
   startZoomHelper: async () => ({ ok: true }),
+  stopObsDock: () => void 0,
   stopRemoteView: () => void 0,
   stopZoomHelper: () => void 0,
   toggleAuthorizedClose: function () {
@@ -355,6 +359,7 @@ export const electronApi: ElectronApi = {
   unzip: function (input, output, opts) {
     throw new Error('Function not implemented.');
   },
+  updateObsDock: () => void 0,
   watchFolder: async function (path) {
     throw new Error('Function not implemented.');
   },

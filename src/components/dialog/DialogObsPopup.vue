@@ -57,7 +57,7 @@
     </template>
   </ActionPopup>
   <ConfirmDialog
-    v-model="skipStageConfirmOpen"
+    v-model="skipStageDialogOpen"
     :cancel-label="t('obs-keep-stage')"
     confirm-color="warning"
     :confirm-label="t('obs-use-scene', { scene: pendingSceneLabel })"
@@ -74,13 +74,23 @@
 </template>
 
 <script setup lang="ts">
-import type { ObsMediaTransition, ObsSceneType } from 'src/types';
+import type {
+  ObsMediaTransition,
+  ObsSceneType,
+  ObsSceneWindowCommand,
+  ObsSceneWindowMode,
+  ObsSceneWindowScene,
+  ObsSceneWindowState,
+} from 'src/types';
 
 import { useEventListener, watchImmediate } from '@vueuse/core';
 import ConfirmDialog from 'components/dialog/ConfirmDialog.vue';
 import ActionPopup from 'components/ui/ActionPopup.vue';
 import LiquidSpinner from 'components/ui/LiquidSpinner.vue';
 import { storeToRefs } from 'pinia';
+import { useQuasar } from 'quasar';
+import { useObsDock } from 'src/composables/useObsDock';
+import { useObsSceneWindowBridge } from 'src/composables/useObsSceneWindowBridge';
 import { errorCatcher } from 'src/helpers/error-catcher';
 import {
   isTransientObsError,
@@ -94,6 +104,7 @@ import { log } from 'src/shared/vanilla';
 import { isUUID } from 'src/utils/general';
 import { isFirstOrLastMeetingSong, isImage } from 'src/utils/media';
 import { obsWebSocketInfo } from 'src/utils/obs';
+import { useAppSettingsStore } from 'stores/app-settings';
 import { useCurrentStateStore } from 'stores/current-state';
 import { useObsStateStore } from 'stores/obs-state';
 import { useRecordingStore } from 'stores/recording-state';
@@ -127,7 +138,12 @@ const recording = useRecordingStore();
 const { isRecording, togglePending } = storeToRefs(recording);
 const { syncObsRecordingState, toggleRecording } = recording;
 
-const { t } = useI18n();
+const { locale, t } = useI18n();
+
+const $q = useQuasar();
+
+const appSettings = useAppSettingsStore();
+const { obsSceneWindowCollapsed } = storeToRefs(appSettings);
 
 // Connected (the popup only opens then), but the scene list may have failed
 // to load: say so, as the OBS button's tooltip does.
@@ -214,6 +230,12 @@ const startMediaScene = () => {
   // replaces other media.
   if (currentSceneType.value !== 'media') {
     sceneBeforeMedia.value = currentScene.value;
+  }
+  // The dock's plan has its own scene after a song. One picked during the
+  // song still replaces it.
+  const sceneAfterSong = getSceneAfterSong(mediaPlaying.value.uniqueId);
+  if (sceneAfterSong && sceneExists(sceneAfterSong)) {
+    previousScene.value = sceneAfterSong;
   }
   let transition: null | ObsMediaTransition = null;
   if (settings?.obsMediaTransitions) {
@@ -315,35 +337,48 @@ const setObsScene = async (sceneType?: ObsSceneType, desiredScene?: string) => {
   }
 };
 
-const skipStageConfirmOpen = ref(false);
+// Where a scene was picked: the question about it is asked there.
+type ScenePicker = 'popup' | 'window';
+
 const pendingScene = ref<null | string>(null);
+const pendingScenePicker = ref<ScenePicker>('popup');
+const skipStageDialogOpen = computed({
+  get: () => !!pendingScene.value && pendingScenePicker.value === 'popup',
+  set: (open) => {
+    if (!open) keepStageForPrayer();
+  },
+});
 const pendingSceneLabel = computed(() =>
-  pendingScene.value ? getSceneLabel(pendingScene.value) : '',
+  pendingScene.value ? String(getSceneLabel(pendingScene.value)) : '',
 );
 
 // Picking another scene during the meeting's first or last song would
 // replace the camera scene for the prayer: rarely wanted, so ask first.
-const pickScene = (scene: string) => {
+const pickScene = (scene: string, picker: ScenePicker = 'popup') => {
   if (
     stageForPrayerIsDue() &&
     scene !== currentSettings.value?.obsCameraScene
   ) {
+    pendingScenePicker.value = picker;
     pendingScene.value = scene;
-    skipStageConfirmOpen.value = true;
     return;
   }
+  // A question still open about another scene no longer applies.
+  keepStageForPrayer();
   void setObsScene(undefined, scene);
 };
 
 const keepStageForPrayer = () => {
-  skipStageConfirmOpen.value = false;
   pendingScene.value = null;
 };
 
 const confirmSkipStage = () => {
   const scene = pendingScene.value;
+  // The song may have ended while the question was open: M³ is then back on
+  // the camera scene for the prayer, and stays there.
+  const stillDue = stageForPrayerIsDue();
   keepStageForPrayer();
-  if (!scene) return;
+  if (!scene || !stillDue) return;
   stageForPrayerSkipped.value = true;
   void setObsScene(undefined, scene);
 };
@@ -429,6 +464,98 @@ const sceneColumnClass = computed(() => {
   return sceneCount >= 4 ? 'col-3' : 'col-4';
 });
 
+// The scene window (obsSceneWindow): the same scene buttons and recording
+// controls, in a window of their own next to OBS Studio.
+const sceneWindowMode = computed<ObsSceneWindowMode>(() => {
+  const settings = currentSettings.value;
+  if (!settings?.obsEnable || !settings.obsSceneWindow) return 'closed';
+  return obsSceneWindowCollapsed.value ? 'hidden' : 'shown';
+});
+
+const sceneWindowOnTop = computed(
+  () => currentSettings.value?.obsSceneWindowOnTop !== false,
+);
+
+// getSceneLabel gives OBS's own value for a scene known by UUID.
+const getSceneText = (scene: string) => String(getSceneLabel(scene));
+
+const getSceneKind = (scene: string): ObsSceneWindowScene['kind'] => {
+  const settings = currentSettings.value;
+  if (scene === settings?.obsCameraScene) return 'camera';
+  if (scene === settings?.obsMediaScene) return 'media';
+  if (scene === settings?.obsImageScene) return 'image';
+  return null;
+};
+
+// The scene M³ goes to when the media showing ends.
+const getSceneAfterMedia = () => {
+  const settings = currentSettings.value;
+  const cameraScene = settings?.obsCameraScene || null; // NOSONAR: '' means not set
+  if (stageForPrayerIsDue()) return cameraScene;
+  if (settings?.obsRememberPreviouslyUsedScene) {
+    return previousScene.value || cameraScene; // NOSONAR: '' means not set
+  }
+  return cameraScene;
+};
+
+const getNextScene = (): ObsSceneWindowState['next'] => {
+  if (currentSceneType.value !== 'media') return null;
+  const sceneId = getSceneAfterMedia();
+  if (!sceneId) return null;
+  return { label: getSceneText(sceneId), sceneId };
+};
+
+const sceneWindowState = computed<ObsSceneWindowState>(() => ({
+  activeSceneId: resolvedScene.value || null, // NOSONAR: '' means none
+  connection: obsConnectionState.value,
+  dark: $q.dark.isActive,
+  hideIcons: !!currentSettings.value?.obsHideIcons,
+  live: currentScene.value ? getSceneText(currentScene.value) : null,
+  locale: locale.value,
+  next: getNextScene(),
+  question:
+    pendingScene.value && pendingScenePicker.value === 'window'
+      ? { scene: pendingSceneLabel.value }
+      : null,
+  recording: currentSettings.value?.obsEnableRecordingControls
+    ? { active: isRecording.value, pending: togglePending.value }
+    : null,
+  scenes: sceneList.value.map((scene) => ({
+    id: scene,
+    kind: getSceneKind(scene),
+    label: getSceneText(scene),
+    missing: !sceneExists(scene),
+  })),
+}));
+
+const onSceneWindowCommand = (command: ObsSceneWindowCommand) => {
+  switch (command.type) {
+    case 'collapse':
+      obsSceneWindowCollapsed.value = true;
+      break;
+    case 'keep-stage':
+      keepStageForPrayer();
+      break;
+    case 'pick':
+      pickScene(command.scene, 'window');
+      break;
+    case 'reconnect':
+      void obsConnect();
+      break;
+    case 'skip-stage':
+      confirmSkipStage();
+      break;
+    case 'toggle-recording':
+      void toggleRecording();
+      break;
+  }
+};
+
+const { getSceneAfterSong } = useObsDock({
+  onCommand: onSceneWindowCommand,
+  state: sceneWindowState,
+});
+
 useEventListener(globalThis, 'obsConnectFromSettings', obsSettingsConnect, {
   passive: true,
 });
@@ -483,4 +610,11 @@ watchImmediate(
     obsRecordingFolder.value = folder;
   },
 );
+
+useObsSceneWindowBridge({
+  mode: sceneWindowMode,
+  onCommand: onSceneWindowCommand,
+  onTop: sceneWindowOnTop,
+  state: sceneWindowState,
+});
 </script>

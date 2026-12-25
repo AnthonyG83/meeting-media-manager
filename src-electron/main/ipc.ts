@@ -83,6 +83,12 @@ import {
 } from 'src-electron/main/fs';
 import { convertHeic } from 'src-electron/main/heic';
 import { setStartupTaskEnabled } from 'src-electron/main/msix';
+import {
+  setObsDockCommandListener,
+  startObsDock,
+  stopObsDock,
+  updateObsDock,
+} from 'src-electron/main/obs-dock';
 import { openFolder } from 'src-electron/main/open-folder';
 import { exportHtmlToPdf } from 'src-electron/main/pdf';
 import {
@@ -168,6 +174,7 @@ import {
   mediaWindowInfo,
   moveMediaWindow,
 } from 'src-electron/main/window/window-media';
+import { setObsScenesWindow } from 'src-electron/main/window/window-obs-scenes';
 import {
   createTimerWindow,
   moveTimerWindow,
@@ -319,6 +326,13 @@ handleIpcSend('focusMainWindow', () => {
 handleIpcSend('focusMediaWindow', () => {
   focusMediaWindow();
 });
+
+handleIpcSend(
+  'setObsSceneWindow',
+  (_e, mode: unknown, alwaysOnTop: unknown) => {
+    setObsScenesWindow(mode, alwaysOnTop);
+  },
+);
 
 handleIpcSend('toggleTimerWindow', async (_e, show: boolean) => {
   if (show) {
@@ -472,6 +486,23 @@ handleIpcSend('moveMediaWindow', async (_e, displayNr, fullscreen) => {
 
 handleIpcSend('moveTimerWindow', async (_e, displayNr, fullscreen) => {
   await moveTimerWindow(displayNr, fullscreen);
+});
+
+handleIpcInvoke('startObsDock', async (_e, port: unknown, token: unknown) =>
+  startObsDock(port, token),
+);
+
+handleIpcSend('stopObsDock', () => {
+  stopObsDock();
+});
+
+handleIpcSend('updateObsDock', (_e, state: unknown) => {
+  updateObsDock(state);
+});
+
+// What's picked in the OBS dock goes to the main window, which switches scenes.
+setObsDockCommandListener((command) => {
+  sendToWindow(mainWindowInfo.mainWindow, 'obsDockCommand', command);
 });
 
 handleIpcInvoke('startRemoteView', async (_e, port: unknown) =>

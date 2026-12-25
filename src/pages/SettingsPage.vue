@@ -454,6 +454,10 @@
                     "
                     class="q-px-md q-pb-sm"
                   />
+                  <ObsDockAddress
+                    v-if="settingId === 'obsDockPort'"
+                    class="q-px-md q-pb-sm"
+                  />
                 </template>
               </div>
               <SettingsMeetingChecklists
@@ -499,6 +503,7 @@ import { useRouteParams } from '@vueuse/router';
 import BaseInput from 'components/form-inputs/BaseInput.vue';
 import RemoteViewAddresses from 'components/media/RemoteViewAddresses.vue';
 import GraphicsModeSetting from 'components/settings/GraphicsModeSetting.vue';
+import ObsDockAddress from 'components/settings/ObsDockAddress.vue';
 import SettingsMeetingChecklists from 'components/settings/SettingsMeetingChecklists.vue';
 import SettingsPinCard from 'components/settings/SettingsPinCard.vue';
 import SettingsPinGate from 'components/settings/SettingsPinGate.vue';

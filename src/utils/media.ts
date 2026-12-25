@@ -662,6 +662,32 @@ export const getVisibleMeetingItems = (
 };
 
 /**
+ * Which of the meeting's songs a media item is, going by the day's visible
+ * items in order. The first song of Living as Christians or the Watchtower
+ * Study is always the middle one: the speaker's opening song, or the closing
+ * song the circuit overseer chose, may not have been added.
+ * @param dateInfo The day
+ * @param uniqueId The media item
+ * @returns Which one, null if it isn't one of them
+ */
+export const getMeetingSong = (
+  dateInfo: DateInfo | null | undefined,
+  uniqueId: string | undefined,
+): 'closing' | 'middle' | 'opening' | null => {
+  if (!uniqueId) return null;
+  const songs = getVisibleMeetingItems(dateInfo, { songsOnly: true });
+  if (!songs.some((song) => song.uniqueId === uniqueId)) return null;
+  const isMiddle = dateInfo?.mediaSections?.some(
+    ({ config, items }) =>
+      (config?.uniqueId === 'lac' || config?.uniqueId === 'wt') &&
+      items?.find((item) => item.tag?.type === 'song')?.uniqueId === uniqueId,
+  );
+  if (isMiddle) return 'middle';
+  if (songs[0]?.uniqueId === uniqueId) return 'opening';
+  return songs.at(-1)?.uniqueId === uniqueId ? 'closing' : 'middle';
+};
+
+/**
  * Whether a media item is the meeting's first or last song (the songs
  * followed by a prayer), going by the day's visible items in order.
  */
@@ -669,9 +695,8 @@ export const isFirstOrLastMeetingSong = (
   dateInfo: DateInfo | null | undefined,
   uniqueId: string | undefined,
 ): boolean => {
-  if (!uniqueId) return false;
-  const songs = getVisibleMeetingItems(dateInfo, { songsOnly: true });
-  return songs[0]?.uniqueId === uniqueId || songs.at(-1)?.uniqueId === uniqueId;
+  const song = getMeetingSong(dateInfo, uniqueId);
+  return song === 'opening' || song === 'closing';
 };
 
 /**

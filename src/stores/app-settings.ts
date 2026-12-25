@@ -1,5 +1,6 @@
 import type {
   GraphicsMode,
+  ObsShotPlan,
   ScreenPreferences,
   SnapInterface,
   ZoomLayoutPreferences,
@@ -33,6 +34,12 @@ interface Store {
    */
   graphicsModeUserChosen: boolean;
   migrations: string[];
+  /** The secret in the OBS dock's address (see src-electron/main/obs-dock.ts). */
+  obsDockToken: string;
+  /** The OBS scene window is collapsed to the action island (per computer). */
+  obsSceneWindowCollapsed: boolean;
+  /** The scenes planned for the meeting's parts in the OBS dock, by profile. */
+  obsShotPlans: Record<string, ObsShotPlan>;
   screenPreferences: ScreenPreferences;
   /**
    * The snap's interfaces whose "connect it" reminder the user turned off
@@ -107,6 +114,9 @@ export const useAppSettingsStore = defineStore('app-settings', {
     graphicsModeMigrationNotice: false,
     graphicsModeUserChosen: false,
     migrations: [],
+    obsDockToken: '',
+    obsSceneWindowCollapsed: false,
+    obsShotPlans: {},
     screenPreferences: { preferredScreenNumber: 0, preferWindowed: false },
     snapConnectReminderDismissed: {},
     timerPreferences: { preferredScreenNumber: 0, preferWindowed: true },

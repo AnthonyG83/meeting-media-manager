@@ -356,6 +356,8 @@ export interface SettingsValues {
   mwDay: `${number}` | null;
   mwStartTime: `${number}:${number}` | null;
   obsCameraScene: null | string;
+  obsDock: boolean;
+  obsDockPort: null | string;
   obsEnable: boolean;
   obsEnableRecordingControls: boolean;
   obsHideIcons: boolean;
@@ -367,6 +369,8 @@ export interface SettingsValues {
   obsPostponeImages: boolean;
   obsQuickToggle: boolean;
   obsRememberPreviouslyUsedScene: boolean;
+  obsSceneWindow: boolean;
+  obsSceneWindowOnTop: boolean;
   obsSplitMediaWithZoom: boolean;
   obsStageAfterFirstLastSong: boolean;
   obsSwitchSceneAfterMedia: boolean;
