@@ -359,19 +359,20 @@ export const DOCK_JS = `
 
   // The change to the next part: the transition, then the chairman.
   function transitionRow(part) {
+    var open = arranging && part.transition !== null;
     var has = part.transition && sceneOf(part.transition);
     var chairman = autoShot(part, '>chairman', part.chairman);
-    if (!has && !chairman.length && !arranging) return [];
+    if (!has && !chairman.length && !open) return [];
     var row = make('div', 'trans');
-    row.dataset.transition = part.id;
-    row.append(make('span', '', '↓ ' + (has || arranging ? state.text.transition : state.text.chairman)));
+    if (part.transition !== null) row.dataset.transition = part.id;
+    row.append(make('span', '', '↓ ' + (has || open ? state.text.transition : state.text.chairman)));
     if (has) {
       row.append(shot(part.transition, part.id + '>', function () { setTransition(part.id, ''); }));
-    } else if (arranging) {
+    } else if (open) {
       row.append(make('span', 'none', state.text.noTransition));
     }
     row.append.apply(row, chairman);
-    if (arranging) row.append(addButton({ transition: part.id }, state.text.transition));
+    if (open) row.append(addButton({ transition: part.id }, state.text.transition));
     return [row];
   }
 
@@ -425,7 +426,7 @@ export const DOCK_JS = `
       shots.append(addButton({ part: part.id }, part.label));
       row.append(shots);
       rows.push(row);
-      if (part.transition !== null) rows.push.apply(rows, transitionRow(part));
+      rows.push.apply(rows, transitionRow(part));
     });
     var list = make('div', 'rows');
     fill(list, rows);

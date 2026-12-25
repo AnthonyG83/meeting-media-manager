@@ -136,6 +136,13 @@ export function useObsDock({ onCommand, state }: Options) {
   const getFollowing = (item: ShotPlanPart) =>
     parts.value[parts.value.indexOf(item) + 1];
 
+  // None after the opening prayer: the stage is wide already, and the
+  // chairman comes next.
+  const getTransition = (item: ShotPlanPart) => {
+    if (!getFollowing(item) || item.song === 'opening') return null;
+    return plan.value.transitions[item.id] ?? transition.value;
+  };
+
   // The first and last song are followed by a prayer: the stage. After the
   // middle one it's the chairman again.
   const getAfter = ({ song }: ShotPlanPart) => {
@@ -176,9 +183,7 @@ export function useObsDock({ onCommand, state }: Options) {
         lead: item.chairman ? chairman.value : '',
         section: item.section,
         shots: plan.value.parts[item.id] ?? [],
-        transition: getFollowing(item)
-          ? (plan.value.transitions[item.id] ?? transition.value)
-          : null,
+        transition: getTransition(item),
       })),
       question: question && {
         scene: question.scene,

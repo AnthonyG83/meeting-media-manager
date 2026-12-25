@@ -168,13 +168,17 @@ describe('useObsDock', () => {
     expect(lastState()?.parts).toEqual([]);
   });
 
-  it('has a transition at every change of parts, the stage if not chosen', async () => {
+  it('has a transition at every change of parts but after the opening prayer', async () => {
     mountDock();
     await flushPromises();
     const transitions = () => lastState()?.parts.map((item) => item.transition);
     const last = (lastState()?.parts.length ?? 0) - 1;
     expect(last).toBe(13);
-    expect(transitions()).toEqual([...Array(last).fill('Stage'), null]);
+    expect(transitions()).toEqual([
+      null,
+      ...Array(last - 1).fill('Stage'),
+      null,
+    ]);
 
     send({ scene: 'Hall', type: 'set-transition' });
     send({ part: 'gems', scene: 'Table', type: 'set-part-transition' });
@@ -232,6 +236,11 @@ describe('useObsDock', () => {
       'we-song-2',
       'we-song-3',
     ]);
+    expect(part('we-song-1')).toMatchObject({
+      after: 'Stage',
+      chairman: 'Table',
+      transition: null,
+    });
     selectDay(2);
     await flushPromises();
     expect(lastState()?.chairman).toBe('Lectern');

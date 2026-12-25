@@ -18,8 +18,8 @@ export interface ObsDockPart {
   /** The scenes chosen for it, in order, those OBS lacks now included. */
   shots: string[];
   /**
-   * The scene between this part and the next one: '' for none, null after
-   * the last part.
+   * The scene between this part and the next one: '' for none, null where
+   * there never is one: after the opening song and prayer, and the last part.
    */
   transition: null | string;
 }
