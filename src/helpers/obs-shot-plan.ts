@@ -6,7 +6,7 @@ import {
 } from 'src/helpers/meeting-parts';
 
 // The shot plan of the OBS dock: the OBS scenes for each part of the meeting,
-// and the chairman's between parts. A plan is kept from week to week, by
+// the chairman's, and the one for each change of parts. A plan is kept from week to week, by
 // part, so only what changes has to be arranged again.
 
 export interface ShotPlanPart {

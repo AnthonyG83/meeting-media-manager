@@ -76,6 +76,9 @@ export const parseObsDockCommand = (
       return { type };
     case 'pick':
       return isText(scene) ? { scene, type } : null;
+    case 'set-chairman':
+    case 'set-transition':
+      return scene === '' || isText(scene) ? { scene, type } : null;
     case 'set-part':
       return isText(part) &&
         Array.isArray(scenes) &&
@@ -93,8 +96,6 @@ export const parseObsDockCommand = (
       return isText(part) && (scene === null || scene === '' || isText(scene))
         ? { part, scene, type }
         : null;
-    case 'set-transition':
-      return scene === '' || isText(scene) ? { scene, type } : null;
     default:
       return null;
   }

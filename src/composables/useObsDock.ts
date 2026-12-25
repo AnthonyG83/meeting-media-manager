@@ -128,19 +128,29 @@ export function useObsDock({ onCommand, state }: Options) {
 
   const chairman = computed(() => plan.value.chairman[meeting.value] ?? '');
 
-  // Null when the chairman opens the next part anyway, or there is none.
-  const getTransition = (item: ShotPlanPart) => {
-    const following = parts.value[parts.value.indexOf(item) + 1];
-    if (!following || following.chairman) return null;
-    return plan.value.transitions[item.id] ?? chairman.value;
-  };
+  // Where the brothers change places: a wide shot unless another was chosen.
+  const transition = computed(
+    () => plan.value.transition ?? currentSettings.value?.obsCameraScene ?? '',
+  );
+
+  const getFollowing = (item: ShotPlanPart) =>
+    parts.value[parts.value.indexOf(item) + 1];
 
   // The first and last song are followed by a prayer: the stage. After the
-  // middle one it's the chairman, as between any other parts.
-  const getStageAfter = ({ song }: ShotPlanPart) =>
-    song === 'opening' || song === 'closing'
-      ? (currentSettings.value?.obsCameraScene ?? '')
-      : '';
+  // middle one it's the chairman again.
+  const getAfter = ({ song }: ShotPlanPart) => {
+    if (!song) return '';
+    if (song === 'middle') return chairman.value;
+    return currentSettings.value?.obsCameraScene ?? '';
+  };
+
+  // The chairman introduces the next part, unless already on: after the
+  // middle song, or at the start of the next part itself.
+  const getChairmanBetween = (item: ShotPlanPart) => {
+    const following = getFollowing(item);
+    if (!following || following.chairman || item.song === 'middle') return '';
+    return chairman.value;
+  };
 
   /**
    * The scene the plan has after a song, while the dock is on.
@@ -150,21 +160,25 @@ export function useObsDock({ onCommand, state }: Options) {
   const getSceneAfterSong = (uniqueId: string | undefined) => {
     const song = port.value === null ? undefined : findSong(uniqueId);
     if (!song) return null;
-    return getStageAfter(song) || getTransition(song) || null; // NOSONAR: '' means none
+    return getAfter(song) || null; // NOSONAR: '' means none
   };
 
   const dockState = computed<ObsDockState>(() => {
     const { question } = state.value;
     return {
       ...state.value,
+      chairman: chairman.value,
       parts: parts.value.map((item) => ({
-        after: getStageAfter(item),
+        after: getAfter(item),
+        chairman: getChairmanBetween(item),
         id: item.id,
         label: nameOf(item),
         lead: item.chairman ? chairman.value : '',
         section: item.section,
         shots: plan.value.parts[item.id] ?? [],
-        transition: getTransition(item),
+        transition: getFollowing(item)
+          ? (plan.value.transitions[item.id] ?? transition.value)
+          : null,
       })),
       question: question && {
         scene: question.scene,
@@ -191,7 +205,6 @@ export function useObsDock({ onCommand, state }: Options) {
         all: t('obs-dock-all'),
         arrange: t('obs-dock-arrange'),
         automatic: t('obs-dock-automatic'),
-        between: t('obs-dock-between'),
         chairman:
           meeting.value === 'we'
             ? t('obs-dock-chairman-weekend')
@@ -213,8 +226,9 @@ export function useObsDock({ onCommand, state }: Options) {
         reconnect: t('obs-reconnect'),
         remove: t('obs-dock-remove-shot'),
         removePart: t('obs-dock-remove-part'),
+        transition: t('obs-dock-transition'),
       },
-      transition: chairman.value,
+      transition: transition.value,
     };
   });
 
@@ -234,6 +248,11 @@ export function useObsDock({ onCommand, state }: Options) {
    */
   const arrange = (command: ObsSceneWindowCommand) => {
     switch (command.type) {
+      case 'set-chairman':
+        savePlan({
+          chairman: { ...plan.value.chairman, [meeting.value]: command.scene },
+        });
+        return true;
       case 'set-part':
         if (isPart(command.part)) {
           savePlan({
@@ -272,9 +291,7 @@ export function useObsDock({ onCommand, state }: Options) {
         return true;
       }
       case 'set-transition':
-        savePlan({
-          chairman: { ...plan.value.chairman, [meeting.value]: command.scene },
-        });
+        savePlan({ transition: command.scene });
         return true;
       default:
         return false;

@@ -168,41 +168,36 @@ describe('useObsDock', () => {
     expect(lastState()?.parts).toEqual([]);
   });
 
-  it('puts the transition between all parts but those with their own', async () => {
+  it('has a transition at every change of parts, the stage if not chosen', async () => {
     mountDock();
-    send({ scene: 'Stage', type: 'set-transition' });
+    await flushPromises();
+    const transitions = () => lastState()?.parts.map((item) => item.transition);
+    const last = (lastState()?.parts.length ?? 0) - 1;
+    expect(last).toBe(13);
+    expect(transitions()).toEqual([...Array(last).fill('Stage'), null]);
+
+    send({ scene: 'Hall', type: 'set-transition' });
     send({ part: 'gems', scene: 'Table', type: 'set-part-transition' });
     send({ part: 'treasures', scene: '', type: 'set-part-transition' });
     await flushPromises();
-    expect(part('introduction')?.transition).toBe('Stage');
+    expect(part('introduction')?.transition).toBe('Hall');
     expect(part('gems')?.transition).toBe('Table');
     expect(part('treasures')?.transition).toBe('');
-    expect(part('mw-song-3')?.transition).toBeNull();
-    // The chairman opens these, so nothing goes before them.
-    expect(part('mw-song-1')?.transition).toBeNull();
-    expect(part('cbs')?.transition).toBeNull();
 
     send({ part: 'gems', scene: null, type: 'set-part-transition' });
     await flushPromises();
-    expect(part('gems')?.transition).toBe('Stage');
+    expect(part('gems')?.transition).toBe('Hall');
 
-    // The weekend meeting has a chairman of its own.
-    selectDay(0);
+    send({ scene: '', type: 'set-transition' });
     await flushPromises();
-    expect(part('we-song-2')?.transition).toBe('');
-    send({ scene: 'Lectern', type: 'set-transition' });
-    await flushPromises();
-    expect(part('we-song-2')?.transition).toBe('Lectern');
-    selectDay(2);
-    await flushPromises();
-    expect(part('introduction')?.transition).toBe('Stage');
+    expect(part('gems')?.transition).toBe('');
   });
 
-  it('opens songs and comments with the chairman, and the first and last end on Stage', async () => {
+  it('puts the chairman in its places, for each meeting', async () => {
     mountDock();
-    send({ scene: 'Lectern', type: 'set-transition' });
+    send({ scene: 'Lectern', type: 'set-chairman' });
     await flushPromises();
-    const having = (key: 'after' | 'lead', scene: string) =>
+    const having = (key: 'after' | 'chairman' | 'lead', scene: string) =>
       lastState()
         ?.parts.filter((item) => item[key] === scene)
         .map(({ id }) => id);
@@ -214,7 +209,32 @@ describe('useObsDock', () => {
       'mw-song-3',
     ]);
     expect(having('after', 'Stage')).toEqual(['mw-song-1', 'mw-song-3']);
-    expect(part('mw-song-2')?.transition).toBe('Lectern');
+    expect(having('after', 'Lectern')).toEqual(['mw-song-2']);
+    // Once at each change: not before a part that opens with it, or after that song.
+    expect(having('chairman', 'Lectern')).toEqual([
+      'introduction',
+      'treasures',
+      'gems',
+      'bible-reading',
+      'ayfm-1',
+      'ayfm-2',
+      'lac-1',
+      'lac-2',
+    ]);
+
+    selectDay(0);
+    await flushPromises();
+    expect(having('lead', 'Lectern')).toEqual([]);
+    send({ scene: 'Table', type: 'set-chairman' });
+    await flushPromises();
+    expect(having('lead', 'Table')).toEqual([
+      'we-song-1',
+      'we-song-2',
+      'we-song-3',
+    ]);
+    selectDay(2);
+    await flushPromises();
+    expect(lastState()?.chairman).toBe('Lectern');
   });
 
   it("takes the parts from the week's workbook when it has them", async () => {

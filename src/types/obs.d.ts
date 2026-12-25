@@ -2,8 +2,13 @@ export type ObsConnectionState =
   'connected' | 'connecting' | 'disconnected' | 'notConnected';
 /** One part of the meeting in the OBS dock's shot plan. */
 export interface ObsDockPart {
-  /** The stage, after the first and last song, '' for the other parts. */
+  /**
+   * The scene after a song: the stage after the first and last one, the
+   * chairman after the middle one. '' for the other parts.
+   */
   after: string;
+  /** The chairman's scene after the transition, '' for none. */
+  chairman: string;
   id: string;
   label: string;
   /** The chairman's scene it opens with, '' for none. */
@@ -14,13 +19,15 @@ export interface ObsDockPart {
   shots: string[];
   /**
    * The scene between this part and the next one: '' for none, null after
-   * the last part and before one the chairman opens anyway.
+   * the last part.
    */
   transition: null | string;
 }
 
 /** What the OBS dock shows: the scene window's state, with its texts. */
 export type ObsDockState = Omit<ObsSceneWindowState, 'question'> & {
+  /** The selected meeting's chairman, '' for none. */
+  chairman: string;
   /** The selected meeting's parts, none on a day without a meeting. */
   parts: ObsDockPart[];
   question: null | { scene: string; text: string; use: string };
@@ -29,7 +36,7 @@ export type ObsDockState = Omit<ObsSceneWindowState, 'question'> & {
   /** The song playing now, as a part's id. */
   song: null | string;
   text: Record<string, string>;
-  /** The selected meeting's chairman, between its parts, '' for none. */
+  /** The usual scene between parts, '' for none. */
   transition: string;
 };
 
@@ -49,6 +56,7 @@ export type ObsSceneWindowCommand =
   | { part: string; scene: null | string; type: 'set-part-transition' }
   | { part: string; scenes: string[]; type: 'set-part' }
   | { scene: string; type: 'pick' }
+  | { scene: string; type: 'set-chairman' }
   | { scene: string; type: 'set-transition' }
   | { type: 'collapse' }
   | { type: 'keep-stage' }
@@ -102,9 +110,11 @@ export interface ObsSceneWindowState {
 
 /** The scenes planned for the parts of a profile's meetings. */
 export interface ObsShotPlan {
-  /** The chairman's scene, between parts, for each meeting. */
+  /** The chairman's scene, for each meeting. */
   chairman: { mw?: string; we?: string };
   parts: Record<string, string[]>;
+  /** The usual scene between parts, '' for none. The stage if not chosen. */
+  transition?: string;
   /** The parts followed by another scene than that one, '' for none. */
   transitions: Record<string, string>;
 }

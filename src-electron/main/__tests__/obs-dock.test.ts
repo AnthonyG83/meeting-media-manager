@@ -77,6 +77,7 @@ describe('parseObsDockCommand', () => {
     { part: 'gems', scenes: [1], type: 'set-part' },
     { count: 1.5, section: 'ayfm', type: 'set-part-count' },
     { count: 2, section: 'tgw', type: 'set-part-count' },
+    { type: 'set-chairman' },
     { type: 'set-transition' },
     { type: 'toggle-recording' },
   ])('refuses %j', (value) => {

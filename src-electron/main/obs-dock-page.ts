@@ -83,7 +83,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .over{border-color:var(--amber)!important;background:#4a3a1c!important}
 .trans{display:flex;align-items:center;gap:6px;padding:3px 7px;color:var(--soft);font-size:12px;break-inside:avoid;border:1px solid transparent;border-radius:6px;min-height:10px}
 .trans .scene{min-height:26px;font-size:12px;font-weight:500;padding:2px 7px}
-.trans>.shot,.trans>.none{margin-left:auto}
+.trans>span:first-child{margin-right:auto}
 .trans .add{width:26px;min-height:26px;font-size:15px}
 .between{border:1px solid var(--line);margin-bottom:4px;font-size:13px}
 .modal{position:absolute;inset:0;z-index:8;background:#000a;display:flex;align-items:center;justify-content:center;padding:10px}
@@ -176,11 +176,8 @@ export const DOCK_JS = `
       send({ part: id, scene: usual ? null : scene, type: 'set-part-transition' });
     } else {
       state.parts.forEach(function (part) {
-        if (part.lead) part.lead = scene;
-        if (part.transition === state.transition) part.transition = scene;
+        if (part.transition !== null && part.transition === state.transition) part.transition = scene;
       });
-      // The last part has none.
-      state.parts[state.parts.length - 1].transition = null;
       state.transition = scene;
       send({ scene: scene, type: 'set-transition' });
     }
@@ -188,6 +185,11 @@ export const DOCK_JS = `
   }
 
   function put(target, scene, from) {
+    if (target.chairman) {
+      // Where it goes is up to M3.
+      send({ scene: scene, type: 'set-chairman' });
+      return;
+    }
     if (target.transition !== undefined) {
       setTransition(target.transition, scene);
       return;
@@ -206,33 +208,25 @@ export const DOCK_JS = `
     setPart(target.part, shots);
   }
 
-  // The plan as one list, for the next button. A scene between parts is left
-  // out where it would change nothing: after or before the same scene, or
-  // after a part without shots. The same goes for the chairman opening a part.
+  // The plan as one list, for the next button: each part's shots, the
+  // transition and the chairman, but not the same scene twice in a row.
   function steps() {
     var list = [];
-    function auto(part, key, scene) {
+    function add(part, key, label, scene, always) {
       if (!scene || !sceneOf(scene)) return;
       var before = list[list.length - 1];
-      if (before && before.scene === scene) {
-        if (!before.between) return;
-        list.pop();
-      }
-      list.push({ key: part.id + key, label: part.label, scene: scene });
+      if (!always && before && before.scene === scene) return;
+      list.push({ key: part.id + key, label: label, scene: scene });
     }
     state.parts.forEach(function (part) {
-      auto(part, '#lead', part.lead);
+      add(part, '#lead', part.label, part.lead);
       part.shots.forEach(function (scene, index) {
-        if (!sceneOf(scene)) return;
-        var before = list[list.length - 1];
-        if (before && before.between && before.scene === scene) list.pop();
-        list.push({ key: part.id + '#' + index, label: part.label, scene: scene });
+        add(part, '#' + index, part.label, scene);
       });
-      auto(part, '#after', part.after);
-      var last = list[list.length - 1];
-      if (part.transition && sceneOf(part.transition) && last && !last.between && last.scene !== part.transition) {
-        list.push({ between: true, key: part.id + '>', label: betweenLabel(part.transition), scene: part.transition });
-      }
+      // The song comes before this one.
+      add(part, '#after', part.label, part.after, true);
+      add(part, '>', state.text.transition, part.transition);
+      add(part, '>chairman', state.text.chairman, part.chairman);
     });
     return list;
   }
@@ -266,7 +260,7 @@ export const DOCK_JS = `
   // something else in it was picked meanwhile.
   function followSong() {
     if (state.song === song) return;
-    if (song && here === song + '#song') here = song + (partOf(song) && partOf(song).after ? '#after' : '>');
+    if (song && here === song + '#song') here = song + '#after';
     if (state.song) here = state.song + '#song';
     song = state.song;
   }
@@ -326,7 +320,7 @@ export const DOCK_JS = `
     return wrap;
   }
 
-  // The chairman's scene, or the stage after the first and last song: M3's own, so it can't be
+  // The chairman's scene, or the stage after a song: M3's own, so it can't be
   // moved or removed.
   function autoShot(part, key, scene) {
     if (!scene || !sceneOf(scene)) return [];
@@ -346,27 +340,39 @@ export const DOCK_JS = `
     return el;
   }
 
-  // Between parts it's the chairman, unless another scene was chosen there.
-  function betweenLabel(scene) {
-    return scene === state.transition ? state.text.chairman : state.text.between;
+  // The scene for every change of parts, or the chairman's.
+  function usualRow(kind) {
+    var target = kind === 'chairman' ? { chairman: true } : { transition: '' };
+    var scene = state[kind];
+    var row = make('div', 'trans between');
+    if (kind === 'chairman') row.dataset.chairman = '';
+    else row.dataset.transition = '';
+    row.append(make('span', '', state.text[kind]));
+    if (scene && sceneOf(scene)) {
+      row.append(shot(scene, kind, function () { put(target, ''); }));
+    } else {
+      row.append(make('span', 'none', state.text.noTransition));
+    }
+    row.append(addButton(target, state.text[kind]));
+    return row;
   }
 
-  function transitionRow(id, scene) {
-    var label = id ? betweenLabel(scene) : state.text.chairman;
-    var row = make('div', id ? 'trans' : 'trans between');
-    row.dataset.transition = id;
-    row.append(make('span', '', id ? '↓ ' + label : label));
-    if (scene && sceneOf(scene)) {
-      row.append(shot(scene, id + '>', function () { setTransition(id, ''); }));
-    } else if (id) {
+  // The change to the next part: the transition, then the chairman.
+  function transitionRow(part) {
+    var has = part.transition && sceneOf(part.transition);
+    var chairman = autoShot(part, '>chairman', part.chairman);
+    if (!has && !chairman.length && !arranging) return [];
+    var row = make('div', 'trans');
+    row.dataset.transition = part.id;
+    row.append(make('span', '', '↓ ' + (has || arranging ? state.text.transition : state.text.chairman)));
+    if (has) {
+      row.append(shot(part.transition, part.id + '>', function () { setTransition(part.id, ''); }));
+    } else if (arranging) {
       row.append(make('span', 'none', state.text.noTransition));
-    } else {
-      row.append(make('span', 'none'));
     }
-    if (arranging || !id) {
-      row.append(addButton({ transition: id }, label));
-    }
-    return row;
+    row.append.apply(row, chairman);
+    if (arranging) row.append(addButton({ transition: part.id }, state.text.transition));
+    return [row];
   }
 
   function countButton(id, by, label, sign) {
@@ -384,7 +390,8 @@ export const DOCK_JS = `
     var rows = [];
     var current = null;
     if (arranging) rows.push(make('p', 'how', state.text.howTo));
-    if (arranging || !state.transition) rows.push(transitionRow('', state.transition));
+    if (arranging) rows.push(usualRow('transition'));
+    if (arranging || !state.chairman) rows.push(usualRow('chairman'));
     state.parts.forEach(function (part) {
       if (part.section && part.section !== current) {
         var info = state.sections[part.section];
@@ -418,10 +425,7 @@ export const DOCK_JS = `
       shots.append(addButton({ part: part.id }, part.label));
       row.append(shots);
       rows.push(row);
-      if (part.transition === null) return;
-      if (part.transition ? sceneOf(part.transition) : arranging && state.transition) {
-        rows.push(transitionRow(part.id, part.transition));
-      }
+      if (part.transition !== null) rows.push.apply(rows, transitionRow(part));
     });
     var list = make('div', 'rows');
     fill(list, rows);
@@ -529,7 +533,7 @@ export const DOCK_JS = `
   function nearestRow() {
     var best = null;
     var bestDistance = Infinity;
-    document.querySelectorAll('#plan [data-part],#plan [data-transition]').forEach(function (el) {
+    document.querySelectorAll('#plan [data-part],#plan [data-transition],#plan [data-chairman]').forEach(function (el) {
       var box = el.getBoundingClientRect();
       var distance = Math.hypot(
         Math.max(box.left - drag.x, 0, drag.x - box.right),
@@ -543,7 +547,9 @@ export const DOCK_JS = `
   function findTarget() {
     var el = document.elementFromPoint(drag.x, drag.y);
     if (!el || !el.closest('#plan')) return null;
-    if (!el.closest('[data-transition],[data-part]')) el = nearestRow();
+    if (!el.closest('[data-transition],[data-part],[data-chairman]')) el = nearestRow();
+    var usual = el.closest('[data-chairman]');
+    if (usual) return { el: usual, mark: 'over', to: { chairman: true } };
     var row = el.closest('[data-transition]');
     if (row) return { el: row, mark: 'over', to: { transition: row.dataset.transition } };
     var part = el.closest('[data-part]');
@@ -624,7 +630,7 @@ export const DOCK_JS = `
     var scene = drag.scene;
     var from = drag.from;
     endDrag();
-    if (target) put(target.to, scene, target.to.transition === undefined ? from : null);
+    if (target) put(target.to, scene, target.to.part ? from : null);
   });
   window.addEventListener('pointercancel', endDrag);
   window.addEventListener('blur', endDrag);
