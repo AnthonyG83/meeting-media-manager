@@ -9,6 +9,7 @@ For translations of the most important changes, see the [`./release-notes/`](./r
 ### ✨ New Features
 
 - ✨ **OBS Studio**: A new setting, **Show scenes in a window of their own**, puts M³'s scene buttons and recording controls in a small window to place next to OBS Studio, such as between M³ and OBS Studio on a split screen. It shows what's live and which scene comes up when the media ends, and says plainly when OBS Studio isn't connected, with a button to reconnect. Its collapse button tucks it into the action island, and the OBS Studio button there brings it back. It remembers where it was put and stays on top of other windows unless that's turned off. It's off by default, under OBS Studio in Settings. Picking another scene there during the meeting's first or last song asks first, as in the main window, when M³ is set to go back to the stage for the prayer.
+- ✨ **OBS Studio**: A new setting, **Show scenes in a dock inside OBS Studio**, puts M³'s scene buttons and recording controls in OBS Studio itself, so they take no space around M³. Paste the address shown in Settings into OBS Studio's **Docks** › **Custom Browser Docks** once. The dock has a tab for each section of the selected meeting: drag the scenes used in a section onto its tab, or use **Choose scenes** there, and drag them within the tab to reorder them. Every scene change goes through M³, so waiting for the media to end and going back to the stage for the prayer work as usual. It's off by default, under OBS Studio in Settings.
 
 ### 🐞 Bug Fixes
 

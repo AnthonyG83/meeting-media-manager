@@ -1116,6 +1116,19 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'obsStudio',
     type: 'toggle',
   },
+  obsDock: {
+    depends: ['obsEnable', 'obsPort', 'obsPassword'],
+    group: 'integrations',
+    subgroup: 'obsStudio',
+    type: 'toggle',
+  },
+  obsDockPort: {
+    depends: ['obsEnable', 'obsPort', 'obsPassword', 'obsDock'],
+    group: 'integrations',
+    rules: ['notEmpty', 'portNumber'],
+    subgroup: 'obsStudio',
+    type: 'text',
+  },
   obsMediaTransitions: {
     depends: ['obsEnable', 'obsPort', 'obsPassword', 'obsMediaScene'],
     group: 'integrations',
@@ -1519,6 +1532,8 @@ export const defaultSettings: SettingsValues = {
   mwDay: null,
   mwStartTime: null,
   obsCameraScene: null,
+  obsDock: false,
+  obsDockPort: '8788',
   obsEnable: false,
   obsEnableRecordingControls: false,
   obsHideIcons: false,

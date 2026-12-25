@@ -219,6 +219,16 @@ export const redactStateForSentry = (state: State): State => {
   try {
     return {
       ...state,
+      'app-settings': redactStore(state['app-settings'], (store) => ({
+        ...store,
+        // The secret in the dock's address, and OBS scenes' names.
+        ...('obsDockToken' in store && {
+          obsDockToken: redactValue(store.obsDockToken),
+        }),
+        ...('obsSceneGroups' in store && {
+          obsSceneGroups: countEntries(store.obsSceneGroups),
+        }),
+      })),
       'congregation-settings': redactCongregationSettings(
         state['congregation-settings'],
       ),

@@ -9,7 +9,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const SCENE_ID = '6f1d2c3b-1a2b-4c3d-8e9f-0a1b2c3d4e5f';
 
 const piniaState = () => ({
-  'app-settings': { cacheFolders: 'kept' },
+  'app-settings': {
+    cacheFolders: 'kept',
+    obsDockToken: 'dock-secret',
+    obsSceneGroups: { abc: { tgw: ['Smithtown camera'] } },
+  },
   'congregation-settings': {
     congregations: {
       abc: {
@@ -132,6 +136,8 @@ describe('collectDebugPackageData', () => {
       'obs-state'
     ];
 
+    expect(data.settings).toContain('"obsSceneGroups":"FILTERED (length: 1)"');
+    expect(data.settings).not.toContain('dock-secret');
     expect(profile).toMatchObject({
       obsCameraScene: 'scene 1',
       obsImageScene: SCENE_ID,

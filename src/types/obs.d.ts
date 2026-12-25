@@ -1,12 +1,26 @@
 export type ObsConnectionState =
   'connected' | 'connecting' | 'disconnected' | 'notConnected';
+/** What the OBS dock shows: the scene window's state, with its texts. */
+export type ObsDockState = Omit<ObsSceneWindowState, 'question'> & {
+  question: null | { scene: string; text: string; use: string };
+  /** The selected meeting's sections, with the scenes chosen for each. */
+  sections: { id: string; label: string; scenes: string[] }[];
+  text: Record<string, string>;
+};
+export interface ObsDockStatus {
+  error?: 'port-in-use' | 'start-failed';
+  running: boolean;
+}
+
 /** The transition M³ uses to show or hide media (obsMediaTransitions). */
 export type ObsMediaTransition = 'cut' | 'fade';
+
 export type ObsSceneType = 'camera' | 'media';
 
-/** A request from the scene window, carried out by the main window. */
+/** A request from the scene window or the OBS dock, for the main window. */
 export type ObsSceneWindowCommand =
   | { scene: string; type: 'pick' }
+  | { scenes: string[]; section: string; type: 'set-section' }
   | { type: 'collapse' }
   | { type: 'keep-stage' }
   | { type: 'ready' }

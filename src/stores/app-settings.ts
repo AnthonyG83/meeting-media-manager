@@ -33,6 +33,10 @@ interface Store {
    */
   graphicsModeUserChosen: boolean;
   migrations: string[];
+  /** The secret in the OBS dock's address (see src-electron/main/obs-dock.ts). */
+  obsDockToken: string;
+  /** The scenes chosen for each meeting section in the OBS dock, by profile. */
+  obsSceneGroups: Record<string, Record<string, string[]>>;
   /** The OBS scene window is collapsed to the action island (per computer). */
   obsSceneWindowCollapsed: boolean;
   screenPreferences: ScreenPreferences;
@@ -109,6 +113,8 @@ export const useAppSettingsStore = defineStore('app-settings', {
     graphicsModeMigrationNotice: false,
     graphicsModeUserChosen: false,
     migrations: [],
+    obsDockToken: '',
+    obsSceneGroups: {},
     obsSceneWindowCollapsed: false,
     screenPreferences: { preferredScreenNumber: 0, preferWindowed: false },
     snapConnectReminderDismissed: {},

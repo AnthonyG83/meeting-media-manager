@@ -224,6 +224,20 @@ describe('redactStateForSentry', () => {
     });
   });
 
+  it("leaves out the OBS dock's address and scene names", () => {
+    expect(
+      redactStateForSentry({
+        'app-settings': {
+          obsDockToken: 'abc123',
+          obsSceneGroups: { hall: { tgw: ['Smithtown lectern'] } },
+        },
+      })['app-settings'],
+    ).toEqual({
+      obsDockToken: '[redacted]',
+      obsSceneGroups: 'FILTERED (length: 1)',
+    });
+  });
+
   it("handles a window's state without most stores", () => {
     expect(
       redactStateForSentry({ 'current-state': { selectedDate: 'x' } }),

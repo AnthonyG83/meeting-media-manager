@@ -1,0 +1,60 @@
+<template>
+  <div v-if="url">
+    <div class="text-caption text-dark-grey q-mb-xs">
+      {{ t('obs-dock-how-to') }}
+    </div>
+    <div class="row items-center no-wrap q-gutter-x-sm">
+      <code class="col ellipsis">{{ url }}</code>
+      <q-btn
+        :aria-label="t('timer-remote-copy')"
+        dense
+        flat
+        icon="mmm-link"
+        round
+        size="sm"
+        @click="copyUrl"
+      >
+        <q-tooltip :delay="500">{{ t('timer-remote-copy') }}</q-tooltip>
+      </q-btn>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { storeToRefs } from 'pinia';
+import { copyToClipboard } from 'quasar';
+import { errorCatcher } from 'src/helpers/error-catcher';
+import { createTemporaryNotification } from 'src/helpers/notifications';
+import { getObsDockPort, getObsDockUrl } from 'src/utils/obs-dock';
+import { useAppSettingsStore } from 'stores/app-settings';
+import { useCurrentStateStore } from 'stores/current-state';
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+// What to paste into OBS Studio's Custom Browser Docks.
+
+const { t } = useI18n();
+const { currentSettings } = storeToRefs(useCurrentStateStore());
+const { obsDockToken } = storeToRefs(useAppSettingsStore());
+
+const url = computed(() => {
+  const port = getObsDockPort(currentSettings.value);
+  return port && obsDockToken.value
+    ? getObsDockUrl(port, obsDockToken.value)
+    : '';
+});
+
+const copyUrl = async () => {
+  try {
+    await copyToClipboard(url.value);
+    createTemporaryNotification({
+      group: 'obs-dock',
+      icon: 'mmm-link',
+      message: t('timer-remote-copied'),
+      type: 'positive',
+    });
+  } catch (error) {
+    errorCatcher(error, { contexts: { fn: { name: 'copyObsDockUrl' } } });
+  }
+};
+</script>

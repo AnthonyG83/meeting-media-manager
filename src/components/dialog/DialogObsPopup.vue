@@ -89,6 +89,7 @@ import ActionPopup from 'components/ui/ActionPopup.vue';
 import LiquidSpinner from 'components/ui/LiquidSpinner.vue';
 import { storeToRefs } from 'pinia';
 import { useQuasar } from 'quasar';
+import { useObsDock } from 'src/composables/useObsDock';
 import { useObsSceneWindowBridge } from 'src/composables/useObsSceneWindowBridge';
 import { errorCatcher } from 'src/helpers/error-catcher';
 import {
@@ -605,4 +606,5 @@ useObsSceneWindowBridge({
   onTop: sceneWindowOnTop,
   state: sceneWindowState,
 });
+useObsDock({ onCommand: onSceneWindowCommand, state: sceneWindowState });
 </script>
