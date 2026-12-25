@@ -8,6 +8,7 @@ import type {
 import { watchImmediate } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
 import useTimer from 'src/composables/useTimer';
+import { isMwMeetingDay, isWeMeetingDay } from 'src/helpers/date';
 import { errorCatcher } from 'src/helpers/error-catcher';
 import {
   defaultPartCounts,
@@ -20,11 +21,18 @@ import {
   newShotPlan,
   type ShotPlanPart,
 } from 'src/helpers/obs-shot-plan';
-import { formatZoomPartName } from 'src/helpers/zoom-part-steps';
+import {
+  getWorkbookParts,
+  type WorkbookParts,
+} from 'src/helpers/workbook-parts';
+import {
+  formatZoomPartName,
+  getZoomPartNumber,
+} from 'src/helpers/zoom-part-steps';
 import { getObsDockPort, newObsDockToken } from 'src/utils/obs-dock';
 import { useAppSettingsStore } from 'stores/app-settings';
 import { useCurrentStateStore } from 'stores/current-state';
-import { computed, onBeforeUnmount, type Ref } from 'vue';
+import { computed, onBeforeUnmount, ref, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 interface Options {
@@ -42,7 +50,7 @@ interface Options {
  */
 export function useObsDock({ onCommand, state }: Options) {
   const { t } = useI18n();
-  const { currentCongregation, currentSettings, selectedDateObject } =
+  const { currentCongregation, currentSettings, online, selectedDateObject } =
     storeToRefs(useCurrentStateStore());
   const { obsDockToken, obsShotPlans } = storeToRefs(useAppSettingsStore());
 
@@ -52,25 +60,63 @@ export function useObsDock({ onCommand, state }: Options) {
     () => obsShotPlans.value[currentCongregation.value] ?? newShotPlan(),
   );
 
-  // The day's number of parts, as the meeting timer has it.
+  // The week's own parts, while the dock is on.
+  const workbook = ref<null | WorkbookParts>(null);
+  watchImmediate(
+    () => {
+      const date = selectedDateObject.value?.date;
+      const wanted = port.value !== null && !!date && isMwMeetingDay(date);
+      return [
+        wanted ? +date : null,
+        currentSettings.value?.lang,
+        currentSettings.value?.langFallback,
+        online.value,
+      ] as const;
+    },
+    async ([day, lang, langFallback], _old, onCleanup) => {
+      let stale = false;
+      onCleanup(() => {
+        stale = true;
+      });
+      workbook.value = null;
+      if (day === null) return;
+      const found = await getWorkbookParts(new Date(day), [lang, langFallback]);
+      if (!stale) workbook.value = found;
+    },
+  );
+
+  // The day's number of parts: as set in the meeting timer or the dock, else
+  // as in the workbook.
   const counts = computed(
-    () => selectedDateObject.value?.timerPartCounts ?? defaultPartCounts,
+    () =>
+      selectedDateObject.value?.timerPartCounts ??
+      workbook.value?.counts ??
+      defaultPartCounts,
   );
 
   const parts = computed(() =>
     getShotPlanParts(selectedDateObject.value?.date, counts.value),
   );
 
+  const meeting = computed(() => {
+    const date = selectedDateObject.value?.date;
+    return date && isWeMeetingDay(date) ? 'we' : 'mw';
+  });
+
   const nameOf = ({ part, song }: ShotPlanPart) => {
     if (song === 'middle') return t('obs-dock-song');
     if (song === 'opening') return t('obs-dock-song-opening');
     if (song === 'closing') return t('obs-dock-song-closing');
+    const name = workbook.value?.titles[part];
+    const number = getZoomPartNumber(part, counts.value);
+    if (name && number) return t('zoom-part-numbered', { name, number });
     return formatZoomPartName(t, { part }, counts.value);
   };
 
   const dockState = computed<ObsDockState>(() => {
     const { question } = state.value;
-    const { transition, transitions } = plan.value;
+    const { transitions } = plan.value;
+    const transition = plan.value.chairman[meeting.value] ?? '';
     return {
       ...state.value,
       parts: parts.value.map((item, index) => ({
@@ -105,6 +151,10 @@ export function useObsDock({ onCommand, state }: Options) {
         all: t('obs-dock-all'),
         arrange: t('obs-dock-arrange'),
         between: t('obs-dock-between'),
+        chairman:
+          meeting.value === 'we'
+            ? t('obs-dock-chairman-weekend')
+            : t('obs-dock-chairman-midweek'),
         close: t('close'),
         done: t('obs-dock-done'),
         howTo: t('obs-dock-arrange-explain'),
@@ -122,7 +172,6 @@ export function useObsDock({ onCommand, state }: Options) {
         reconnect: t('obs-reconnect'),
         remove: t('obs-dock-remove-shot'),
         removePart: t('obs-dock-remove-part'),
-        transition: t('obs-dock-transition'),
       },
       transition,
     };
@@ -155,8 +204,15 @@ export function useObsDock({ onCommand, state }: Options) {
         // Kept with the day: the meeting timer lists the same parts.
         if (!selectedDateObject.value) return true;
         const { ayfmPartsCount, lacPartsCount } = useTimer();
-        if (command.section === 'ayfm') ayfmPartsCount.value = command.count;
-        else lacPartsCount.value = command.count;
+        // Both, since the day then has its own numbers for both.
+        const { ayfm, lac } = {
+          ...counts.value,
+          ...(command.section === 'ayfm'
+            ? { ayfm: command.count }
+            : { lac: command.count }),
+        };
+        if (ayfmPartsCount.value !== ayfm) ayfmPartsCount.value = ayfm;
+        if (lacPartsCount.value !== lac) lacPartsCount.value = lac;
         return true;
       }
       case 'set-part-transition': {
@@ -175,7 +231,9 @@ export function useObsDock({ onCommand, state }: Options) {
         return true;
       }
       case 'set-transition':
-        savePlan({ transition: command.scene });
+        savePlan({
+          chairman: { ...plan.value.chairman, [meeting.value]: command.scene },
+        });
         return true;
       default:
         return false;

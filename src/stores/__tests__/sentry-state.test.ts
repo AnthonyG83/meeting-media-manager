@@ -231,8 +231,8 @@ describe('redactStateForSentry', () => {
           obsDockToken: 'abc123',
           obsShotPlans: {
             hall: {
+              chairman: { mw: 'Smithtown chairman' },
               parts: { gems: ['Smithtown lectern'] },
-              transition: '',
               transitions: {},
             },
           },

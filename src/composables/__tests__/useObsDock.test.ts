@@ -1,3 +1,4 @@
+import type { WorkbookParts } from 'src/helpers/workbook-parts';
 import type {
   ObsDockState,
   ObsSceneWindowCommand,
@@ -16,6 +17,13 @@ import { useCurrentStateStore } from 'stores/current-state';
 import { useJwStore } from 'stores/jw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, ref } from 'vue';
+
+const getWorkbookPartsMock = vi.hoisted(() =>
+  vi.fn<() => Promise<null | WorkbookParts>>(async () => null),
+);
+vi.mock('src/helpers/workbook-parts', () => ({
+  getWorkbookParts: getWorkbookPartsMock,
+}));
 
 installQuasarPlugin();
 installPinia({ stubActions: false });
@@ -74,6 +82,7 @@ describe('useObsDock', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    getWorkbookPartsMock.mockResolvedValue(null);
     Object.assign(globalThis.electronApi, {
       onObsDockCommand: (callback: typeof send) => {
         send = callback;
@@ -172,10 +181,40 @@ describe('useObsDock', () => {
     send({ part: 'gems', scene: null, type: 'set-part-transition' });
     await flushPromises();
     expect(part('gems')?.transition).toBe('Stage');
+
+    // The weekend meeting has a chairman of its own.
+    selectDay(0);
+    await flushPromises();
+    expect(part('public-talk')?.transition).toBe('');
+    send({ scene: 'Lectern', type: 'set-transition' });
+    await flushPromises();
+    expect(part('public-talk')?.transition).toBe('Lectern');
+    selectDay(2);
+    await flushPromises();
+    expect(part('introduction')?.transition).toBe('Stage');
+  });
+
+  it("takes the parts from the week's workbook when it has them", async () => {
+    getWorkbookPartsMock.mockResolvedValue({
+      counts: { ayfm: 4, lac: 1 },
+      titles: { 'ayfm-4': 'Explaining Your Beliefs', cbs: 'Bible Study' },
+    });
+    mountDock();
+    await flushPromises();
+    expect(part('ayfm-4')?.label).toBe('7. Explaining Your Beliefs');
+    expect(part('lac-2')).toBeUndefined();
+    expect(part('cbs')?.label).toBe('9. Bible Study');
+
+    // Changing one number keeps the other as the workbook has it.
+    send({ count: 3, section: 'ayfm', type: 'set-part-count' });
+    await flushPromises();
+    expect(part('ayfm-4')).toBeUndefined();
+    expect(part('lac-2')).toBeUndefined();
+    expect(part('cbs')?.label).toBe('8. Bible Study');
   });
 
   it("keeps each profile's shots, and the number of parts with the day", async () => {
-    const other = { parts: {}, transition: 'Table', transitions: {} };
+    const other = { chairman: { mw: 'Table' }, parts: {}, transitions: {} };
     useAppSettingsStore().obsShotPlans = { other };
     mountDock();
     send({
@@ -191,8 +230,8 @@ describe('useObsDock', () => {
     expect(part('lac-1')?.label).toBe('8. Living as Christians');
     expect(useAppSettingsStore().obsShotPlans).toEqual({
       hall: {
+        chairman: {},
         parts: { gems: ['Table', 'Stage', 'Table'] },
-        transition: '',
         transitions: {},
       },
       other,

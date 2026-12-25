@@ -6,7 +6,7 @@ import {
 } from 'src/helpers/meeting-parts';
 
 // The shot plan of the OBS dock: the OBS scenes for each part of the meeting,
-// and the one that goes between parts. A plan is kept from week to week, by
+// and the chairman's between parts. A plan is kept from week to week, by
 // part, so only what changes has to be arranged again.
 
 export interface ShotPlanPart {
@@ -24,8 +24,8 @@ const TREASURES_PARTS = new Set(['bible-reading', 'gems', 'treasures']);
 
 /** A plan with nothing in it. */
 export const newShotPlan = (): ObsShotPlan => ({
+  chairman: {},
   parts: {},
-  transition: '',
   transitions: {},
 });
 

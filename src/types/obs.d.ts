@@ -23,7 +23,7 @@ export type ObsDockState = Omit<ObsSceneWindowState, 'question'> & {
   /** The sections whose number of parts changes from week to week. */
   sections: Record<string, { count?: number; label: string; max?: number }>;
   text: Record<string, string>;
-  /** The scene that goes between parts, '' for none. */
+  /** The selected meeting's chairman, between its parts, '' for none. */
   transition: string;
 };
 
@@ -96,9 +96,9 @@ export interface ObsSceneWindowState {
 
 /** The scenes planned for the parts of a profile's meetings. */
 export interface ObsShotPlan {
+  /** The chairman's scene, between parts, for each meeting. */
+  chairman: { mw?: string; we?: string };
   parts: Record<string, string[]>;
-  /** The scene that goes between parts, '' for none. */
-  transition: string;
   /** The parts followed by another scene than that one, '' for none. */
   transitions: Record<string, string>;
 }
