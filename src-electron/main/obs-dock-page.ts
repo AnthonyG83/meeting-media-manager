@@ -18,13 +18,19 @@ export const DOCK_HTML = `<!doctype html>
 <nav id="tabs" class="tabs" hidden></nav>
 <main id="main">
   <div id="notice" class="notice"><b id="noticeTitle">M³</b><p id="noticeText"></p><div id="noticeActions" class="actions"></div></div>
-  <div id="palette" class="palette" hidden><p id="howTo"></p><div id="grid" class="grid"></div></div>
+  <div id="palette" class="palette" hidden><div id="grid" class="grid"></div></div>
   <div id="plan" class="plan" hidden></div>
 </main>
 <footer id="footer" hidden>
   <button id="next-shot" type="button"></button>
   <button id="edit" type="button"></button>
 </footer>
+<div id="modal" class="modal" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="head"><b id="modalTitle"></b><button id="modalClose" type="button">×</button></div>
+    <div id="choices" class="grid"></div>
+  </div>
+</div>
 <script src="dock.js"></script>
 </body>
 </html>`;
@@ -34,7 +40,7 @@ export const DOCK_CSS = `
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:13px/1.35 "Segoe UI",system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none}
+body{margin:0;position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:13px/1.35 "Segoe UI",system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .status{display:flex;gap:6px;padding:6px 6px 0;flex:none}
@@ -47,11 +53,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#14161c;border-color:var(--ink);font-weight:600}
 .tabs button.over{background:var(--amber);color:#14161c}
 main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-main.wide{flex-direction:row}
 .palette{flex:1;min-height:0;min-width:0;overflow-y:auto;padding:6px}
-.palette p{margin:0 0 6px;color:var(--soft)}
-.arranging .palette{flex:0 1 42%;border-bottom:1px solid var(--line)}
-.arranging .wide .palette{border-bottom:0;border-right:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px}
 .scene{border:1px solid var(--line);background:var(--panel);border-radius:6px;min-height:34px;padding:4px 7px;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;max-width:100%}
 .scene:hover{border-color:var(--blue)}
@@ -59,8 +61,7 @@ main.wide{flex-direction:row}
 .scene.next{outline:2px dashed var(--amber);outline-offset:-2px}
 .scene.missing{color:#ff8f92;border-color:var(--red)}
 .scene.held{opacity:.35}
-.scene.chosen{border-color:var(--blue);background:#234a8c}
-.plan{flex:1 1 58%;min-height:0;min-width:0;overflow-y:auto;padding:6px}
+.plan{flex:1;min-height:0;min-width:0;overflow-y:auto;padding:6px}
 .wide .rows{columns:270px;column-gap:10px}
 .plan h3{margin:8px 0 4px;font-size:12px;font-weight:600;color:var(--soft);display:flex;align-items:center;gap:4px;break-after:avoid}
 .plan h3 span{flex:1;min-width:0}
@@ -68,20 +69,29 @@ main.wide{flex-direction:row}
 .plan h3 button:disabled{opacity:.4;cursor:default}
 .part{background:#252832;border-radius:6px;padding:5px 7px 6px;break-inside:avoid;border:1px solid transparent}
 .part.here{border-color:var(--ink)}
-.part>b{display:block;margin-bottom:4px;font-weight:600}
-.shots{display:flex;flex-wrap:wrap;gap:5px}
+.part{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.part>b{flex:1 1 110px;min-width:0;font-weight:600}
+.shots{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;margin-left:auto;min-width:0;max-width:100%}
 .shot{display:flex;max-width:100%;min-width:0}
 .shot .scene.here{outline:2px solid var(--ink);outline-offset:-2px}
 .arranging .shot .scene{border-radius:6px 0 0 6px;cursor:grab}
 .shot .x{border:1px solid var(--line);border-left:0;background:var(--panel);border-radius:0 6px 6px 0;width:26px;padding:0;color:var(--soft)}
 .shot.before{box-shadow:-4px 0 0 var(--amber)}
-.add{border:1px dashed var(--line);background:none;border-radius:6px;min-height:34px;padding:4px 9px;color:var(--soft)}
-.add.ready{border-color:var(--blue);color:var(--ink)}
+.add{border:1px dashed var(--soft);background:none;border-radius:6px;width:34px;min-height:34px;padding:0;color:var(--ink);font-size:18px;line-height:1}
+.add:hover{border-color:var(--blue);background:var(--panel)}
+.how{margin:0 0 6px;color:var(--soft)}
 .over{border-color:var(--amber)!important;background:#4a3a1c!important}
 .trans{display:flex;align-items:center;gap:6px;padding:3px 7px;color:var(--soft);font-size:12px;break-inside:avoid;border:1px solid transparent;border-radius:6px;min-height:10px}
 .trans .scene{min-height:26px;font-size:12px;font-weight:500;padding:2px 7px}
-.trans .add{min-height:26px;padding:2px 7px}
+.trans>.shot,.trans>.none{margin-left:auto}
+.trans .add{width:26px;min-height:26px;font-size:15px}
 .between{border:1px solid var(--line);margin-bottom:4px;font-size:13px}
+.modal{position:absolute;inset:0;z-index:8;background:#000a;display:flex;align-items:center;justify-content:center;padding:10px}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:8px;width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column}
+.head{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 10px}
+.head b{flex:1;min-width:0}
+.head button{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:32px;height:32px;padding:0;font-size:16px}
+.box .grid{overflow-y:auto;padding:2px 10px 10px}
 .ghost{position:fixed;z-index:9;pointer-events:none;background:var(--blue);color:#fff;border-radius:6px;padding:6px 10px;font-weight:600;box-shadow:0 4px 14px #0009}
 .notice{text-align:center;padding:12px 6px}
 .notice p{margin:4px 0 10px;color:var(--soft)}
@@ -110,8 +120,9 @@ export const DOCK_JS = `
   // Where the meeting is in the plan: the key of the shot last picked in it.
   var here = '';
   var hereBefore = '';
-  // The scene clicked while arranging, for the part clicked next.
-  var held = '';
+  // What the scene picked in the modal is for, while it's open.
+  var adding = null;
+  var opener = '';
   var drag = null;
   var justDragged = false;
 
@@ -220,7 +231,7 @@ export const DOCK_JS = `
     send({ scene: scene, type: 'pick' });
     render();
     var el = document.querySelector('.scene.here');
-    if (el) el.scrollIntoView({ block: 'nearest' });
+    if (el) el.closest('.part,.trans').scrollIntoView({ block: 'nearest' });
   }
 
   function notice(title, text, actions) {
@@ -252,6 +263,23 @@ export const DOCK_JS = `
     return el;
   }
 
+  function openModal(target, title) {
+    adding = target;
+    opener = JSON.stringify(target);
+    $('modalTitle').textContent = title;
+    render();
+    var first = $('choices').firstElementChild;
+    if (first) first.focus();
+  }
+
+  function closeModal() {
+    if (!adding) return;
+    adding = null;
+    render();
+    var el = document.querySelector('.add[data-target=' + JSON.stringify(opener) + ']');
+    if (el) el.focus({ preventScroll: true });
+  }
+
   function shot(id, key, onRemove) {
     var wrap = make('div', 'shot');
     var el = sceneButton(id, function () { if (!arranging) go(key, id); }, key);
@@ -261,11 +289,13 @@ export const DOCK_JS = `
     return wrap;
   }
 
-  function addButton(target) {
-    var el = button(held ? '+ ' + sceneOf(held).label : state.text.dropHere, function () {
-      if (held) put(target, held);
-    }, 'add');
-    el.classList.toggle('ready', !!held);
+  // Opens the modal with every scene, to add one here.
+  function addButton(target, label) {
+    var title = state.text.addShot + ': ' + label;
+    var el = button('+', function () { openModal(target, title); }, 'add');
+    el.title = state.text.addShot;
+    el.setAttribute('aria-label', title);
+    el.dataset.target = JSON.stringify(target);
     return el;
   }
 
@@ -276,10 +306,12 @@ export const DOCK_JS = `
     if (scene && sceneOf(scene)) {
       row.append(shot(scene, id + '>', function () { setTransition(id, ''); }));
     } else if (id) {
-      row.append(make('span', '', state.text.noTransition));
+      row.append(make('span', 'none', state.text.noTransition));
+    } else {
+      row.append(make('span', 'none'));
     }
-    if (arranging && (held || !scene) && (!id || held)) {
-      row.append(addButton({ transition: id }));
+    if (arranging) {
+      row.append(addButton({ transition: id }, id ? state.text.transition : state.text.between));
     }
     return row;
   }
@@ -298,7 +330,7 @@ export const DOCK_JS = `
   function renderPlan() {
     var rows = [];
     var current = null;
-    if (arranging) rows.push(transitionRow('', state.transition));
+    if (arranging) rows.push(make('p', 'how', state.text.howTo), transitionRow('', state.transition));
     state.parts.forEach(function (part) {
       if (part.section && part.section !== current) {
         var info = state.sections[part.section];
@@ -327,8 +359,8 @@ export const DOCK_JS = `
         el.dataset.index = index;
         shots.append(el);
       });
-      if (arranging) shots.append(addButton({ part: part.id }));
-      if (shots.childElementCount) row.append(shots);
+      shots.append(addButton({ part: part.id }, part.label));
+      row.append(shots);
       rows.push(row);
       if (part.transition === null) return;
       if (part.transition ? sceneOf(part.transition) : arranging && state.transition) {
@@ -356,12 +388,13 @@ export const DOCK_JS = `
     var asking = ready && !!state.question;
     var planned = ready && state.parts.length > 0;
     if (!planned) arranging = false;
-    if (!arranging) held = '';
+    if (!planned || asking || (adding && adding.part && !partOf(adding.part))) adding = null;
+    $('modal').hidden = !adding;
     var meeting = tab === 'meeting' || arranging;
     root.classList.toggle('arranging', arranging);
     $('status').hidden = !ready;
     $('tabs').hidden = !ready || asking || arranging;
-    $('palette').hidden = !ready || asking || (meeting && !arranging);
+    $('palette').hidden = !ready || asking || meeting;
     $('plan').hidden = !planned || asking || !meeting;
     $('footer').hidden = !planned || asking || !meeting;
     $('notice').hidden = true;
@@ -391,22 +424,28 @@ export const DOCK_JS = `
       ]);
       return;
     }
-    if (held && !sceneOf(held)) held = '';
     renderTabs();
-    $('howTo').hidden = !arranging;
-    $('howTo').textContent = text.howTo;
     fill($('grid'), state.scenes.map(function (item) {
-      var el = sceneButton(item.id, function () {
-        if (!arranging) { send({ scene: item.id, type: 'pick' }); return; }
-        held = held === item.id ? '' : item.id;
-        render();
-      });
-      if (arranging) {
-        el.classList.toggle('chosen', held === item.id);
-        el.setAttribute('aria-pressed', String(held === item.id));
-      }
+      return sceneButton(item.id, function () { send({ scene: item.id, type: 'pick' }); });
+    }));
+    $('modalClose').title = text.close;
+    $('modalClose').setAttribute('aria-label', text.close);
+    var focused = document.activeElement && document.activeElement.dataset.choice;
+    fill($('choices'), !adding ? [] : state.scenes.map(function (item) {
+      var el = button(item.label, function () {
+        var target = adding;
+        put(target, item.id);
+        closeModal();
+      }, 'scene');
+      el.title = item.label;
+      el.dataset.choice = item.id;
       return el;
     }));
+    if (adding && focused) {
+      Array.from($('choices').children).forEach(function (el) {
+        if (el.dataset.choice === focused) el.focus();
+      });
+    }
     if (!planned) {
       if (meeting) notice(text.meeting, text.noMeeting);
       return;
@@ -421,8 +460,7 @@ export const DOCK_JS = `
     ]);
   }
 
-  // Dragging, only while arranging: a scene, or a shot already in the plan,
-  // onto a part, a shot (to go before it) or a transition. Pointer events
+  // Dragging, only while arranging: a shot in the plan, onto a part, a shot (to go before it) or a transition. Pointer events
   // rather than HTML drag and drop, which OBS's browser may not pass on to a
   // dock.
   function clearMarks() {
@@ -474,7 +512,7 @@ export const DOCK_JS = `
     var by = 0;
     if (drag.y > box.bottom - EDGE_PX) by = 9;
     else if (drag.y > box.top && drag.y < box.top + EDGE_PX) by = -9;
-    // Not at once: a scene dragged in from the list above crosses the edge.
+    // Not at once: a shot near the edge can be meant for the row there.
     if (!by) drag.edgeSince = 0;
     else if (!drag.edgeSince) drag.edgeSince = Date.now();
     if (!by || Date.now() - drag.edgeSince < EDGE_WAIT_MS) return;
@@ -535,9 +573,15 @@ export const DOCK_JS = `
   window.addEventListener('pointercancel', endDrag);
   window.addEventListener('blur', endDrag);
   window.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') endDrag();
+    if (event.key !== 'Escape') return;
+    if (drag) endDrag();
+    else closeModal();
   });
 
+  $('modalClose').addEventListener('click', closeModal);
+  $('modal').addEventListener('click', function (event) {
+    if (event.target === $('modal')) closeModal();
+  });
   $('edit').addEventListener('click', function () { arranging = !arranging; render(); });
   $('next-shot').addEventListener('click', function () {
     var step = nextStep();

@@ -101,11 +101,12 @@ export function useObsDock({ onCommand, state }: Options) {
       },
       text: {
         addPart: t('obs-dock-add-part'),
+        addShot: t('obs-dock-add-shot'),
         all: t('obs-dock-all'),
         arrange: t('obs-dock-arrange'),
         between: t('obs-dock-between'),
+        close: t('close'),
         done: t('obs-dock-done'),
-        dropHere: t('obs-dock-drop-here'),
         howTo: t('obs-dock-arrange-explain'),
         keepStage: t('obs-keep-stage'),
         live: t('obs-live'),
