@@ -88,6 +88,20 @@ Isa pang wika na gagamitin kapag hindi available ang media sa pangunahing wika.
 
 **Default**: Wala
 
+### Lokal na Variant ng Wika {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+May ilang video na available din sa regional na variant ng wika ng media, gaya ng Canadian French para sa French. Pinipili ng setting na ito ang variant na iyon, at lumalabas lang ito kapag may variant ang wika ng media.
+
+Kapag available ang isang video sa variant, ginagamit ng M³ ang version na iyon kung kasinghaba ito ng karaniwang version: pareho noon ang film na ito, na may sarili nitong soundtrack. Kung hindi pareho ang haba ng dalawa, baka mas lumang o mas bagong edisyon ng video ang version ng variant, kaya pinapanatili ng M³ ang karaniwang version at minamarkahan ang video sa listahan ng media ng orange na button. I-click ito para ihambing nang side by side ang dalawang version, na may mga larawan mula sa dalawa sa parehong mga sandali, at piliin ang gagamitin. Tinatandaan ng M³ ang pagpiling iyon para sa video.
+
+Kapag parehong film ang lokal na version (o pinili nang manwal), hinahanap muna ito ng M³, pagkatapos ang wika ng media, at pagkatapos ang ikalawang wika ng media. Kung hindi, hinahanap muna ng M³ sa wika ng media, pagkatapos sa variant, at pagkatapos sa ikalawang wika ng media.
+
+**Mga opsiyon**: Awtomatiko, isa sa mga variant ng wika ng media, o Wala. Pinipili ng Awtomatiko ang variant ng rehiyon ng computer, batay sa time zone at regional settings nito. Hindi hinahanap o ipinapadala saanman ang lokasyon ng computer.
+
+**Default**: Awtomatiko para sa mga bagong profile, Wala para sa mga profile na ginawa bago pa umiral ang setting na ito
+
 ### Araw ng Pulong sa Gitnang Sanlinggo {#midweek-meeting-day}
 
 <!-- **Setting**: `mwDay` -->
@@ -188,6 +202,8 @@ Ang gumaganap ng bahagi mula sa Zoom ay nakikita sa TV sa pamamagitan ng window 
 Kapag naka-set sa **Dual window** ang **Meeting window view** ng Zoom, ipinapakita ng Zoom ang mga participant sa ikalawang window na puwedeng manatili sa TV. Kapag naka-on ang [Zoom Meeting Manager](#zoom-meeting-manager), ililipat din ng M³ ang window na iyon sa TV at gagawin itong full-screen para sa iyo.
 
 Isang beses itong itinatanong ng M³ sa bawat pulong, mula mahigit isang oras bago ito magsimula hanggang sa magsimula ito, at habang sakop lang ng media display ang isang screen na para rito lang. Para i-off ang tanong, piliin ang **Huwag nang itanong uli**, at saka ang **I-off ito**.
+
+Pagkatapos ng **Oo**, itatanong din ng M³ kung aling mga bahagi ang gagampanan mula sa Zoom, at magdadagdag ito ng hakbang na **Itago ang media display** at **Ipakita ang media display** sa listahan ng media para sa bawat isa sa mga iyon: tingnan ang [Mga Hakbang Para sa Bahagi sa Zoom](/user-guide#zoom-part-steps). Puwede mo ring [subukan ang setup ng Zoom](/zoom-display-setup-demo) sa browser mo.
 
 **Default**: `true`
 
@@ -438,7 +454,7 @@ Nasa kategoryang **Mga Integration** ang mga setting na ito.
 
 Puwedeng magdagdag ang M³ ng media sa mga pulong mo mula sa isang folder na naka-sync gamit ang isang cloud storage app, gaya ng Dropbox, OneDrive, iCloud Drive o Google Drive. Nakakatulong ito kapag may ibang naghahanda ng media para sa kanilang bahagi at sine-share ito sa iyo, o kapag ginagamit ang M³ sa mahigit sa isang computer. Puwede ring gumamit ng folder sa computer na ito o sa network mo.
 
-Gumagawa ang M³ ng folder sa loob ng naka-share na folder para sa bawat darating na pulong, na ang pangalan ay ang petsa ng pulong sa ayos na taon-buwan-araw (halimbawa, `2026-03-25`). Maglagay ng mga larawan, video, audio file, o JW Library playlist sa folder ng isang pulong, at awtomatikong idaragdag ang mga ito sa listahan ng media ng pulong na iyon. Para magdagdag ng mga file para sa ibang araw, gumawa ng folder para dito, na pinangalanan sa ganoon ding paraan. Hindi papansinin ang iba pang laman ng naka-share na folder.
+Gumagawa ang M³ ng folder sa loob ng naka-share na folder para sa bawat darating na pulong, na ang pangalan ay ang petsa ng pulong sa ayos na taon-buwan-araw, kasunod ang araw ng linggo (halimbawa, `2026-03-25 Miyerkules`). Maglagay ng mga larawan, video, audio file, o JW Library playlist sa folder ng isang pulong, at awtomatikong idaragdag ang mga ito sa listahan ng media ng pulong na iyon. Para magdagdag ng mga file para sa ibang araw, gumawa ng folder para dito, na pinangalanan sa ganoon ding paraan. Hindi papansinin ang iba pang laman ng naka-share na folder.
 
 :::tip Tip
 
@@ -536,6 +552,16 @@ Ipinapakita ng countdown format na **Analog na orasan na may arc ng oras** ang n
 
 Magpakita ng countdown bago ang mga nakaiskedyul na pulong, at kung gusto mo, ipakita kung maaga o atrasado ang pulong sa iskedyul. Sa timer display lang lumalabas ang countdown bago ang pulong, hindi sa pangunahing media display.
 
+### Paikliin ang Pag-aaral na Nahuling Magsimula {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+Kapag pababa ang bilang, tatakbo lang ang countdown ng Pag-aaral ng Kongregasyon sa Bibliya at ng Pag-aaral sa Bantayan hanggang sa nakaiskedyul na oras ng pagtatapos ng mga ito, para mapaikli ang pag-aaral na nahuling magsimula at matapos pa rin sa oras ang pulong. Halimbawa, kapag nahuli nang 5 minuto ang pagsisimula ng isang pag-aaral, 25 minuto ang makukuha nito sa halip na 30. Buo pa rin ang oras ng pag-aaral na nagsimula sa oras o mas maaga: hindi ito kailanman lalampas sa nakaplanong haba. Laging buo ang oras ng ibang bahagi.
+
+Kapag naka-off ang setting na ito, buo ang oras ng pag-aaral gaano man ito kahuling magsimula, maliban kung babaguhin mo ang oras ng pagtatapos nito sa popup ng timer. Laging ginagamit ang oras ng pagtatapos na binago mo roon, naka-on man o naka-off ang setting na ito.
+
+**Default**: `false`
+
 ### Hitsura ng Timer at Paglampas sa Oras {#timer-appearance-and-overtime}
 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
@@ -548,7 +574,7 @@ Para sa pinakamalaking mga numero, itakda ang **Laki ng timer** sa **Punuin ang 
 
 ### Remote View {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Kapag naka-on, magpapakita ang M³ ng read-only na screen sa local network mo para sa tablet o phone sa lectern, para makita ng tagapagsalita ang oras nang hindi ito lumalabas sa screen para sa kongregasyon o sa pagse-share sa Zoom. Nasa M³ pa rin ang lahat ng kontrol, at ang mga [naka-pair na device](#remote-view-pairing) lang ang makakakita nito.
 
@@ -557,6 +583,7 @@ May sariling setting ang bawat bahagi ng ipinapakita nito:
 - **Ipakita ang timer ng pulong**: ang bahaging inoorasan, ang natitirang oras, at ang paglampas sa oras, habang may pulong. Iniaalok lang ito kapag naka-on ang timer ng pulong.
 - **Ipakita ang countdown bago ang pulong**: bago ang pulong, isang countdown hanggang sa oras ng pagsisimula nito, ayon sa iskedyul ng pulong. Itinatakda ng **Simulan ang countdown ilang minuto bago ang pulong** kung kailan ito lalabas.
 - **Ipakita ang mga nakataas na kamay mula sa Zoom**: ang mga participant sa Zoom na nakataas ang kamay, ayon sa pagkakasunod-sunod ng pagtataas nila. Iniaalok lang ito kapag naka-on ang Pagbabantay sa nakataas na kamay ng Zoom Meeting Manager (Windows).
+- **Laging ipakita ang mga nakataas na kamay bilang listahan**: ipinapakita ang mga nakataas na kamay sa listahang may numero sa tabi ng timer kahit walang **Focus layout** at walang larawan o video, sa halip na ang malaking dilaw na kamay at ang linya ng mga pangalan. Naka-off ito bilang default. Iniaalok lang ito kapag naka-on ang **Ipakita ang mga nakataas na kamay mula sa Zoom** at naka-off ang **Focus layout**, na laging naglilista sa mga ito.
 - **Ipakita ang media window** (beta): ang mga larawan at video na ipinapakita ng media window (tingnan ang [Media Window](#remote-view-media)).
 
 Kapag wala nang ibang maipapakita, ipinapakita ng screen ang kasalukuyang oras. Kapag naka-on ang **Panatilihing naka-on ang screen** (naka-on bilang default), pinananatiling gising ng page ang screen ng device habang nakabukas ito, para hindi mag-lock o dumilim ang tablet sa lectern sa gitna ng isang bahagi. Dito ito itinatakda, sa M³, hindi sa device. Kung hindi iyon pinapayagan ng browser sa plain-HTTP na address ng page, magpe-play na lang ito ng video na walang tunog para manatiling naka-on ang screen.
@@ -658,7 +685,7 @@ Habang may pulong, binabantayan ng M³ bawat segundo ang listahan ng mga partici
 
 Kung naka-enable ang [timer ng pulong](#meeting-timer), may lalabas ding malaking kamay at pangalan ng participant sa timer display para sa chairman, at ipinapakita ito nang mano-mano ng button na **Alerto ng nakataas na kamay** sa popup ng timer at ng Zoom. Kailangan ng bahaging ito ang timer display; gumagana ang mga notification at button kahit wala ito.
 
-Minamarkahan ng Zoom ang nakataas na kamay sa sarili nitong wika, kaya kailangan munang alamin ng M³ kung paano: habang nakabukas ang meeting mo sa Zoom, i-click ang **Alamin kung paano minamarkahan ng Zoom ang nakataas na kamay**. Itataas ng M³ ang sarili mong kamay, babasahin kung paano ito minamarkahan ng Zoom sa listahan ng mga participant at kung aling item sa menu ang nagbababa nito, at saka ito ibababa uli. Iniaalok din ng setup assistant ang hakbang na ito.
+Minamarkahan ng Zoom ang nakataas na kamay sa sarili nitong wika, kaya kailangan munang alamin ng M³ kung paano: habang nakabukas ang meeting mo sa Zoom, i-click ang **Buksan ang setup assistant**, pagkatapos ay ang **Itaas at ibaba ang kamay ko** sa hakbang nito para sa mga nakataas na kamay. Itataas ng M³ ang sarili mong kamay, babasahin kung paano ito minamarkahan ng Zoom sa listahan ng mga participant at kung aling item sa menu ang nagbababa nito, at saka ito ibababa uli.
 
 **Default**: `false`
 

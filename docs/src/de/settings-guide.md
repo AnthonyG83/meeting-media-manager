@@ -68,7 +68,7 @@ Der Name Ihrer Versammlung. Dieser wird zu Organisations- und Anzeigezwecken ver
 
 **Standard**: Leer (muss während der Einrichtung festgelegt werden)
 
-### Sprache der Zusammenkunft {#meeting-language}
+### Mediensprache {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ Die primäre Sprache für Medien-Downloads. Dies sollte der Sprache entsprechen,
 
 **Standard**: Englisch
 
-### Ausweichsprache {#fallback-language}
+### Sekundäre Mediensprache {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ Eine sekundäre Sprache, die verwendet wird, wenn Medien in der primären Sprach
 **Optionen**: Alle verfügbaren Sprachen von der offiziellen Website der Zeugen Jehovas
 
 **Standard**: Keine
+
+### Regionale Sprachvariante {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Einige Videos gibt es auch in einer regionalen Variante der Mediensprache, zum Beispiel kanadisches Französisch für Französisch. Diese Einstellung wählt diese Variante und wird nur angezeigt, wenn die Mediensprache eine hat.
+
+Wenn ein Video in der Variante verfügbar ist, verwendet M³ diese Version, wenn sie genauso lang ist wie die übliche: Dann ist es derselbe Film mit eigener Tonspur. Wenn die beiden nicht gleich lang sind, ist die Version der Variante möglicherweise eine ältere oder neuere Ausgabe des Videos, daher behält M³ die übliche Version und markiert das Video in der Medienliste mit einer orangefarbenen Schaltfläche. Klicken Sie darauf, um beide Versionen nebeneinander zu vergleichen, mit Bildern aus beiden zur selben Zeit, und die zu verwendende Version zu wählen. M³ merkt sich diese Wahl für das Video.
+
+Wenn die lokale Version derselbe Film ist (oder manuell gewählt wurde), sucht M³ zuerst nach ihr, dann in der Mediensprache, dann in der sekundären Mediensprache. Andernfalls sucht M³ zuerst in der Mediensprache, dann in der Variante, dann in der sekundären Mediensprache.
+
+**Optionen**: Automatisch, eine der Varianten der Mediensprache, oder Keine. Automatisch wählt die Variante der Region des Computers anhand seiner Zeitzone und seiner regionalen Einstellungen. Der Standort des Computers wird nicht abgefragt und nicht weitergegeben.
+
+**Standard**: Automatisch für neue Profile, Keine für Profile, die vor dieser Einstellung erstellt wurden
 
 ### Tag der Zusammenkunft unter der Woche {#midweek-meeting-day}
 
@@ -188,6 +202,8 @@ Wer einen Programmpunkt per Zoom übernimmt, ist auf dem Bildschirm im Saal im Z
 Ist in Zoom **Meeting window view** auf **Dual window** gestellt, zeigt Zoom die Teilnehmer in einem zweiten Fenster an, das auf dem Bildschirm im Saal bleiben kann. Ist der [Zoom Meeting Manager](#zoom-meeting-manager) aktiviert, verschiebt M³ dieses Fenster außerdem für Sie auf den Bildschirm im Saal und schaltet es auf Vollbild.
 
 M³ fragt einmal pro Zusammenkunft, ab etwas mehr als einer Stunde vor ihrem Beginn bis zum Beginn, und nur, solange die Medienanzeige einen eigenen Bildschirm ausfüllt. Um die Frage auszuschalten, wählen Sie **Nicht mehr fragen** und dann **Ausschalten**.
+
+Nach **Ja** fragt M³ außerdem, welche Programmpunkte per Zoom übernommen werden, und fügt der Medienliste für jeden davon einen Schritt **Medienanzeige ausblenden** und einen Schritt **Medienanzeige einblenden** hinzu: siehe [Schritte für Programmpunkte per Zoom](/user-guide#zoom-part-steps). Sie können auch [die Zoom-Einrichtung in Ihrem Browser ausprobieren](/zoom-display-setup-demo).
 
 **Standard**: `true`
 
@@ -438,7 +454,7 @@ Diese Einstellungen befinden sich in der Kategorie **Integrationen**.
 
 M³ kann Ihren Zusammenkünften Medien aus einem Ordner hinzufügen, der von einer Cloud-Speicher-App wie Dropbox, OneDrive, iCloud Drive oder Google Drive synchronisiert wird. Das ist nützlich, wenn andere Medien für ihre Programmpunkte vorbereiten und mit Ihnen teilen oder wenn M³ auf mehreren Computern verwendet wird. Ein Ordner auf diesem Computer oder in Ihrem Netzwerk funktioniert ebenfalls.
 
-M³ legt im geteilten Ordner für jede anstehende Zusammenkunft einen Ordner an, der nach ihrem Datum im Format Jahr-Monat-Tag benannt ist (zum Beispiel `2026-03-25`). Legen Sie Fotos, Videos, Audiodateien oder JW Library-Wiedergabelisten in den Ordner einer Zusammenkunft, und sie werden automatisch zur Medienliste dieser Zusammenkunft hinzugefügt. Um Dateien für einen anderen Tag hinzuzufügen, erstellen Sie dafür einen Ordner, der auf die gleiche Weise benannt ist. Alles andere im geteilten Ordner wird ignoriert.
+M³ legt im geteilten Ordner für jede anstehende Zusammenkunft einen Ordner an, der nach ihrem Datum im Format Jahr-Monat-Tag und dem Wochentag benannt ist (zum Beispiel `2026-03-25 Mittwoch`). Legen Sie Fotos, Videos, Audiodateien oder JW Library-Wiedergabelisten in den Ordner einer Zusammenkunft, und sie werden automatisch zur Medienliste dieser Zusammenkunft hinzugefügt. Um Dateien für einen anderen Tag hinzuzufügen, erstellen Sie dafür einen Ordner, der auf die gleiche Weise benannt ist. Alles andere im geteilten Ordner wird ignoriert.
 
 :::tip Tipp
 
@@ -534,7 +550,17 @@ Das Countdown-Format **Analoge Uhr mit Zeitbogen** zeigt die verbleibende Zeit e
 
 <!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
 
-Zeigen Sie vor geplanten Zusammenkünften einen Countdown an und lassen Sie optional anzeigen, ob die Zusammenkunft dem Zeitplan voraus ist oder hinterherhinkt. Der Countdown bis zur Zusammenkunft erscheint nur auf der Timer-Anzeige, nicht auf der Medienanzeige.
+Zeigen Sie vor geplanten Zusammenkünften einen Countdown an und lassen Sie optional anzeigen, ob die Zusammenkunft dem Zeitplan voraus ist oder im Rückstand liegt. Der Countdown bis zur Zusammenkunft erscheint nur auf der Timer-Anzeige, nicht auf der Medienanzeige.
+
+### Verspätet beginnendes Studium kürzen {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+Im Modus "Runterzählen" zählt der Timer beim Versammlungsbibelstudium und beim Wachtturm-Studium bis zu der Zeit runter, zu der sie laut Zeitplan enden sollen, sodass ein verspätet beginnendes Studium gekürzt wird und die Zusammenkunft trotzdem pünktlich enden kann. Ein Studium, das 5 Minuten verspätet beginnt, bekommt zum Beispiel 25 statt 30 Minuten. Ein Studium, das pünktlich oder früher beginnt, behält seine volle Zeit: Es dauert nie länger als geplant. Andere Programmpunkte bekommen immer ihre volle Zeit.
+
+Ohne diese Einstellung bekommt ein Studium seine volle Zeit, ganz gleich, wie spät es beginnt, es sei denn, Sie ändern seine Endzeit im Timer-Popup. Eine Endzeit, die Sie dort ändern, wird immer verwendet, ob diese Einstellung ein- oder ausgeschaltet ist.
+
+**Standard**: `false`
 
 ### Timer-Darstellung und Überziehung {#timer-appearance-and-overtime}
 
@@ -548,7 +574,7 @@ Für möglichst große Ziffern stellen Sie **Timer-Größe** auf **Fenster ausf�
 
 ### Fernanzeige {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Wenn diese Option eingeschaltet ist, stellt M³ in Ihrem lokalen Netzwerk eine reine Anzeige für ein Tablet oder Smartphone am Rednerpult bereit, damit der Redner die Zeit sieht, ohne dass sie auf dem Bildschirm im Saal oder in einer Zoom-Freigabe erscheint. Die gesamte Steuerung bleibt in M³, und nur [gekoppelte Geräte](#remote-view-pairing) können sie sehen.
 
@@ -557,6 +583,7 @@ Was sie anzeigt, hat für jeden Teil eine eigene Einstellung:
 - **Zusammenkunfts-Timer anzeigen**: der Programmpunkt, dessen Zeit gemessen wird, die verbleibende Zeit und die Überziehung, während der Zusammenkunft. Die Option wird nur angeboten, wenn der Zusammenkunfts-Timer eingeschaltet ist.
 - **Countdown bis zur Zusammenkunft anzeigen**: vor der Zusammenkunft ein Countdown bis zu ihrem Beginn, laut dem Zusammenkunftsplan. **Countdown so viele Minuten vorher starten** legt fest, wann er erscheint.
 - **Erhobene Hände aus Zoom anzeigen**: die Zoom-Teilnehmer, die die Hand erhoben haben, in der Reihenfolge, in der sie sie erhoben haben. Die Option wird nur angeboten, wenn der Helfer für erhobene Hände des Zoom Meeting Managers eingeschaltet ist (Windows).
+- **Erhobene Hände immer als Liste anzeigen**: zeigt diese erhobenen Hände auch ohne **Fokusansicht** und ohne Bild oder Video in der nummerierten Liste neben dem Timer an, statt der großen gelben Hand und der Namenszeile. Standardmäßig ausgeschaltet. Die Option wird nur angeboten, wenn **Erhobene Hände aus Zoom anzeigen** eingeschaltet und die **Fokusansicht**, die sie immer auflistet, ausgeschaltet ist.
 - **Medienfenster anzeigen** (Beta): die Bilder und Videos, die das Medienfenster zeigt (siehe [Medienfenster](#remote-view-media)).
 
 Wenn nichts anderes anzuzeigen ist, zeigt der Bildschirm die Uhrzeit. Mit **Bildschirm eingeschaltet lassen** (standardmäßig eingeschaltet) hält die Seite den Bildschirm des Geräts wach, solange sie geöffnet ist, damit ein Tablet am Rednerpult während eines Programmpunkts nicht sperrt oder dunkler wird. Das wird hier in M³ eingestellt, nicht auf dem Gerät. Wo der Browser das auf der einfachen HTTP-Adresse der Seite nicht zulässt, spielt sie stattdessen ein stummes Video ab, um den Bildschirm eingeschaltet zu halten.
@@ -658,7 +685,7 @@ Während einer Zusammenkunft prüft M³ jede Sekunde die Teilnehmerliste von Zoo
 
 Ist der [Zusammenkunfts-Timer](#meeting-timer) aktiviert, erscheint für den Vorsitzenden außerdem eine große Hand mit dem Namen des Teilnehmers auf der Timer-Anzeige, und die Schaltfläche **Handsignal** im Timer- und im Zoom-Popup blendet sie manuell ein. Dieser Teil erfordert die Timer-Anzeige; die Benachrichtigungen und Schaltflächen funktionieren auch ohne sie.
 
-Zoom kennzeichnet erhobene Hände in der jeweils eingestellten Sprache, deshalb muss M³ zuerst lernen, wie das aussieht: Öffnen Sie Ihre Zusammenkunft in Zoom und klicken Sie auf **Lernen, wie Zoom erhobene Hände kennzeichnet**. M³ hebt Ihre eigene Hand, liest aus, wie Zoom sie in der Teilnehmerliste kennzeichnet und mit welchem Menüeintrag sie gesenkt wird, und senkt sie dann wieder. Auch der Einrichtungsassistent bietet diesen Schritt an.
+Zoom kennzeichnet erhobene Hände in der jeweils eingestellten Sprache, deshalb muss M³ zuerst lernen, wie das aussieht: Öffnen Sie Ihre Zusammenkunft in Zoom und klicken Sie auf **Einrichtungsassistenten öffnen** und dann in dessen Schritt zu erhobenen Händen auf **Meine Hand heben und senken**. M³ hebt Ihre eigene Hand, liest aus, wie Zoom sie in der Teilnehmerliste kennzeichnet und mit welchem Menüeintrag sie gesenkt wird, und senkt sie dann wieder.
 
 **Standard**: `false`
 
@@ -829,19 +856,19 @@ Konfigurieren Sie Kürzel für die Medienwiedergabe:
 
 ### Schaltfläche "Mehr Medien hinzufügen" {#add-more-media-button}
 
-#### Bereiche mit "Mehr Medien hinzufügen"-Schaltfläche {#add-media-button-sections}
+#### Abschnitte mit "Mehr Medien hinzufügen"-Schaltfläche {#add-media-button-sections}
 
 <!-- **Setting**: `addMediaButtonSections` -->
 
-Wählen Sie, welche Bereiche der Zusammenkunft eine eigene Schaltfläche zum Hinzufügen eigener Medien anzeigen, zusätzlich zur Schaltfläche "Medien hinzufügen" in der oberen Symbolleiste, die immer für alle Bereiche funktioniert.
+Wählen Sie, welche Abschnitte der Zusammenkunft eine eigene Schaltfläche zum Hinzufügen eigener Medien anzeigen, zusätzlich zur Schaltfläche "Medien hinzufügen" in der oberen Symbolleiste, die immer für alle Abschnitte funktioniert.
 
-**Standard**: Öffentlicher Vortrag, Unser Leben als Christ, Besuch des Kreisaufsehers und benutzerdefinierte Bereiche
+**Standard**: Öffentlicher Vortrag, Unser Leben als Christ, Besuch des Kreisaufsehers und benutzerdefinierte Abschnitte
 
 #### Kompaktmodus für die Schaltfläche „Medien hinzufügen“ {#compact-add-media-button}
 
 <!-- **Setting**: `compactAddMediaButton` -->
 
-Für die Schaltfläche "Mehr Medien hinzufügen"/"Lied hinzufügen" in den Bereichsüberschriften nur ein Symbol anzeigen. Wenn deaktiviert, zeigt die Schaltfläche bei genügend Platz neben dem Symbol auch Text an.
+Für die Schaltfläche "Mehr Medien hinzufügen"/"Lied hinzufügen" in den Abschnittsüberschriften nur ein Symbol anzeigen. Wenn deaktiviert, zeigt die Schaltfläche bei genügend Platz neben dem Symbol auch Text an.
 
 **Standard**: `true`
 
@@ -909,7 +936,7 @@ Zeigt je ein Bedienfeld vor und nach der Zusammenkunft mit nützlichen Steuerele
 
 **Standard**: `true`
 
-Die Kategorien und Aufgaben der Checklisten für beide Bedienfelder, vor und nach der Zusammenkunft, werden in demselben Einstellungsbereich verwaltet: Fügen Sie Kategorien und Aufgaben hinzu, benennen Sie sie um, ordnen Sie sie neu an oder löschen Sie sie, ganz wie es Ihre Versammlung benötigt.
+Die Kategorien und Aufgaben der Checklisten für beide Bedienfelder, vor und nach der Zusammenkunft, werden in demselben Einstellungsabschnitt verwaltet: Fügen Sie Kategorien und Aufgaben hinzu, benennen Sie sie um, ordnen Sie sie neu an oder löschen Sie sie, ganz wie es Ihre Versammlung benötigt.
 
 ## Erweitert {#advanced-settings}
 

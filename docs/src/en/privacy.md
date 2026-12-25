@@ -1,10 +1,10 @@
 # Privacy policy {#privacy-policy}
 
-Effective date: December 15, 2026
+Effective date: December 22, 2026
 
 Meeting Media Manager (M³) is a free, open-source app made by volunteers. This policy explains what data M³ handles and where it goes. It applies to every version of M³: the installers and portable version from this website, and the versions in the Microsoft Store and the Snap Store.
 
-**In short:** M³ has no accounts, no ads, and no advertising or marketing trackers. Your settings and media stay on your computer. To find and fix problems, M³ sends its developers diagnostic data: error reports, and information about each session and about how fast M³ runs. M³ leaves out of it what could identify you or your congregation, and your IP address isn't stored.
+**In short:** M³ has no accounts, no ads, and no advertising or marketing trackers. Your settings and media stay on your computer. To find and fix problems, M³ sends its developers diagnostic data: error reports, and information about each session and about how fast M³ runs. M³ makes every effort to leave out of it what could identify you or your congregation, and your IP address isn't stored.
 
 ## What stays on your computer {#on-your-computer}
 
@@ -13,7 +13,8 @@ M³ keeps the following in its data folder on your computer:
 - the settings of each congregation or group, such as its name, meeting schedule, language and integrations;
 - the media and publications it downloads, and the media you add;
 - the password for OBS Studio, if you use it. M³ encrypts it with your operating system's password storage when it's available; when it isn't, M³ stores it as plain text and tells you so;
-- your Zoom integration settings, if you use it.
+- your Zoom integration settings, if you use it;
+- a log of what M³ did during its last 5 sessions, for debug packages (see below). M³ leaves out of it the names of your folders and files, the web addresses it doesn't use itself, and your computer's and your user's names.
 
 Error reports include some of these settings (see below), but never the ones that could identify you or your congregation.
 
@@ -37,6 +38,8 @@ M³ sends diagnostic data to [Sentry](https://sentry.io), the service its develo
 
 **Performance information**, in every session: how long M³'s pages take to open, and how long its requests to the servers below take, with their addresses.
 
+**Debug packages**, only when you send one, with **Send a debug package** in M³'s About window. A package can hold information about your system, its screens and its graphics, M³'s log of its last 5 sessions, its settings and what it was doing; you choose which of these to send, and M³ shows you exactly what each one holds before you send it. Besides what's listed below, M³ leaves out of a package what you named or wrote in M³: the names of custom sections, dividers and checklist items, the titles of the media you add, your notes, the names of paired devices, and the names of OBS Studio scenes, which become "scene 1", "scene 2" and so on. A package gets a short code, which you can give when you report a problem so that the developers can find it. Only M³'s maintainers can see it: it isn't posted anywhere public.
+
 ### What M³ leaves out {#left-out}
 
 Before sending its diagnostic data, M³ removes what could identify you or your congregation:
@@ -47,6 +50,8 @@ Before sending its diagnostic data, M³ removes what could identify you or your 
 - the notes you add to media items;
 - the address in the Website setting, when it isn't the default one;
 - your user name, in the folder paths of its reports.
+
+There's one exception. When something goes wrong with Zoom, a report can also say what Zoom showed on screen, such as its windows and the names of its buttons, so that the problem can be understood. M³ makes every effort to leave out anything that could identify someone there: it leaves out what Zoom lists, such as participants, chat messages and the windows offered for sharing, and it hides long numbers, such as meeting IDs, passcodes and phone numbers. Zoom can show a name elsewhere too, such as in a notice that someone raised their hand, so M³ can't guarantee that no name is ever included in that part of a report.
 
 The data contains no name, email address or account, since M³ has none of these. M³ asks Sentry not to record your IP address, and Sentry is set not to store it.
 

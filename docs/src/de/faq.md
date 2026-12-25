@@ -35,7 +35,7 @@ M³ unterstützt Windows, macOS und Linux:
 - **Medien**: Laden Sie Medien in einer von Hunderten von Sprachen herunter, die auf der offiziellen Website der Zeugen Jehovas verfügbar sind
 - **App-Oberfläche**: Verwenden Sie die M³-Oberfläche in vielen verschiedenen Sprachen
 - **Unabhängige Einstellungen**: Sie können die Oberfläche in einer Sprache verwenden, während Sie Medien in einer anderen herunterladen
-- **Ausweichsprachen**: Konfigurieren Sie Ausweichsprachen für den Fall, dass Medien in der primären Sprache nicht verfügbar sind
+- **Sekundäre Mediensprache**: Wählen Sie eine Sprache, die verwendet wird, wenn Medien in der Mediensprache nicht verfügbar sind
 - **Untertitelunterstützung**: Laden Sie Untertitel in verschiedenen Sprachen herunter und zeigen Sie sie an
 
 ## Installation und Einrichtung {#installation-setup}
@@ -128,7 +128,7 @@ Die Hintergrundmusikfunktionen umfassen:
 
 ### :stopwatch: Enthält M³ einen Zusammenkunfts-Timer? {#faq-meeting-timer}
 
-Ja. Wenn aktiviert, kann M³ ein separates Timer-Fenster für die Zeitmessung der Mitwirkenden anzeigen. Der Timer kann hoch- oder herunterzählen, die aktuelle Uhrzeit anzeigen, vor der Zusammenkunft einen Countdown einblenden und optional Überziehungen anzeigen oder ob die Zusammenkunft dem Zeitplan voraus ist oder hinterherhinkt. Die Dauer der Programmpunkte lässt sich frei anpassen, für besondere Programme können eigene Programmpunkte hinzugefügt werden, und der Timer lässt sich über die Aktionsinsel (auch beim Überfahren mit der Maus) oder über ein im Hauptfenster angedocktes Panel steuern.
+Ja. Wenn aktiviert, kann M³ ein separates Timer-Fenster für die Zeitmessung der Mitwirkenden anzeigen. Der Timer kann hoch- oder herunterzählen, die aktuelle Uhrzeit anzeigen, vor der Zusammenkunft einen Countdown einblenden und optional Überziehungen anzeigen oder ob die Zusammenkunft dem Zeitplan voraus ist oder im Rückstand liegt. Die Dauer der Programmpunkte lässt sich frei anpassen, für besondere Programme können eigene Programmpunkte hinzugefügt werden, und der Timer lässt sich über die Aktionsinsel (auch beim Überfahren mit der Maus) oder über ein im Hauptfenster angedocktes Panel steuern.
 
 Der Timer ist eine Beta-Funktion und sollte nur aktiviert werden, wenn dies vor Ort genehmigt wurde.
 
@@ -183,7 +183,7 @@ M³ verfügt über keine integrierte Aufnahmefunktion, kann aber auf zwei Arten 
 Wenn Sie Dateien für die Zusammenkünfte in einer Cloudspeicher-App wie Dropbox, OneDrive, iCloud Drive oder Google Drive aufbewahren, kann M³ sie automatisch der richtigen Zusammenkunft hinzufügen:
 
 1. Wählen Sie im Einrichtungsassistenten oder unter **Einstellungen** > **Integrationen** > **Geteilter Ordner** einen Ordner in Ihrer Cloudspeicher-App aus. Am besten eignet sich ein neuer Ordner, der nur dafür verwendet wird.
-2. M³ erstellt darin für jede bevorstehende Zusammenkunft einen Ordner, der nach dem Datum der Zusammenkunft im Format Jahr-Monat-Tag benannt ist (zum Beispiel `2026-03-25`).
+2. M³ erstellt darin für jede bevorstehende Zusammenkunft einen Ordner, der nach dem Datum der Zusammenkunft im Format Jahr-Monat-Tag und dem Wochentag benannt ist (zum Beispiel `2026-03-25 Mittwoch`).
 3. Legen Sie bei Bedarf jederzeit Fotos, Videos, Audiodateien oder JW Library-Wiedergabelisten in den Ordner einer Zusammenkunft. Sie werden der Medienliste dieser Zusammenkunft hinzugefügt – auf jedem Computer, der denselben Ordner verwendet.
 4. Um Dateien für einen anderen Tag hinzuzufügen, erstellen Sie dafür einen Ordner, der auf die gleiche Weise benannt ist.
 
@@ -262,7 +262,7 @@ Versuchen Sie diese Leistungsoptimierungen:
 1. **Oberflächensprache**: Überprüfen Sie Ihre Einstellung für die Anzeigesprache
 2. **Mediensprache**: Überprüfen Sie Ihre Download-Sprache für Medien
 3. **Sprachverfügbarkeit**: Stellen Sie sicher, dass die Mediensprache auf der offiziellen Website der Zeugen Jehovas verfügbar ist
-4. **Ausweichsprache**: Versuchen Sie, eine Ausweichsprache einzustellen
+4. **Sekundäre Mediensprache**: Versuchen Sie, eine sekundäre Mediensprache einzustellen
 
 ### :wrench: M³ lässt sich nach einem Update nicht mehr öffnen. Was soll ich tun? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Um einen solchen Abbruch zu verhindern, installiert M³ unter Windows ein herunt
 
 ### :radioactive: Wie melde ich ein Problem? {#how-do-i-report-an-issue}
 
-Bitte [reichen Sie ein Problem ein](https://github.com/sircharlo/meeting-media-manager/issues) im offiziellen GitHub-Repository. Geben Sie an:
-
-- Detaillierte Beschreibung des Problems
-- Schritte zum Reproduzieren des Problems
-- Ihr Betriebssystem und M³-Version
-- Alle Fehlermeldungen, Protokolle und Screenshots
+1. Klicken Sie oben links in M³ auf das M³-Logo, um das Fenster "Über diese App" zu öffnen.
+2. Klicken Sie auf **Diagnosepaket senden**. Ein Diagnosepaket teilt den Entwicklern von M³ mit, was M³ gerade tat, ohne etwas, das Sie oder Ihre Versammlung identifizieren könnte. Sie können genau sehen, was es enthält, bevor Sie es senden, und nur die Entwickler können es sehen. Nach dem Senden gibt Ihnen M³ einen kurzen Code.
+3. Klicken Sie auf **Problem auf GitHub melden**. Dadurch wird das Formular für Fehlerberichte auf GitHub geöffnet, in dem Ihre M³-Version, Ihr Betriebssystem und der Code bereits eingetragen sind. Wenn Sie das Problem später melden, klicken Sie im Fenster "Über diese App" auf **Problem melden** oder [reichen Sie ein Problem ein](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) und fügen Sie den Code in das Feld **Debug package code** ein.
+4. Beschreiben Sie, was passiert ist und wie es sich reproduzieren lässt, und fügen Sie Screenshots oder Fehlermeldungen hinzu, falls Sie welche haben.
 
 ### :new: Wie kann ich eine neue Funktion oder Verbesserung anfordern? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Bitte [eröffnen Sie eine Diskussion](https://github.com/sircharlo/meeting-media-manager/discussions) im offiziellen GitHub-Repository. Beschreiben Sie:
+Wenn Sie wissen, was M³ tun soll, [stellen Sie eine Funktionsanfrage](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) auf GitHub. Beschreiben Sie, welches Problem die Funktion lösen würde und wie sie funktionieren soll.
 
-- Die Funktion, die Sie sehen möchten
-- Wie sie den Benutzern zugute kommen würde
-- Alle spezifischen Anforderungen oder Präferenzen
+Wenn Sie eine Idee haben, die Sie zuerst besprechen möchten, [eröffnen Sie eine Diskussion über Ihre Idee](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Eine grobe Idee genügt: Andere können helfen, sie auszuarbeiten.
 
 ### :handshake: Wie kann ich Code beisteuern? {#how-can-i-contribute-some-code}
 

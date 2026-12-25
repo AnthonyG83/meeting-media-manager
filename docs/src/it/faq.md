@@ -35,7 +35,7 @@ M³ supporta Windows, macOS e Linux:
 - **Media**: scarica i media in una qualsiasi delle centinaia di lingue disponibili sul sito ufficiale dei Testimoni di Geova
 - **Interfaccia dell'app**: usa l'interfaccia di M³ in molte lingue diverse
 - **Impostazioni indipendenti**: puoi usare l'interfaccia in una lingua mentre scarichi i media in un'altra
-- **Lingue di ripiego**: configura lingue di ripiego per quando i media non sono disponibili nella lingua principale
+- **Lingua media secondaria**: scegli una lingua da usare quando i media non sono disponibili nella lingua dei media
 - **Supporto per i sottotitoli**: scarica e mostra i sottotitoli in varie lingue
 
 ## Installazione e configurazione {#installation-setup}
@@ -81,7 +81,7 @@ Puoi importare media personalizzati in diversi modi:
 - **Trascina e rilascia**: trascina i file direttamente in M³
 - **Monitoraggio delle cartelle**: imposta una cartella monitorata per le importazioni automatiche
 - **File JWPUB e playlist**: importa pubblicazioni e playlist
-- **Media per i discorsi pubblici**: importa i file JWPUB S-34 o S-34mp per i media dei discorsi pubblici
+- **Media del discorso pubblico**: importa i file JWPUB S-34 o S-34mp per i media dei discorsi pubblici
 - **Strumenti per la Bibbia e la Bibbia per lo studio**: aggiungi registrazioni audio della Bibbia, media della Bibbia per lo studio o media della Bibbia nella lingua dei segni
 
 ### :speaker: Posso importare le registrazioni audio della Bibbia? {#audio-bible}
@@ -137,7 +137,7 @@ Il timer è una funzione beta e dovrebbe essere abilitato solo se approvato loca
 Per l'integrazione con Zoom:
 
 1. Abilita l'integrazione con Zoom nelle impostazioni di M³
-2. Configura la scorciatoia per la condivisione dello schermo impostata in Zoom. Assicurati che quella scorciatoia sia «globale» nelle impostazioni di Zoom.
+2. Configura la scorciatoia per la condivisione dello schermo impostata in Zoom. Assicurati che quella scorciatoia sia "globale" nelle impostazioni di Zoom.
 3. M³ avvierà e fermerà automaticamente la condivisione dello schermo di Zoom durante le presentazioni dei media
 
 ## Integrazione con OBS Studio {#faq-obs-integration}
@@ -183,7 +183,7 @@ M³ non include un registratore integrato, ma può aiutare a controllare la regi
 Se conservi i file per le adunanze in un'app di archiviazione cloud come Dropbox, OneDrive, iCloud Drive o Google Drive, M³ può aggiungerli automaticamente all'adunanza giusta:
 
 1. Scegli una cartella nella tua app di archiviazione cloud, nella configurazione guidata oppure in **Impostazioni** > **Integrazioni** > **Cartella condivisa**. È preferibile una nuova cartella usata solo per questo scopo.
-2. M³ crea al suo interno una cartella per ogni adunanza in programma, con il nome della data dell'adunanza scritta come anno-mese-giorno (ad esempio, `2026-03-25`).
+2. M³ crea al suo interno una cartella per ogni adunanza in programma, con il nome della data dell'adunanza scritta come anno-mese-giorno, seguita dal giorno della settimana (ad esempio, `2026-03-25 Mercoledì`).
 3. Inserisci foto, video, file audio o playlist di JW Library nella cartella di un'adunanza ogni volta che serve. Vengono aggiunti all'elenco dei media di quell'adunanza, su ogni computer che usa la stessa cartella.
 4. Per aggiungere file per un altro giorno, crea una cartella anche per quel giorno, con un nome nello stesso formato.
 
@@ -233,14 +233,14 @@ Controlla questi problemi relativi a OBS:
 
 ### :speaker: Meeting Media Manager invia automaticamente l'audio dei media a Zoom quando si usa OBS Studio? {#audio-to-zoom}
 
-**No.** M³ non invia automaticamente l'audio dei media a Zoom o OBS Studio. Il flusso video funziona come una videocamera virtuale senza audio, proprio come una webcam. Per avere automaticamente l'audio della musica/dei video disponibile in Zoom, devi assicurarti che Zoom «senta» il feed audio proveniente dal computer, e poi dovresti abilitare l'impostazione **Audio originale** in Zoom.
+**No.** M³ non invia automaticamente l'audio dei media a Zoom o OBS Studio. Il flusso video funziona come una videocamera virtuale senza audio, proprio come una webcam. Per avere automaticamente l'audio della musica/dei video disponibile in Zoom, devi assicurarti che Zoom "senta" il feed audio proveniente dal computer, e poi dovresti abilitare l'impostazione **Audio originale** in Zoom.
 
 **Note importanti:**
 
 - Devi attivare l'Audio originale **ogni volta** prima di avviare un'adunanza Zoom
 - Questa impostazione non riguarda M³: avresti lo stesso problema audio usando qualsiasi altro lettore multimediale e non usando le funzioni di condivisione dello schermo e dell'audio di Zoom
 - L'impostazione Audio originale ha tre sotto-opzioni: di solito le prime due dovrebbero essere abilitate e la terza disabilitata per una qualità audio ottimale
-- Se hai ancora problemi audio, potrebbe essere necessario usare invece l'opzione «Condividi audio del computer» di Zoom
+- Se hai ancora problemi audio, potrebbe essere necessario usare invece l'opzione "Condividi audio del computer" di Zoom
 - In alternativa, valuta di usare l'integrazione con Zoom, poiché usa la condivisione dello schermo nativa di Zoom.
 
 **Perché è necessario?**
@@ -262,7 +262,7 @@ Verifica queste impostazioni della lingua:
 1. **Lingua dell'interfaccia**: controlla l'impostazione della lingua di visualizzazione
 2. **Lingua dei media**: verifica la lingua di download dei media
 3. **Disponibilità della lingua**: assicurati che la lingua dei media sia disponibile sul sito ufficiale dei Testimoni di Geova
-4. **Lingua di ripiego**: prova a impostare una lingua di ripiego
+4. **Lingua media secondaria**: prova a impostare una lingua media secondaria
 
 ### :wrench: M³ non si apre dopo un aggiornamento. Cosa dovrei fare? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Per evitare questo problema, su Windows M³ installa un aggiornamento scaricato 
 
 ### :radioactive: Come segnalo un problema? {#how-do-i-report-an-issue}
 
-[Apri una segnalazione](https://github.com/sircharlo/meeting-media-manager/issues) sul repository GitHub ufficiale. Includi:
-
-- Una descrizione dettagliata del problema
-- I passaggi per riprodurre il problema
-- Il tuo sistema operativo e la versione di M³
-- Eventuali messaggi di errore, log e screenshot
+1. Fai clic sul logo di M³ in alto a sinistra per aprire la finestra Informazioni.
+2. Fai clic su **Invia un pacchetto diagnostico**. Un pacchetto diagnostico indica agli sviluppatori di M³ cosa stava facendo M³, senza nulla che possa identificare te o la tua congregazione. Puoi vedere esattamente cosa contiene prima di inviarlo, e solo gli sviluppatori possono vederlo. Una volta inviato il pacchetto, M³ ti fornisce un breve codice.
+3. Fai clic su **Segnala il problema su GitHub**. Si apre così il modulo di segnalazione dei bug su GitHub, con la tua versione di M³, il tuo sistema operativo e il codice già compilati. Se segnali il problema in un secondo momento, fai clic su **Segnala un problema** nella finestra Informazioni, oppure [apri una segnalazione](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) e incolla il codice nel campo **Debug package code**.
+4. Descrivi cosa è successo e come riprodurlo, e aggiungi screenshot o messaggi di errore se ne hai.
 
 ### :new: Come posso richiedere una nuova funzione o un miglioramento? {#how-can-i-request-a-new-feature-or-enhancement}
 
-[Apri una discussione](https://github.com/sircharlo/meeting-media-manager/discussions) sul repository GitHub ufficiale. Descrivi:
+Se sai cosa vorresti che facesse M³, [richiedi una funzione](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) su GitHub. Descrivi il problema che risolverebbe e come vorresti che funzionasse.
 
-- La funzione che vorresti vedere
-- Come sarebbe utile agli utenti
-- Eventuali requisiti o preferenze specifici
+Se hai un'idea di cui vorresti prima parlare, [apri una discussione sulla tua idea](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Va bene anche un'idea approssimativa: altri possono aiutarti a definirla.
 
 ### :handshake: Come posso contribuire con del codice? {#how-can-i-contribute-some-code}
 
@@ -315,7 +311,7 @@ Grazie per il tuo interesse a sostenere il progetto! Tuttavia, nello spirito di 
 
 :::tip :book: Matteo 10:8
 
-«Avete ricevuto gratuitamente, date gratuitamente.»
+"Avete ricevuto gratuitamente, date gratuitamente."
 
 :::
 

@@ -122,6 +122,15 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'language',
     type: 'list',
   },
+  // Only for a media language that has variants (see SettingsPage)
+  langVariant: {
+    group: 'congregationMeetings',
+    list: 'languageVariants',
+    rules: ['notEmpty'],
+    subgroup: 'language',
+    type: 'list',
+    unless: 'disableMediaFetching',
+  },
   mwDay: {
     group: 'congregationMeetings',
     list: 'days',
@@ -554,6 +563,20 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'remoteViewDisplay',
     type: 'toggle',
   },
+  remoteViewHandsAsList: {
+    depends: [
+      'remoteViewEnable',
+      'remoteViewShowHands',
+      'zoomMeetingManagerEnable',
+      'zoomMeetingManagerHandAlert',
+    ],
+    group: 'remoteView',
+    platforms: ['win32'],
+    subgroup: 'remoteViewDisplay',
+    type: 'toggle',
+    // The focus layout always lists them.
+    unless: 'remoteViewFocusLayout',
+  },
   remoteViewShowMedia: {
     beta: true,
     depends: 'remoteViewEnable',
@@ -641,6 +664,13 @@ export const settingsDefinitions: SettingsItems = {
     subgroup: 'timerCountdown',
     type: 'toggle',
   },
+  timerShortenLateStudies: {
+    depends: 'enableTimerDisplay',
+    dependsOnValue: { timerMode: 'countdown' },
+    group: 'meetingTimer',
+    subgroup: 'timerCountdown',
+    type: 'toggle',
+  },
   timerBackgroundColor: {
     group: 'meetingTimer',
     rules: ['notEmpty'],
@@ -702,8 +732,11 @@ export const settingsDefinitions: SettingsItems = {
   },
   zoomEnable: {
     // With a media scene, OBS Studio shows media in Zoom itself, so letting
-    // Zoom share the media window as well would show it twice.
+    // Zoom share the media window as well would show it twice - unless
+    // images go via OBS Studio and other media via Zoom (see
+    // obsSplitMediaWithZoom).
     disableWhen: ['obsMediaScene', 'zoomMeetingManagerEnable'],
+    disableWhenUnless: { obsMediaScene: 'obsSplitMediaWithZoom' },
     group: 'integrations',
     subgroup: 'zoomIntegration',
     type: 'toggle',
@@ -839,6 +872,7 @@ export const settingsDefinitions: SettingsItems = {
   zoomMeetingManagerAutomateMediaSharing: {
     depends: 'zoomMeetingManagerEnable',
     disableWhen: 'obsMediaScene',
+    disableWhenUnless: { obsMediaScene: 'obsSplitMediaWithZoom' },
     group: 'integrations',
     platforms: ['win32'],
     subgroup: 'zoomMeetingManager',
@@ -1005,8 +1039,13 @@ export const settingsDefinitions: SettingsItems = {
     // Only the media scene conflicts with Zoom's media sharing (both would
     // show the media in Zoom). The rest of the OBS Studio integration
     // (camera scene, recording) and of the Zoom Meeting Manager still work
-    // together.
+    // together. The media split option lets them work together too: images
+    // through OBS Studio, other media through Zoom.
     disableWhen: ['zoomEnable', 'zoomMeetingManagerAutomateMediaSharing'],
+    disableWhenUnless: {
+      zoomEnable: 'obsSplitMediaWithZoom',
+      zoomMeetingManagerAutomateMediaSharing: 'obsSplitMediaWithZoom',
+    },
     group: 'integrations',
     list: 'obsAllScenes',
     subgroup: 'obsStudio',
@@ -1018,6 +1057,16 @@ export const settingsDefinitions: SettingsItems = {
     list: 'obsAllScenes',
     subgroup: 'obsStudio',
     type: 'list',
+  },
+  obsSplitMediaWithZoom: {
+    // Turned off while both integrations share media, it leaves Zoom's media
+    // sharing on with the media scene: that goes off (see
+    // keepMediaInOneIntegration).
+    actions: ['keepMediaInOneIntegration'],
+    depends: ['obsEnable', 'obsPort', 'obsPassword'],
+    group: 'integrations',
+    subgroup: 'obsStudio',
+    type: 'toggle',
   },
   obsPostponeImages: {
     depends: ['obsEnable', 'obsPort', 'obsPassword', 'obsMediaScene'],
@@ -1348,6 +1397,7 @@ export const defaultSettings: SettingsValues = {
   lang: 'E',
   langFallback: null,
   langSubtitles: null,
+  langVariant: 'auto',
   localAppLang: 'en',
   localDateFormat: 'D MMMM YYYY',
   maxRes: '720p',
@@ -1468,6 +1518,7 @@ export const defaultSettings: SettingsValues = {
   obsPostponeImages: false,
   obsQuickToggle: false,
   obsRememberPreviouslyUsedScene: true,
+  obsSplitMediaWithZoom: false,
   obsStageAfterFirstLastSong: false,
   obsSwitchSceneAfterMedia: false,
   pinyinSongFolder: null,
@@ -1479,6 +1530,7 @@ export const defaultSettings: SettingsValues = {
   remoteViewCountdownMinutes: 10,
   remoteViewEnable: false,
   remoteViewFocusLayout: true,
+  remoteViewHandsAsList: false,
   remoteViewKeepAwake: true,
   remoteViewPair: null,
   remoteViewPairBeforeMeeting: true,
@@ -1519,6 +1571,7 @@ export const defaultSettings: SettingsValues = {
   timerOvertimeShowAmountOnly: true,
   timerOvertimeTextColor: '#ff0000',
   timerSeparateCounsel: false,
+  timerShortenLateStudies: false,
   timerShowOnActionIsland: false,
   timerShowPlannedStartTimes: true,
   timerTextColor: '#ffffff',

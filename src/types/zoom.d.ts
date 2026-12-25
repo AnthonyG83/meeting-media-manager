@@ -37,6 +37,8 @@ export interface ZoomCommandResult {
   elapsedMs?: number;
   /** `share-entries`, `panel-entries`, `share-toolbar-entries`: the buttons to pick from. */
   entries?: string[];
+  /** `test-share-picker`: how many entries the share picker showed. */
+  entryCount?: number;
   /** A short machine-readable reason, e.g. `meeting-not-found`. */
   error?: string;
   /**
@@ -53,9 +55,21 @@ export interface ZoomCommandResult {
   learned?: ZoomKnownTitles;
   /** `set-participant-mic`/`lower-participant-hand`: the "Lower hand" button's name, seen on that row. */
   lowerHandTitle?: null | string;
+  /**
+   * `test-share-picker`: whether a visible window titled M³'s media window
+   * existed while the picker was open.
+   */
+  mediaWindowFound?: boolean;
   meeting?: ZoomMeetingState;
   /** `share-entries`: Share candidates from the toolbar's "More" menu. */
   moreEntries?: string[];
+  /**
+   * `test-share-picker`: whether Zoom's share picker still kept windows
+   * behind its "Show more" button (Zoom 7.3+) once the test was done: as it
+   * should when the media window was listed above the button, a turned-down
+   * press of the button when it wasn't.
+   */
+  moreWindowsHidden?: boolean;
   ok: boolean;
   /** `test-share-picker`: whether Zoom's share picker opened. */
   opened?: boolean;
@@ -128,14 +142,10 @@ export interface ZoomDiagnosis {
  * What the helper saw in Zoom when an action failed (or when asked, with the
  * `snapshot` command), attached to error reports so breakage in any Zoom
  * version or language can be understood. Zoom's own labels only: no window
- * titles, no participant names.
+ * titles, nothing in a list (no participant names, chat messages or windows
+ * offered for sharing), and long numbers are masked.
  */
 export interface ZoomFailureSnapshot {
-  /**
-   * Zoom's other windows (dialogs in the way), keyed by class and size, with
-   * the names of their buttons, menu entries, checkboxes and tabs.
-   */
-  dialogs?: Record<string, string[]>;
   error?: string;
   meeting?: boolean;
   /**
@@ -162,6 +172,16 @@ export interface ZoomFailureSnapshot {
   toolbar?: string[];
   toolbarMenus?: string[];
   toolbarVisible?: boolean;
+  /**
+   * Every visible Zoom window, its own included (the meeting, its toolbar
+   * and panels, sharing, the home window and dialogs in the way), keyed by
+   * class, size and state, with its visible controls and their text as
+   * "type: name". Nothing inside a list: Zoom lists people, chat messages
+   * and the windows offered for sharing there, which are left out. Long
+   * numbers such as a meeting ID, a numeric passcode or a phone number are
+   * masked.
+   */
+  windowControls?: Record<string, string[]>;
   /** Classes of Zoom's visible windows. */
   windows?: string[];
   /**
@@ -180,8 +200,9 @@ export interface ZoomFailureSnapshot {
 
 export interface ZoomHelperStartResult {
   /**
-   * Technical detail for logs, e.g. a compiler error, or the exit code and
-   * what PowerShell printed before it stopped.
+   * Technical detail for logs, e.g. a compiler error, the exit code and what
+   * PowerShell printed before it stopped, or that it printed nothing before a
+   * startup timeout.
    */
   detail?: string;
   /**
@@ -291,7 +312,11 @@ export interface ZoomLayoutTargets {
 export interface ZoomMeetingState {
   /** Unknown (null) when Zoom's toolbar can't be read (in its mini view). */
   audioJoined?: boolean | null;
-  /** Classes of Zoom's other open windows: dialogs that may be in the way. */
+  /**
+   * Classes of Zoom's other open windows: dialogs that may be in the way.
+   * Read whether or not a meeting window is found, so dialogs shown instead
+   * of a meeting (a join error, its join preview) show in the check's report.
+   */
   dialogs?: string[];
   found: boolean;
   handle?: number;

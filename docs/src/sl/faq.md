@@ -2,7 +2,7 @@
 
 ## Splošna vprašanja {#general-questions}
 
-### :earth_americas: Ali je ta program odvisen od zunanjih spletnih mest, virov ali „skrbnikov“ za prenašanje publikacij, multimedijske vsebine za shode ali drugih vsebin? {#external-dependencies}
+### :earth_americas: Ali je ta program odvisen od zunanjih spletnih mest, virov ali »skrbnikov« za prenašanje publikacij, multimedijske vsebine za shode ali drugih vsebin? {#external-dependencies}
 
 **Ne.** Program se obnaša podobno kot JW Library. Publikacije, multimedijsko vsebino in drugo prenaša neposredno z uradnega spletnega mesta Jehovovih prič in njegovega omrežja za dostavo vsebin. Program samodejno ugotovi, kaj je treba prenesti in kdaj predhodno prenesena vsebina ni več posodobljena in jo je treba zato ponovno prenesti.
 
@@ -16,7 +16,7 @@ Izvorna koda tega programa je na voljo vsem, da jo lahko preučijo in preverijo,
 
 **Ne.** [Pogoji uporabe](https://www.jw.org/finder?docid=1011511&prefer=content) uradnega spletnega mesta Jehovovih prič izrecno dovoljujejo takšno uporabo, kot jo izvajamo mi. Navajamo odlomek iz teh pogojev (poudarili mi):
 
-> Ni vam dovoljeno:
+> Ni ti dovoljeno:
 >
 > z namenom razširjanja razviti kakršne koli aplikacije programske opreme, orodja ali tehnike, ki je namensko narejena za zbiranje, kopiranje, prenašanje, izvlačenje, nabiranje ali luščenje podatkov, HTML-ja, slik ali besedila s tega spletnega mesta (to **ne** prepoveduje razširjanja brezplačnih, nekomercialnih aplikacij, ki so namenjene prenašanju elektronskih datotek, na primer datotek EPUB, PDF, MP3 in MP4, z javno dostopnih strani tega spletnega mesta)
 
@@ -35,7 +35,7 @@ M³ deluje na Windows, macOS in Linux:
 - **Multimedijska vsebina**: Prenesi multimedijsko vsebino v katerem koli od več sto jezikov, ki so na voljo na uradnem spletnem mestu Jehovovih prič
 - **Vmesnik aplikacije**: Uporabi vmesnik M³ v več različnih jezikih
 - **Neodvisne nastavitve**: Vmesnik lahko uporabljaš v enem jeziku, medtem ko preneseš multimedijsko vsebino v drugem jeziku
-- **Nadomestni jeziki**: Nastavi nadomestne jezike za primere, ko multimedijska vsebina ni na voljo v glavnem jeziku
+- **Sekundarni jezik multimedijske vsebine**: Izberi jezik, ki naj se uporabi, kadar multimedijska vsebina ni na voljo v jeziku multimedije
 - **Podpora za podnapise**: Prenesi in prikaži podnapise v različnih jezikih
 
 ## Namestitev in nastavitev {#installation-setup}
@@ -52,7 +52,7 @@ M³ vključuje čarovnik za nastavitev, ki te vodi skozi osnovno konfiguracijo:
 2. Izberi vrsto profila (običajen ali drug)
 3. Nastavi podatke o občini
 4. Nastavi urnik shodov
-5. Nastavi dodatne funkcije, kot je povezovanje z OBS
+5. Nastavi dodatne funkcije, kot je povezava z OBS
 
 ## Upravljanje multimedijske vsebine {#faq-media-management}
 
@@ -109,7 +109,7 @@ Da! M³ vključuje funkcijo Avdio Biblija, ki ti omogoča:
 
 M³ podpira prilagodljive bližnjice za:
 
-- odprtje/zaprtje okna z mediji,
+- odprtje/zaprtje multimedijskega okna,
 - premik na prejšnjo/naslednjo vsebino,
 - predvajanje/premor/zaustavitev,
 - vklop/izklop glasbe v ozadju.
@@ -126,28 +126,28 @@ Funkcije glasbe v ozadju vključujejo:
 - neodvisen nadzor glasnosti,
 - nastavljiv časovni zamik za zaustavitev.
 
-### :stopwatch: Ali M³ vključuje časovnik za shode? {#faq-meeting-timer}
+### :stopwatch: Ali M³ vključuje časovnik shodov? {#faq-meeting-timer}
 
-Da. Ko je ta funkcija omogočena, lahko M³ prikaže ločeno okno časovnika za merjenje časa udeležencev. Časovnik lahko šteje navzgor ali navzdol, prikazuje lahko trenutni čas, odšteva do začetka shoda in po želji označi prekoračitev časa in to, ali program shoda prehiteva ali zaostaja. Trajanje posameznih točk je mogoče prosto prilagajati, za posebne programe je mogoče dodati prilagojene točke, časomerilnik pa je mogoče upravljati iz orodne vrstice (tudi ko se z miško ustaviš na gumbu) ali iz panela, pripetega v glavnem oknu.
+Da. Ko je ta funkcija omogočena, lahko M³ prikaže ločeno okno časovnika za merjenje časa udeležencev. Časovnik lahko šteje navzgor ali navzdol, prikazuje lahko trenutni čas, odšteva do začetka shoda in po želji označi prekoračitev časa in to, ali shod prehiteva urnik ali zaostaja za njim. Trajanje posameznih točk je mogoče prosto prilagajati, za posebne programe je mogoče dodati prilagojene točke, časovnik pa je mogoče upravljati iz orodne vrstice (tudi ko se z miško ustaviš na gumbu) ali iz panela, pripetega v glavnem oknu.
 
 Časovnik je funkcija v beta fazi in jo je treba omogočiti samo, če je lokalno odobrena.
 
-### :video_camera: Kako nastavim združevanje z Zoomom? {#zoom-setup}
+### :video_camera: Kako nastavim povezavo z Zoomom? {#zoom-setup}
 
-Za združevanje z Zoomom:
+Za povezavo z Zoomom:
 
-1. V nastavitvah M³ omogoči združevanje z Zoomom.
+1. V nastavitvah M³ omogoči povezavo z Zoomom.
 2. Nastavi bližnjico za deljenje zaslona, ki je nastavljena v Zoomu. Poskrbi, da bo ta bližnjica v Zoomu označena kot »globalna«.
 3. M³ bo samodejno začel in končal deljenje zaslona v Zoomu med predstavitvijo multimedijske vsebine.
 
-## Združevanje z OBS Studio {#faq-obs-integration}
+## Povezava s programom OBS Studio {#faq-obs-integration}
 
-### :video_camera: Kako nastavim združevanje z OBS Studio? {#faq-obs-setup}
+### :video_camera: Kako nastavim povezavo s programom OBS Studio? {#faq-obs-setup}
 
-Za združevanje z OBS Studio:
+Za povezavo s programom OBS Studio:
 
 1. Namesti OBS Studio in vtičnik WebSocket
-2. V nastavitvah M³ omogoči združevanje z OBS
+2. V nastavitvah M³ omogoči povezavo z OBS
 3. Vnesi vrata (port) in geslo za OBS
 4. Nastavi prizore za kamero, multimedijsko vsebino in slike
 5. Preizkusi predvajanje
@@ -182,8 +182,8 @@ M³ nima vgrajenega snemalnika, lahko pa pomaga pri nadzoru snemanja na dva nač
 
 Če shranjuješ datoteke za shode v aplikaciji za shranjevanje v oblaku, kot je Dropbox, OneDrive, iCloud Drive ali Google Drive, lahko M³ samodejno doda datoteke k ustreznemu shodu:
 
-1. Izberi mapo v svoji aplikaciji za shranjevanje v oblaku, v čarovniku za nastavitev ali v **Nastavitve** > **Povezovanje** > **Mapa v skupni rabi**. Najboljša je nova mapa, ki se uporablja samo za to.
-2. M³ v njej ustvari mapo za vsak prihajajoči shod, poimenovano z datumom shoda, zapisanim kot leto-mesec-dan (na primer `2026-03-25`).
+1. Izberi mapo v svoji aplikaciji za shranjevanje v oblaku, v čarovniku za nastavitev ali v **Nastavitve** > **Povezave** > **Mapa v skupni rabi**. Najboljša je nova mapa, ki se uporablja samo za to.
+2. M³ v njej ustvari mapo za vsak prihajajoči shod, poimenovano z datumom shoda, zapisanim kot leto-mesec-dan, ki mu sledi dan v tednu (na primer `2026-03-25 sreda`).
 3. Kadar koli je potrebno, daj fotografije, videoposnetke, avdioposnetke ali sezname predvajanja iz JW Library v mapo posameznega shoda. Samodejno bodo dodani na seznam multimedijske vsebine za ta shod na vsakem računalniku, ki uporablja isto mapo.
 4. Če želiš dodati datoteke za drug dan, ustvari zanj mapo, poimenovano na enak način.
 
@@ -215,23 +215,23 @@ Profile lahko izvoziš tudi v datoteko JSON in ga uvoziš na drug računalnik al
 
 Preveri naslednje pogoste težave:
 
-1. **Razpored shodov**: Preveri, ali so dnevi in ure shodov pravilno nastavljeni
+1. **Urnik shodov**: Preveri, ali so dnevi in ure shodov pravilno nastavljeni
 2. **Jezikovne nastavitve**: Preveri, ali je izbran pravilen jezik multimedijske vsebine
 3. **Internetna povezava**: Preveri internetno povezavo
 4. **Razpoložljivost jezika**: Preveri, ali je vsebina na voljo v izbranem jeziku
 
 <!-- 5. **Manual Refresh**: Try manually refreshing to check for new media -->
 
-### :video_camera: Združevanje z OBS Studiem ne deluje. Kaj naj preverim? {#faq-obs-not-working}
+### :video_camera: Povezava s programom OBS Studio ne deluje. Kaj naj preverim? {#faq-obs-not-working}
 
-Preveri naslednje nastavitve, povezane z OBS Studiem:
+Preveri naslednje nastavitve, povezane s programom OBS Studio:
 
-1. **Namestitev OBS Studia**: Preveri, ali je OBS Studio nameščen in ali deluje
+1. **Namestitev programa OBS Studio**: Preveri, ali je OBS Studio nameščen in ali deluje
 2. **Vtičnik WebSocket**: Preveri, ali je vtičnik WebSocket nameščen
-3. **Vrata in geslo**: Preveri nastavitve vrat in gesla v OBS Studiu
+3. **Vrata in geslo**: Preveri nastavitve vrat in gesla v programu OBS Studio
 4. **Požarni zid**: Prepričaj se, da požarni zid ne blokira povezave
 
-### :speaker: Ali Meeting Media Manager samodejno pošlje zvok multimedijske vsebine v Zoom pri združevanju z OBS Studiem? {#audio-to-zoom}
+### :speaker: Ali Meeting Media Manager samodejno pošlje zvok multimedijske vsebine v Zoom pri povezavi s programom OBS Studio? {#audio-to-zoom}
 
 **Ne.** M³ samodejno ne pošilja zvoka multimedijske vsebine v Zoom ali OBS Studio.  Videotok deluje kot navidezna kamera brez zvoka — podobno kot spletna kamera. Če želiš, da Zoom samodejno prejme zvok glasbe/videa, moraš poskrbeti, da Zoom »sliši« zvočni signal, ki prihaja iz računalnika, nato pa v Zoomu omogočiti nastavitev **Original Audio**.
 
@@ -241,10 +241,10 @@ Preveri naslednje nastavitve, povezane z OBS Studiem:
 - Ta nastavitev ni povezana z M³ — enako težavo z zvokom bi imel pri kateremkoli drugem predvajalniku multimedijske vsebine, če ne bi uporabljal Zoomove funkcije za deljenje zaslona in zvoka.
 - Nastavitev Original Audio ima tri podmožnosti — običajno je za najboljšo kakovost zvoka priporočljivo, da sta prvi dve omogočeni, tretja pa onemogočena.
 - Če imaš še vedno težave z zvokom, bo morda treba uporabiti Zoomovo možnost »Share Computer Sound«.
-- Alternativno lahko razmisliš o uporabi Zoom združevanja, saj uporablja Zoomovo lastno deljenje zaslona in zato zvok deluje zanesljiveje.
+- Alternativno lahko razmisliš o uporabi povezave z Zoomom, saj uporablja Zoomovo lastno deljenje zaslona in zato zvok deluje zanesljiveje.
 
 **Zakaj je to potrebno?**
-M³ predvaja multimedijsko vsebino z zvokom na tvojem računalniku, vendar se ta zvok ne pošlje samodejno v Zoom prek videotokov, ko uporabljaš združevanje z OBS Studiem. Nastavitev Original Audio omogoča Zoomu, da med deljenjem zaslona zajame zvok, ki se predvaja na tvojem računalniku, če je računalnik pravilno konfiguriran (na primer: računalnik ima drugo zvočno kartico, ki se uporablja za predvajanje multimedijske vsebine, Zoom pa to zvočno kartico posluša kot mikrofon).
+M³ predvaja multimedijsko vsebino z zvokom na tvojem računalniku, vendar se ta zvok ne pošlje samodejno v Zoom prek videotokov, ko uporabljaš povezavo s programom OBS Studio. Nastavitev Original Audio omogoča Zoomu, da med deljenjem zaslona zajame zvok, ki se predvaja na tvojem računalniku, če je računalnik pravilno konfiguriran (na primer: računalnik ima drugo zvočno kartico, ki se uporablja za predvajanje multimedijske vsebine, Zoom pa to zvočno kartico posluša kot mikrofon).
 
 ### :snail: M³ deluje počasi. Kako lahko izboljšam zmogljivost? {#performance-issues}
 
@@ -260,9 +260,9 @@ Poskusi naslednje optimizacije zmogljivosti:
 Preveri naslednje jezikovne nastavitve:
 
 1. **Jezik vmesnika**: preveri nastavitev jezika prikaza
-2. **Jezik multimedijske vsebine**: preveri, kateri jezik je nastavljen za prenos multimedijske vsebine
+2. **Jezik multimedije**: preveri, kateri jezik je nastavljen za prenos multimedijske vsebine
 3. **Razpoložljivost jezika**: preveri, ali je izbrani jezik multimedijske vsebine na voljo na uradnem spletnem mestu Jehovovih prič
-4. **Nadomestni jezik**: poskusi nastaviti nadomestni jezik
+4. **Sekundarni jezik multimedijske vsebine**: poskusi nastaviti sekundarni jezik multimedijske vsebine
 
 ### :wrench: M³ se po posodobitvi ne odpre. Kaj naj storim? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Da se namestitev ne bi tako ustavila na pol poti, M³ v sistemu Windows prenesen
 
 ### :radioactive: Kako prijavim težavo? {#how-do-i-report-an-issue}
 
-[Težavo prijavi](https://github.com/sircharlo/meeting-media-manager/issues) na uradni spletni strani GitHub repository. Vključi:
-
-- Podroben opis težave
-- Korake za ponovitev napake
-- Svoj operacijski sistem in različico M³
-- Vsa sporočila o napakah, dnevnike in posnetke zaslona
+1. Klikni logotip M³ v zgornjem levem kotu M³, da odpreš okno »O tej aplikaciji«.
+2. Klikni **Pošlji diagnostični paket**. Diagnostični paket razvijalcem M³ pove, kaj je M³ počel, in ne vsebuje ničesar, kar bi lahko identificiralo tebe ali tvojo občino. Preden ga pošlješ, lahko natančno vidiš, kaj vsebuje, vidijo pa ga lahko samo razvijalci. Ko je paket poslan, ti M³ prikaže kratko kodo.
+3. Klikni **Prijavi težavo na GitHubu**. S tem se na GitHubu odpre obrazec za prijavo napake, v katerem so tvoja različica M³, tvoj operacijski sistem in koda že vneseni. Če boš težavo prijavil pozneje, klikni **Prijavi težavo** v oknu »O tej aplikaciji« ali pa [odpri prijavo težave](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) in kodo prilepi v polje **Debug package code**.
+4. Opiši, kaj se je zgodilo in kako to ponoviti, ter dodaj posnetke zaslona ali sporočila o napakah, če jih imaš.
 
 ### :new: Kako lahko predlagam novo funkcijo ali izboljšavo? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Na uradni spletni strani GitHub repository [odpri razpravo](https://github.com/sircharlo/meeting-media-manager/discussions). Opiši:
+Če veš, kaj želiš, da bi M³ počel, [predlagaj funkcijo](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) na GitHubu. Opiši, katero težavo bi rešila in kako bi želel, da deluje.
 
-- Funkcijo, ki bi jo rad videl
-- Kako bi koristila uporabnikom
-- Katere posebne zahteve ali želje imaš
+Če imaš idejo, o kateri bi se rad najprej pogovoril, [odpri razpravo o ideji](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Tudi groba ideja je v redu: drugi ti jo lahko pomagajo izoblikovati.
 
 ### :handshake: Kako lahko prispevam k razvoju kode? {#how-can-i-contribute-some-code}
 
@@ -337,8 +333,8 @@ M³ ima naslednje strojne zahteve:
 
 Glede na funkcije, ki jih uporabljaš, M³ zahteva tudi naslednjo dodatno programsko opremo:
 
-- **Zoom**: potrebno samo, če uporabljaš funkcije za integracijo z Zoomom
-- **OBS Studio**: potrebno samo, če uporabljaš funkcije za združevanje z OBS-om
+- **Zoom**: potrebno samo, če uporabljaš funkcije za povezavo z Zoomom
+- **OBS Studio**: potrebno samo, če uporabljaš funkcije za povezavo z OBS
 
 ### :floppy_disk: Koliko prostora na disku uporablja M³? {#disk-space}
 

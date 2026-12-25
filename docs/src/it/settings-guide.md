@@ -58,7 +58,7 @@ Avvia automaticamente M³ all'accensione del computer.
 
 **Predefinito**: `false`
 
-## Adunanze di congregazione {#congregation-meetings}
+## Adunanze della congregazione {#congregation-meetings}
 
 ### Nome della congregazione {#congregation-name}
 
@@ -68,7 +68,7 @@ Il nome della tua congregazione. Viene usato a scopo di organizzazione e visuali
 
 **Predefinito**: vuoto (deve essere impostato durante la configurazione)
 
-### Lingua delle adunanze {#meeting-language}
+### Lingua dei media {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ La lingua principale per il download dei media. Dovrebbe corrispondere alla ling
 
 **Predefinito**: inglese (E)
 
-### Lingua di ripiego {#fallback-language}
+### Lingua media secondaria {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ Una lingua secondaria da usare quando i media non sono disponibili nella lingua 
 **Opzioni**: tutte le lingue disponibili sul sito ufficiale dei Testimoni di Geova
 
 **Predefinito**: Nessuna
+
+### Variante linguistica locale {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Alcuni video sono disponibili anche in una variante regionale della lingua dei media, come il francese canadese per il francese. Questa impostazione sceglie quella variante e compare solo quando la lingua dei media ne ha una.
+
+Quando un video è disponibile nella variante, M³ usa quella versione se è lunga come quella abituale: è allora lo stesso film, con la propria colonna sonora. Se le due non hanno la stessa durata, la versione della variante potrebbe essere un'edizione più vecchia o più recente del video, quindi M³ tiene quella abituale e segnala il video nell'elenco dei media con un pulsante arancione. Fai clic per confrontare affiancate entrambe le versioni, con immagini prese da entrambe negli stessi momenti, e scegli quella da usare. M³ ricorda quella scelta per il video.
+
+Quando la versione locale è lo stesso film (o scelta a mano), M³ la cerca per prima, poi cerca nella lingua dei media, poi nella lingua media secondaria. Altrimenti, M³ cerca prima nella lingua dei media, poi nella variante, poi nella lingua media secondaria.
+
+**Opzioni**: Automatico, una delle varianti della lingua dei media o Nessuno. Automatico sceglie la variante della regione del computer, in base al fuso orario e alle impostazioni regionali. La posizione del computer non viene cercata né inviata da nessuna parte.
+
+**Predefinito**: Automatico per i nuovi profili, Nessuna per i profili creati prima dell'esistenza di questa impostazione
 
 ### Giorno dell'adunanza infrasettimanale {#midweek-meeting-day}
 
@@ -148,9 +162,9 @@ La data della prossima Commemorazione.
 
 **Predefinito**: recuperato automaticamente a intervalli regolari
 
-### Modifiche al programma delle adunanze {#meeting-schedule-changes}
+### Modifica dell'orario delle adunanze {#meeting-schedule-changes}
 
-Queste impostazioni ti permettono di configurare modifiche temporanee al programma delle adunanze:
+Queste impostazioni ti permettono di configurare modifiche temporanee all'orario delle adunanze:
 
 - **Data della modifica**: quando la modifica ha effetto
 - **Modifica una tantum**: se si tratta di una modifica permanente o temporanea
@@ -189,6 +203,8 @@ Con l'opzione **Meeting window view** di Zoom impostata su **Dual window**, Zoom
 
 M³ fa la domanda una volta per adunanza, da poco più di un'ora prima dell'inizio fino all'inizio, e solo mentre la finestra multimediale occupa uno schermo tutto per sé. Per disattivare la domanda, scegli **Non chiedermelo più**, poi **Disattiva**.
 
+Dopo aver risposto **Sì**, M³ chiede anche quali parti saranno presentate da Zoom e aggiunge all'elenco dei media un passaggio **Nascondi finestra multimediale** e un passaggio **Mostra finestra multimediale** per ciascuna di esse: vedi [Passaggi delle parti da Zoom](/user-guide#zoom-part-steps). Puoi anche [provare la configurazione di Zoom](/zoom-display-setup-demo) nel tuo browser.
+
 **Predefinito**: `true`
 
 ## Media e riproduzione {#media-retrieval-and-playback}
@@ -201,11 +217,11 @@ Abilita questa opzione se hai una connessione dati limitata per ridurre l'uso de
 
 **Predefinito**: `false`
 
-### Visualizzazione dei media {#media-display-button}
+### Finestra multimediale {#media-display-button}
 
 <!-- **Setting**: `enableMediaDisplayButton` -->
 
-Abilita la funzione di visualizzazione dei media. È necessaria per presentare i media su un secondo monitor.
+Abilita la funzione della finestra multimediale. È necessaria per presentare i media su un secondo monitor.
 
 **Predefinito**: `false`
 
@@ -438,7 +454,7 @@ Queste impostazioni si trovano nella categoria **Integrazioni**.
 
 M³ può aggiungere media alle tue adunanze da una cartella mantenuta sincronizzata da un'app di archiviazione cloud, come Dropbox, OneDrive, iCloud Drive o Google Drive. È utile quando altri preparano i media per le loro parti e li condividono con te, oppure quando M³ viene usato su più di un computer. Funziona anche con una cartella su questo computer o sulla tua rete.
 
-M³ crea una cartella all'interno della cartella condivisa per ogni adunanza in programma, con il nome della data dell'adunanza scritta nel formato anno-mese-giorno (ad esempio, `2026-03-25`). Metti foto, video, file audio o playlist di JW Library nella cartella di un'adunanza e verranno aggiunti automaticamente all'elenco dei media di quell'adunanza. Per aggiungere file per un altro giorno, crea una cartella anche per quel giorno, con un nome nello stesso formato. Tutto il resto presente nella cartella condivisa viene ignorato.
+M³ crea una cartella all'interno della cartella condivisa per ogni adunanza in programma, con il nome della data dell'adunanza scritta nel formato anno-mese-giorno, seguita dal giorno della settimana (ad esempio, `2026-03-25 Mercoledì`). Metti foto, video, file audio o playlist di JW Library nella cartella di un'adunanza e verranno aggiunti automaticamente all'elenco dei media di quell'adunanza. Per aggiungere file per un altro giorno, crea una cartella anche per quel giorno, con un nome nello stesso formato. Tutto il resto presente nella cartella condivisa viene ignorato.
 
 :::tip Suggerimento
 
@@ -505,7 +521,7 @@ Quando i secondi sono visibili, **Mostra i secondi più piccoli** li rende più 
 
 Scegli come accedere al timer dalla finestra principale:
 
-- **Controlli rapidi al passaggio sul pulsante del timer**: passando il mouse sul pulsante del timer nell'isola di azione viene mostrata la parte cronometrata, con i pulsanti Inizia, Pausa, Ferma e Prossima parte, senza aprire il popup completo del timer. Attivo per impostazione predefinita.
+- **Controlli rapidi al passaggio del mouse sul pulsante del timer**: passando il mouse sul pulsante del timer nell'isola di azione viene mostrata la parte cronometrata, con i pulsanti Inizia, Pausa, Ferma e Prossima parte, senza aprire il popup completo del timer. Attivo per impostazione predefinita.
 - **Mostra un pannello timer nella finestra principale**: mantiene l'intero elenco delle parti dell'adunanza e i comandi del timer in un pannello agganciato sul lato destro della finestra principale, sempre visibile. Il popup completo resta disponibile dall'isola di azione per le impostazioni della finestra e della visualizzazione.
 
 ### Cronometra i consigli separatamente {#timer-separate-counsel}
@@ -534,13 +550,23 @@ Il formato di conto alla rovescia **Orologio analogico con arco temporale** most
 
 <!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
 
-Mostra un conto alla rovescia prima delle adunanze programmate e, se vuoi, indica se l'adunanza è in anticipo o in ritardo sul programma. Il conto alla rovescia dell'adunanza appare solo sul display del timer, non sulla visualizzazione principale dei media.
+Mostra un conto alla rovescia prima delle adunanze programmate e, se vuoi, indica se l'adunanza è in anticipo o in ritardo sul programma. Il conto alla rovescia dell'adunanza appare solo sul display del timer, non nella finestra multimediale principale.
+
+### Accorcia uno studio che inizia in ritardo {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+In modalità conto alla rovescia, il conto alla rovescia dello Studio biblico di congregazione e dello Studio Torre di Guardia arriva fino alla loro ora di fine prevista, così uno studio che inizia in ritardo viene accorciato e l'adunanza può comunque terminare in orario. Ad esempio, uno studio che inizia con 5 minuti di ritardo dura 25 minuti invece di 30. Uno studio che inizia in orario o in anticipo mantiene tutto il suo tempo: non dura mai più del previsto. Le altre parti mantengono sempre tutto il loro tempo.
+
+Senza questa impostazione, uno studio mantiene tutto il suo tempo per quanto tardi inizi, a meno che tu non cambi la sua ora di fine nel popup del timer. Un'ora di fine modificata lì viene sempre usata, che questa impostazione sia attiva o no.
+
+**Predefinito**: `false`
 
 ### Aspetto del timer e tempo superato {#timer-appearance-and-overtime}
 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
-Personalizza la dimensione e i colori del testo del timer e configura gli indicatori di tempo superato, come colori alternati, lampeggiamento e la visualizzazione del solo tempo superato trascorso in modalità conteggio in avanti.
+Personalizza la dimensione e i colori del testo del timer e configura gli indicatori di tempo superato, come colori alternati, lampeggiamento e la visualizzazione del solo tempo superato trascorso in modalità conto in avanti.
 
 Per avere le cifre più grandi possibile, imposta **Dimensione timer** su **Riempi la finestra**. L'ora, il timer delle parti e il conto alla rovescia diventano allora grandi quanto lo permette la finestra del timer, qualunque sia la sua dimensione.
 
@@ -548,7 +574,7 @@ Per avere le cifre più grandi possibile, imposta **Dimensione timer** su **Riem
 
 ### Vista remota {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Quando è attiva, M³ rende disponibile sulla rete locale uno schermo di sola lettura per un tablet o un telefono sul leggio, così l'oratore vede il tempo senza che compaia sullo schermo della congregazione o nella condivisione Zoom. Tutti i controlli restano in M³, e solo i [dispositivi associati](#remote-view-pairing) possono vederla.
 
@@ -557,6 +583,7 @@ Ogni cosa che mostra ha una sua impostazione:
 - **Mostra il timer dell'adunanza**: la parte cronometrata, il tempo rimanente e il tempo di superamento, durante l'adunanza. È disponibile solo quando il timer dell'adunanza è attivo.
 - **Mostra il conto alla rovescia per l'adunanza**: prima dell'adunanza, un conto alla rovescia fino all'orario di inizio, in base al programma delle adunanze. **Avvia il conto alla rovescia questi minuti prima** stabilisce quando compare.
 - **Mostra le mani alzate in Zoom**: i partecipanti Zoom che hanno la mano alzata, nell'ordine in cui l'hanno alzata. È disponibile solo quando l'assistente per le mani alzate dello Zoom Meeting Manager è attivo (Windows).
+- **Mostra sempre le mani alzate in un elenco**: mostra quelle mani alzate nell'elenco numerato accanto al timer anche senza il **Layout mirato** e senza un'immagine o un video, al posto della grande mano gialla e della riga dei nomi. È disattivata per impostazione predefinita. È disponibile solo quando **Mostra le mani alzate in Zoom** è attiva e il **Layout mirato**, che le elenca sempre, è disattivato.
 - **Mostra la finestra multimediale** (beta): le immagini e i video mostrati dalla finestra multimediale (vedi [Finestra multimediale](#remote-view-media)).
 
 Quando non c'è nient'altro da mostrare, lo schermo mostra l'ora. Con **Mantieni lo schermo acceso** (attivo per impostazione predefinita), la pagina mantiene acceso lo schermo del dispositivo finché è aperta, così un tablet sul leggio non si blocca né si oscura a metà parte. Si imposta qui, in M³, non sul dispositivo. Dove il browser non lo consente sull'indirizzo HTTP semplice della pagina, riproduce un video silenzioso per tenere acceso lo schermo.
@@ -577,7 +604,7 @@ Il dispositivo riproduce il file da sé, senza audio, quindi questo computer non
 
 <!-- **Settings**: `remoteViewFocusLayout` -->
 
-Mostra il tempo in un grande anello di avanzamento al posto del tempo semplice: verde acqua finché c'è tempo in abbondanza, giallo nell'ultimo minuto, poi rosso con il tempo di superamento (`+02:18`). Accanto sono elencate le mani alzate, nell'ordine in cui sono state alzate, le prime quattro con il nome e le altre con un numero, e ogni nuova mano fa comparire per qualche secondo un banner “Mano alzata”.
+Mostra il tempo in un grande anello di avanzamento al posto del tempo semplice: verde acqua finché c'è tempo in abbondanza, giallo nell'ultimo minuto, poi rosso con il tempo di superamento (`+02:18`). Accanto sono elencate le mani alzate, nell'ordine in cui sono state alzate, le prime quattro con il nome e le altre con un numero, e ogni nuova mano fa comparire per qualche secondo un banner "Mano alzata".
 
 **Predefinito**: `true`
 
@@ -650,15 +677,15 @@ Zoom non offre un'interfaccia di automazione adeguata, quindi M³ controlla l'ap
 
 **Predefinito**: `Ctrl+Alt+Escape`
 
-#### Assistente mani alzate {#zoom-meeting-manager-hand-alert}
+#### Assistente per le mani alzate {#zoom-meeting-manager-hand-alert}
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
 Durante un'adunanza, M³ controlla ogni secondo l'elenco dei partecipanti di Zoom per vedere le mani alzate. Mentre condividi in Zoom, Zoom nasconde la finestra dell'adunanza e con essa l'elenco: M³ allora apre l'elenco in una finestra a parte dalla barra degli strumenti di condivisione di Zoom, per continuare a leggerlo. Quando qualcuno alza la mano, una notifica in M³ ti permette di **riattivare l'audio** di quel partecipante con un clic e, quando ha finito di parlare, di **disattivargli di nuovo l'audio e abbassargli la mano** con un altro clic. Il pulsante Zoom nell'isola di azione elenca le mani alzate con gli stessi pulsanti. Ogni azione viene eseguita sulla riga di quel partecipante in Zoom, in base al suo nome esatto; se due partecipanti hanno lo stesso nome, M³ non interviene su nessuno dei due.
 
-Se il [timer dell'adunanza](#meeting-timer) è abilitato, sulla visualizzazione del timer per il presidente appare anche una grande mano con il nome del partecipante, e un pulsante **Avviso mano** nei popup del timer e di Zoom permette di mostrarla manualmente. Questa parte ha bisogno della visualizzazione del timer; le notifiche e i pulsanti funzionano senza di essa.
+Se il [timer dell'adunanza](#meeting-timer) è abilitato, sul display del timer per il presidente appare anche una grande mano con il nome del partecipante, e un pulsante **Avviso mano** nei popup del timer e di Zoom permette di mostrarla manualmente. Questa parte ha bisogno del display del timer; le notifiche e i pulsanti funzionano senza di esso.
 
-Zoom indica le mani alzate nella propria lingua, quindi M³ deve prima impararlo: con la tua adunanza aperta in Zoom, fai clic su **Scopri come Zoom indica le mani alzate**. M³ alza la tua mano, rileva come Zoom la indica nell'elenco dei partecipanti e quale voce di menu la abbassa, poi la abbassa di nuovo. L'assistente di configurazione offre anche questo passaggio.
+Zoom indica le mani alzate nella propria lingua, quindi M³ deve prima impararlo: con la tua adunanza aperta in Zoom, fai clic su **Apri l'assistente di configurazione** e poi, al suo passaggio sulle mani alzate, su **Alza e abbassa la mia mano**. M³ alza la tua mano, rileva come Zoom la indica nell'elenco dei partecipanti e quale voce di menu la abbassa, poi la abbassa di nuovo.
 
 **Predefinito**: `false`
 
@@ -695,7 +722,7 @@ Abilita l'integrazione con OBS Studio per il cambio automatico di scena.
 
 :::warning Nota importante
 
-**Configurazione audio necessaria**: l'integrazione con OBS Studio gestisce solo la condivisione dello schermo. L'audio dei media di M³ **non viene trasmesso automaticamente** ai partecipanti su Zoom quando si usa OBS Studio. Devi configurare le impostazioni dell'Audio originale di Zoom o usare «Condividi audio del computer» per garantire che i partecipanti all'adunanza possano sentire i media. Consulta la [Guida utente](/user-guide#audio-configuration) per istruzioni dettagliate sulla configurazione dell'audio.
+**Configurazione audio necessaria**: l'integrazione con OBS Studio gestisce solo la condivisione dello schermo. L'audio dei media di M³ **non viene trasmesso automaticamente** ai partecipanti su Zoom quando si usa OBS Studio. Devi configurare le impostazioni dell'Audio originale di Zoom o usare "Condividi audio del computer" per garantire che i partecipanti all'adunanza possano sentire i media. Consulta la [Guida utente](/user-guide#audio-configuration) per istruzioni dettagliate sulla configurazione dell'audio.
 
 **Nota**: l'integrazione con Zoom usa la condivisione dello schermo nativa di Zoom, che gestisce l'audio in modo più fluido rispetto all'integrazione con OBS Studio.
 
@@ -736,7 +763,7 @@ Configura quali scene di OBS usare per scopi diversi:
 
 :::warning Nota importante
 
-**Configurazione audio necessaria**: l'integrazione con OBS Studio gestisce solo il video/il cambio di scena. L'audio dei media di M³ **non viene trasmesso automaticamente** a Zoom o OBS. Il flusso video funziona come una videocamera virtuale senza audio, proprio come una webcam. Devi configurare le impostazioni dell'Audio originale di Zoom o usare «Condividi audio del computer» per garantire che i partecipanti all'adunanza possano sentire i media. Consulta la [Guida utente](/user-guide#audio-configuration) per istruzioni dettagliate sulla configurazione dell'audio.
+**Configurazione audio necessaria**: l'integrazione con OBS Studio gestisce solo il video/il cambio di scena. L'audio dei media di M³ **non viene trasmesso automaticamente** a Zoom o OBS. Il flusso video funziona come una videocamera virtuale senza audio, proprio come una webcam. Devi configurare le impostazioni dell'Audio originale di Zoom o usare "Condividi audio del computer" per garantire che i partecipanti all'adunanza possano sentire i media. Consulta la [Guida utente](/user-guide#audio-configuration) per istruzioni dettagliate sulla configurazione dell'audio.
 
 **Alternativa**: valuta di usare invece l'integrazione con Zoom, poiché usa la condivisione dello schermo nativa di Zoom che gestisce l'audio in modo più fluido.
 
@@ -865,7 +892,7 @@ Aggiungi una breve nota a qualsiasi elemento multimediale con **Aggiungi una not
 
 **Predefinito**: `false`
 
-### Immagini Ingrandite {#image-zoom-pan}
+### Immagini ingrandite {#image-zoom-pan}
 
 Una volta ingrandita un'immagine, trascinandone la miniatura si sposta l'immagine. Queste impostazioni aiutano a spostarla esattamente in orizzontale o in verticale, cosa difficile da ottenere trascinando, soprattutto quando è molto ingrandita. Vedi [Zoom e Pan](/user-guide#zoom-pan).
 
@@ -911,7 +938,7 @@ Mostra un pannello prima dell'adunanza e un pannello dopo l'adunanza con comandi
 
 Le categorie e le attività delle liste di controllo per i pannelli prima e dopo l'adunanza si gestiscono da questa stessa sezione delle impostazioni: aggiungi, rinomina, riordina o elimina categorie e attività secondo le esigenze della tua congregazione.
 
-## Impostazioni avanzate {#advanced-settings}
+## Avanzate {#advanced-settings}
 
 ### Trasferimento delle impostazioni del profilo {#profile-settings-transfer}
 
@@ -929,7 +956,7 @@ Questa impostazione è condivisa da tutti i profili, quindi è contrassegnata da
 
 **Predefinito**: `true`
 
-### Zona pericolosa {#danger-zone}
+### Zona critica {#danger-zone}
 
 :::warning Attenzione
 
@@ -1006,5 +1033,5 @@ Disabilita completamente i download automatici dei media. Usa questa opzione sol
 - Se l'integrazione con OBS non funziona, verifica le impostazioni della porta e della password
 - Se le prestazioni sono lente, prova ad abilitare la cache extra o a ridurre la risoluzione
 - Se hai problemi con le lingue, controlla le impostazioni della lingua sia dell'interfaccia sia dei media
-- Se i partecipanti su Zoom non riescono a sentire l'audio dei media, configura le impostazioni dell'Audio originale di Zoom o usa «Condividi audio del computer»
+- Se i partecipanti su Zoom non riescono a sentire l'audio dei media, configura le impostazioni dell'Audio originale di Zoom o usa "Condividi audio del computer"
 - **Suggerimento**: valuta di usare l'integrazione con Zoom invece di OBS Studio per una gestione dell'audio più semplice

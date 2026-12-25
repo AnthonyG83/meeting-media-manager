@@ -27,6 +27,7 @@ import {
   markCleanExit,
   recordStartupCrashCount,
 } from 'src-electron/main/crash-loop';
+import { stripDebugPackageEvent } from 'src-electron/main/debug-package';
 import { createDevMenu } from 'src-electron/main/dev-menu';
 import {
   cancelAllDownloads,
@@ -40,6 +41,7 @@ import { cleanupFfmpegConversions } from 'src-electron/main/ffmpeg';
 import { cleanupHeicWorker } from 'src-electron/main/heic';
 import {
   pruneStaleFallbackEntries,
+  pruneStaleTempFiles,
   readJsonResilient,
   readJsonResilientSync,
   writeJsonResilient,
@@ -52,6 +54,10 @@ import {
   setAppQuitting,
   setShouldQuit,
 } from 'src-electron/main/session';
+import {
+  flushSessionLogSync,
+  startSessionLog,
+} from 'src-electron/main/session-log';
 import {
   initUpdater,
   isUpdateInstallInProgress,
@@ -71,6 +77,7 @@ import {
 import 'src-electron/main/ipc';
 import 'src-electron/main/security';
 import { GRAPHICS_MODES } from 'src/constants/graphics';
+import { anonymizeBreadcrumbs } from 'src/shared/anonymize';
 import { log, scrubUserPathsDeep } from 'src/shared/vanilla';
 import { join } from 'upath';
 
@@ -172,7 +179,9 @@ if (SENTRY_DSN) {
         log(err, 'electron', 'error');
       }
 
-      const scrubbedEvent = scrubUserPathsDeep(event);
+      const scrubbedEvent = anonymizeBreadcrumbs(
+        scrubUserPathsDeep(stripDebugPackageEvent(event)),
+      );
       log('Sentry event sending (main process)', 'sentry', 'debug', {
         dsn: SENTRY_DSN,
         event: scrubbedEvent,
@@ -496,6 +505,8 @@ async function writeGpuDiagnosticSnapshot(
 
 if (gotTheLock) {
   configureAppDataPaths();
+  // First, so that the log has everything this launch does.
+  startSessionLog();
   clearInheritedElevationBypass();
 
   // Check for crash loop on startup (see crash-loop.ts for why this is
@@ -772,6 +783,7 @@ if (gotTheLock) {
     // exit - see crash-loop.ts's markCleanExit doc comment for why that
     // matters.
     markCleanExit();
+    flushSessionLogSync();
   });
 
   app.on('activate', () => {
@@ -831,6 +843,14 @@ function createWindowAndCaptureErrors() {
     .catch((error: unknown) =>
       captureElectronError(error, {
         contexts: { fn: { name: 'pruneStaleFallbackEntries' } },
+      }),
+    );
+  app
+    .whenReady()
+    .then(pruneStaleTempFiles)
+    .catch((error: unknown) =>
+      captureElectronError(error, {
+        contexts: { fn: { name: 'pruneStaleTempFiles' } },
       }),
     );
 }

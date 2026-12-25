@@ -516,6 +516,15 @@
                   {{ t('locate-missing-media') }}
                 </q-tooltip>
               </q-btn>
+              <MediaVersionsButton
+                v-if="media.versions"
+                v-model="versionsOpen"
+                :locked="isCurrentlyPlaying"
+                :media="media"
+                :title="displayMediaTitle"
+                :versions="media.versions"
+                @relink="useOtherVersion"
+              />
               <q-icon
                 v-if="repeat || isSlideshowLooping"
                 color="warning"
@@ -916,6 +925,23 @@
                 <q-item-label>{{ t('media-prepare') }}</q-item-label>
                 <q-item-label caption>
                   {{ t('media-prepare-explain') }}
+                </q-item-label>
+              </q-item-section>
+            </q-item>
+            <q-item
+              v-if="media.versions"
+              v-close-popup
+              clickable
+              :disable="isCurrentlyPlaying"
+              @click="versionsOpen = true"
+            >
+              <q-item-section avatar>
+                <q-icon name="mmm-media-language" />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>{{ t('media-versions-compare') }}</q-item-label>
+                <q-item-label caption>
+                  {{ t('media-versions-compare-explain') }}
                 </q-item-label>
               </q-item-section>
             </q-item>
@@ -1448,6 +1474,7 @@ import ImagePanArrows from 'components/media/ImagePanArrows.vue';
 import MediaItemDownloadOverlay from 'components/media/MediaItemDownloadOverlay.vue';
 import MediaMoveMenuItem from 'components/media/MediaMoveMenuItem.vue';
 import MediaPrepareDialog from 'components/media/MediaPrepareDialog.vue';
+import MediaVersionsButton from 'components/media/MediaVersionsButton.vue';
 import LiquidSpinner from 'components/ui/LiquidSpinner.vue';
 import { storeToRefs } from 'pinia';
 import { type QBtn, type QImg, type QInput, QItem, useQuasar } from 'quasar';
@@ -1502,6 +1529,7 @@ import {
   isImage,
   isVideo,
 } from 'src/utils/media';
+import { isMediaSplitBetweenObsAndZoom } from 'src/utils/media-sharing';
 import { sendObsSceneEvent } from 'src/utils/obs';
 import { formatTime } from 'src/utils/time';
 import { useCurrentStateStore } from 'stores/current-state';
@@ -2432,6 +2460,18 @@ const locateMissingFile = async () => {
   }
 };
 
+const versionsOpen = ref(false);
+
+// Its file and thumbnail are others from then on: look for them now, not at
+// the next check.
+const useOtherVersion = async (changes: Partial<MediaItem>) => {
+  emit('update:relink', changes);
+  await nextTick();
+  refreshThumbnailAfterFileRestored(props.media.fileUrl, props.media.isImage);
+  localFilePollAttempts = 0;
+  await updateLocalFile();
+};
+
 const markersPanelOpen = ref(false);
 const startSelectedMarker = ref<null | VideoMarker>(null);
 const endSelectedMarker = ref<null | VideoMarker>(null);
@@ -2445,7 +2485,12 @@ const setMediaPlaying = async (
   signLanguage = false,
   marker?: VideoMarker,
 ) => {
+  // With images via OBS Studio and other media via Zoom, the media calendar
+  // page starts and stops Zoom's share as the playing media changes (see
+  // handleSplitZoomSharing): here, Zoom is left alone.
+  const splittingMedia = isMediaSplitBetweenObsAndZoom(currentSettings.value);
   const shouldStartZoomManagerSharing =
+    !splittingMedia &&
     !mediaPlaying.value.url &&
     currentSettings.value?.zoomMeetingManagerEnable &&
     currentSettings.value?.zoomMeetingManagerAutomateMediaSharing;
@@ -2453,7 +2498,7 @@ const setMediaPlaying = async (
   if (!mediaPlaying.value.url) {
     // Start one-shot workflows when media starts playing and no media was playing before
     triggerMediaWindowAutoHide(true);
-    if (!shouldStartZoomManagerSharing) {
+    if (!splittingMedia && !shouldStartZoomManagerSharing) {
       triggerZoomScreenShare(true);
     }
   }
@@ -2515,7 +2560,9 @@ const playSlideshowVideo = async () => {
 
   if (!mediaPlaying.value.url) {
     triggerMediaWindowAutoHide(true);
-    triggerZoomScreenShare(true);
+    if (!isMediaSplitBetweenObsAndZoom(currentSettings.value)) {
+      triggerZoomScreenShare(true);
+    }
   }
 
   await updateLocalFile();

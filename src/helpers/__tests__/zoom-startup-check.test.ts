@@ -576,9 +576,14 @@ describe('Zoom startup check', () => {
       sharing: false,
     });
     zoom.getZoomSnapshot.mockResolvedValue({
-      dialogs: { 'SomeZoomDialog 420x240': ['Join', 'Cancel'] },
       meeting: false,
       sharing: false,
+      windowControls: {
+        'SomeZoomDialog 420x240 shown, dialog': [
+          'button: Join',
+          'button: Cancel',
+        ],
+      },
       windows: ['SomeZoomDialog'],
       zoomVersion: '7.2.5.51704',
     });
@@ -600,7 +605,6 @@ describe('Zoom startup check', () => {
         'Zoom check failed: automations paused',
         expect.objectContaining({
           extra: {
-            dialogs: { 'SomeZoomDialog 420x240': ['Join', 'Cancel'] },
             failedActionDetails: [],
             failedActions: [],
             // What was typed in the settings, without the ID itself.
@@ -617,12 +621,136 @@ describe('Zoom startup check', () => {
             snapshotAction: 'snapshot',
             videoOffTitle: '"Start Video"',
             videoOnTitle: '"Stop Video"',
+            windowControls: {
+              'SomeZoomDialog 420x240 shown, dialog': [
+                'button: Join',
+                'button: Cancel',
+              ],
+            },
             windows: ['SomeZoomDialog'],
             zoomVersion: '7.2.5.51704',
           },
         }),
       ),
     );
+  });
+
+  // MMM-V2-3MW: the meeting didn't open because Zoom showed its join error or
+  // its join preview instead of the meeting. The check says which one,
+  // instead of only that the meeting didn't open.
+  describe("when Zoom doesn't open the meeting", () => {
+    const JOIN_PREVIEW = ['VideoPreviewWndClass', 'VideoPreviewFitPanelClass'];
+
+    /** Zoom shows these windows instead of the meeting it was asked to open. */
+    const zoomShowsInstead = (dialogs: string[]) => {
+      const launch = meetingClosedUntilLaunched();
+      zoom.getZoomMeetingState.mockImplementation(async () => ({
+        dialogs,
+        found: false,
+        sharing: false,
+      }));
+      zoom.getZoomSnapshot.mockResolvedValue({
+        meeting: false,
+        sharing: false,
+        windows: dialogs,
+        zoomVersion: '7.2.5.51704',
+      });
+      return launch;
+    };
+
+    const expectReported = async (
+      problem: string,
+      caption: string,
+      step: string,
+      windows: string[],
+    ) => {
+      expect(useZoomStateStore().pause?.problems).toEqual([problem]);
+      expect(failedCheck()?.caption).toContain(caption);
+      await vi.waitFor(() =>
+        expect(sentry.captureMessage).toHaveBeenCalledWith(
+          'Zoom check failed: automations paused',
+          expect.objectContaining({
+            extra: expect.objectContaining({
+              failedSteps: [step],
+              problems: [problem],
+              snapshotAction: 'snapshot',
+              windows,
+              zoomVersion: '7.2.5.51704',
+            }),
+            fingerprint: ['zoom-check-failed', problem],
+          }),
+        ),
+      );
+    };
+
+    it('stops waiting at once when Zoom shows its join failure, and says so', async () => {
+      vi.useFakeTimers();
+      const { runZoomStartupCheck } = await import('../zoom-startup-check');
+      const launch = zoomShowsInstead(['zJoinMeetingFailedDlgClass']);
+
+      const outcome = runZoomStartupCheck();
+      await vi.advanceTimersByTimeAsync(3_100);
+
+      expect(await outcome).toBe('failed');
+      expect(launch).toHaveBeenCalledOnce();
+      // Two looks plan the check; the wait stopped on its first look instead
+      // of polling for 90 seconds.
+      expect(zoom.getZoomMeetingState).toHaveBeenCalledTimes(3);
+      await expectReported(
+        'zoom-check-problem-join-failed',
+        "Zoom couldn't join it",
+        'meeting: Zoom join failed dialog open (zjoinmeetingfaileddlgclass) after opening it, its ID typed as 999 999 9999',
+        ['zJoinMeetingFailedDlgClass'],
+      );
+    });
+
+    it('says Zoom waits at its join preview once it stays open for 30 seconds', async () => {
+      vi.useFakeTimers();
+      const { runZoomStartupCheck } = await import('../zoom-startup-check');
+      zoomShowsInstead(JOIN_PREVIEW);
+
+      let settled = false;
+      const outcome = runZoomStartupCheck().finally(() => {
+        settled = true;
+      });
+      // Time to press Join: not a failure yet.
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(settled).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(3_100);
+
+      expect(await outcome).toBe('failed');
+      // Two looks plan the check, then a look every 3 seconds from the first
+      // sight of the preview until it had been open for 30 seconds.
+      expect(zoom.getZoomMeetingState).toHaveBeenCalledTimes(13);
+      await expectReported(
+        'zoom-check-problem-join-preview',
+        'join preview',
+        'meeting: Zoom join preview open (videopreviewwndclass or videopreviewfitpanelclass) after opening it, its ID typed as 999 999 9999',
+        JOIN_PREVIEW,
+      );
+    });
+
+    it('goes on with the check when someone joins from the join preview', async () => {
+      vi.useFakeTimers();
+      const { runZoomStartupCheck } = await import('../zoom-startup-check');
+      const launch = zoomShowsInstead(JOIN_PREVIEW);
+      let looksAtPreview = 0;
+      zoom.getZoomMeetingState.mockImplementation(async () => {
+        if (!launch.mock.calls.length) return { found: false, sharing: false };
+        looksAtPreview += 1;
+        // Join is pressed in the preview after three looks.
+        if (looksAtPreview > 3) return OPEN;
+        return { dialogs: JOIN_PREVIEW, found: false, sharing: false };
+      });
+
+      const outcome = runZoomStartupCheck();
+      await vi.runAllTimersAsync();
+
+      expect(await outcome).toBe('passed');
+      expect(useZoomStateStore().automationsPaused).toBe(false);
+      expect(zoom.runZoomSelfTest).toHaveBeenCalled();
+    });
   });
 
   it('says there is no meeting ID when tested again with no meeting open, without reporting it', async () => {
@@ -811,8 +939,12 @@ describe('Zoom startup check', () => {
           action: 'set-video',
           error: 'video-not-changed',
           snapshot: {
-            dialogs: { 'CVoiceActivityDetectedDlgCls 400x120': ['Unmute'] },
             toolbar: ['Start my video, Alt+V'],
+            windowControls: {
+              'CVoiceActivityDetectedDlgCls 400x120 shown, dialog': [
+                'button: Unmute',
+              ],
+            },
             zoomVersion: '7.2.1',
           },
         },
@@ -827,7 +959,6 @@ describe('Zoom startup check', () => {
         'Zoom check failed: automations paused',
         expect.objectContaining({
           extra: {
-            dialogs: { 'CVoiceActivityDetectedDlgCls 400x120': ['Unmute'] },
             failedActionDetails: [],
             failedActions: ['set-video: video-not-changed'],
             failedSteps: ['video-off: Video button reads "x"'],
@@ -844,6 +975,11 @@ describe('Zoom startup check', () => {
             toolbarTitles: ['"Start my video, Alt+V"'],
             videoOffTitle: '"Start Video"',
             videoOnTitle: '"Stop Video"',
+            windowControls: {
+              'CVoiceActivityDetectedDlgCls 400x120 shown, dialog': [
+                'button: Unmute',
+              ],
+            },
             zoomVersion: '7.2.1',
           },
           fingerprint: [
@@ -924,9 +1060,14 @@ describe('Zoom startup check', () => {
         expect.objectContaining({
           extra: expect.objectContaining({
             failedSteps: [
-              'share-picker: {"opened":true,"windowListed":true,"windowSelected":false}',
+              'share-picker: {"opened":true,"windowListed":true,"windowSelected":false,"mediaWindowVisible":true}',
             ],
           }),
+          fingerprint: [
+            'zoom-check-failed',
+            'zoom-self-test-step-share-start',
+            'share-window-not-selected',
+          ],
         }),
       ),
     );
@@ -952,9 +1093,46 @@ describe('Zoom startup check', () => {
         expect.objectContaining({
           extra: expect.objectContaining({
             failedSteps: [
-              'share-picker: {"opened":false,"pickerError":"share-button-not-found","windowListed":false,"windowSelected":false}',
+              'share-picker: {"opened":false,"pickerError":"share-button-not-found","windowListed":false,"windowSelected":false,"mediaWindowVisible":true}',
             ],
           }),
+          fingerprint: [
+            'zoom-check-failed',
+            'zoom-self-test-step-share-start',
+            'share-picker-not-opened',
+          ],
+        }),
+      ),
+    );
+  });
+
+  it('reports picker diagnostics and splits the report when the media window is not listed', async () => {
+    const { runZoomStartupCheck } = await import('../zoom-startup-check');
+    zoom.countZoomMeetingParticipants.mockResolvedValue(4);
+    zoom.testZoomShareEntry.mockResolvedValueOnce({
+      entryCount: 12,
+      mediaWindowFound: true,
+      opened: true,
+      windowListed: false,
+      windowSelected: false,
+    });
+
+    expect(await runZoomStartupCheck()).toBe('failed');
+
+    await vi.waitFor(() =>
+      expect(sentry.captureMessage).toHaveBeenCalledWith(
+        'Zoom check failed: automations paused',
+        expect.objectContaining({
+          extra: expect.objectContaining({
+            failedSteps: [
+              'share-picker: {"entryCount":12,"mediaWindowFound":true,"opened":true,"windowListed":false,"windowSelected":false,"mediaWindowVisible":true}',
+            ],
+          }),
+          fingerprint: [
+            'zoom-check-failed',
+            'zoom-self-test-step-share-start',
+            'share-window-not-listed',
+          ],
         }),
       ),
     );
@@ -989,7 +1167,7 @@ describe('Zoom startup check', () => {
         expect.objectContaining({
           extra: expect.objectContaining({
             failedSteps: [
-              'share-picker: {"opened":false,"pickerError":"share-picker-not-found","pressedVia":"toolbar","presses":2,"windowListed":false,"windowSelected":false,"windowsLeft":["zBubbleBaseClass"],"windowsOpened":["zBubbleBaseClass"]}',
+              'share-picker: {"opened":false,"pickerError":"share-picker-not-found","pressedVia":"toolbar","presses":2,"windowListed":false,"windowSelected":false,"windowsLeft":["zBubbleBaseClass"],"windowsOpened":["zBubbleBaseClass"],"mediaWindowVisible":true}',
             ],
             snapshotAction: 'snapshot',
             windows: ['ZPContentViewWndClass', 'zBubbleBaseClass'],

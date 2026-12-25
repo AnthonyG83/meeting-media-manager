@@ -9,19 +9,19 @@ hero:
   actions:
     - theme: brand
       text: Descarcă
-      link: /download
+      link: /ro/download
     - theme: brand
       text: Despre
-      link: /about
+      link: /ro/about
     - theme: brand
       text: Ghidul utilizatorului
-      link: /user-guide
+      link: /ro/user-guide
     - theme: brand
       text: Ghidul setărilor
-      link: /settings-guide
+      link: /ro/settings-guide
     - theme: brand
       text: Întrebări frecvente
-      link: /faq
+      link: /ro/faq
 features:
   - icon: 🚀
     title: Gestionarea automată a media
@@ -49,5 +49,5 @@ features:
     details: Importă media personalizată, fișiere JWPUB, liste de redare, înregistrări audio ale Bibliei, media din Biblia de studiu, media pentru discursuri publice și gestionează mai multe congregații.
   - icon: ⏱️
     title: Cronometrul întrunirii și controalele de înregistrare
-    details: Folosește un afișaj opțional pentru cronometrarea participanților și controlează OBS sau aplicațiile externe de înregistrare din M³.
+    details: Folosește ecranul opțional al cronometrului pentru cronometrarea participanților și controlează OBS sau aplicațiile externe de înregistrare din M³.
 ---

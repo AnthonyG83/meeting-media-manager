@@ -35,7 +35,7 @@ M³ prend en charge Windows, macOS et Linux :
 - **Médias** : Téléchargez des médias dans l'une des centaines de langues disponibles sur le site officiel des Témoins de Jéhovah
 - **Interface de l'application** : Utilisez l'interface de M³ dans de nombreuses langues différentes
 - **Paramètres indépendants** : Vous pouvez utiliser l'interface dans une langue tout en téléchargeant des médias dans une autre
-- **Langues de secours** : Configurez les langues de secours lorsque les médias ne sont pas disponibles dans la langue principale
+- **Langue secondaire des médias** : Choisissez une langue à utiliser lorsque les médias ne sont pas disponibles dans la langue des médias
 - **Prise en charge des sous-titres** : Téléchargez et affichez les sous-titres dans différentes langues
 
 ## Installation et configuration {#installation-setup}
@@ -81,7 +81,7 @@ Vous pouvez importer des médias personnalisés de plusieurs façons :
 - **Glisser-déposer** : Faites glisser les fichiers directement dans M³
 - **Surveillance de dossiers** : Configurez un dossier surveillé pour les imports automatiques
 - **Fichiers JWPUB et listes de lecture** : Importez des publications et des listes de lecture
-- **Fichiers multimédias pour les discours publics** : Importez des fichiers JWPUB au format S-34 ou S-34mp pour les discours publics
+- **Médias du discours public** : Importez des fichiers JWPUB au format S-34 ou S-34mp pour les discours publics
 - **Outils pour la Bible et l'édition d'étude de la Bible** : Ajoutez des enregistrements audio de la Bible, des ressources multimédias depuis l'édition d'étude de la Bible ou des ressources multimédias de la Bible en langue des signes
 
 ### :speaker: Puis-je importer des enregistrements audio de la Bible ? {#audio-bible}
@@ -183,7 +183,7 @@ M³ n'inclut pas de fonctionnalité d'enregistrement intégrée, mais il peut ai
 Si vous conservez les fichiers pour les réunions dans une application de stockage cloud comme Dropbox, OneDrive, iCloud Drive ou Google Drive, M³ peut les ajouter automatiquement à la bonne réunion :
 
 1. Choisissez un dossier dans votre application de stockage cloud, dans l'assistant de configuration ou dans **Paramètres** > **Intégrations** > **Dossier partagé**. Le mieux est d'utiliser un nouveau dossier réservé à cet usage.
-2. M³ y crée un dossier pour chaque réunion à venir, nommé d'après la date de la réunion écrite sous la forme année-mois-jour (par exemple, `2026-03-25`).
+2. M³ y crée un dossier pour chaque réunion à venir, nommé d'après la date de la réunion écrite sous la forme année-mois-jour, suivie du jour de la semaine (par exemple, `2026-03-25 Mercredi`).
 3. Placez des photos, des vidéos, des fichiers audio ou des listes de lecture JW Library dans le dossier d'une réunion quand vous en avez besoin. Ils sont ajoutés à la liste des médias de cette réunion, sur chaque ordinateur qui utilise ce dossier.
 4. Pour ajouter des fichiers pour un autre jour, créez un dossier pour ce jour, nommé de la même façon.
 
@@ -262,7 +262,7 @@ Vérifiez ces paramètres de langue :
 1. **Langue de l'interface** : Vérifiez votre paramètre de langue d'affichage
 2. **Langue des médias** : Vérifiez la langue de téléchargement de vos médias
 3. **Disponibilité de la langue** : Assurez-vous que la langue est disponible sur le site officiel des Témoins de Jéhovah
-4. **Langue de secours** : Essayez de définir une langue de secours
+4. **Langue secondaire des médias** : Essayez de définir une langue secondaire des médias
 
 ### :wrench: M³ ne s'ouvre plus après une mise à jour. Que dois-je faire ? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Pour éviter ce problème, sous Windows, M³ installe une mise à jour télécha
 
 ### :radioactive: Comment signaler un problème ? {#how-do-i-report-an-issue}
 
-Veuillez [signaler le problème sur GitHub](https://github.com/sircharlo/meeting-media-manager/issues). Incluez :
-
-- Une description détaillée du problème
-- Les étapes pour reproduire l'erreur
-- Votre système d'exploitation et la version de M³
-- Les messages d'erreur, les journaux et les captures d'écran
+1. Cliquez sur le logo M³ en haut à gauche de l'application pour ouvrir la fenêtre « À propos ».
+2. Cliquez sur **Envoyer un paquet de diagnostic**. Un paquet de diagnostic indique aux développeurs de M³ ce que faisait M³, sans rien qui puisse vous identifier, vous ou votre assemblée. Vous pouvez voir exactement ce qu'il contient avant de l'envoyer, et seuls les développeurs peuvent le voir. Une fois le paquet envoyé, M³ vous donne un code court.
+3. Cliquez sur **Signaler le problème sur GitHub**. Cela ouvre le formulaire de rapport de bogue sur GitHub, où votre version de M³, votre système d'exploitation et le code sont déjà renseignés. Si vous signalez le problème plus tard, cliquez sur **Signaler un problème** dans la fenêtre « À propos », ou [ouvrez un ticket](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) et collez le code dans le champ **Debug package code**.
+4. Décrivez ce qui s'est passé et comment le reproduire, et ajoutez des captures d'écran ou des messages d'erreur si vous en avez.
 
 ### :new: Comment puis-je demander une nouvelle fonctionnalité ou une amélioration ? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Veuillez [ouvrir une discussion](https://github.com/sircharlo/meeting-media-manager/discussions) sur GitHub. Décrivez :
+Si vous savez ce que vous aimeriez que M³ fasse, [demandez une nouvelle fonctionnalité](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) sur GitHub. Décrivez le problème qu'elle résoudrait et comment vous aimeriez qu'elle fonctionne.
 
-- La fonctionnalité que vous souhaitez voir
-- Comment elle bénéficierait aux utilisateurs
-- Toute exigence ou préférence spécifique
+Si vous avez une idée dont vous aimeriez d'abord discuter, [ouvrez une discussion sur votre idée](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Une simple ébauche suffit : d'autres pourront vous aider à la préciser.
 
 ### :handshake: Comment puis-je contribuer au code ? {#how-can-i-contribute-some-code}
 

@@ -1,10 +1,10 @@
 # Datenschutzerklärung {#privacy-policy}
 
-Gültig ab: 15. Dezember 2026
+Gültig ab: 22. Dezember 2026
 
 Meeting Media Manager (M³) ist eine kostenlose Open-Source-App, die von Freiwilligen entwickelt wird. Diese Datenschutzerklärung beschreibt, welche Daten M³ verarbeitet und wohin sie gelangen. Sie gilt für jede Version von M³: die Installationsprogramme und die portable Version von dieser Website sowie die Versionen im Microsoft Store und im Snap Store.
 
-**Kurz gesagt:** M³ hat keine Konten, keine Werbung und keine Werbe- oder Marketing-Tracker. Ihre Einstellungen und Medien bleiben auf Ihrem Computer. Um Probleme zu finden und zu beheben, sendet M³ seinen Entwicklern Diagnosedaten: Fehlerberichte sowie Informationen zu jeder Sitzung und dazu, wie schnell M³ läuft. Was Sie oder Ihre Versammlung identifizieren könnte, lässt M³ dabei weg, und Ihre IP-Adresse wird nicht gespeichert.
+**Kurz gesagt:** M³ hat keine Konten, keine Werbung und keine Werbe- oder Marketing-Tracker. Ihre Einstellungen und Medien bleiben auf Ihrem Computer. Um Probleme zu finden und zu beheben, sendet M³ seinen Entwicklern Diagnosedaten: Fehlerberichte sowie Informationen zu jeder Sitzung und dazu, wie schnell M³ läuft. M³ setzt alles daran, dabei wegzulassen, was Sie oder Ihre Versammlung identifizieren könnte, und Ihre IP-Adresse wird nicht gespeichert.
 
 ## Was auf Ihrem Computer bleibt {#on-your-computer}
 
@@ -13,7 +13,8 @@ M³ speichert Folgendes in seinem Datenordner auf Ihrem Computer:
 - die Einstellungen jeder Versammlung oder Gruppe, etwa ihr Name, ihr Zusammenkunftsplan, ihre Sprache und ihre Integrationen;
 - die Medien und Publikationen, die M³ herunterlädt, und die Medien, die Sie hinzufügen;
 - das Passwort für OBS Studio, falls Sie OBS Studio verwenden. M³ verschlüsselt es mit dem Passwortspeicher Ihres Betriebssystems, wenn dieser verfügbar ist; wenn nicht, speichert M³ es als Klartext und teilt Ihnen das mit;
-- Ihre Einstellungen für die Zoom-Integration, falls Sie sie verwenden.
+- Ihre Einstellungen für die Zoom-Integration, falls Sie sie verwenden;
+- ein Protokoll dessen, was M³ in seinen letzten 5 Sitzungen getan hat, für Diagnosepakete (siehe unten). M³ lässt darin die Namen Ihrer Ordner und Dateien, die Webadressen, die es nicht selbst verwendet, sowie den Namen Ihres Computers und Ihren Benutzernamen weg.
 
 Fehlerberichte enthalten einige dieser Einstellungen (siehe unten), aber nie diejenigen, die Sie oder Ihre Versammlung identifizieren könnten.
 
@@ -37,6 +38,8 @@ M³ sendet Diagnosedaten an [Sentry](https://sentry.io), den Dienst, den seine E
 
 **Leistungsinformationen**, in jeder Sitzung: wie lange es dauert, bis sich die Seiten von M³ öffnen, und wie lange seine Anfragen an die unten aufgeführten Server dauern, mit deren Adressen.
 
+**Diagnosepakete**, nur wenn Sie eines senden, mit der Schaltfläche **Diagnosepaket senden** im Fenster "Über diese App" von M³. Ein Paket kann Informationen über Ihr System, seine Bildschirme und seine Grafik, das Protokoll der letzten 5 Sitzungen von M³, seine Einstellungen und das, was es gerade tat, enthalten; Sie wählen aus, welche dieser Teile Sie senden, und M³ zeigt Ihnen vor dem Senden genau, was jeder davon enthält. Zusätzlich zu dem, was unten aufgeführt ist, lässt M³ in einem Paket weg, was Sie in M³ benannt oder geschrieben haben: die Namen benutzerdefinierter Abschnitte, Trenner und Checklistenpunkte, die Titel der Medien, die Sie hinzufügen, Ihre Notizen, die Namen gekoppelter Geräte und die Namen von Szenen in OBS Studio, die zu "scene 1", "scene 2" usw. werden. Ein Paket erhält einen kurzen Code, den Sie angeben können, wenn Sie ein Problem melden, damit die Entwickler es finden können. Nur die Betreuer von M³ können es sehen: Es wird nirgendwo veröffentlicht.
+
 ### Was M³ weglässt {#left-out}
 
 Bevor M³ seine Diagnosedaten sendet, entfernt es daraus, was Sie oder Ihre Versammlung identifizieren könnte:
@@ -47,6 +50,8 @@ Bevor M³ seine Diagnosedaten sendet, entfernt es daraus, was Sie oder Ihre Vers
 - die Notizen, die Sie zu Medienelementen hinzufügen;
 - die Adresse in der Einstellung "Adresse der Website", wenn sie nicht die Standardadresse ist;
 - Ihren Benutzernamen in den Ordnerpfaden seiner Berichte.
+
+Es gibt eine Ausnahme. Wenn mit Zoom etwas schiefgeht, kann ein Bericht auch angeben, was Zoom auf dem Bildschirm zeigte, etwa seine Fenster und die Namen seiner Schaltflächen, damit sich das Problem nachvollziehen lässt. M³ setzt alles daran, dort alles wegzulassen, was jemanden identifizieren könnte: Es lässt weg, was Zoom auflistet, etwa Teilnehmer, Chatnachrichten und die zum Teilen angebotenen Fenster, und es verbirgt lange Zahlen, etwa Meeting-IDs, Kenncodes und Telefonnummern. Zoom kann einen Namen auch an anderer Stelle zeigen, etwa in einem Hinweis, dass jemand die Hand gehoben hat, daher kann M³ nicht garantieren, dass in diesem Teil eines Berichts nie ein Name enthalten ist.
 
 Die Daten enthalten keinen Namen, keine E-Mail-Adresse und kein Konto, da es in M³ nichts davon gibt. M³ bittet Sentry, Ihre IP-Adresse nicht aufzuzeichnen, und Sentry ist so eingestellt, dass es sie nicht speichert.
 

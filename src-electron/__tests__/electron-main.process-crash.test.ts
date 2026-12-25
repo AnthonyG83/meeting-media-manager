@@ -99,6 +99,9 @@ vi.mock('src-electron/main/crash-loop', () => ({
   markCleanExit: vi.fn(),
   recordStartupCrashCount: vi.fn(() => mocks.startupCrashCount.value),
 }));
+vi.mock('src-electron/main/debug-package', () => ({
+  stripDebugPackageEvent: vi.fn((event: unknown) => event),
+}));
 vi.mock('src-electron/main/dev-menu', () => ({ createDevMenu: vi.fn() }));
 vi.mock('src-electron/main/downloads', () => ({
   cancelAllDownloads: vi.fn(),
@@ -114,12 +117,17 @@ vi.mock('src-electron/main/ffmpeg', () => ({
 vi.mock('src-electron/main/heic', () => ({ cleanupHeicWorker: vi.fn() }));
 vi.mock('src-electron/main/resilient-storage', () => ({
   pruneStaleFallbackEntries: vi.fn(),
+  pruneStaleTempFiles: vi.fn(),
   readJsonResilient: vi.fn(async () => []),
   readJsonResilientSync: vi.fn(() => mocks.hwAccelFile.value),
   writeJsonResilient: vi.fn(async () => undefined),
   writeJsonResilientSync: mocks.writeJsonResilientSync,
 }));
 vi.mock('src-electron/main/screen', () => ({ initScreenListeners: vi.fn() }));
+vi.mock('src-electron/main/session-log', () => ({
+  flushSessionLogSync: vi.fn(),
+  startSessionLog: vi.fn(),
+}));
 vi.mock('src-electron/main/session', () => ({
   initSessionListeners: vi.fn(),
   setAppQuitting: vi.fn(),
@@ -145,6 +153,9 @@ vi.mock('src-electron/main/window/window-main', () => ({
 }));
 vi.mock('src-electron/main/ipc', () => ({}));
 vi.mock('src-electron/main/security', () => ({}));
+vi.mock('src/shared/anonymize', () => ({
+  anonymizeBreadcrumbs: vi.fn((event: unknown) => event),
+}));
 vi.mock('src/shared/vanilla', () => ({
   log: mocks.log,
   scrubUserPathsDeep: vi.fn((value: unknown) => value),

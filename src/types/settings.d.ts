@@ -165,6 +165,15 @@ export interface SettingsItem {
   /** Shown only while these settings have these values, e.g. a 12-hour clock. */
   dependsOnValue?: Partial<SettingsValues>;
   disableWhen?: (keyof SettingsValues)[] | keyof SettingsValues;
+  /**
+   * The setting that lifts each of these `disableWhen` blockers while it is
+   * in effect, e.g. the option to share images via OBS Studio and videos via
+   * Zoom lets OBS Studio's media scene and Zoom's media sharing work
+   * together.
+   */
+  disableWhenUnless?: Partial<
+    Record<keyof SettingsValues, keyof SettingsValues>
+  >;
   group: SettingsGroupKey;
   hidden?: boolean;
   icon?: string;
@@ -182,6 +191,7 @@ export interface SettingsItem {
 }
 
 export type SettingsItemAction =
+  | 'keepMediaInOneIntegration'
   | 'obsConnect'
   | 'openCongregationLookup'
   | 'openRemoteViewPairing'
@@ -198,6 +208,7 @@ export type SettingsItemListKey =
   | 'days'
   | 'fontSizes'
   | 'jwLanguages'
+  | 'languageVariants'
   | 'obsAllScenes'
   | 'obsScenes'
   | 'resolutions'
@@ -318,6 +329,11 @@ export interface SettingsValues {
   lang: JwLangCode;
   langFallback: JwLangCode | null;
   langSubtitles: JwLangCode | null;
+  /**
+   * The regional variant of the media language whose videos are preferred:
+   * the one of this computer's region ('auto'), one picked by hand, or none.
+   */
+  langVariant: 'auto' | 'none' | JwLangCode;
   localAppLang: LanguageValue;
   localDateFormat: string;
   maxRes: MaxRes;
@@ -351,6 +367,7 @@ export interface SettingsValues {
   obsPostponeImages: boolean;
   obsQuickToggle: boolean;
   obsRememberPreviouslyUsedScene: boolean;
+  obsSplitMediaWithZoom: boolean;
   obsStageAfterFirstLastSong: boolean;
   obsSwitchSceneAfterMedia: boolean;
   pinyinSongFolder: null | string;
@@ -367,6 +384,8 @@ export interface SettingsValues {
   /** A read-only page on the local network for paired tablets and phones. */
   remoteViewEnable: boolean;
   remoteViewFocusLayout: boolean;
+  /** Show raised hands as the numbered list even without focus layout or media. */
+  remoteViewHandsAsList: boolean;
   /** Keep the paired devices' screens on while they show the remote view. */
   remoteViewKeepAwake: boolean;
   /** Button: opens the pairing screen (code, QR code, paired devices). */
@@ -423,6 +442,12 @@ export interface SettingsValues {
    * Yourself part as a part of its own. The schedule stays the same.
    */
   timerSeparateCounsel: boolean;
+  /**
+   * Count the Congregation Bible Study and the Watchtower Study down to
+   * their scheduled end even when left at their default end time, so one
+   * that starts late is shortened. Never longer than the study's duration.
+   */
+  timerShortenLateStudies: boolean;
   timerShowOnActionIsland: boolean;
   timerShowPlannedStartTimes: boolean;
   timerTextColor: string;

@@ -192,7 +192,7 @@ Um botão **Alerta de mão levantada** na janela pop-up do temporizador mostra u
 
 #### Temporizador num Tablet {#user-guide-timer-remote}
 
-A [vista remota](/settings-guide#remote-view) opcional mostra num tablet ou telemóvel na tribuna o temporizador, a contagem decrescente para a reunião, as mãos levantadas no Zoom e, em versão beta, as imagens e os vídeos que a janela de multimédia mostra, para que o orador veja o tempo restante de forma discreta, enquanto todos os controlos continuam no M³. Emparelhe o dispositivo uma única vez: leia o código QR que o M³ mostra ou introduza o código apresentado. O botão da vista remota na ilha de ações abre a respetiva janela pop-up, e o M³ abre-a sozinho antes das reuniões até que se ligue um dispositivo emparelhado. A sua disposição de foco mostra o tempo num anel de progresso, com os nomes dos participantes do Zoom que levantaram a mão listados ao lado. A página também mantém o ecrã do tablet ligado enquanto está aberta, para que não bloqueie a meio de uma parte.
+A [vista remota](/settings-guide#remote-view) opcional mostra num tablet ou telemóvel na tribuna o temporizador, a contagem decrescente para a reunião, as mãos levantadas no Zoom e, em versão beta, as imagens e os vídeos que a janela de multimédia mostra, para que o orador veja o tempo restante de forma discreta, enquanto todos os controlos continuam no M³. Emparelhe o dispositivo uma única vez: leia o código QR que o M³ mostra ou introduza o código apresentado. O botão da vista remota na ilha de ações abre a respetiva janela pop-up, e o M³ abre-a sozinho antes das reuniões até que se ligue um dispositivo emparelhado. A sua disposição de foco mostra o tempo num anel de progresso, com os nomes dos participantes do Zoom que levantaram a mão listados ao lado; uma definição permite manter sempre esses nomes nessa lista. A página também mantém o ecrã do tablet ligado enquanto está aberta, para que não bloqueie a meio de uma parte.
 
 #### Acesso Rápido {#user-guide-timer-quick-access}
 
@@ -218,6 +218,16 @@ O M³ pode integrar-se com o Zoom para fazer a partilha de ecrã automaticamente
 2. **Configurar o Atalho** - Configure o atalho de teclado de partilha de ecrã que está definido no Zoom. Certifique-se de que a caixa de verificação "global" está marcada no Zoom.
 3. **Controlo Automático** - O M³ ativa e desativa automaticamente a partilha de ecrã no Zoom, conforme necessário
 4. **Intervenção Manual** - Continua a poder controlar manualmente a partilha de ecrã no Zoom, se necessário
+
+### Passos das Partes no Zoom {#zoom-part-steps}
+
+Quem apresenta uma parte a partir do Zoom é visto na televisão através da janela do Zoom, atrás da janela de multimédia. Para cada parte apresentada a partir do Zoom, o M³ pode adicionar dois passos à lista de multimédia: **Ocultar janela de multimédia**, em que deve clicar quando a parte começar, para que a televisão mostre o Zoom, e **Mostrar janela de multimédia**, em que deve clicar quando a parte terminar. Depois de clicar no primeiro, o segundo fica marcado como **Seguinte**. Para ver como funciona, [experimente a configuração do Zoom](/zoom-display-setup-demo) no seu navegador.
+
+- **Antes da reunião** - Quando o M³ perguntar se alguém vai estar no Zoom, responda **Sim** e, depois, escolha as partes. **Selecionar todas as partes habituais** e **Todas as designações de estudante** escolhem várias partes de uma vez, e **Adicionar outra parte** adiciona uma parte personalizada, como uma entrevista. Antes da reunião de fim de semana, o discurso público já está escolhido. As partes são numeradas como no Manual de Atividades: de 1 a 3 para as partes de **Tesouros da Palavra de Deus** e a partir de 4 para as designações de estudante. As partes de **Viver como Cristãos** e o **Estudo bíblico de congregação** são numerados quando o número de partes da semana estiver definido no temporizador da reunião.
+- **Que multimédia pertence a uma parte** - Na reunião de semana, uma secção tem várias partes, por isso o M³ pergunta quais dos itens multimédia da secção pertencem a cada parte escolhida e coloca os passos dessa parte à volta deles. Escolha **Nenhum destes** para colocar os passos no fim da multimédia da secção. O M³ não pergunta isto para o discurso público, o Estudo de A Sentinela ou os discursos do superintendente de circuito, que têm a sua própria secção, nem para o Estudo bíblico de congregação, cuja multimédia já conhece.
+- **Onde ficam** - Os passos do discurso público ficam depois do cântico inicial, à volta da multimédia do discurso. Arraste um passo, ou use as respetivas setas, para o mover para qualquer lugar: o passo **Mostrar janela de multimédia** de uma parte fica sempre depois do respetivo passo **Ocultar janela de multimédia**.
+- **Repetir a configuração** - Para repetir a configuração para a reunião de hoje, por exemplo, quando afinal o orador vai estar no Zoom, escolha **Adicionar multimédia** › **Configurar o Zoom para os participantes remotos**, ou **Mais opções** › **Configurar o Zoom para os participantes remotos** na janela do Gestor de Reuniões do Zoom. Começa pelas partes.
+- **Em qualquer dia** - Para alterar as partes da reunião do dia selecionado, escolha **Adicionar multimédia** › **Passos das partes no Zoom**. Desmarcar uma parte remove os seus dois passos; uma parte marcada recebe os seus passos no fim da respetiva secção. O ícone do caixote do lixo num passo também remove os dois passos da respetiva parte.
 
 ## Integração com o OBS Studio {#user-guide-obs-integration}
 
@@ -349,7 +359,7 @@ Adicione multimédia a partir de uma pasta mantida sincronizada por uma aplicaç
 
 1. **Ativar a Funcionalidade** - Responda "Sim" quando o assistente de configuração perguntar sobre aplicações de armazenamento na nuvem, ou aceda a **Definições** > **Integrações** > **Pasta partilhada** e ative **Adicionar multimédia de uma pasta partilhada**
 2. **Escolher a Pasta** - Escolha uma pasta dentro da sua aplicação de armazenamento na nuvem, de preferência uma pasta nova, usada só para isto
-3. **Pastas com Data** - O M³ cria dentro dela uma pasta para cada reunião futura, com a data da reunião como nome, no formato ano-mês-dia (por exemplo, `2026-03-25`)
+3. **Pastas com Data** - O M³ cria dentro dela uma pasta para cada reunião futura, com a data da reunião como nome, no formato ano-mês-dia, seguida do dia da semana (por exemplo, `2026-03-25 Quarta`)
 4. **Adicionar Ficheiros** - Coloque fotografias, vídeos, ficheiros de áudio ou listas de reprodução da JW Library na pasta de uma reunião e estes são adicionados automaticamente à lista de multimédia dessa reunião. Para outro dia, crie uma pasta com o nome no mesmo formato
 5. **Pastas Antigas** - Quando uma semana termina, o M³ apaga as pastas dessa semana e os respetivos ficheiros, para todos os que usam a pasta partilhada. Desative **Eliminar as pastas de reuniões passadas** para as manter
 
@@ -357,7 +367,7 @@ Adicione multimédia a partir de uma pasta mantida sincronizada por uma aplicaç
 
 Exporte automaticamente a multimédia para pastas organizadas:
 
-1. **Ativar a Exportação Automática** - Ative a exportação de multimédia nas definições
+1. **Ativar Exportação Automática** - Ative a exportação de multimédia nas definições
 2. **Selecionar a Pasta de Exportação** - Escolha onde guardar os ficheiros exportados
 3. **Organização Automática** - Os ficheiros são organizados por data e por secção
 4. **Opções de Formato** - Converta os ficheiros para MP4, para uma melhor compatibilidade
@@ -439,13 +449,13 @@ Configure atalhos de teclado personalizados para trabalhar de forma mais eficien
 - Reduza a resolução máxima
 - Limpe os ficheiros antigos da cache
 - Verifique o espaço disponível em disco
-- Se a aplicação apresentar falhas gráficas ou fechar inesperadamente, escolher outro modo em [**Aceleração gráfica**](/settings-guide#disable-hardware-acceleration) e reiniciar o M³
+- Se a aplicação apresentar falhas gráficas ou fechar inesperadamente, escolha outro modo em [**Aceleração gráfica**](/settings-guide#disable-hardware-acceleration) e reinicie o M³
 
 #### Problemas com a Língua {#user-guide-language-issues}
 
 - Verifique a definição da língua da multimédia
 - Certifique-se de que a língua está disponível no JW.org
-- Experimente uma língua alternativa
+- Experimente uma língua secundária da multimédia
 - Verifique a definição da língua da interface
 
 #### Esqueceu-se do PIN das Definições {#user-guide-forgotten-settings-pin}

@@ -16,7 +16,7 @@ Programu hii ilijulikana zamani kama JWMMF (JW Meeting Media Fetcher), lakini il
 
 ## Kwa nini uchague M³? {#why-choose-m3}
 
-M³ ni chombo bora zaidi cha kusimamia media za mikutano, kikitoa uzoefu laini, wa kuaminika na wenye vipengele vingi katika mifumo mbalimbali. Imeundwa mahsusi kwa mahitaji ya mikutano ya kutaniko na hutoa kila kitu kinachohitajika kwa uonyeshaji mzuri wa media.
+M³ ni chombo bora zaidi cha kusimamia media ya mikutano, kikitoa uzoefu laini, wa kuaminika na wenye vipengele vingi katika mifumo mbalimbali. Imeundwa mahsusi kwa mahitaji ya mikutano ya kutaniko na hutoa kila kitu kinachohitajika kwa uonyeshaji mzuri wa media.
 
 ### Faida kuu {#key-benefits}
 
@@ -48,9 +48,9 @@ M³ ni suluhisho pana la kusimamia media linalokuwezesha kupakua, kusawazisha, k
 Kwa mikutano ya kutaniko ya **mseto** au ya **ana kwa ana**, hali jumuishwa ya uonyeshaji wa media inajumuisha:
 
 - **Vidhibiti vya hali ya juu vya media**: Picha ndogo za media zenye uwezo wa kukuza na kusogeza
-- **Muda maalum**: Weka muda maalum wa kuanza na kumaliza kwa uchezaji wa media
+- **Muda maalum**: Weka muda maalum wa kuanza na wa mwisho kwa uchezaji wa media
 - **Vidhibiti vya uchezaji**: Vitufe rahisi vya kusitisha/kucheza/kusimamisha pamoja na njia za mkato za kibodi
-- **Onyesho la awali la moja kwa moja na udhibiti wa kasi**: Onyesha onyesho la awali la skrini ya hadhira na kwa hiari rekebisha kasi ya uchezaji wa sauti au video
+- **Onyesho la awali la moja kwa moja na udhibiti wa kasi**: Onyesha onyesho la awali la skrini ya hadhira na kwa hiari rekebisha kasi ya kucheza ya sauti au video
 - **Msaada wa skrini nyingi**: Ugunduzi na usimamizi wa kiotomatiki wa skrini za nje
 - **Uonyeshaji safi**: Kiolesura cha uonyeshaji wa media kisicho na vikengeusha fikira
 
@@ -92,13 +92,13 @@ Kwa mikutano ya kutaniko ya **mseto** au ya **ana kwa ana**, hali jumuishwa ya u
 
 **Ndiyo!** M³ hutoa msaada pana wa lugha nyingi:
 
-Media za mikutano ya Mashahidi wa Yehova zinaweza kupakuliwa kiotomatiki katika lugha yoyote kati ya mamia ya lugha zinazopatikana kwenye tovuti rasmi ya Mashahidi wa Yehova. Orodha ya lugha zinazopatikana husasishwa mara kwa mara; unachohitaji kufanya ni kuchagua lugha unayohitaji wakati wa usanidi.
+Media ya mikutano ya Mashahidi wa Yehova inaweza kupakuliwa kiotomatiki katika lugha yoyote kati ya mamia ya lugha zinazopatikana kwenye tovuti rasmi ya Mashahidi wa Yehova. Orodha ya lugha zinazopatikana husasishwa mara kwa mara; unachohitaji kufanya ni kuchagua lugha unayohitaji wakati wa usanidi.
 
 ### Lugha za Kiolesura {#interface-languages}
 
 M³ yenyewe imetafsiriwa katika lugha nyingi na watu wa kujitolea. Unaweza kusanidi lugha unayotaka ionekane kwenye kiolesura cha M³, bila kujali lugha inayotumika kupakua media. Hii inamaanisha unaweza kutumia M³ katika lugha unayoipenda huku ukipakua media katika lugha nyingine yoyote inayosaidiwa.
 
-Kwa maelezo kuhusu lugha za akiba na manukuu, ona [FAQ](faq#language-support).
+Kwa maelezo kuhusu lugha ya pili ya media na manukuu, ona [FAQ](faq#language-support).
 
 ## Mahitaji ya Mfumo {#system-requirements}
 
