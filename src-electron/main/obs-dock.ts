@@ -172,7 +172,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
   }
   if (file === undefined) {
     // The page's own files are next to it: it needs the final slash.
-    res.writeHead(302, { ...HEADERS, Location: `/${token}/` }).end();
+    res.writeHead(302, { ...HEADERS, Location: `/${serverToken}/` }).end();
     return;
   }
   if (file === 'command') {
