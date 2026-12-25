@@ -92,6 +92,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .head b{flex:1;min-width:0}
 .head button{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:32px;height:32px;padding:0;font-size:16px}
 .box .grid{overflow-y:auto;padding:2px 10px 10px}
+.auto .scene{border-style:dashed}
 .ghost{position:fixed;z-index:9;pointer-events:none;background:var(--blue);color:#fff;border-radius:6px;padding:6px 10px;font-weight:600;box-shadow:0 4px 14px #0009}
 .notice{text-align:center;padding:12px 6px}
 .notice p{margin:4px 0 10px;color:var(--soft)}
@@ -115,6 +116,7 @@ export const DOCK_JS = `
   var root = $('main').parentElement;
   var state = null;
   var online = false;
+  var song = null;
   var tab = 'meeting';
   var arranging = false;
   // Where the meeting is in the plan: the key of the shot last picked in it.
@@ -174,6 +176,7 @@ export const DOCK_JS = `
       send({ part: id, scene: usual ? null : scene, type: 'set-part-transition' });
     } else {
       state.parts.forEach(function (part) {
+        if (part.lead) part.lead = scene;
         if (part.transition === state.transition) part.transition = scene;
       });
       // The last part has none.
@@ -205,16 +208,27 @@ export const DOCK_JS = `
 
   // The plan as one list, for the next button. A scene between parts is left
   // out where it would change nothing: after or before the same scene, or
-  // after a part without shots.
+  // after a part without shots. The same goes for the chairman opening a part.
   function steps() {
     var list = [];
+    function auto(part, key, scene) {
+      if (!scene || !sceneOf(scene)) return;
+      var before = list[list.length - 1];
+      if (before && before.scene === scene) {
+        if (!before.between) return;
+        list.pop();
+      }
+      list.push({ key: part.id + key, label: part.label, scene: scene });
+    }
     state.parts.forEach(function (part) {
+      auto(part, '#lead', part.lead);
       part.shots.forEach(function (scene, index) {
         if (!sceneOf(scene)) return;
         var before = list[list.length - 1];
         if (before && before.between && before.scene === scene) list.pop();
         list.push({ key: part.id + '#' + index, label: part.label, scene: scene });
       });
+      auto(part, '#after', part.after);
       var last = list[list.length - 1];
       if (part.transition && sceneOf(part.transition) && last && !last.between && last.scene !== part.transition) {
         list.push({ between: true, key: part.id + '>', label: betweenLabel(part.transition), scene: part.transition });
@@ -227,6 +241,9 @@ export const DOCK_JS = `
   function nextStep() {
     var list = steps();
     var keys = list.map(function (step) { return step.key; });
+    // While a song plays, the scene after it is next.
+    var after = keys.indexOf(here.replace(/#song$/, '#after'));
+    if (after >= 0 && keys[after] !== here) return list[after];
     var index = keys.indexOf(here);
     if (index >= 0 || !here) return list[index + 1];
     var order = state.parts.map(function (part) { return part.id; });
@@ -243,6 +260,15 @@ export const DOCK_JS = `
     render();
     var el = document.querySelector('.scene.here');
     if (el) el.closest('.part,.trans').scrollIntoView({ block: 'nearest' });
+  }
+
+  // M3 shows the scene after a song by itself: the plan goes along, unless
+  // something else in it was picked meanwhile.
+  function followSong() {
+    if (state.song === song) return;
+    if (song && here === song + '#song') here = song + (partOf(song) && partOf(song).after ? '#after' : '>');
+    if (state.song) here = state.song + '#song';
+    song = state.song;
   }
 
   function notice(title, text, actions) {
@@ -296,8 +322,18 @@ export const DOCK_JS = `
     var el = sceneButton(id, function () { if (!arranging) go(key, id); }, key);
     el.classList.toggle('here', !arranging && key === here);
     wrap.append(el);
-    if (arranging) wrap.append(removeButton(sceneOf(id).label, onRemove));
+    if (arranging && onRemove) wrap.append(removeButton(sceneOf(id).label, onRemove));
     return wrap;
+  }
+
+  // The chairman's scene, or the stage after the first and last song: M3's own, so it can't be
+  // moved or removed.
+  function autoShot(part, key, scene) {
+    if (!scene || !sceneOf(scene)) return [];
+    var wrap = shot(scene, part.id + key);
+    wrap.classList.add('auto');
+    wrap.firstElementChild.title = sceneOf(scene).label + ' (' + state.text.automatic + ')';
+    return [wrap];
   }
 
   // Opens the modal with every scene, to add one here.
@@ -368,6 +404,7 @@ export const DOCK_JS = `
       row.classList.toggle('here', !arranging && here.indexOf(part.id + '#') === 0);
       row.append(make('b', '', part.label));
       var shots = make('div', 'shots');
+      shots.append.apply(shots, autoShot(part, '#lead', part.lead));
       part.shots.forEach(function (scene, index) {
         // Not in OBS now (another scene collection): kept, not shown.
         if (!sceneOf(scene)) return;
@@ -377,6 +414,7 @@ export const DOCK_JS = `
         el.dataset.index = index;
         shots.append(el);
       });
+      shots.append.apply(shots, autoShot(part, '#after', part.after));
       shots.append(addButton({ part: part.id }, part.label));
       row.append(shots);
       rows.push(row);
@@ -553,7 +591,7 @@ export const DOCK_JS = `
 
   $('main').addEventListener('pointerdown', function (event) {
     var el = event.target.closest('[data-scene]');
-    if (!arranging || !el || event.button !== 0 || event.pointerType === 'touch') return;
+    if (!arranging || !el || el.closest('.auto') || event.button !== 0 || event.pointerType === 'touch') return;
     var index = el.closest('[data-index]');
     var part = el.closest('[data-part]');
     drag = {
@@ -615,6 +653,7 @@ export const DOCK_JS = `
     source.onmessage = function (event) {
       online = true;
       state = JSON.parse(event.data);
+      followSong();
       render();
     };
     source.onerror = function () {

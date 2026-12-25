@@ -29,6 +29,7 @@ import {
   formatZoomPartName,
   getZoomPartNumber,
 } from 'src/helpers/zoom-part-steps';
+import { getMeetingSong } from 'src/utils/media';
 import { getObsDockPort, newObsDockToken } from 'src/utils/obs-dock';
 import { useAppSettingsStore } from 'stores/app-settings';
 import { useCurrentStateStore } from 'stores/current-state';
@@ -47,11 +48,17 @@ interface Options {
  * scenes planned for each part of the meeting. Used once, by the main window's
  * OBS popup, which owns the scene switching.
  * @param options What to show, and what to do on a request
+ * @returns What the scene switching needs from the plan
  */
 export function useObsDock({ onCommand, state }: Options) {
   const { t } = useI18n();
-  const { currentCongregation, currentSettings, online, selectedDateObject } =
-    storeToRefs(useCurrentStateStore());
+  const {
+    currentCongregation,
+    currentSettings,
+    mediaPlaying,
+    online,
+    selectedDateObject,
+  } = storeToRefs(useCurrentStateStore());
   const { obsDockToken, obsShotPlans } = storeToRefs(useAppSettingsStore());
 
   const port = computed(() => getObsDockPort(currentSettings.value));
@@ -113,21 +120,51 @@ export function useObsDock({ onCommand, state }: Options) {
     return formatZoomPartName(t, { part }, counts.value);
   };
 
+  // The part of the plan a media item is, if it's one of the meeting's songs.
+  const findSong = (uniqueId: string | undefined) => {
+    const song = getMeetingSong(selectedDateObject.value, uniqueId);
+    return song ? parts.value.find((item) => item.song === song) : undefined;
+  };
+
+  const chairman = computed(() => plan.value.chairman[meeting.value] ?? '');
+
+  // Null when the chairman opens the next part anyway, or there is none.
+  const getTransition = (item: ShotPlanPart) => {
+    const following = parts.value[parts.value.indexOf(item) + 1];
+    if (!following || following.chairman) return null;
+    return plan.value.transitions[item.id] ?? chairman.value;
+  };
+
+  // The first and last song are followed by a prayer: the stage. After the
+  // middle one it's the chairman, as between any other parts.
+  const getStageAfter = ({ song }: ShotPlanPart) =>
+    song === 'opening' || song === 'closing'
+      ? (currentSettings.value?.obsCameraScene ?? '')
+      : '';
+
+  /**
+   * The scene the plan has after a song, while the dock is on.
+   * @param uniqueId The media item
+   * @returns The scene, null if there is none or it isn't a meeting song
+   */
+  const getSceneAfterSong = (uniqueId: string | undefined) => {
+    const song = port.value === null ? undefined : findSong(uniqueId);
+    if (!song) return null;
+    return getStageAfter(song) || getTransition(song) || null; // NOSONAR: '' means none
+  };
+
   const dockState = computed<ObsDockState>(() => {
     const { question } = state.value;
-    const { transitions } = plan.value;
-    const transition = plan.value.chairman[meeting.value] ?? '';
     return {
       ...state.value,
-      parts: parts.value.map((item, index) => ({
+      parts: parts.value.map((item) => ({
+        after: getStageAfter(item),
         id: item.id,
         label: nameOf(item),
+        lead: item.chairman ? chairman.value : '',
         section: item.section,
         shots: plan.value.parts[item.id] ?? [],
-        transition:
-          index === parts.value.length - 1
-            ? null
-            : (transitions[item.id] ?? transition),
+        transition: getTransition(item),
       })),
       question: question && {
         scene: question.scene,
@@ -145,11 +182,15 @@ export function useObsDock({ onCommand, state }: Options) {
         lac: { count: counts.value.lac, label: t('lac'), max: MAX_LAC_PARTS },
         tgw: { label: t('tgw') },
       },
+      song: state.value.next
+        ? (findSong(mediaPlaying.value.uniqueId)?.id ?? null)
+        : null,
       text: {
         addPart: t('obs-dock-add-part'),
         addShot: t('obs-dock-add-shot'),
         all: t('obs-dock-all'),
         arrange: t('obs-dock-arrange'),
+        automatic: t('obs-dock-automatic'),
         between: t('obs-dock-between'),
         chairman:
           meeting.value === 'we'
@@ -173,7 +214,7 @@ export function useObsDock({ onCommand, state }: Options) {
         remove: t('obs-dock-remove-shot'),
         removePart: t('obs-dock-remove-part'),
       },
-      transition,
+      transition: chairman.value,
     };
   });
 
@@ -287,4 +328,6 @@ export function useObsDock({ onCommand, state }: Options) {
     },
     { deep: true },
   );
+
+  return { getSceneAfterSong };
 }

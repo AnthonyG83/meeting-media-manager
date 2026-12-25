@@ -746,6 +746,57 @@ describe('DialogObsPopup - Stage for the prayer after the first and last song', 
     );
   });
 
+  it.each([
+    [true, 'first-song', 'Camera'],
+    [true, 'last-song', 'Camera'],
+    [true, 'middle-song', 'Chairman'],
+    [true, 'video', 'Lectern'],
+    [false, 'first-song', 'Lectern'],
+    [false, 'middle-song', 'Lectern'],
+  ])(
+    'with the OBS dock %s, goes after %s to %s',
+    async (obsDock, item, scene) => {
+      const obsState = setupMeeting({
+        mwDay: '2',
+        obsDock,
+        obsStageAfterFirstLastSong: false,
+        weDay: '6',
+      });
+      obsState.scenes = [
+        ...obsState.scenes,
+        { sceneIndex: 9, sceneName: 'Chairman' },
+      ];
+      useAppSettingsStore().obsShotPlans = {
+        [CONGREGATION_ID]: {
+          chairman: { mw: 'Chairman' },
+          parts: {},
+          transitions: {},
+        },
+      };
+      await playMedia(SONG, item);
+      await stopMedia();
+      expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+        { sceneName: scene },
+        null,
+      );
+    },
+  );
+
+  it('uses a scene picked during a middle song, without asking', async () => {
+    setupMeeting({ obsDock: true });
+    await playMedia(SONG, 'middle-song');
+    clickSceneButton('Lectern');
+    await flushPromises();
+    expect(document.body.textContent).not.toContain(
+      'Skip Stage for the prayer?',
+    );
+    await stopMedia();
+    expect(obsSetProgramSceneMock).toHaveBeenLastCalledWith(
+      { sceneName: 'Lectern' },
+      null,
+    );
+  });
+
   it("doesn't ask when Stage itself is picked", async () => {
     setupMeeting();
     await playMedia(SONG, 'first-song');

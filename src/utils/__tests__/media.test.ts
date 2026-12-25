@@ -9,6 +9,7 @@ import {
   getFileNameMaskFromPubMediaId,
   getFrameRateFromFrameSteps,
   getMediaPreviewPlan,
+  getMeetingSong,
   isAudio,
   isExpectedMediaAccessError,
   isFirstOrLastMeetingSong,
@@ -696,6 +697,47 @@ describe('Media Utilities', () => {
     ])('does not treat %s as a decoder failure', (_name, error) => {
       expect(isGpuDecodeError(error)).toBe(false);
     });
+  });
+});
+
+describe('getMeetingSong', () => {
+  const song = (uniqueId: string, hidden = false) => ({
+    hidden,
+    tag: { type: 'song', value: uniqueId },
+    uniqueId,
+  });
+  const section = (uniqueId: string, items: object[]) => ({
+    config: { uniqueId },
+    items,
+  });
+  const songsOf = (...mediaSections: object[]) => {
+    const day = { mediaSections } as unknown as DateInfo;
+    return ['a', 'b', 'c'].map((id) => getMeetingSong(day, id));
+  };
+
+  it('knows the three songs', () => {
+    expect(
+      songsOf(
+        section('tgw', [song('a')]),
+        section('lac', [song('b'), song('c')]),
+      ),
+    ).toEqual(['opening', 'middle', 'closing']);
+  });
+
+  it("isn't confused by an opening song that was not added", () => {
+    expect(
+      songsOf(section('pt', []), section('wt', [song('b'), song('c')])),
+    ).toEqual([null, 'middle', 'closing']);
+  });
+
+  it("isn't confused by a closing song still to be added", () => {
+    expect(
+      songsOf(
+        section('tgw', [song('a')]),
+        section('lac', [song('b'), song('c', true)]),
+        section('circuit-overseer', []),
+      ),
+    ).toEqual(['opening', 'middle', null]);
   });
 });
 

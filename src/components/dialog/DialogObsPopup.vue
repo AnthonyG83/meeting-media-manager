@@ -231,6 +231,12 @@ const startMediaScene = () => {
   if (currentSceneType.value !== 'media') {
     sceneBeforeMedia.value = currentScene.value;
   }
+  // The dock's plan has its own scene after a song. One picked during the
+  // song still replaces it.
+  const sceneAfterSong = getSceneAfterSong(mediaPlaying.value.uniqueId);
+  if (sceneAfterSong && sceneExists(sceneAfterSong)) {
+    previousScene.value = sceneAfterSong;
+  }
   let transition: null | ObsMediaTransition = null;
   if (settings?.obsMediaTransitions) {
     transition = isImage(mediaPlaying.value.url) ? 'cut' : 'fade';
@@ -545,6 +551,11 @@ const onSceneWindowCommand = (command: ObsSceneWindowCommand) => {
   }
 };
 
+const { getSceneAfterSong } = useObsDock({
+  onCommand: onSceneWindowCommand,
+  state: sceneWindowState,
+});
+
 useEventListener(globalThis, 'obsConnectFromSettings', obsSettingsConnect, {
   passive: true,
 });
@@ -606,5 +617,4 @@ useObsSceneWindowBridge({
   onTop: sceneWindowOnTop,
   state: sceneWindowState,
 });
-useObsDock({ onCommand: onSceneWindowCommand, state: sceneWindowState });
 </script>

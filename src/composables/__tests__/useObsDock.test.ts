@@ -96,6 +96,7 @@ describe('useObsDock', () => {
       hall: {
         ...defaultSettings,
         mwDay: '1',
+        obsCameraScene: 'Stage',
         obsDock: true,
         obsEnable: true,
         weDay: '6',
@@ -177,6 +178,9 @@ describe('useObsDock', () => {
     expect(part('gems')?.transition).toBe('Table');
     expect(part('treasures')?.transition).toBe('');
     expect(part('mw-song-3')?.transition).toBeNull();
+    // The chairman opens these, so nothing goes before them.
+    expect(part('mw-song-1')?.transition).toBeNull();
+    expect(part('cbs')?.transition).toBeNull();
 
     send({ part: 'gems', scene: null, type: 'set-part-transition' });
     await flushPromises();
@@ -185,13 +189,32 @@ describe('useObsDock', () => {
     // The weekend meeting has a chairman of its own.
     selectDay(0);
     await flushPromises();
-    expect(part('public-talk')?.transition).toBe('');
+    expect(part('we-song-2')?.transition).toBe('');
     send({ scene: 'Lectern', type: 'set-transition' });
     await flushPromises();
-    expect(part('public-talk')?.transition).toBe('Lectern');
+    expect(part('we-song-2')?.transition).toBe('Lectern');
     selectDay(2);
     await flushPromises();
     expect(part('introduction')?.transition).toBe('Stage');
+  });
+
+  it('opens songs and comments with the chairman, and the first and last end on Stage', async () => {
+    mountDock();
+    send({ scene: 'Lectern', type: 'set-transition' });
+    await flushPromises();
+    const having = (key: 'after' | 'lead', scene: string) =>
+      lastState()
+        ?.parts.filter((item) => item[key] === scene)
+        .map(({ id }) => id);
+    expect(having('lead', 'Lectern')).toEqual([
+      'mw-song-1',
+      'introduction',
+      'mw-song-2',
+      'concluding-comments',
+      'mw-song-3',
+    ]);
+    expect(having('after', 'Stage')).toEqual(['mw-song-1', 'mw-song-3']);
+    expect(part('mw-song-2')?.transition).toBe('Lectern');
   });
 
   it("takes the parts from the week's workbook when it has them", async () => {

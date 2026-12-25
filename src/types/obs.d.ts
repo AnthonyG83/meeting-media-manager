@@ -2,15 +2,19 @@ export type ObsConnectionState =
   'connected' | 'connecting' | 'disconnected' | 'notConnected';
 /** One part of the meeting in the OBS dock's shot plan. */
 export interface ObsDockPart {
+  /** The stage, after the first and last song, '' for the other parts. */
+  after: string;
   id: string;
   label: string;
+  /** The chairman's scene it opens with, '' for none. */
+  lead: string;
   /** The section it's in, for the heading over its first part. */
   section: null | string;
   /** The scenes chosen for it, in order, those OBS lacks now included. */
   shots: string[];
   /**
    * The scene between this part and the next one: '' for none, null after
-   * the last part.
+   * the last part and before one the chairman opens anyway.
    */
   transition: null | string;
 }
@@ -22,6 +26,8 @@ export type ObsDockState = Omit<ObsSceneWindowState, 'question'> & {
   question: null | { scene: string; text: string; use: string };
   /** The sections whose number of parts changes from week to week. */
   sections: Record<string, { count?: number; label: string; max?: number }>;
+  /** The song playing now, as a part's id. */
+  song: null | string;
   text: Record<string, string>;
   /** The selected meeting's chairman, between its parts, '' for none. */
   transition: string;
