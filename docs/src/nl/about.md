@@ -41,7 +41,7 @@ M³ is een uitgebreide mediabeheeroplossing waarmee je eenvoudig en automatisch 
 - **Automatische mediadownloads**: Haalt automatisch alle benodigde media op en downloadt deze voor aankomende vergaderingen
 - **Ondersteuning voor meerdere talen**: Download media in een van de honderden beschikbare talen
 - **Slimme caching**: Intelligent cachesysteem dat media georganiseerd en up-to-date houdt
-- **Mediaorganisatie**: Organiseert media automatisch op datum en vergaderonderdeel
+- **Mediaorganisatie**: Organiseert media automatisch op datum en vergadersectie
 
 ### Presentatiefuncties voor media {#about-presentation-features}
 
@@ -82,7 +82,7 @@ Voor **hybride** of **fysieke** gemeentevergaderingen bevat de geïntegreerde me
 
 - **Gedeelde map**: Voeg automatisch media toe aan vergaderingen vanuit een map die wordt gesynchroniseerd door Dropbox, OneDrive, iCloud Drive of Google Drive
 - **Media-export**: Exporteer automatisch media naar mappen, georganiseerd op datum
-- **Websitepresentatie**: Presenteer de officiële website op externe monitoren
+- **Website presenteren**: Presenteer de officiële website op externe monitoren
 - **Vergadertimer**: Optioneel timervenster om de tijd van de vergaderonderdelen bij te houden
 - **Hulp bij vergaderopnames**: Bedien de opname in OBS of een externe opname-app
 - **Sneltoetsen**: Aanpasbare sneltoetsen voor veel functies
@@ -98,7 +98,7 @@ Media voor vergaderingen van Jehovah’s Getuigen kan automatisch worden gedownl
 
 M³ zelf is door vrijwilligers in veel talen vertaald. Je kunt de taal instellen die je wilt weergeven in de interface van M³, onafhankelijk van de taal die wordt gebruikt voor het downloaden van media. Dit betekent dat je M³ in je voorkeurstaal kunt gebruiken terwijl je media downloadt in elke andere ondersteunde taal.
 
-Voor informatie over reservetalen en ondertiteling, zie de [Veelgestelde vragen (FAQ)](faq#language-support).
+Voor informatie over de tweede mediataal en ondertiteling, zie de [Veelgestelde vragen (FAQ)](faq#language-support).
 
 ## Systeemvereisten {#system-requirements}
 

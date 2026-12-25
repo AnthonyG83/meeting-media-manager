@@ -68,7 +68,7 @@ A gyülekezet neve. Ez szervezési és megjelenítési célt szolgál.
 
 **Alapértelmezett**: Üres (a beállítás során kell megadni)
 
-### Összejövetel nyelve {#meeting-language}
+### Média nyelve {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ A média letöltéséhez használt elsődleges nyelv. Ennek meg kell felelnie a 
 
 **Alapértelmezett**: angol (E)
 
-### Tartalék nyelv {#fallback-language}
+### Média másodlagos nyelve {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ Egy másodlagos nyelv, amelyet akkor kell használni, ha az elsődleges nyelven 
 **Opciók**: Az összes elérhető nyelv Jehova Tanúi hivatalos weboldaláról
 
 **Alapértelmezett**: Nincs
+
+### Helyi nyelvváltozat {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Néhány videó a média nyelvének egy regionális változatában is elérhető, például francia nyelvhez kanadai francia. Ez a beállítás választja ki ezt a változatot, és csak akkor látható, ha a média nyelvének van ilyen változata.
+
+Ha egy videó elérhető a változatban, az M³ akkor használja, ha olyan hosszú, mint a szokásos: ilyenkor ugyanaz a film, csak a saját hangsávjával. Ha a kettő nem egyforma hosszú, a változat verziója a videó régebbi vagy újabb kiadása lehet, ezért az M³ megtartja a szokásosat, és narancssárga gombbal jelöli meg a videót a médialistában. Kattintson rá a két változat egymás melletti összehasonlításához, mindkettőből ugyanazokból a pillanatokból származó képekkel, és válassza ki, melyiket használja. Az M³ megjegyzi ezt a választást a videóhoz.
+
+Ha a helyi változat ugyanaz a film (vagy kézzel választotta), az M³ először azt keresi meg, majd a média nyelvét, majd a média másodlagos nyelvét. Ellenkező esetben az M³ először a média nyelvén, majd a változatban, majd a média másodlagos nyelvén keres.
+
+**Opciók**: Automatikus, a média nyelvének egyik változata vagy Semmi. Az Automatikus a számítógép régiójának változatát választja ki, az időzónája és regionális beállításai alapján. A számítógép helyét az M³ nem kérdezi le, és nem küldi sehová.
+
+**Alapértelmezett**: Automatikus az új profiloknál, Nincs a beállítás megjelenése előtt létrehozott profiloknál
 
 ### Hét közbeni összejövetel napja {#midweek-meeting-day}
 
@@ -188,6 +202,8 @@ Aki a Zoomon keresztül tart programrészt, azt a tévén a Zoom ablakában lát
 Ha a Zoomban a **Meeting window view** beállítás értéke **Dual window**, a Zoom egy második ablakban mutatja a résztvevőket, amely a tévén maradhat. Ha a [Zoom-értekezletkezelő](#zoom-meeting-manager) be van kapcsolva, az M³ ezenfelül Ön helyett áthelyezi ezt az ablakot a tévére, és teljes képernyőre teszi.
 
 Az M³ összejövetelenként egyszer kérdez, a kezdés előtt valamivel több mint egy órától a kezdésig, és csak akkor, ha a médiamegjelenítés egy saját képernyőt tölt ki. A kérdés kikapcsolásához válassza a **Ne kérdezze többé**, majd a **Kikapcsolás** lehetőséget.
+
+Az **Igen** után az M³ azt is megkérdezi, mely programrészeket tartják a Zoomon keresztül, és mindegyikhez hozzáad a médialistához egy **Médiamegjelenítés elrejtése** és egy **Médiamegjelenítés megjelenítése** lépést (lásd: [Zoomos programrészek lépései](/user-guide#zoom-part-steps)). A böngészőjében [ki is próbálhatja a Zoom beállítását](/zoom-display-setup-demo).
 
 **Alapértelmezett**: `true`
 
@@ -438,7 +454,7 @@ Ezek a beállítások az **Integrációk** kategóriában találhatók.
 
 Az M³ egy felhőtárhely-alkalmazás, például a Dropbox, a OneDrive, az iCloud Drive vagy a Google Drive által szinkronizált mappából is hozzá tud adni médiát az összejövetelekhez. Ez akkor hasznos, ha mások készítik elő a programrészeikhez tartozó médiát, és megosztják Önnel, vagy ha az M³-at több számítógépen is használják. Egy ezen a számítógépen vagy a hálózaton lévő mappa is megfelel.
 
-Az M³ a megosztott mappán belül minden közelgő összejövetelhez létrehoz egy mappát, amelynek neve az összejövetel dátuma év-hónap-nap formában (például `2026-03-25`). Tegyen fényképeket, videókat, hangfájlokat vagy JW Library lejátszási listákat egy összejövetel mappájába, és ezek automatikusan bekerülnek az adott összejövetel médialistájába. Ha egy másik napra szeretne fájlokat hozzáadni, hozzon létre neki egy ugyanígy elnevezett mappát. A megosztott mappában lévő minden más tartalmat az M³ figyelmen kívül hagy.
+Az M³ a megosztott mappán belül minden közelgő összejövetelhez létrehoz egy mappát, amelynek neve az összejövetel dátuma év-hónap-nap formában, majd a hét napja (például `2026-03-25 szerda`). Tegyen fényképeket, videókat, hangfájlokat vagy JW Library-lejátszási listákat egy összejövetel mappájába, és ezek automatikusan bekerülnek az adott összejövetel médialistájába. Ha egy másik napra szeretne fájlokat hozzáadni, hozzon létre neki egy ugyanígy elnevezett mappát. A megosztott mappában lévő minden más tartalmat az M³ figyelmen kívül hagy.
 
 :::tip Tipp
 
@@ -514,7 +530,7 @@ Válassza ki, hogyan érhető el az időzítő a főablakból:
 
 A bibliaolvasás és a „Fejlődjünk a szolgálatban” rész minden programrésze utáni egy perc tanácsadást külön programrészként méri. A tanácsadás az előtte lévő programrész alatt jelenik meg, a **Következő programrész** pedig a tanuló programrészétől a tanácsadásra, majd a következő programrészre lép. Így az elnök láthatja, mennyi van még hátra a percből, a tanuló saját ideje pedig továbbra is rögzül az időmérési jelentéshez, amelyben a tanácsadás külön sort kap.
 
-A tanácsadás mindig egy percig tart. Az összejövetel időbeosztása, a tervezett kezdési időpontok és az előrehaladást vagy lemaradást jelző kijelzés ugyanaz marad, mint amikor ez a beállítás ki van kapcsolva.
+A tanácsadás mindig egy percig tart. Az összejövetel ütemezése, a tervezett kezdési időpontok és az előrehaladást vagy lemaradást jelző kijelzés ugyanaz marad, mint amikor ez a beállítás ki van kapcsolva.
 
 **Alapértelmezett**: `false`
 
@@ -534,7 +550,17 @@ Az **Analóg óra időívvel** visszaszámlálási formátum a programrészből 
 
 <!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
 
-Visszaszámlálás megjelenítése a tervezett összejövetelek előtt, és igény szerint annak jelzése, hogy az összejövetel előrébb jár-e vagy le van-e maradva az ütemtervhez képest. Az összejöveteli visszaszámlálás csak az időzítő kijelzőjén jelenik meg, a médiaablakban nem.
+Visszaszámlálás megjelenítése a tervezett összejövetelek előtt, és igény szerint annak jelzése, hogy az összejövetel előrébb jár-e vagy le van-e maradva az ütemezéshez képest. Az összejöveteli visszaszámlálás csak az időzítő kijelzőjén jelenik meg, a médiamegjelenítésen nem.
+
+### A késve kezdődő tanulmányozás lerövidítése {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+Visszaszámláló módban a gyülekezeti bibliatanulmányozás és az Őrtorony-tanulmányozás visszaszámlálása a tervezett befejezési időpontjukig tart, így a késve kezdődő tanulmányozás lerövidül, és az összejövetel mégis időben véget érhet. Egy 5 perc késéssel kezdődő tanulmányozás például 30 helyett 25 percet kap. Az időben vagy korábban kezdődő tanulmányozás megkapja a teljes idejét: sosem tart tovább a tervezettnél. A többi programrész mindig megkapja a teljes idejét.
+
+E beállítás nélkül a tanulmányozás a teljes idejét kapja, bármennyivel később kezdődik is, hacsak nem módosítja a befejezési időpontját az időzítő felugró ablakában. Az ott módosított befejezési időpont mindig érvényes, akár be van kapcsolva ez a beállítás, akár ki.
+
+**Alapértelmezett**: `false`
 
 ### Az időzítő megjelenése és az időtúllépés {#timer-appearance-and-overtime}
 
@@ -548,15 +574,16 @@ A lehető legnagyobb számjegyekhez **Az időzítő mérete** beállításnál v
 
 ### Távoli nézet {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Bekapcsolva az M³ csak olvasható képernyőt tesz elérhetővé a helyi hálózaton egy pulpitusnál lévő táblagép vagy telefon számára, így az előadó látja az időt anélkül, hogy az a gyülekezet képernyőjén vagy a Zoom-megosztásban megjelenne. Minden vezérlő az M³-ban marad, és csak a [párosított eszközök](#remote-view-pairing) láthatják.
 
 Mindennek, amit mutat, saját beállítása van:
 
 - **Az összejöveteli időzítő megjelenítése**: az összejövetel alatt a mért programrész, a hátralévő idő és a túllépés. Csak akkor érhető el, ha az összejöveteli időzítő be van kapcsolva.
-- **Visszaszámlálás megjelenítése az összejövetel kezdetéig**: az összejövetel előtt visszaszámlálás a kezdési időpontig, az összejöveteli időbeosztás alapján. **A visszaszámlálás ennyi perccel előtte induljon** határozza meg, mikor jelenik meg.
+- **Visszaszámlálás megjelenítése az összejövetel kezdetéig**: az összejövetel előtt visszaszámlálás a kezdési időpontig, az összejöveteli ütemezés alapján. **A visszaszámlálás ennyi perccel előtte induljon** határozza meg, mikor jelenik meg.
 - **A Zoomban felemelt kezek megjelenítése**: azok a Zoom-résztvevők, akiknek fel van emelve a kezük, abban a sorrendben, ahogy felemelték. Csak akkor érhető el, ha a Zoom-értekezletkezelő kézfelemelés-segédje be van kapcsolva (Windows).
+- **A felemelt kezek megjelenítése mindig listában**: a felemelt kezeket a **Fókuszált elrendezés**, illetve kép vagy videó nélkül is az időzítő melletti számozott listában jeleníti meg, a nagy sárga kéz és a nevek sora helyett. Alapértelmezés szerint ki van kapcsolva. Csak akkor érhető el, ha **A Zoomban felemelt kezek megjelenítése** be van kapcsolva, a **Fókuszált elrendezés** pedig, amely mindig listázza őket, ki van kapcsolva.
 - **A médiaablak megjelenítése** (béta): a médiaablakban látható képek és videók (lásd: [Médiaablak](#remote-view-media)).
 
 Ha nincs más megjelenítendő, a képernyő a pontos időt mutatja. A **Képernyő ébren tartása** beállítással (alapértelmezés szerint bekapcsolva) az oldal ébren tartja az eszköz képernyőjét, amíg nyitva van, hogy a pulpitusnál lévő táblagép egy programrész közben ne záródjon le és ne sötétedjen el. Ez itt, az M³-ban állítható be, nem az eszközön. Ahol a böngésző ezt az oldal egyszerű HTTP-címén nem engedi, néma videót játszik le a képernyő bekapcsolva tartásához.
@@ -622,11 +649,11 @@ A Zoom-értekezletekkel való integráció funkcióinak engedélyezése.
 
 **Alapértelmezett**: `false`
 
-#### Billentyűparancs a Zoom képernyőmegosztáshoz {#screen-share-shortcut}
+#### Billentyűparancs a Zoom-képernyőmegosztáshoz {#screen-share-shortcut}
 
 <!-- **Setting**: `zoomScreenShareShortcut` -->
 
-A Zoom képernyőmegosztás elindításához használt billentyűparancs.
+A Zoom-képernyőmegosztás elindításához használt billentyűparancs.
 
 **Alapértelmezett**: Nincs
 
@@ -634,7 +661,7 @@ A Zoom képernyőmegosztás elindításához használt billentyűparancs.
 
 <!-- **Setting**: `zoomAutoFocusMediaWindow` -->
 
-A Zoom képernyőmegosztás elindítása után a médiaablak automatikusan fókuszba kerül. Erre általában nincs szükség, de egyes rendszereken segíthet, ha a médiaablak a képernyőmegosztás elindítása után rendszeresen elveszíti a fókuszt.
+A Zoom-képernyőmegosztás elindítása után a médiaablak automatikusan fókuszba kerül. Erre általában nincs szükség, de egyes rendszereken segíthet, ha a médiaablak a képernyőmegosztás elindítása után rendszeresen elveszíti a fókuszt.
 
 **Alapértelmezett**: `false`
 
@@ -654,11 +681,11 @@ A Zoom nem kínál megfelelő automatizálási felületet, ezért az M³ az akad
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-Összejövetel közben az M³ másodpercenként figyeli a Zoom résztvevőlistáját, hogy észlelje a felemelt kezeket. Amíg Ön a Zoomban megoszt, a Zoom elrejti az értekezletablakát, és vele a listát is: az M³ ilyenkor a Zoom megosztási eszköztáráról egy külön ablakban nyitja meg a listát, hogy tovább olvashassa. Amikor valaki felemeli a kezét, az M³ értesítésében egy kattintással **feloldhatja a résztvevő némítását**, majd amikor befejezte a hozzászólást, egy újabb kattintással **ismét némíthatja, és leengedheti a kezét**. A műveleti panel Zoom-gombja ugyanezekkel a gombokkal sorolja fel a felemelt kezeket. Minden művelet az adott résztvevő saját sorára vonatkozik a Zoomban, a pontos neve alapján; ha két résztvevőnek ugyanaz a neve, az M³ egyikükhöz sem nyúl.
+Összejövetel közben az M³ másodpercenként figyeli a Zoom résztvevőlistáját, hogy észlelje a felemelt kezeket. Amíg Ön a Zoomban megoszt, a Zoom elrejti az értekezletablakát, és vele a listát is: az M³ ilyenkor a Zoom megosztási eszköztáráról egy külön ablakban nyitja meg a listát, hogy tovább olvashassa. Amikor valaki felemeli a kezét, az M³ értesítésében egy kattintással feloldhatja a résztvevő némítását (**Némítás feloldása**), majd amikor befejezte a hozzászólást, egy újabb kattintással ismét némíthatja, és leengedheti a kezét (**Némítás és kéz leengedése**). A műveleti panel Zoom-gombja ugyanezekkel a gombokkal sorolja fel a felemelt kezeket. Minden művelet az adott résztvevő saját sorára vonatkozik a Zoomban, a pontos neve alapján; ha két résztvevőnek ugyanaz a neve, az M³ egyikükhöz sem nyúl.
 
 Ha az [összejöveteli időzítő](#meeting-timer) engedélyezve van, az elnök számára az időzítő kijelzőjén is megjelenik egy nagy kéz a résztvevő nevével, az időzítő és a Zoom felugró ablakában pedig a **Kézfelemelés-jelzés** gombbal kézzel is megjeleníthető. Ehhez a részhez szükség van az időzítő kijelzőjére; az értesítések és a gombok nélküle is működnek.
 
-A Zoom a saját nyelvén jelöli a felemelt kezeket, ezért az M³-nak először meg kell tanulnia, hogyan: miközben az értekezlet meg van nyitva a Zoomban, kattintson az **Annak betanítása, hogyan jelöli a Zoom a felemelt kezeket** gombra. Az M³ felemeli az Ön kezét, kiolvassa, hogyan jelöli ezt a Zoom a résztvevőlistában, és melyik menüpont engedi le, majd újra leengedi. A beállítási segéd is felkínálja ezt a lépést.
+A Zoom a saját nyelvén jelöli a felemelt kezeket, ezért az M³-nak először meg kell tanulnia, hogyan: miközben az értekezlet meg van nyitva a Zoomban, kattintson a **Beállítási segéd megnyitása** gombra, majd a felemelt kezek lépésénél a **Kezem felemelése és leengedése** gombra. Az M³ felemeli az Ön kezét, kiolvassa, hogyan jelöli ezt a Zoom a résztvevőlistában, és melyik menüpont engedi le, majd újra leengedi.
 
 **Alapértelmezett**: `false`
 

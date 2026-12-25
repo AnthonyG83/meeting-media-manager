@@ -170,7 +170,7 @@ Bitte beachten Sie, dass eigene Hintergründe nur vorübergehend gelten und nich
 
 ### Zusammenkunfts-Timer {#user-guide-meeting-timer}
 
-Wenn der Zusammenkunfts-Timer aktiviert ist, kann M³ ein separates Timer-Fenster anzeigen, um die Zeit der Programmteile von Teilnehmern zu messen. Der Timer kann hoch- oder runterzählen, die aktuelle Uhrzeit anzeigen, vor geplanten Zusammenkünften einen Countdown einblenden und optional Überziehungen kennzeichnen oder anzeigen, ob die Zusammenkunft dem Zeitplan voraus ist oder hinter ihm zurückliegt.
+Wenn der Zusammenkunfts-Timer aktiviert ist, kann M³ ein separates Timer-Fenster anzeigen, um die Zeit der Programmpunkte von Teilnehmern zu messen. Der Timer kann hoch- oder runterzählen, die aktuelle Uhrzeit anzeigen, vor geplanten Zusammenkünften einen Countdown einblenden und optional Überziehungen kennzeichnen oder anzeigen, ob die Zusammenkunft dem Zeitplan voraus ist oder im Rückstand liegt.
 
 Der Timer ist eine Beta-Funktion und sollte nur verwendet werden, wenn dies vor Ort genehmigt wurde.
 
@@ -182,7 +182,7 @@ Ist die Anzahl der Programmpunkte noch nicht gewählt, wenn ein Programmpunkt de
 
 Ist [**Rat separat messen**](/settings-guide#timer-separate-counsel) eingeschaltet, wird die Minute für den Rat nach der Bibellesung und jedem Programmpunkt in "Uns im Dienst verbessern" unter diesem Programmpunkt aufgeführt und separat gemessen, damit der Vorsitzende sieht, wie viel davon noch übrig ist.
 
-**Benutzerdefinierte Programmpunkte** können an jedem Tag hinzugefügt werden, etwa für Berichte der leitenden Körperschaft, Sonderprogramme oder alles andere, was nicht im regulären Programm steht. An Tagen ohne Zusammenkunft beginnt der Timer mit einem benutzerdefinierten Programmpunkt pro benutzerdefinierter Mediensektion.
+**Benutzerdefinierte Programmpunkte** können an jedem Tag hinzugefügt werden, etwa für Berichte der leitenden Körperschaft, Sonderprogramme oder alles andere, was nicht im regulären Programm steht. An Tagen ohne Zusammenkunft beginnt der Timer mit einem benutzerdefinierten Programmpunkt pro benutzerdefiniertem Medienabschnitt.
 
 Anzahl der Programmpunkte, geänderte Dauern, benutzerdefinierte Programmpunkte und erfasste Zeiten werden für jeden Tag gespeichert, sodass sie einen Neustart von M³ überstehen und die Zeiten einer Zusammenkunft nie mit denen einer anderen vermischt werden. Die erfassten Zeiten eines Tages lassen sich mit **Alle Zeiten für diesen Tag zurücksetzen** auf einmal löschen, und ein Zeitbericht als PDF kann jederzeit exportiert werden.
 
@@ -192,7 +192,7 @@ Eine Schaltfläche **Handsignal** im Timer-Popup zeigt eine große Hand auf der 
 
 #### Timer auf einem Tablet {#user-guide-timer-remote}
 
-Die optionale [Fernanzeige](/settings-guide#remote-view) zeigt auf einem Tablet oder Smartphone am Rednerpult den Timer, den Countdown bis zur Zusammenkunft, die erhobenen Hände in Zoom und, als Beta, die Bilder und Videos, die das Medienfenster zeigt. So sieht der Redner die verbleibende Zeit für sich, während die gesamte Steuerung in M³ bleibt. Koppeln Sie das Gerät einmal, indem Sie den QR-Code scannen, den M³ anzeigt, oder den angezeigten Code eingeben: Die Schaltfläche der Fernanzeige auf der Aktionsinsel öffnet ihr Popup, und M³ öffnet es vor Zusammenkünften von selbst, bis sich ein gekoppeltes Gerät verbindet. Ihre Fokusansicht zeigt die Zeit in einem Fortschrittsring und listet daneben die Namen der Zoom-Teilnehmer auf, die die Hand erhoben haben. Die Seite hält außerdem den Bildschirm des Tablets wach, solange sie geöffnet ist, damit er während eines Programmpunkts nicht sperrt.
+Die optionale [Fernanzeige](/settings-guide#remote-view) zeigt auf einem Tablet oder Smartphone am Rednerpult den Timer, den Countdown bis zur Zusammenkunft, die erhobenen Hände in Zoom und, als Beta, die Bilder und Videos, die das Medienfenster zeigt. So sieht der Redner die verbleibende Zeit für sich, während die gesamte Steuerung in M³ bleibt. Koppeln Sie das Gerät einmal, indem Sie den QR-Code scannen, den M³ anzeigt, oder den angezeigten Code eingeben: Die Schaltfläche der Fernanzeige auf der Aktionsinsel öffnet ihr Popup, und M³ öffnet es vor Zusammenkünften von selbst, bis sich ein gekoppeltes Gerät verbindet. Ihre Fokusansicht zeigt die Zeit in einem Fortschrittsring und listet daneben die Namen der Zoom-Teilnehmer auf, die die Hand erhoben haben; mit einer Einstellung bleiben diese Namen jederzeit in dieser Liste. Die Seite hält außerdem den Bildschirm des Tablets wach, solange sie geöffnet ist, damit er während eines Programmpunkts nicht sperrt.
 
 #### Schnellzugriff {#user-guide-timer-quick-access}
 
@@ -218,6 +218,16 @@ M³ kann in Zoom integriert werden, um die Bildschirmfreigabe zu automatisieren:
 2. **Kürzel konfigurieren** - Richten Sie das Tastenkürzel für die Bildschirmfreigabe ein, das in Zoom konfiguriert ist. Stellen Sie sicher, dass das Kontrollkästchen "global" in Zoom aktiviert ist.
 3. **Automatische Steuerung** - M³ schaltet die Bildschirmfreigabe in Zoom bei Bedarf automatisch um
 4. **Manuelles Eingreifen** - Sie können die Bildschirmfreigabe bei Bedarf weiterhin manuell über Zoom steuern
+
+### Schritte für Programmpunkte per Zoom {#zoom-part-steps}
+
+Wer einen Programmpunkt per Zoom übernimmt, ist auf dem Bildschirm im Saal im Zoom-Fenster zu sehen, hinter der Medienanzeige. Für jeden Programmpunkt per Zoom kann M³ der Medienliste zwei Schritte hinzufügen: **Medienanzeige ausblenden**, den Sie anklicken, wenn der Programmpunkt beginnt, damit der Bildschirm im Saal Zoom zeigt, und **Medienanzeige einblenden**, den Sie anklicken, sobald er vorbei ist. Nachdem der erste angeklickt wurde, ist der zweite mit **Als Nächstes** markiert. Um zu sehen, wie das funktioniert, können Sie [die Zoom-Einrichtung in Ihrem Browser ausprobieren](/zoom-display-setup-demo).
+
+- **Vor der Zusammenkunft** - Wenn M³ fragt, ob jemand per Zoom zugeschaltet ist, antworten Sie mit **Ja** und wählen Sie dann die Programmpunkte aus. **Alle üblichen Programmpunkte auswählen** und **Alle Schüleraufgaben** wählen mehrere auf einmal aus, und **Weiteren Programmpunkt hinzufügen** fügt einen eigenen Programmpunkt hinzu, etwa ein Interview. Vor der Zusammenkunft am Wochenende ist der öffentliche Vortrag bereits ausgewählt. Die Programmpunkte sind wie im Arbeitsheft nummeriert: 1 bis 3 für die Programmpunkte von **Schätze aus Gottes Wort** und ab 4 für die Schüleraufgaben. Die Programmpunkte von **Unser Leben als Christ** und das **Versammlungsbibelstudium** werden nummeriert, sobald die Anzahl der Programmpunkte der Woche im Zusammenkunfts-Timer festgelegt ist.
+- **Welche Medien zu einem Programmpunkt gehören** - In der Zusammenkunft unter der Woche hat ein Abschnitt mehrere Programmpunkte, daher fragt M³, welche Medien des Abschnitts zu jedem ausgewählten Programmpunkt gehören, und setzt dessen Schritte um sie herum. Wählen Sie **Keine davon**, um sie ans Ende der Medien des Abschnitts zu setzen. Beim öffentlichen Vortrag, beim Wachtturm-Studium und bei den Vorträgen des Kreisaufsehers, die einen eigenen Abschnitt haben, fragt M³ nicht nach, ebenso wenig beim Versammlungsbibelstudium, dessen Medien M³ kennt.
+- **Wo sie eingefügt werden** - Die Schritte des öffentlichen Vortrags kommen nach dem Eröffnungslied, um die Medien des Vortrags herum. Ziehen Sie einen Schritt oder verwenden Sie seine Pfeile, um ihn an eine beliebige Stelle zu verschieben: Der Schritt **Medienanzeige einblenden** eines Programmpunkts bleibt immer hinter seinem Schritt **Medienanzeige ausblenden**.
+- **Erneut durchgehen** - Um die Einrichtung für die heutige Zusammenkunft erneut durchzugehen, etwa wenn sich herausstellt, dass ein Redner per Zoom zugeschaltet ist, wählen Sie **Medien hinzufügen** › **Zoom für zugeschaltete Teilnehmer einrichten** oder im Fenster des Zoom Meeting Managers **Weitere Optionen** › **Zoom für zugeschaltete Teilnehmer einrichten**. Sie beginnt mit den Programmpunkten.
+- **An jedem Tag** - Um die Programmpunkte der Zusammenkunft des ausgewählten Tages zu ändern, wählen Sie **Medien hinzufügen** › **Schritte für Programmpunkte per Zoom**. Wird ein Programmpunkt abgewählt, werden seine beiden Schritte entfernt; ein ausgewählter Programmpunkt erhält seine Schritte am Ende seines Abschnitts. Das Papierkorbsymbol an einem Schritt entfernt ebenfalls beide Schritte seines Programmpunkts.
 
 ## OBS Studio-Integration {#user-guide-obs-integration}
 
@@ -349,7 +359,7 @@ Fügen Sie Medien aus einem Ordner hinzu, der von einer Cloud-Speicher-App wie D
 
 1. **Einschalten** - Antworten Sie mit "Ja", wenn der Einrichtungsassistent nach Cloud-Speicher-Apps fragt, oder gehen Sie zu **Einstellungen** > **Integrationen** > **Geteilter Ordner** und aktivieren Sie **Medien aus einem geteilten Ordner hinzufügen**
 2. **Ordner auswählen** - Wählen Sie einen Ordner in Ihrer Cloud-Speicher-App aus, idealerweise einen neuen, der nur dafür verwendet wird
-3. **Datierte Ordner** - M³ legt darin für jede anstehende Zusammenkunft einen Ordner an, der nach ihrem Datum im Format Jahr-Monat-Tag benannt ist (zum Beispiel `2026-03-25`)
+3. **Datierte Ordner** - M³ legt darin für jede anstehende Zusammenkunft einen Ordner an, der nach ihrem Datum im Format Jahr-Monat-Tag und dem Wochentag benannt ist (zum Beispiel `2026-03-25 Mittwoch`)
 4. **Dateien hinzufügen** - Legen Sie Fotos, Videos, Audiodateien oder JW Library-Wiedergabelisten in den Ordner einer Zusammenkunft, und sie werden automatisch zur Medienliste dieser Zusammenkunft hinzugefügt. Erstellen Sie für einen anderen Tag einen Ordner, der auf dieselbe Weise benannt ist
 5. **Vergangene Ordner** - Nach Ablauf einer Woche löscht M³ die Ordner dieser Woche samt ihren Dateien, und zwar für alle, die den geteilten Ordner verwenden. Deaktivieren Sie **Ordner von vergangenen Zusammenkünften löschen**, um sie zu behalten
 
@@ -445,7 +455,7 @@ Konfigurieren Sie benutzerdefinierte Tastenkürzel für einen effizienten Betrie
 
 - Medienspracheinstellung prüfen
 - Sicherstellen, dass die Sprache auf JW.org verfügbar ist
-- Ausweichsprache ausprobieren
+- Sekundäre Mediensprache ausprobieren
 - Oberflächenspracheinstellung prüfen
 
 #### Einstellungs-PIN vergessen {#user-guide-forgotten-settings-pin}

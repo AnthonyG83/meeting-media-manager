@@ -70,7 +70,7 @@ Per presentare i media durante un'adunanza:
 
 1. Seleziona la data e il media che vuoi presentare
 2. Fai clic sul pulsante di riproduzione o usa la scorciatoia da tastiera
-3. Il media inizierà a essere riprodotto sullo schermo multimediale
+3. Il media inizierà a essere riprodotto nella finestra multimediale
 4. Usa i comandi per riprodurre, mettere in pausa o scorrere i media
 
 ### Comandi del lettore multimediale {#media-player-controls}
@@ -78,7 +78,7 @@ Per presentare i media durante un'adunanza:
 Il lettore multimediale offre comandi completi:
 
 - **Riproduci/Pausa** - Avvia o mette in pausa la riproduzione dei media
-- **Stop** - Interrompe la riproduzione
+- **Ferma** - Interrompe la riproduzione
 
 <!-- - **Previous/Next** - Navigate between media items
 - **Volume** - Adjust playback volume -->
@@ -110,7 +110,7 @@ Per le immagini:
 - **Sposta in linea retta** - Per spostare un'immagine ingrandita esattamente in orizzontale o in verticale, attiva una di queste impostazioni o entrambe, sotto Interfaccia e scorciatoie:
   - [**Tieni premuto Maiusc per spostare le immagini ingrandite in linea retta**](/settings-guide#enable-image-pan-axis-lock): tieni premuto Maiusc mentre trascini la miniatura, e l'immagine si sposta solo nella direzione in cui la stai trascinando di più
   - [**Mostra le frecce sulle immagini ingrandite**](/settings-guide#show-image-pan-buttons): le frecce compaiono in alto a destra nella miniatura quando ci passi sopra con il mouse. Fai clic su una freccia per spostarti di poco in quella direzione, oppure tienila premuta per continuare a spostarti
-- **Ripristina zoom** - Fai clic per tornare allo zoom originale
+- **Reimposta zoom** - Fai clic per tornare allo zoom originale
 
 #### Preparare i media prima di mostrarli {#prepare-media}
 
@@ -148,20 +148,20 @@ Configura scorciatoie da tastiera personalizzate per un accesso rapido. Tieni pr
 - **Finestra multimediale** - Apri/chiudi la finestra multimediale
 - **Media precedente/successivo** - Naviga tra gli elementi multimediali
 - **Pausa/Ripresa** - Controlla la riproduzione multimediale
-- **Stop Media** - Interrompi la riproduzione multimediale
+- **Ferma il media** - Interrompi la riproduzione multimediale
 - **Attiva/disattiva musica** - Controlla la musica di sottofondo
 
 **Nota (\*):** Scorciatoia globale - disponibile anche quando l'app non è in primo piano
 
 ## Strumenti di visualizzazione {#display-tools}
 
-### Finestra di visualizzazione dei media {#media-display-window}
+### Finestra multimediale {#media-display-window}
 
-La finestra di visualizzazione dei media è la finestra destinata al pubblico. Può essere posizionata su uno schermo esterno o usata in modalità finestra a seconda della tua attrezzatura.
+La finestra multimediale è la finestra destinata al pubblico. Può essere posizionata su uno schermo esterno o usata in modalità finestra a seconda della tua attrezzatura.
 
 Usa il popup di visualizzazione per:
 
-- Mostrare o nascondere la visualizzazione dei media
+- Mostrare o nascondere la finestra multimediale
 - Scegliere il tipo di schermo o di finestra
 - Selezionare uno sfondo personalizzato temporaneo al posto del testo dell'anno
 - Usare una videocamera disponibile come sfondo. Viene usata principalmente nelle congregazioni di lingua dei segni.
@@ -188,11 +188,11 @@ Il numero di parti, le durate modificate, le parti personalizzate e i tempi regi
 
 #### Avviso mano {#user-guide-timer-hand-alert}
 
-Un pulsante **Avviso mano** nel popup del timer mostra una grande mano sulla visualizzazione del timer per attirare l'attenzione del presidente, ad esempio quando qualcuno su Zoom ha alzato la mano. Con l'[assistente mani alzate di Zoom Meeting Manager](/settings-guide#zoom-meeting-manager-hand-alert), M³ la mostra automaticamente, insieme al nome della persona, ogni volta che qualcuno alza la mano in Zoom, e ti permette di riattivargli l'audio e poi di disattivarglielo e abbassargli la mano, con un clic per ciascuna azione.
+Un pulsante **Avviso mano** nel popup del timer mostra una grande mano sul display del timer per attirare l'attenzione del presidente, ad esempio quando qualcuno su Zoom ha alzato la mano. Con l'[assistente per le mani alzate di Zoom Meeting Manager](/settings-guide#zoom-meeting-manager-hand-alert), M³ la mostra automaticamente, insieme al nome della persona, ogni volta che qualcuno alza la mano in Zoom, e ti permette di riattivargli l'audio e poi di disattivarglielo e abbassargli la mano, con un clic per ciascuna azione.
 
 #### Timer su tablet {#user-guide-timer-remote}
 
-La [vista remota](/settings-guide#remote-view) opzionale mostra su un tablet o un telefono posto sul leggio il timer, il conto alla rovescia per l'adunanza, le mani alzate in Zoom e, in versione beta, le immagini e i video mostrati dalla finestra multimediale: l'oratore vede così il tempo rimanente in modo riservato, mentre tutti i controlli restano in M³. Associa il dispositivo una sola volta scansionando il codice QR mostrato da M³ o digitando il codice indicato: il pulsante della vista remota sull'isola di azione apre il suo popup, e M³ lo apre da solo prima delle adunanze finché non si connette un dispositivo associato. Il suo layout mirato mostra il tempo in un anello di avanzamento, con i nomi dei partecipanti Zoom che hanno alzato la mano elencati accanto. La pagina inoltre mantiene acceso lo schermo del tablet finché è aperta, così non si blocca a metà parte.
+La [vista remota](/settings-guide#remote-view) opzionale mostra su un tablet o un telefono posto sul leggio il timer, il conto alla rovescia per l'adunanza, le mani alzate in Zoom e, in versione beta, le immagini e i video mostrati dalla finestra multimediale: l'oratore vede così il tempo rimanente in modo riservato, mentre tutti i controlli restano in M³. Associa il dispositivo una sola volta scansionando il codice QR mostrato da M³ o digitando il codice indicato: il pulsante della vista remota sull'isola di azione apre il suo popup, e M³ lo apre da solo prima delle adunanze finché non si connette un dispositivo associato. Il suo layout mirato mostra il tempo in un anello di avanzamento, con i nomi dei partecipanti Zoom che hanno alzato la mano elencati accanto; un'impostazione permette di tenere sempre quei nomi in quell'elenco. La pagina inoltre mantiene acceso lo schermo del tablet finché è aperta, così non si blocca a metà parte.
 
 #### Accesso rapido {#user-guide-timer-quick-access}
 
@@ -218,6 +218,16 @@ M³ può integrarsi con Zoom per la condivisione automatica dello schermo:
 2. **Configura la scorciatoia** - Imposta la scorciatoia da tastiera per la condivisione dello schermo configurata in Zoom. Assicurati che in Zoom sia selezionata la casella "globale".
 3. **Controllo automatico** - M³ attiverà e disattiverà automaticamente la condivisione dello schermo in Zoom quando necessario
 4. **Controllo manuale** - Se necessario, puoi comunque gestire manualmente la condivisione dello schermo da Zoom
+
+### Passaggi delle parti da Zoom {#zoom-part-steps}
+
+Chi presenta una parte da Zoom si vede sulla TV nella finestra di Zoom, dietro la finestra multimediale. Per ogni parte presentata da Zoom, M³ può aggiungere due passaggi all'elenco dei media: **Nascondi finestra multimediale**, su cui fare clic quando inizia la parte, così la TV mostra Zoom, e **Mostra finestra multimediale**, su cui fare clic quando la parte è finita. Dopo il clic sul primo, il secondo viene contrassegnato come **Prossimo**. Per vedere come funziona, [prova la configurazione di Zoom](/zoom-display-setup-demo) nel tuo browser.
+
+- **Prima dell'adunanza** - Quando M³ chiede se qualcuno sarà su Zoom, rispondi **Sì**, poi scegli le parti. **Seleziona tutte le parti abituali** e **Tutte le parti degli studenti** ne scelgono diverse in una volta, e **Aggiungi un'altra parte** aggiunge una parte a tua scelta, come un'intervista. Prima dell'adunanza del fine settimana, il discorso pubblico è già scelto. Le parti sono numerate come nella Guida per l'adunanza: da 1 a 3 per le parti di **Tesori della Parola di Dio** e da 4 in poi per le parti degli studenti. Le parti di **Vita cristiana** e lo **Studio biblico di congregazione** vengono numerati una volta impostato nel timer dell'adunanza il numero di parti della settimana.
+- **Quali media vanno con una parte** - Nell'adunanza infrasettimanale una sezione ha più parti, quindi M³ chiede quali media della sezione vanno con ciascuna parte scelta e mette i suoi passaggi intorno a essi. Scegli **Nessuno di questi** per metterli alla fine dei media della sezione. M³ non lo chiede per il discorso pubblico, lo Studio Torre di Guardia o i discorsi del sorvegliante di circoscrizione, che hanno una sezione propria, né per lo Studio biblico di congregazione, di cui conosce i media.
+- **Dove vanno** - I passaggi del discorso pubblico vanno dopo il suo cantico iniziale, intorno ai media del discorso. Trascina un passaggio, o usa le sue frecce, per spostarlo ovunque: il passaggio **Mostra finestra multimediale** di una parte resta sempre dopo il suo passaggio **Nascondi finestra multimediale**.
+- **Ripetere la configurazione** - Per ripetere la configurazione per l'adunanza di oggi, ad esempio quando si scopre che un oratore sarà su Zoom, scegli **Aggiungi media** › **Configura Zoom per i partecipanti da remoto**, oppure **Altre opzioni** › **Configura Zoom per i partecipanti da remoto** nella finestra di Zoom Meeting Manager. Inizia dalle parti.
+- **In qualsiasi giorno** - Per cambiare le parti dell'adunanza del giorno selezionato, scegli **Aggiungi media** › **Passaggi delle parti da Zoom**. Deselezionando una parte si rimuovono i suoi due passaggi; una parte selezionata riceve i suoi passaggi alla fine della sua sezione. Anche il cestino su un passaggio rimuove entrambi i passaggi della sua parte.
 
 ## Integrazione di OBS Studio {#user-guide-obs-integration}
 
@@ -349,7 +359,7 @@ Aggiungi media da una cartella mantenuta sincronizzata da un'app di archiviazion
 
 1. **Attivala** - Rispondi "Sì" quando la configurazione guidata chiede delle app di archiviazione cloud, oppure vai in **Impostazioni** > **Integrazioni** > **Cartella condivisa** e attiva **Aggiungi media da una cartella condivisa**
 2. **Scegli la cartella** - Seleziona una cartella all'interno della tua app di archiviazione cloud, preferibilmente una nuova usata solo per questo scopo
-3. **Cartelle datate** - M³ vi crea una cartella per ogni adunanza in programma, con il nome della data dell'adunanza scritta nel formato anno-mese-giorno (ad esempio, `2026-03-25`)
+3. **Cartelle datate** - M³ vi crea una cartella per ogni adunanza in programma, con il nome della data dell'adunanza scritta nel formato anno-mese-giorno, seguita dal giorno della settimana (ad esempio, `2026-03-25 Mercoledì`)
 4. **Aggiungi file** - Metti foto, video, file audio o playlist di JW Library nella cartella di un'adunanza e verranno aggiunti automaticamente all'elenco dei media di quell'adunanza. Per un altro giorno, crea una cartella con un nome nello stesso formato
 5. **Cartelle passate** - Quando una settimana è finita, M³ elimina le cartelle di quella settimana e i relativi file, per tutti coloro che usano la cartella condivisa. Disattiva **Elimina le cartelle delle adunanze passate** per conservarle
 
@@ -375,8 +385,8 @@ Condividi il sito ufficiale sugli schermi esterni:
 ### Comandi del sito web {#website-controls}
 
 - **Apri sito web** - Apre una finestra separata per il sito web
-- **Avvia mirroring** - Mostra la finestra del sito web nella visualizzazione dei media per il pubblico
-- **Ferma mirroring** - Smette di mostrare il sito web e torna al testo dell'anno o allo sfondo della visualizzazione dei media
+- **Avvia il mirroring** - Mostra la finestra del sito web nella finestra multimediale per il pubblico
+- **Interrompi il mirroring** - Smette di mostrare il sito web e torna al testo dell'anno o allo sfondo della finestra multimediale
 - **Navigazione** - Comandi di navigazione standard del browser
 - **Aggiorna** - Ricarica la pagina corrente
 - **Chiudi** - Esci dalla modalità di presentazione del sito web
@@ -445,7 +455,7 @@ Configura scorciatoie da tastiera personalizzate per lavorare in modo efficiente
 
 - Controlla l'impostazione della lingua dei media
 - Assicurati che la lingua sia disponibile su JW.org
-- Prova una lingua di riserva
+- Prova una lingua media secondaria
 - Verifica l'impostazione della lingua dell'interfaccia
 
 #### PIN delle impostazioni dimenticato {#user-guide-forgotten-settings-pin}

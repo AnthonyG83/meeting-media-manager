@@ -192,7 +192,7 @@ Ang button na **Alerto ng nakataas na kamay** sa popup ng timer ay nagpapakita n
 
 #### Timer sa Tablet {#user-guide-timer-remote}
 
-Ipinapakita ng opsiyonal na [remote view](/settings-guide#remote-view) ang timer, ang countdown bago ang pulong, ang mga nakataas na kamay sa Zoom, at, bilang beta, ang mga larawan at video na ipinapakita ng media window, sa isang tablet o phone na nasa harap ng tagapagsalita, para siya lang ang makakita ng natitirang oras, habang nasa M³ pa rin ang lahat ng kontrol. Minsan lang i-pair ang device: i-scan ang QR code na ipinapakita ng M³, o i-type ang code na nakikita mo. Binubuksan ng button ng remote view sa action island ang popup nito, at kusa itong binubuksan ng M³ bago ang mga pulong hanggang may kumonektang naka-pair na device. Ipinapakita ng focus layout nito ang oras sa isang progress ring, at nakalista sa tabi nito ang pangalan ng mga participant sa Zoom na nagtaas ng kamay. Pinapanatili ring gising ng page ang screen ng tablet habang nakabukas ito, para hindi ito mag-lock sa gitna ng isang bahagi.
+Ipinapakita ng opsiyonal na [remote view](/settings-guide#remote-view) ang timer, ang countdown bago ang pulong, ang mga nakataas na kamay sa Zoom, at, bilang beta, ang mga larawan at video na ipinapakita ng media window, sa isang tablet o phone na nasa harap ng tagapagsalita, para siya lang ang makakita ng natitirang oras, habang nasa M³ pa rin ang lahat ng kontrol. Minsan lang i-pair ang device: i-scan ang QR code na ipinapakita ng M³, o i-type ang code na nakikita mo. Binubuksan ng button ng remote view sa action island ang popup nito, at kusa itong binubuksan ng M³ bago ang mga pulong hanggang may kumonektang naka-pair na device. Ipinapakita ng focus layout nito ang oras sa isang progress ring, at nakalista sa tabi nito ang pangalan ng mga participant sa Zoom na nagtaas ng kamay; may setting para laging nasa listahang iyon ang mga pangalan. Pinapanatili ring gising ng page ang screen ng tablet habang nakabukas ito, para hindi ito mag-lock sa gitna ng isang bahagi.
 
 #### Mabilis na Access {#user-guide-timer-quick-access}
 
@@ -218,6 +218,16 @@ Puwedeng ikonekta ang M³ sa Zoom para sa awtomatikong pagse-share ng screen:
 2. **I-configure ang shortcut** - I-set up ang keyboard shortcut para sa pagse-share ng screen na naka-configure sa Zoom. Tiyaking may check ang checkbox na "global" sa Zoom.
 3. **Awtomatikong kontrol** - Awtomatikong sisimulan at ihihinto ng M³ ang pagse-share ng screen sa Zoom kapag kailangan
 4. **Manu-manong kontrol** - Puwede mo pa ring manu-manong kontrolin ang pagse-share ng screen sa Zoom kung kailangan
+
+### Mga Hakbang Para sa Bahagi sa Zoom {#zoom-part-steps}
+
+Ang gumaganap ng bahagi mula sa Zoom ay nakikita sa TV sa pamamagitan ng window ng Zoom, sa likod ng media display. Para sa bawat bahaging gagampanan mula sa Zoom, puwedeng magdagdag ang M³ ng dalawang hakbang sa listahan ng media: **Itago ang media display**, na iki-click kapag nagsimula ang bahagi, para makita ang Zoom sa TV, at **Ipakita ang media display**, na iki-click kapag tapos na ito. Kapag na-click na ang una, mamarkahang **Susunod** ang ikalawa. Para makita kung paano ito gumagana, [subukan ang setup ng Zoom](/zoom-display-setup-demo) sa browser mo.
+
+- **Bago ang pulong** - Kapag itinanong ng M³ kung may gaganap mula sa Zoom, sagutin ang **Oo**, at saka piliin ang mga bahagi. Sabay-sabay na pumipili ng ilang bahagi ang **Piliin lahat ng karaniwang bahagi** at **Lahat ng atas ng estudyante**, at nagdadagdag naman ang **Magdagdag ng iba pang bahagi** ng sarili mong bahagi, gaya ng interbyu. Bago ang pulong sa dulong sanlinggo, napili na ang pahayag pangmadla. May numero ang mga bahagi gaya ng sa workbook: 1 hanggang 3 para sa mga bahagi sa **Kayamanan Mula sa Salita ng Diyos** at mula 4 para sa mga atas ng estudyante. Nilalagyan ng numero ang mga bahagi sa **Pamumuhay Bilang Kristiyano** at ang **Pag-aaral ng Kongregasyon sa Bibliya** kapag naitakda na sa timer ng pulong ang bilang ng mga bahagi sa linggong iyon.
+- **Aling media ang para sa isang bahagi** - Sa pulong sa gitnang sanlinggo, may ilang bahagi ang isang seksiyon, kaya itinatanong ng M³ kung aling media ng seksiyon ang para sa bawat napiling bahagi, at inilalagay nito ang mga hakbang ng bahagi sa paligid ng mga iyon. Piliin ang **Wala sa mga ito** para ilagay ang mga hakbang sa dulo ng media ng seksiyon. Hindi ito itinatanong ng M³ para sa pahayag pangmadla, sa Pag-aaral sa Bantayan, o sa mga pahayag ng tagapangasiwa ng sirkito, na may sariling seksiyon, o para sa Pag-aaral ng Kongregasyon sa Bibliya, dahil alam na nito ang media niyon.
+- **Kung saan inilalagay ang mga ito** - Inilalagay ang mga hakbang ng pahayag pangmadla pagkatapos ng pambukas na awit nito, sa paligid ng media ng pahayag. I-drag ang isang hakbang, o gamitin ang mga arrow nito, para ilipat ito kahit saan: laging nananatili ang hakbang na **Ipakita ang media display** ng isang bahagi pagkatapos ng hakbang na **Itago ang media display** nito.
+- **Pag-uulit ng setup** - Para ulitin ang setup para sa pulong ngayong araw, gaya kapag nalaman mong nasa Zoom pala ang tagapagsalita, piliin ang **Magdagdag ng media** › **I-set up ang Zoom para sa mga remote participant**, o ang **Iba pang opsiyon** › **I-set up ang Zoom para sa mga remote participant** sa window ng Zoom Meeting Manager. Nagsisimula ito sa mga bahagi.
+- **Anumang araw** - Para baguhin ang mga bahagi ng pulong sa napiling araw, piliin ang **Magdagdag ng media** › **Mga hakbang para sa bahagi sa Zoom**. Kapag inalis ang check sa isang bahagi, maaalis ang dalawang hakbang nito; ang bahaging may check ay magkakaroon ng mga hakbang sa dulo ng seksiyon nito. Inaalis din ng icon ng basurahan sa isang hakbang ang dalawang hakbang ng bahagi nito.
 
 ## Integration sa OBS Studio {#user-guide-obs-integration}
 
@@ -349,11 +359,11 @@ Magdagdag ng media mula sa isang folder na naka-sync sa isang cloud storage app,
 
 1. **I-on ito** - Sumagot ng "Oo" kapag nagtanong ang setup wizard tungkol sa mga cloud storage app, o pumunta sa **Mga Setting** > **Mga Integration** > **Naka-share na folder** at i-on ang **Magdagdag ng media mula sa naka-share na folder**
 2. **Pumili ng folder** - Pumili ng folder sa loob ng cloud storage app mo, mas mabuti kung bagong folder na para lang dito
-3. **Mga folder na may petsa** - Gumagawa ang M³ ng folder sa loob nito para sa bawat darating na pulong, na ang pangalan ay ang petsa ng pulong sa ayos na taon-buwan-araw (halimbawa, `2026-03-25`)
+3. **Mga folder na may petsa** - Gumagawa ang M³ ng folder sa loob nito para sa bawat darating na pulong, na ang pangalan ay ang petsa ng pulong sa ayos na taon-buwan-araw, kasunod ang araw ng linggo (halimbawa, `2026-03-25 Miyerkules`)
 4. **Magdagdag ng mga file** - Maglagay ng mga larawan, video, audio file, o JW Library playlist sa folder ng isang pulong, at awtomatikong idadagdag ang mga ito sa listahan ng media ng pulong na iyon. Para sa ibang araw, gumawa ng folder na pinangalanan sa ganoon ding paraan
 5. **Mga nakaraang folder** - Kapag tapos na ang isang linggo, dine-delete ng M³ ang mga folder ng linggong iyon at ang mga file sa loob nito, para sa lahat ng gumagamit ng naka-share na folder. I-off ang **I-delete ang mga folder ng nakaraang mga pulong** para maitabi ang mga ito
 
-### Pag-export ng Media {#user-guide-media-export}
+### Mag-export ng Media {#user-guide-media-export}
 
 Awtomatikong i-export ang media sa mga organisadong folder:
 
@@ -445,7 +455,7 @@ Mag-configure ng sarili mong mga keyboard shortcut para mas mabilis at maayos an
 
 - Suriin ang setting para sa wika ng media
 - Tiyaking available ang wika sa JW.org
-- Subukan ang isang fallback na wika
+- Subukan ang ikalawang wika ng media
 - Suriin ang setting para sa wika ng interface
 
 #### Nakalimutang PIN ng mga Setting {#user-guide-forgotten-settings-pin}
@@ -465,7 +475,7 @@ Kung may problema ka:
 
 1. **Tingnan ang dokumentasyon** - Basahin ang gabay na ito at ang iba pang available na dokumentasyon
 2. **Maghanap sa mga isyu** - Maghanap ng katulad na mga isyu sa GitHub
-3. **Mag-ulat ng problema** - Gumawa ng bagong isyu na may detalyadong impormasyon
+3. **Mag-report ng problema** - Gumawa ng bagong isyu na may detalyadong impormasyon
 
 ## Mga Inirerekomendang Gawin {#best-practices}
 

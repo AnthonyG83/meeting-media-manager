@@ -68,7 +68,7 @@ Le nom de votre assemblée locale. Ceci est utilisé à des fins d'organisation 
 
 **Par défaut** : Vide (doit être défini lors de la configuration)
 
-### Langue des réunions {#meeting-language}
+### Langue des médias {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ La langue principale pour les téléchargements de médias. Ceci doit correspond
 
 **Par défaut** : Anglais (E)
 
-### Langue secondaire {#fallback-language}
+### Langue secondaire des médias {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ Une langue secondaire à utiliser lorsque les médias ne sont pas disponibles da
 **Options** : Toutes les langues disponibles sur le site officiel des Témoins de Jéhovah
 
 **Par défaut** : Aucune
+
+### Variante régionale de la langue {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Certaines vidéos sont aussi disponibles dans une variante régionale de la langue des médias, comme le français canadien pour le français. Ce paramètre choisit cette variante et ne s'affiche que lorsque la langue des médias en a une.
+
+Lorsqu'une vidéo est disponible dans la variante, M³ utilise cette version si elle a la même durée que la version habituelle : il s'agit alors du même film, avec sa propre bande-son. Si les deux versions n'ont pas la même durée, la version de la variante est peut-être une édition plus ancienne ou plus récente de la vidéo, donc M³ conserve la version habituelle et signale la vidéo dans la liste des médias par un bouton orange. Cliquez dessus pour comparer les deux versions côte à côte, avec des images tirées des deux aux mêmes moments, et choisir celle à utiliser. M³ retient ce choix pour la vidéo.
+
+Lorsque la version locale est le même film (ou qu'elle a été choisie manuellement), M³ la recherche en premier, puis dans la langue des médias, puis dans la langue secondaire des médias. Sinon, M³ recherche d'abord dans la langue des médias, puis dans la variante, puis dans la langue secondaire des médias.
+
+**Options** : Automatique, une des variantes de la langue des médias, ou Aucun. Automatique choisit la variante de la région de l'ordinateur, d'après son fuseau horaire et ses paramètres régionaux. La position de l'ordinateur n'est pas recherchée ni envoyée où que ce soit.
+
+**Par défaut** : Automatique pour les nouveaux profils, Aucun pour les profils créés avant l'existence de ce paramètre
 
 ### Jour de réunion de semaine {#midweek-meeting-day}
 
@@ -189,6 +203,8 @@ Quand l'option **Vue de la fenêtre de réunion** de Zoom est réglée sur **Dou
 
 M³ pose la question une fois par réunion, à partir d'un peu plus d'une heure avant son début et jusqu'à ce qu'elle commence, et uniquement quand la fenêtre multimédia occupe à elle seule un écran. Pour désactiver la question, choisissez **Ne plus me demander**, puis **Désactiver**.
 
+Si vous répondez **Oui**, M³ demande aussi quelles parties seront présentées depuis Zoom, et ajoute pour chacune d'elles une étape **Masquer les médias** et une étape **Afficher les médias** à la liste des médias : voir [Étapes des parties sur Zoom](/user-guide#zoom-part-steps). Vous pouvez aussi [essayer la configuration de Zoom](/zoom-display-setup-demo) dans votre navigateur.
+
 **Par défaut** : `vrai`
 
 ## Médias et lecture {#media-retrieval-and-playback}
@@ -201,11 +217,11 @@ Activez ceci si vous êtes sur une connexion de données limitée pour réduire 
 
 **Par défaut** : `faux`
 
-### Affichage des médias {#media-display-button}
+### Fenêtre multimédia {#media-display-button}
 
 <!-- **Setting**: `enableMediaDisplayButton` -->
 
-Activez la fonctionnalité d'affichage des médias. Ceci est requis pour présenter les médias sur un deuxième écran.
+Activez la fonctionnalité de la fenêtre multimédia. Ceci est requis pour présenter les médias sur un deuxième écran.
 
 **Par défaut** : `faux`
 
@@ -438,7 +454,7 @@ Ces paramètres se trouvent dans la catégorie **Intégrations**.
 
 M³ peut ajouter des médias à vos réunions depuis un dossier synchronisé par une application de stockage cloud, comme Dropbox, OneDrive, iCloud Drive ou Google Drive. C'est utile quand d'autres préparent les médias de leurs parties et les partagent avec vous, ou quand M³ est utilisé sur plusieurs ordinateurs. Un dossier sur cet ordinateur ou sur votre réseau fonctionne aussi.
 
-M³ crée dans le dossier partagé un dossier pour chaque réunion à venir, nommé d'après la date de la réunion écrite sous la forme année-mois-jour (par exemple, `2026-03-25`). Placez des photos, des vidéos, des fichiers audio ou des listes de lecture JW Library dans le dossier d'une réunion, et ils sont ajoutés automatiquement à la liste des médias de cette réunion. Pour ajouter des fichiers pour un autre jour, créez un dossier pour ce jour, nommé de la même façon. Tout le reste du dossier partagé est ignoré.
+M³ crée dans le dossier partagé un dossier pour chaque réunion à venir, nommé d'après la date de la réunion écrite sous la forme année-mois-jour, suivie du jour de la semaine (par exemple, `2026-03-25 Mercredi`). Placez des photos, des vidéos, des fichiers audio ou des listes de lecture JW Library dans le dossier d'une réunion, et ils sont ajoutés automatiquement à la liste des médias de cette réunion. Pour ajouter des fichiers pour un autre jour, créez un dossier pour ce jour, nommé de la même façon. Tout le reste du dossier partagé est ignoré.
 
 :::tip Astuce
 
@@ -512,7 +528,7 @@ Choisissez comment accéder au minuteur depuis la fenêtre principale :
 
 <!-- **Setting**: `timerSeparateCounsel` -->
 
-Chronométrer comme une partie à part entière la minute de conseils qui suit la lecture de la Bible et chaque partie de la section « Applique-toi au ministère ». Elle apparaît sous la partie qu'elle suit, et **Partie suivante** passe de la partie de l'élève aux conseils, puis à la partie suivante. Ainsi, le président peut voir combien de temps il lui reste, tandis que le temps de l'élève est toujours enregistré pour le rapport de chronométrage, où les conseils ont leur propre ligne.
+Chronométrer comme une partie à part entière la minute de conseils qui suit la lecture de la Bible et chaque partie de la section « Applique-toi au ministère ». Elle apparaît sous la partie qu'elle suit, et **Partie suivante** passe de l'exposé de l'élève aux conseils, puis à la partie suivante. Ainsi, le président peut voir combien de temps il lui reste, tandis que le temps de l'élève est toujours enregistré pour le rapport de chronométrage, où les conseils ont leur propre ligne.
 
 Les conseils durent toujours une minute. L'horaire de la réunion, les heures de début prévues et l'indicateur d'avance ou de retard restent les mêmes que lorsque ce paramètre est désactivé.
 
@@ -536,6 +552,16 @@ Le format de compte à rebours **Horloge analogique avec indicateur visuel de te
 
 Afficher un compte à rebours avant les réunions et, si désiré, indiquer si la réunion est en avance ou en retard par rapport à l'horaire prévu. Le compte à rebours de la réunion apparaît uniquement sur l'affichage du minuteur, et non dans la fenêtre multimédia.
 
+### Raccourcir une étude qui commence en retard {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+En mode « Compte à rebours », faire courir le compte à rebours de l'étude biblique de l'assemblée et de l'étude de La Tour de Garde jusqu'à leur heure de fin prévue, pour qu'une étude qui commence en retard soit raccourcie et que la réunion puisse quand même se terminer à l'heure. Par exemple, une étude qui commence avec 5 minutes de retard dure 25 minutes au lieu de 30. Une étude qui commence à l'heure ou en avance garde toute sa durée : elle ne dure jamais plus longtemps que prévu. Les autres parties gardent toujours toute leur durée.
+
+Sans ce paramètre, une étude garde toute sa durée, quel que soit son retard, sauf si vous modifiez son heure de fin dans la fenêtre contextuelle du minuteur. Une heure de fin modifiée dans cette fenêtre est toujours utilisée, que ce paramètre soit activé ou désactivé.
+
+**Par défaut** : `faux`
+
 ### Apparence du minuteur et dépassement de temps {#timer-appearance-and-overtime}
 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
@@ -548,7 +574,7 @@ Pour des chiffres aussi grands que possible, réglez **Taille du minuteur** sur 
 
 ### Affichage à distance {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Lorsque cette option est activée, M³ diffuse sur votre réseau local un écran en lecture seule pour une tablette ou un téléphone au pupitre, afin que l'orateur voie le temps sans que celui-ci apparaisse sur l'écran de l'assemblée locale ou dans un partage Zoom. Toutes les commandes restent dans M³, et seuls les [appareils associés](#remote-view-pairing) peuvent le voir.
 
@@ -557,6 +583,7 @@ Chaque élément affiché a son propre paramètre :
 - **Afficher le minuteur de réunion** : la partie chronométrée, le temps restant et le dépassement, pendant la réunion. Il n'est proposé que lorsque le minuteur de réunion est activé.
 - **Afficher le compte à rebours avant la réunion** : avant la réunion, un compte à rebours jusqu'à son heure de début, d'après le programme des réunions. **Démarrer le compte à rebours ce nombre de minutes avant** détermine quand il apparaît.
 - **Afficher les mains levées dans Zoom** : les participants Zoom qui ont levé la main, dans l'ordre où ils l'ont fait. Il n'est proposé que lorsque la gestion des mains levées du Gestionnaire de réunions Zoom est activée (Windows).
+- **Toujours afficher les mains levées sous forme de liste** : affiche ces mains levées dans la liste numérotée à côté du minuteur, même sans l'**Affichage ciblé**, ni image ou vidéo, au lieu de la grande main jaune et de la ligne de noms. Désactivé par défaut. Il n'est proposé que lorsque **Afficher les mains levées dans Zoom** est activé et que l'**Affichage ciblé**, qui les présente toujours en liste, est désactivé.
 - **Afficher la fenêtre multimédia** (bêta) : les images et vidéos qu'affiche la fenêtre multimédia (voir [Fenêtre multimédia](#remote-view-media)).
 
 Quand il n'y a rien d'autre à afficher, l'écran affiche l'heure. Avec **Garder l'écran allumé** (activé par défaut), la page garde l'écran de l'appareil allumé tant qu'elle est ouverte, afin qu'une tablette au pupitre ne se verrouille pas et ne s'assombrisse pas en pleine partie. Ce réglage se fait ici, dans M³, et non sur l'appareil. Lorsque le navigateur ne le permet pas sur l'adresse HTTP simple de la page, elle lit une vidéo silencieuse pour maintenir l'écran allumé.
@@ -658,7 +685,7 @@ Pendant une réunion, M³ surveille chaque seconde la liste des participants de 
 
 Si le [minuteur de réunion](#meeting-timer) est activé, une grande main accompagnée du nom du participant apparaît également sur l'affichage du minuteur, à l'intention du président, et un bouton **Alerte main levée** dans les fenêtres contextuelles du minuteur et de Zoom permet de l'afficher manuellement. La grande main nécessite l'affichage du minuteur ; les notifications et les boutons fonctionnent sans celui-ci.
 
-Zoom signale les mains levées dans sa propre langue ; M³ doit donc d'abord apprendre comment il le fait : lorsque votre réunion est ouverte dans Zoom, cliquez sur **Apprendre comment Zoom signale les mains levées**. M³ lève votre propre main, repère comment Zoom la signale dans la liste des participants et quelle entrée de menu permet de la baisser, puis la baisse. L'assistant de configuration propose également cette étape.
+Zoom signale les mains levées dans sa propre langue ; M³ doit donc d'abord apprendre comment il le fait : lorsque votre réunion est ouverte dans Zoom, cliquez sur **Ouvrir l'assistant de configuration**, puis, à son étape des mains levées, sur **Lever et baisser ma main**. M³ lève votre propre main, repère comment Zoom la signale dans la liste des participants et quelle entrée de menu permet de la baisser, puis la baisse.
 
 **Par défaut** : `faux`
 
@@ -824,7 +851,7 @@ Configurez les raccourcis pour la lecture des médias :
 - **Média précédent** : Aller à l'élément multimédia précédent
 - **Média suivant** : Aller à l'élément multimédia suivant
 - **Pause/Reprendre** : Mettre en pause ou reprendre la lecture des médias
-- **Arrêter les médias** : Arrêter la lecture des médias
+- **Arrêter la lecture** : Arrêter la lecture des médias
 - **Basculement de la musique** : Basculer la musique de fond
 
 ### Bouton « Ajouter des médias » {#add-more-media-button}

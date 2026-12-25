@@ -35,7 +35,7 @@ M³ es compatible con Windows, macOS y Linux:
 - **Archivos multimedia**: Descarga archivos multimedia en cualquiera de los cientos de idiomas disponibles en el sitio web oficial de los testigos de Jehová
 - **Interfaz de la aplicación**: Usa la interfaz de M³ en muchos idiomas diferentes
 - **Configuración independiente**: Puedes usar la interfaz en un idioma y descargar archivos multimedia en otro
-- **Idiomas alternativos**: Configura idiomas alternativos para cuando los archivos multimedia no estén disponibles en el idioma principal
+- **Idioma secundario de los archivos multimedia**: Elige un idioma para usar cuando los archivos multimedia no estén disponibles en el idioma de los archivos multimedia
 - **Compatibilidad con subtítulos**: Descarga y muestra subtítulos en varios idiomas
 
 ## Instalación y configuración {#installation-setup}
@@ -81,7 +81,7 @@ Puedes importar archivos multimedia personalizados de varias maneras:
 - **Arrastrar y soltar**: Arrastra archivos directamente a M³
 - **Supervisión de carpetas**: Configura una carpeta supervisada para importar archivos automáticamente
 - **Archivos JWPUB y listas de reproducción**: Importa publicaciones y listas de reproducción
-- **Archivos multimedia de discursos públicos**: Importa archivos JWPUB S-34 o S-34mp para los archivos multimedia de discursos públicos
+- **Archivos multimedia del discurso público**: Importa archivos JWPUB S-34 o S-34mp para los archivos multimedia de discursos públicos
 - **Herramientas de la Biblia y la Biblia de estudio**: Añade grabaciones de audio de la Biblia, archivos multimedia de la Biblia de estudio o de la Biblia en lenguaje de señas
 
 ### :speaker: ¿Puedo importar grabaciones de audio de la Biblia? {#audio-bible}
@@ -183,7 +183,7 @@ M³ no incluye un grabador integrado, pero puede ayudar a controlar la grabació
 Si guardas archivos para las reuniones en una aplicación de almacenamiento en la nube como Dropbox, OneDrive, iCloud Drive o Google Drive, M³ puede añadirlos a la reunión correspondiente automáticamente:
 
 1. Elige una carpeta en tu aplicación de almacenamiento en la nube, en el asistente de configuración o en **Configuración** > **Integraciones** > **Carpeta compartida**. Lo mejor es usar una carpeta nueva dedicada solo a esto.
-2. M³ crea una carpeta dentro para cada próxima reunión, nombrada con la fecha de la reunión escrita como año-mes-día (por ejemplo, `2026-03-25`).
+2. M³ crea una carpeta dentro para cada próxima reunión, nombrada con la fecha de la reunión escrita como año-mes-día, seguida del día de la semana (por ejemplo, `2026-03-25 Miércoles`).
 3. Pon fotos, videos, archivos de audio o listas de reproducción de JW Library en la carpeta de una reunión cada vez que lo necesites. Se añadirán a la lista de multimedia de esa reunión, en cada computadora que use la misma carpeta.
 4. Para añadir archivos para otro día, crea una carpeta para ese día, nombrada de la misma manera.
 
@@ -262,7 +262,7 @@ Comprueba estas opciones de idioma:
 1. **Idioma de la interfaz**: Revisa la configuración del idioma de la interfaz
 2. **Idioma de los archivos multimedia**: Comprueba el idioma de descarga de los archivos multimedia
 3. **Disponibilidad del idioma**: Asegúrate de que el idioma de los archivos multimedia esté disponible en el sitio web oficial de los testigos de Jehová
-4. **Idioma alternativo**: Prueba a configurar un idioma alternativo
+4. **Idioma secundario de los archivos multimedia**: Prueba a configurar un idioma secundario de los archivos multimedia
 
 ### :wrench: M³ no se abre después de una actualización. ¿Qué debería hacer? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Para evitar que esto ocurra, en Windows, M³ instala una actualización descarga
 
 ### :radioactive: ¿Cómo reporto un problema? {#how-do-i-report-an-issue}
 
-[Reporta un problema](https://github.com/sircharlo/meeting-media-manager/issues) en el repositorio oficial de GitHub. Incluye:
-
-- Una descripción detallada del problema
-- Los pasos para reproducir el problema
-- Tu sistema operativo y la versión de M³
-- Cualquier mensaje de error, registro y captura de pantalla
+1. Haz clic en el logo de M³, en la esquina superior izquierda, para abrir la ventana "Acerca de".
+2. Haz clic en **Enviar un paquete de diagnóstico**. Un paquete de diagnóstico les indica a los desarrolladores de M³ lo que estaba haciendo M³, sin nada que pueda identificarte a ti o a tu congregación. Puedes ver exactamente lo que contiene antes de enviarlo, y solo los desarrolladores pueden verlo. Una vez enviado, M³ te da un código corto.
+3. Haz clic en **Reportar el problema en GitHub**. Esto abre el formulario de reporte de errores de GitHub con tu versión de M³, tu sistema operativo y el código ya completados. Si reportas el problema más tarde, haz clic en **Reportar un problema** en la ventana "Acerca de", o [abre un reporte de error](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) y pega el código en el campo **Debug package code**.
+4. Describe qué pasó y cómo reproducirlo, y añade capturas de pantalla o mensajes de error si los tienes.
 
 ### :new: ¿Cómo puedo solicitar una nueva función o mejora? {#how-can-i-request-a-new-feature-or-enhancement}
 
-[Abre una conversación](https://github.com/sircharlo/meeting-media-manager/discussions) en el repositorio oficial de GitHub. Describe lo siguiente:
+Si sabes lo que te gustaría que hiciera M³, [solicita una función](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) en GitHub. Describe el problema que resolvería y cómo te gustaría que funcionara.
 
-- La función que te gustaría ver
-- Cómo beneficiaría a los usuarios
-- Cualquier requisito o preferencia específicos
+Si tienes una idea que te gustaría comentar primero, [abre una conversación sobre tu idea](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Basta con una idea aproximada: otros pueden ayudar a darle forma.
 
 ### :handshake: ¿Cómo puedo contribuir con código? {#how-can-i-contribute-some-code}
 

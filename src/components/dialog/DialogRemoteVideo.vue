@@ -107,6 +107,20 @@
                     <q-icon class="q-mr-xs" color="white" name="mmm-play" />
                     {{ formatTime(video.duration) }}
                   </q-badge>
+                  <q-badge
+                    v-if="isInLocalVariant(video)"
+                    class="absolute-top-right q-mt-sm q-mr-sm bg-semi-black rounded-borders-sm"
+                    style="padding: 5px"
+                  >
+                    <q-icon color="white" name="mmm-media-language" />
+                    <q-tooltip :delay="500">
+                      {{
+                        t('media-also-in-language', {
+                          language: localVariantName,
+                        })
+                      }}
+                    </q-tooltip>
+                  </q-badge>
                   <div
                     class="absolute-bottom text-caption gradient-transparent-to-black"
                   >
@@ -159,9 +173,15 @@ import BaseDialog from 'components/dialog/BaseDialog.vue';
 import LiquidSpinner from 'components/ui/LiquidSpinner.vue';
 import { storeToRefs } from 'pinia';
 import { errorCatcher } from 'src/helpers/error-catcher';
-import { getBestImageUrl } from 'src/helpers/jw-media';
+import {
+  getLanguageName,
+  getPreferredVariant,
+  loadSystemRegion,
+} from 'src/helpers/language-variants';
 import { fetchJson } from 'src/utils/api';
+import { getBestImageUrl } from 'src/utils/jw-images';
 import { formatTime } from 'src/utils/time';
+import { keepValidVideos } from 'src/utils/website-data';
 import { useCurrentStateStore } from 'stores/current-state';
 import { useJwStore } from 'stores/jw';
 import { computed, ref, watch } from 'vue';
@@ -190,6 +210,7 @@ const emit = defineEmits<{
       mediaItemLinks: MediaItemsMediatorItem['files'];
       thumbnailUrl?: string;
       title?: string;
+      video?: MediaItemsMediatorItem;
     },
   ];
   ok: [];
@@ -235,6 +256,16 @@ const isProcessing = ref(false);
 const currentPage = ref(1);
 const videosPerPage = ref(24);
 
+// Videos the profile's local variant has too: the right version is picked
+// when one is added (see findVersionsOfVideo).
+const localVariant = computed(() => getPreferredVariant()?.langcode);
+const localVariantName = computed(() =>
+  localVariant.value ? getLanguageName(localVariant.value) : '',
+);
+const isInLocalVariant = (video: MediaItemsMediatorItem) =>
+  !!localVariant.value &&
+  !!video.availableLanguages?.includes(localVariant.value);
+
 const cancelDialog = () => {
   // Reset state when dialog is cancelled
   resetDialogState();
@@ -249,6 +280,11 @@ const resetDialogState = () => {
   hoveredRemoteVideo.value = '';
   currentPage.value = 1;
 };
+
+const getSubcategoryKeys = (response: JwVideoCategory | null) =>
+  (response?.category?.subcategories ?? [])
+    .map((subcategory) => subcategory?.key)
+    .filter((key) => !!key);
 
 const getJwVideos = async () => {
   try {
@@ -286,20 +322,19 @@ const getJwVideos = async () => {
       parentCategory: string;
     }[] = [{ key: 'LatestVideos', parentCategory: '' }];
     const subcategoriesRequest = await getSubcategories('VideoOnDemand');
-    const subcategoriesFirstLevel =
-      subcategoriesRequest?.category?.subcategories?.map((s) => s.key) || [];
+    const subcategoriesFirstLevel = getSubcategoryKeys(subcategoriesRequest);
     for (const subcategoryFirstLevel of subcategoriesFirstLevel) {
       const subRequest = await getSubcategories(subcategoryFirstLevel); // NOSONAR: sequential - one JW.org lookup at a time
       subcategories.push(
-        ...(subRequest?.category.subcategories.map((s) => {
-          return { key: s.key, parentCategory: subcategoryFirstLevel };
-        }) || []),
+        ...getSubcategoryKeys(subRequest).map((key) => ({
+          key,
+          parentCategory: subcategoryFirstLevel,
+        })),
       );
     }
     for (const category of subcategories) {
-      if (!category?.key) continue;
       const request = await getCategoryVideos(category.key); // NOSONAR: sequential - one JW.org lookup at a time
-      const newVideos = (request?.category?.media || []).filter(
+      const newVideos = keepValidVideos(request?.category?.media).filter(
         (video) => !remoteVideos.value.some((v) => v.guid === video.guid),
       );
       remoteVideos.value.push(...newVideos);
@@ -326,6 +361,7 @@ const addVideo = (video: MediaItemsMediatorItem) => {
     mediaItemLinks: video.files,
     thumbnailUrl: getBestImageUrl(video.images, 'md'),
     title: video.title,
+    video,
   });
   dialogValue.value = false;
   emit('ok');
@@ -336,6 +372,7 @@ watch(
   () => dialogValue.value,
   (isOpen) => {
     if (isOpen) {
+      void loadSystemRegion();
       void getJwVideos();
     } else {
       // Reset state when dialog closes

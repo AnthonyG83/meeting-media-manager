@@ -192,7 +192,7 @@ Ti button a **Pakaammo babaen ti ima** iti popup ti timer ket mangipakita iti da
 
 #### Timer iti Tablet {#user-guide-timer-remote}
 
-Ti opsional a [remote view](/settings-guide#remote-view) ket mangipakita iti timer, iti countdown ti gimong, kadagiti nakangato nga ima iti Zoom, ken, kas beta, kadagiti ladawan ken video nga ipakpakita ti window ti media iti tablet wenno telepono nga adda iti pulpito, tapno ti ispiker laeng ti makakita iti nabati nga oras, bayat nga agtalinaed iti M³ amin a kontrol. Maminsan laeng nga i-pair ti device: i-scan ti QR code nga ipakita ti M³, wenno i-type ti code a makita. Ti button ti remote view iti isla dagiti aksion ket manglukat iti popup-na, ket kusa a lukatan dayta ti M³ sakbay dagiti gimong agingga nga adda agkonekta a naka-pair a device. Ti focus layout-na ket mangipakita iti oras iti progress ring, a nakalista iti abayna dagiti nagan dagiti participant iti Zoom a nangingato iti imada. Pagtalinaeden met ti panid a naka-on ti iskrin ti tablet bayat a nakalukat dayta, tapno saan nga ag-lock iti tengnga ti paset.
+Ti opsional a [remote view](/settings-guide#remote-view) ket mangipakita iti timer, iti countdown ti gimong, kadagiti nakangato nga ima iti Zoom, ken, kas beta, kadagiti ladawan ken video nga ipakpakita ti window ti media iti tablet wenno telepono nga adda iti pulpito, tapno ti ispiker laeng ti makakita iti nabati nga oras, bayat nga agtalinaed iti M³ amin a kontrol. Maminsan laeng nga i-pair ti device: i-scan ti QR code nga ipakita ti M³, wenno i-type ti code a makita. Ti button ti remote view iti isla dagiti aksion ket manglukat iti popup-na, ket kusa a lukatan dayta ti M³ sakbay dagiti gimong agingga nga adda agkonekta a naka-pair a device. Ti focus layout-na ket mangipakita iti oras iti progress ring, a nakalista iti abayna dagiti nagan dagiti participant iti Zoom a nangingato iti imada; adda setting tapno kanayon nga adda dagita a nagan iti dayta a listaan. Pagtalinaeden met ti panid a naka-on ti iskrin ti tablet bayat a nakalukat dayta, tapno saan nga ag-lock iti tengnga ti paset.
 
 #### Napartak nga Access {#user-guide-timer-quick-access}
 
@@ -218,6 +218,16 @@ Mabalin a maikonektar ti M³ iti Zoom para iti automatiko a panangi-share iti is
 2. **I-set up ti Shortcut** - Ikabil ti keyboard shortcut ti panangi-share iti iskrin a naka-set iti Zoom. Siguraduem a naka-check ti checkbox a "global" iti Zoom.
 3. **Automatiko a Kontrol** - Automatiko nga irugi wenno isardeng ti M³ ti panangi-share iti iskrin iti Zoom no kasapulan
 4. **Manual a Panangkontrol** - Mabalinmo latta a kontrolen a mismo ti panangi-share iti iskrin babaen ti Zoom no kasapulan
+
+### Dagiti Addang para kadagiti Paset iti Zoom {#zoom-part-steps}
+
+Ti asinoman nga agar-aramid iti paset babaen ti Zoom ket makita iti TV babaen ti window ti Zoom, iti likudan ti iskrin ti media. Para iti tunggal paset a maaramid babaen ti Zoom, mabalin a mangnayon ti M³ iti dua nga addang iti listaan ti media: **Ilemmeng ti iskrin ti media**, nga i-click no mangrugi ti paset, tapno ipakita ti TV ti Zoom, ken **Ipakita ti iskrin ti media**, nga i-click no malpas dayta. Kalpasan a ma-click ti umuna, mamarkaan ti maikadua kas **Sumaruno**. Tapno makitam no kasano nga agandar dayta, [padasem ti setup ti Zoom](/zoom-display-setup-demo) iti browser-mo.
+
+- **Sakbay ti Gimong** - No damagen ti M³ no adda asinoman iti Zoom, sungbatam ti **Wen**, sa piliem dagiti paset. Mangpili ti **Pilien amin a kadawyan a paset** ken ti **Amin a paset ti estudiante** iti sumagmamano a paset iti maminsan, ken mangnayon ti **Inayon ti sabali a paset** iti bukodmo a paset, kas iti interbiu. Sakbay ti gimong iti ngudo ti lawas, napilin ti palawag publiko. Nanumeruan dagiti paset a kas iti Workbook iti Gimong: 1 agingga iti 3 para kadagiti paset ti **Gameng Manipud iti Sao ti Dios** ken manipud iti 4 para kadagiti paset ti estudiante. Manumeruan dagiti paset ti **Panagbiag kas Kristiano** ken ti **Panagadal ti Kongregasion iti Biblia** no naikabilen iti timer ti gimong ti bilang dagiti paset iti dayta a lawas.
+- **Ania a Media ti Para iti Paset** - Iti gimong iti tengnga ti lawas, adu ti paset ti maysa a seksion, isu a damagen ti M³ no ania kadagiti media ti seksion ti para iti tunggal napili a paset, ket ikabilna dagiti addangna iti sakbay ken kalpasan dagitoy. Piliem ti **Awan kadagitoy** tapno maikabil dagitoy iti ngudo ti media ti seksion. Saan nga agdamag ti M³ para iti palawag publiko, ti Panagadal iti Pagwanawanan wenno dagiti palawag ti manangaywan iti sirkito, nga addaan iti bukodda a seksion, wenno para iti Panagadal ti Kongregasion iti Biblia, ta ammona ti media dayta.
+- **Ayan Dagiti Addang** - Maikabil dagiti addang ti palawag publiko kalpasan ti panglukat a kanta, iti sakbay ken kalpasan ti media ti palawag. I-drag ti addang, wenno usarem dagiti panana, tapno iyakar dayta iti sadinoman: kanayon nga agtalinaed ti addang nga **Ipakita ti iskrin ti media** ti maysa a paset kalpasan ti addangna nga **Ilemmeng ti iskrin ti media**.
+- **Panangulit iti Setup** - Tapno ulitem ti setup para iti gimong ita nga aldaw, kas no maammuan nga adda iti Zoom ti agpalawag, piliem ti **Inayon ti media** › **I-set up ti Zoom para kadagiti participant manipud iti adayo**, wenno ti **Dadduma pay nga opsion** › **I-set up ti Zoom para kadagiti participant manipud iti adayo** iti window ti Zoom Meeting Manager. Mangrugi dayta kadagiti paset.
+- **Aniaman nga Aldaw** - Tapno baliwan dagiti paset ti gimong iti napili nga aldaw, piliem ti **Inayon ti media** › **Dagiti addang para kadagiti paset iti Zoom**. No i-uncheck-mo ti paset, maikkat ti dua nga addangna; ti paset a na-check ket maaddaan kadagiti addangna iti ngudo ti seksionna. Ti icon ti basurasan iti maysa nga addang ket ikkatenna met ti dua nga addang ti pasetna.
 
 ## Integration ti OBS Studio {#user-guide-obs-integration}
 
@@ -248,7 +258,7 @@ Automatiko a sukatan ti M³ dagiti scene ti OBS bayat ti panangipakita:
 I-enable daytoy nga opsion tapno maitantan ti panangi-share kadagiti ladawan iti OBS agingga nga i-share-mo dagita:
 
 1. I-enable ti "Saan nga automatiko nga i-share dagiti ladawan" kadagiti setting ti OBS
-2. Mai-share laeng dagiti ladawan no i-click-mo ti button a **Ipakita ti ladawan kadagiti participant iti Zoom** iti ladawan a maipakpakita. Makatulong daytoy no kayatmo nga ipakita nga umuna dagiti ladawan kadagiti personal a tumabtabuno.
+2. Mai-share laeng dagiti ladawan no i-click-mo ti button nga **Ipakita ti ladawan kadagiti participant iti Zoom** iti ladawan a maipakpakita. Makatulong daytoy no kayatmo nga ipakita nga umuna dagiti ladawan kadagiti personal a tumabtabuno.
 
 #### Wagas ti Panagsukat ti Scene {#user-guide-scene-switching}
 
@@ -349,7 +359,7 @@ Inayon ti media manipud iti folder a naka-sync babaen ti app ti cloud storage, k
 
 1. **I-on Daytoy** - Piliem ti "Wen" no agsaludsod ti setup wizard maipapan kadagiti app ti cloud storage, wenno mapan iti **Dagiti Setting** > **Dagiti Integration** > **Nai-share a folder** sa i-on-mo ti **Inayon ti media manipud iti nai-share a folder**
 2. **Pilien ti Folder** - Agpili iti folder iti uneg ti cloud storage-mo, nasaysayaat no baro a folder nga us-usaren laeng para iti daytoy
-3. **Dagiti Folder nga Addaan iti Petsa** - Mangaramid ti M³ iti folder iti uneg daytoy para iti tunggal sumaruno a gimong, a ti naganna ket ti petsa ti gimong a naisurat kas tawen-bulan-aldaw (kas pagarigan, `2026-03-25`)
+3. **Dagiti Folder nga Addaan iti Petsa** - Mangaramid ti M³ iti folder iti uneg daytoy para iti tunggal sumaruno a gimong, a ti naganna ket ti petsa ti gimong a naisurat kas tawen-bulan-aldaw, sa ti aldaw ti lawas (kas pagarigan, `2026-03-25 Miercoles`)
 4. **Inayon Dagiti File** - Ikabil dagiti ladawan, video, file ti audio, wenno playlist ti JW Library iti folder ti maysa a gimong, ket automatiko a mainayon dagitoy iti listaan ti media dayta a gimong. Para iti sabali nga aldaw, agaramid iti folder a kasta met ti pannakanaganna
 5. **Dagiti Napalabas a Folder** - No nalpasen ti maysa a lawas, i-delete ti M³ dagiti folder dayta a lawas agraman dagiti file iti uneg dagitoy, para iti amin nga agus-usar iti nai-share a folder. I-off ti **I-delete dagiti folder dagiti napalabas a gimong** tapno saan a mai-delete dagitoy
 

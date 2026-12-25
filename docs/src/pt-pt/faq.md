@@ -35,7 +35,7 @@ O M³ suporta Windows, macOS e Linux:
 - **Multimédia**: Descarregue multimédia em qualquer uma das centenas de línguas disponíveis no site oficial das Testemunhas de Jeová
 - **Interface da Aplicação**: Utilize a interface do M³ em muitas línguas diferentes
 - **Definições Independentes**: Pode usar a interface numa língua e descarregar a multimédia noutra
-- **Línguas alternativas**: Configure línguas alternativas para quando a multimédia não estiver disponível na língua principal
+- **Língua secundária da multimédia**: Escolha uma língua a usar quando a multimédia não estiver disponível na língua da multimédia
 - **Suporte de legendas**: Descarregue e mostre legendas em várias línguas
 
 ## Instalação e Configuração {#installation-setup}
@@ -81,7 +81,7 @@ Pode importar multimédia personalizada de várias formas:
 - **Arrastar e Largar**: Arraste os ficheiros diretamente para o M³
 - **Monitorização de Pastas**: Configure uma pasta monitorizada para importações automáticas
 - **Ficheiros JWPUB e Listas de Reprodução**: Importe publicações e listas de reprodução
-- **Multimédia dos Discursos Públicos**: Importe ficheiros JWPUB S-34 ou S-34mp para obter a multimédia dos discursos públicos
+- **Multimédia do Discurso Público**: Importe ficheiros JWPUB S-34 ou S-34mp para obter a multimédia dos discursos públicos
 - **Ferramentas da Bíblia e da Bíblia de Estudo**: Adicione gravações de áudio da Bíblia, multimédia da Bíblia de Estudo ou multimédia da Bíblia em língua gestual
 
 ### :speaker: Posso importar gravações de áudio da Bíblia? {#audio-bible}
@@ -183,7 +183,7 @@ O M³ não inclui um gravador próprio, mas pode ajudar a controlar a gravação
 Se guarda os ficheiros para as reuniões numa aplicação de armazenamento na nuvem, como o Dropbox, OneDrive, iCloud Drive ou Google Drive, o M³ pode adicioná-los automaticamente à reunião certa:
 
 1. Escolha uma pasta na sua aplicação de armazenamento na nuvem, no assistente de configuração ou em **Definições** > **Integrações** > **Pasta partilhada**. O ideal é uma pasta nova, usada só para isto.
-2. O M³ cria dentro dela uma pasta para cada reunião futura, com a data da reunião como nome, no formato ano-mês-dia (por exemplo, `2026-03-25`).
+2. O M³ cria dentro dela uma pasta para cada reunião futura, com a data da reunião como nome, no formato ano-mês-dia, seguida do dia da semana (por exemplo, `2026-03-25 Quarta`).
 3. Sempre que precisar, coloque fotografias, vídeos, ficheiros de áudio ou listas de reprodução da JW Library na pasta de uma reunião. São adicionados à lista de multimédia dessa reunião, em todos os computadores que usam a mesma pasta.
 4. Para adicionar ficheiros para outro dia, crie uma pasta para esse dia, com o nome no mesmo formato.
 
@@ -262,7 +262,7 @@ Verifique estas definições de língua:
 1. **Língua da Interface**: Verifique a definição da língua da interface
 2. **Língua da Multimédia**: Verifique a língua em que a multimédia é descarregada
 3. **Disponibilidade da Língua**: Certifique-se de que a língua da multimédia está disponível no site oficial das Testemunhas de Jeová
-4. **Língua Alternativa**: Experimente definir uma língua alternativa
+4. **Língua Secundária da Multimédia**: Experimente definir uma língua secundária da multimédia
 
 ### :wrench: O M³ não abre depois de uma atualização. O que devo fazer? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Para evitar isto, no Windows, o M³ instala uma atualização descarregada da pr
 
 ### :radioactive: Como posso comunicar um problema? {#how-do-i-report-an-issue}
 
-Por favor, [comunique o problema](https://github.com/sircharlo/meeting-media-manager/issues) no repositório oficial do GitHub. Inclua:
-
-- Uma descrição detalhada do problema
-- Os passos para reproduzir o problema
-- O seu sistema operativo e a versão do M³
-- Quaisquer mensagens de erro, registos e capturas de ecrã
+1. Clique no logótipo do M³, no canto superior esquerdo da aplicação, para abrir a janela Sobre.
+2. Clique em **Enviar um pacote de depuração**. Um pacote de depuração mostra aos programadores do M³ o que o M³ estava a fazer, sem nada que o possa identificar a si ou à sua congregação. Pode ver exatamente o que contém antes de o enviar, e só os programadores o podem ver. Depois de enviado o pacote, o M³ dá-lhe um código curto.
+3. Clique em **Comunicar o problema no GitHub**. Isto abre o formulário para comunicar erros no GitHub, com a versão do M³, o seu sistema operativo e o código já preenchidos. Se comunicar o problema mais tarde, clique em **Comunicar um problema** na janela Sobre, ou [abra um issue](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) e cole o código no campo **Debug package code**.
+4. Descreva o que aconteceu e como reproduzir o problema, e adicione capturas de ecrã ou mensagens de erro, se as tiver.
 
 ### :new: Como posso pedir uma nova funcionalidade ou uma melhoria? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Por favor, [abra uma discussão](https://github.com/sircharlo/meeting-media-manager/discussions) no repositório oficial do GitHub. Descreva:
+Se souber o que gostaria que o M³ fizesse, [peça uma funcionalidade](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) no GitHub. Descreva o problema que essa funcionalidade resolveria e como gostaria que funcionasse.
 
-- A funcionalidade que gostaria de ver
-- De que forma beneficiaria os utilizadores
-- Quaisquer requisitos ou preferências específicos
+Se tiver uma ideia que gostaria de discutir primeiro, [abra uma discussão sobre a sua ideia](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Não precisa de ser uma ideia acabada: outras pessoas podem ajudar a dar-lhe forma.
 
 ### :handshake: Como posso contribuir com código? {#how-can-i-contribute-some-code}
 

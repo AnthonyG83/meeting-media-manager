@@ -81,7 +81,7 @@ Para sa mga **hybrid** o **in-person** na pulong ng kongregasyon, kasama sa buil
 ### Mga Advanced na Feature {#about-advanced-features}
 
 - **Naka-share na folder**: Awtomatikong magdagdag ng media sa mga pulong mula sa isang folder na naka-sync sa Dropbox, OneDrive, iCloud Drive, o Google Drive
-- **Pag-export ng media**: Awtomatikong i-export ang media sa mga folder, na nakaayos ayon sa petsa
+- **Mag-export ng media**: Awtomatikong i-export ang media sa mga folder, na nakaayos ayon sa petsa
 - **Pagpapakita ng website**: Ipakita ang opisyal na website sa mga external monitor
 - **Timer ng pulong**: Optional na timer window para orasan ang mga bahagi ng pulong
 - **Mga tulong sa pagre-record ng pulong**: Kontrolin ang pagre-record sa OBS o ang ibang recording application
@@ -98,7 +98,7 @@ Puwedeng awtomatikong i-download ang media para sa mga pulong ng mga Saksi ni Je
 
 Isinalin ng mga boluntaryo ang M³ mismo sa maraming wika. Puwede mong piliin ang wikang gusto mong makita sa interface ng M³, hiwalay sa wikang ginagamit sa pag-download ng media. Ibig sabihin, puwede mong gamitin ang M³ sa wikang gusto mo habang nagda-download ng media sa ibang sinusuportahang wika.
 
-Para sa detalye tungkol sa mga fallback na wika at subtitle, tingnan ang [FAQ](faq#language-support).
+Para sa detalye tungkol sa ikalawang wika ng media at mga subtitle, tingnan ang [FAQ](faq#language-support).
 
 ## Mga Kailangan ng System {#system-requirements}
 

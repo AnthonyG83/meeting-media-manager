@@ -68,7 +68,7 @@ De naam van je gemeente. Dit wordt gebruikt voor organisatie en weergave.
 
 **Standaard**: Leeg (moet tijdens de installatie worden ingesteld)
 
-### Vergadertaal {#meeting-language}
+### Mediataal {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ De primaire taal voor mediadownloads. Dit moet overeenkomen met de taal die in j
 
 **Standaard**: Engels (E)
 
-### Reservetaal {#fallback-language}
+### Tweede mediataal {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ Een secundaire taal die wordt gebruikt wanneer media niet beschikbaar is in de p
 **Opties**: Alle beschikbare talen van de officiële website van Jehovah's Getuigen
 
 **Standaard**: Geen
+
+### Lokale taalvariant {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Sommige video's zijn ook beschikbaar in een regionale variant van de mediataal, zoals Canadees-Frans voor Frans. Deze instelling kiest die variant en wordt alleen getoond wanneer de mediataal er een heeft.
+
+Wanneer een video beschikbaar is in de variant, gebruikt M³ die versie als ze even lang is als de gebruikelijke: dan is het dezelfde film, met een eigen soundtrack. Als de twee niet even lang zijn, kan de versie van de variant een oudere of nieuwere uitgave van de video zijn, dus houdt M³ de gebruikelijke en markeert de video in de medialijst met een oranje knop. Klik erop om beide versies naast elkaar te vergelijken, met beelden uit beide op dezelfde momenten, en kies welke je gebruikt. M³ onthoudt die keuze voor de video.
+
+Wanneer de lokale versie dezelfde film is (of met de hand gekozen), zoekt M³ er eerst naar, dan naar de mediataal en dan naar de tweede mediataal. Anders zoekt M³ eerst in de mediataal, dan in de variant en dan in de tweede mediataal.
+
+**Opties**: Automatisch, een van de varianten van de mediataal, of Geen. Automatisch kiest de variant van de regio van de computer, op basis van de tijdzone en de regionale instellingen. De locatie van de computer wordt niet opgezocht of ergens naartoe gestuurd.
+
+**Standaard**: Automatisch voor nieuwe profielen, Geen voor profielen die zijn gemaakt voordat deze instelling bestond
 
 ### Doordeweekse vergaderdag {#midweek-meeting-day}
 
@@ -189,6 +203,8 @@ Als **Meeting window view** in Zoom op **Dual window** staat, toont Zoom de deel
 
 M³ vraagt dit één keer per vergadering, vanaf iets meer dan een uur voor het begin tot de vergadering begint, en alleen als het mediavenster een eigen scherm vult. Kies **Niet meer vragen** en daarna **Uitzetten** om de vraag uit te zetten.
 
+Na **Ja** vraagt M³ ook welke onderdelen via Zoom worden verzorgd, en voegt het voor elk ervan een stap **Mediavenster verbergen** en een stap **Mediavenster tonen** toe aan de medialijst: zie [Stappen voor onderdelen via Zoom](/user-guide#zoom-part-steps). Je kunt ook [de Zoom-configuratie in je browser uitproberen](/zoom-display-setup-demo).
+
 **Standaard**: `true`
 
 ## Media en afspelen {#media-retrieval-and-playback}
@@ -201,11 +217,11 @@ Schakel dit in als je een beperkte dataverbinding gebruikt om bandbreedte te bes
 
 **Standaard**: `false`
 
-### Mediaweergave {#media-display-button}
+### Mediavenster {#media-display-button}
 
 <!-- **Setting**: `enableMediaDisplayButton` -->
 
-Schakel de functie voor mediaweergave in. Dit is nodig om media op een tweede scherm te presenteren.
+Schakel de functie voor het mediavenster in. Dit is nodig om media op een tweede scherm te presenteren.
 
 **Standaard**: `false`
 
@@ -217,7 +233,7 @@ Toon een live voorbeeld van het mediavenster terwijl er een afbeelding of video 
 
 **Standaard**: `true`
 
-#### Weergave beginnen gepauzeerd {#begin-playback-paused}
+#### Afspelen gepauzeerd starten {#begin-playback-paused}
 
 <!-- **Setting**: `beginPlaybackPaused` -->
 
@@ -364,7 +380,7 @@ Taal voor ondertiteling (kan verschillen van de mediataal).
 
 ### Cachebeheer {#cache-management}
 
-#### Download alle koninkrijksliederen {#enable-extra-cache}
+#### Videobestanden van koninkrijksliederen cachen {#enable-extra-cache}
 
 <!-- **Setting**: `enableExtraCache` -->
 
@@ -438,7 +454,7 @@ Deze instellingen staan in de categorie **Integraties**.
 
 M³ kan media aan je vergaderingen toevoegen vanuit een map die gesynchroniseerd wordt door een cloudopslag-app, zoals Dropbox, OneDrive, iCloud Drive of Google Drive. Dit is handig als anderen media voor hun onderdelen voorbereiden en met je delen, of als M³ op meer dan één computer wordt gebruikt. Een map op deze computer of op je netwerk werkt ook.
 
-M³ maakt in de gedeelde map een map aan voor elke komende vergadering, met de datum van de vergadering als naam in de vorm jaar-maand-dag (bijvoorbeeld `2026-03-25`). Zet foto's, video's, audiobestanden of JW Library-afspeellijsten in de map van een vergadering, en ze worden automatisch toegevoegd aan de medialijst van die vergadering. Wil je bestanden voor een andere dag toevoegen, maak dan een map voor die dag aan met een naam in dezelfde vorm. Al het andere in de gedeelde map wordt genegeerd.
+M³ maakt in de gedeelde map een map aan voor elke komende vergadering, met de datum van de vergadering als naam in de vorm jaar-maand-dag, gevolgd door de dag van de week (bijvoorbeeld `2026-03-25 Woensdag`). Zet foto's, video's, audiobestanden of JW Library-afspeellijsten in de map van een vergadering, en ze worden automatisch toegevoegd aan de medialijst van die vergadering. Wil je bestanden voor een andere dag toevoegen, maak dan een map voor die dag aan met een naam in dezelfde vorm. Al het andere in de gedeelde map wordt genegeerd.
 
 :::tip Tip
 
@@ -505,7 +521,7 @@ Als de seconden worden getoond, maakt **Seconden kleiner tonen** ze kleiner en m
 
 Kies hoe je de timer vanuit het hoofdvenster bereikt:
 
-- **Snelle bediening bij aanwijzen van de timerknop**: als je de muisaanwijzer op de timerknop op de actiebalk houdt, zie je het onderdeel dat getimed wordt, met de knoppen Starten, Pauzeren, Stop en Volgend onderdeel, zonder het volledige pop-upvenster van de timer te openen. Standaard ingeschakeld.
+- **Snelle bediening bij aanwijzen van de timerknop**: als je de muisaanwijzer op de timerknop op de actiebalk houdt, zie je het onderdeel dat getimed wordt, met de knoppen Starten, Pauzeren, Stoppen en Volgend onderdeel, zonder het volledige pop-upvenster van de timer te openen. Standaard ingeschakeld.
 - **Een timerpaneel tonen in het hoofdvenster**: houdt de hele lijst met vergaderonderdelen en de timerbediening altijd in beeld, in een paneel dat rechts in het hoofdvenster is vastgezet. Het volledige pop-upvenster blijft via de actiebalk beschikbaar voor de instellingen van het venster en de weergave.
 
 ### Raad apart timen {#timer-separate-counsel}
@@ -520,7 +536,7 @@ De raad duurt altijd één minuut. Het schema van de vergadering, de geplande be
 
 ### Timer op afstand {#timer-remote}
 
-De timer op afstand is nu de [weergave op afstand](#remote-view), met een eigen onderdeel in Instellingen: naast de timer kan die het aftellen tot de vergadering en de opgestoken handen in Zoom tonen. Profielen waarin de timer op afstand aan stond, hebben de weergave op afstand aan, met de timer, op dezelfde poort. De tablet wordt één keer met een code gekoppeld (zie [Apparaten koppelen](#remote-view-pairing)).
+De timer op afstand is nu de [weergave op afstand](#remote-view), met een eigen sectie in Instellingen: naast de timer kan die het aftellen tot de vergadering en de opgestoken handen in Zoom tonen. Profielen waarin de timer op afstand aan stond, hebben de weergave op afstand aan, met de timer, op dezelfde poort. De tablet wordt één keer met een code gekoppeld (zie [Apparaten koppelen](#remote-view-pairing)).
 
 ### Weergaveformaten van de timer {#timer-display-formats}
 
@@ -534,7 +550,17 @@ Het aftelformaat **Analoge klok met tijdboog** toont de resterende tijd van een 
 
 <!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
 
-Toon een aftelling vóór geplande vergaderingen en laat optioneel zien of de vergadering voor of achter loopt op het schema. Het aftellen tot de vergadering verschijnt alleen op de timerweergave, niet op de mediaweergave.
+Toon het aftellen vóór geplande vergaderingen en laat optioneel zien of de vergadering voor of achter loopt op het schema. Het aftellen tot de vergadering verschijnt alleen op de timerweergave, niet in het mediavenster.
+
+### Studie inkorten bij een late start {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+In de aftelmodus telt de timer de Gemeentebijbelstudie en de Wachttoren-studie af tot hun geplande eindtijd, zodat een studie die te laat begint, wordt ingekort en de vergadering toch op tijd kan eindigen. Een studie die 5 minuten te laat begint, krijgt bijvoorbeeld 25 minuten in plaats van 30. Een studie die op tijd of eerder begint, houdt de volledige tijd: ze duurt nooit langer dan gepland. Andere onderdelen krijgen altijd hun volledige tijd.
+
+Zonder deze instelling krijgt een studie de volledige tijd, hoeveel te laat ze ook begint, tenzij je de eindtijd ervan in het pop-upvenster van de timer wijzigt. Een eindtijd die je daar wijzigt, wordt altijd gebruikt, of deze instelling nu aan of uit staat.
+
+**Standaard**: `false`
 
 ### Uiterlijk van de timer en overschrijding {#timer-appearance-and-overtime}
 
@@ -548,15 +574,16 @@ Zet **Grootte van de timer** op **Venster vullen** voor zo groot mogelijke cijfe
 
 ### Weergave op afstand {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Als deze optie aan staat, biedt M³ op je lokale netwerk een alleen-lezen scherm aan voor een tablet of telefoon bij het spreekgestoelte, zodat de spreker de tijd ziet zonder dat die op het scherm van de gemeente of in een Zoom-deling te zien is. Alle bediening blijft in M³, en alleen [gekoppelde apparaten](#remote-view-pairing) kunnen het zien.
 
 Wat het toont, heeft voor elk onderdeel een eigen instelling:
 
 - **Vergadertimer tonen**: het onderdeel dat getimed wordt, de resterende tijd en de overtijd, tijdens de vergadering. Dit wordt alleen aangeboden als de vergadertimer aan staat.
-- **Aftellen tot de vergadering tonen**: vóór de vergadering een aftelling tot de begintijd, volgens het vergaderschema. **Begin zoveel minuten van tevoren met aftellen** bepaalt wanneer die verschijnt.
+- **Aftellen tot de vergadering tonen**: vóór de vergadering het aftellen tot de begintijd, volgens het vergaderschema. **Begin zoveel minuten van tevoren met aftellen** bepaalt wanneer het verschijnt.
 - **Opgestoken handen uit Zoom tonen**: de Zoom-deelnemers die hun hand hebben opgestoken, in de volgorde waarin ze dat deden. Dit wordt alleen aangeboden als de hulp bij opgestoken handen van de Zoom-vergaderbeheerder aan staat (Windows).
+- **Opgestoken handen altijd als lijst tonen**: toont die opgestoken handen ook zonder **Focusindeling** en zonder foto of video in de genummerde lijst naast de timer, in plaats van de grote gele hand en de regel met namen. Staat standaard uit. Dit wordt alleen aangeboden als **Opgestoken handen uit Zoom tonen** aan staat en **Focusindeling**, waarin ze altijd in een lijst staan, uit staat.
 - **Mediavenster tonen** (bèta): de foto's en video's die het mediavenster toont (zie [Mediavenster](#remote-view-media)).
 
 Als er verder niets te tonen is, toont het scherm de tijd. Met **Scherm aan houden** (standaard aan) houdt de pagina het scherm van het apparaat wakker zolang ze open is, zodat een tablet bij het spreekgestoelte niet vergrendelt of dimt midden in een onderdeel. Dit stel je hier in M³ in, niet op het apparaat. Waar de browser dat niet toestaat op het gewone HTTP-adres van de pagina, speelt hij een stille video af om het scherm aan te houden.
@@ -658,7 +685,7 @@ Tijdens een vergadering kijkt M³ elke seconde in de deelnemerslijst van Zoom of
 
 Als de [vergadertimer](#meeting-timer) is ingeschakeld, verschijnt er voor de voorzitter ook een grote hand met de naam van de deelnemer op de timerweergave, en met een knop **Handsignaal** in de pop-upvensters van de timer en Zoom kun je die zelf tonen. Dit deel heeft de timerweergave nodig; de meldingen en knoppen werken ook zonder.
 
-Zoom geeft opgestoken handen aan in zijn eigen taal, dus M³ moet eerst leren hoe: klik, terwijl je vergadering in Zoom geopend is, op **Leren hoe Zoom opgestoken handen aangeeft**. M³ steekt je eigen hand op, leest hoe Zoom die in de deelnemerslijst aangeeft en met welk menu-item de hand weer omlaag gaat, en laat de hand daarna weer zakken. De configuratieassistent biedt deze stap ook aan.
+Zoom geeft opgestoken handen aan in zijn eigen taal, dus M³ moet eerst leren hoe: klik, terwijl je vergadering in Zoom geopend is, op **Configuratieassistent openen** en daarna, bij de stap over opgestoken handen, op **Mijn hand opsteken en laten zakken**. M³ steekt je eigen hand op, leest hoe Zoom die in de deelnemerslijst aangeeft en met welk menu-item de hand weer omlaag gaat, en laat de hand daarna weer zakken.
 
 **Standaard**: `false`
 
@@ -891,7 +918,7 @@ Houd tijdens het slepen van de miniatuur van een ingezoomde afbeelding Shift ing
 
 <!-- **Setting**: `enableMediaListUndo` -->
 
-Nadat je media-items hebt verborgen, verwijderd of verplaatst, toont M³ een paar seconden een melding met de knop **Ongedaan maken**. Onder verplaatsen valt ook het slepen van items naar een nieuwe volgorde of naar een andere sectie, **Naar sectie verplaatsen**, **Naar boven verplaatsen**/**Naar beneden verplaatsen** en **Reset volgorde**.
+Nadat je media-items hebt verborgen, verwijderd of verplaatst, toont M³ een paar seconden een melding met de knop **Ongedaan maken**. Onder verplaatsen valt ook het slepen van items naar een nieuwe volgorde of naar een andere sectie, **Naar sectie verplaatsen**, **Naar boven verplaatsen**/**Naar beneden verplaatsen** en **Volgorde resetten**.
 
 Je kunt in de medialijst ook op Ctrl+Z (Cmd+Z op een Mac) drukken om je recente wijzigingen één voor één ongedaan te maken, tot de laatste 20. Wijzigingen kunnen ongedaan worden gemaakt totdat je naar een andere dag gaat of van profiel wisselt. In een tekstveld maakt Ctrl+Z zoals gewoonlijk je typwerk ongedaan. Als je Ctrl+Z aan een van de [sneltoetsen](#settings-guide-keyboard-shortcuts) van M³ hebt toegewezen, gaat die sneltoets voor: gebruik dan de knop **Ongedaan maken**.
 
@@ -909,7 +936,7 @@ Toon een paneel vóór de vergadering en een paneel na de vergadering, met handi
 
 **Standaard**: `true`
 
-De categorieën en taken van de checklists voor zowel het paneel vóór als het paneel na de vergadering beheer je in ditzelfde gedeelte van de instellingen: voeg categorieën en taken toe, wijzig hun naam, verander de volgorde of verwijder ze, al naargelang wat je gemeente nodig heeft.
+De categorieën en taken van de checklists voor zowel het paneel vóór als het paneel na de vergadering beheer je in dezelfde sectie van de instellingen: voeg categorieën en taken toe, wijzig hun naam, verander de volgorde of verwijder ze, al naargelang wat je gemeente nodig heeft.
 
 ## Geavanceerd {#advanced-settings}
 
@@ -995,7 +1022,7 @@ Schakel het automatisch downloaden van media volledig uit. Gebruik dit alleen vo
 
 ### Prestatie-optimalisatie {#performance-optimization}
 
-1. Download alle koninkrijksliederen voor betere prestaties
+1. Sla alle koninkrijksliederen op in de cache voor betere prestaties
 2. Gebruik een maximale resolutie die past bij je behoeften
 3. Configureer het automatisch legen van de cache om schijfruimte te beheren
 4. Overweeg de instelling voor een beperkte dataverbinding als je weinig bandbreedte hebt

@@ -4,8 +4,6 @@ import type {
   DownloadedFile,
   FileDownloader,
   FileItem,
-  ImageSizes,
-  ImageTypeSizes,
   JwLangCode,
   JwLangSymbol,
   JwMepsLanguage,
@@ -14,14 +12,18 @@ import type {
   MediaItemsMediatorFile,
   MediaLink,
   MediaSectionIdentifier,
+  MediaVersions,
   MultimediaExtractItem,
   MultimediaItem,
+  PathProbe,
+  PathProbeStage,
   PlaylistTagItem,
   Publication,
   PublicationFetcher,
   PublicationFiles,
   RemoteJwpubIndex,
   RemoteJwpubSource,
+  SettingsValues,
   SongItem,
 } from 'src/types';
 
@@ -56,9 +58,18 @@ import {
   getThumbnailUrl,
   registerMediaProviders,
 } from 'src/helpers/fs';
+import { getPreferredVariant } from 'src/helpers/language-variants';
 import { findWatchedConversion } from 'src/helpers/media-conversion';
+import {
+  findVersionsOfPublication,
+  fitsPublicationTimes,
+} from 'src/helpers/media-versions';
 import { createTemporaryNotification } from 'src/helpers/notifications';
 import { LAST_USED_FILENAME, updateLastUsedDate } from 'src/helpers/usage';
+import {
+  getDatedFolderDate,
+  getDatedFolderName,
+} from 'src/shared/dated-folders';
 import {
   getCloudStorageProvider,
   getFilesystemErrorCode,
@@ -93,6 +104,7 @@ import {
 } from 'src/utils/fs';
 import { sanitizeId } from 'src/utils/general';
 import { findBestResolution, getPubId, isMediaLink } from 'src/utils/jw';
+import { getBestImageUrl } from 'src/utils/jw-images';
 import { getJwPlaylistItemTrim } from 'src/utils/jw-playlist';
 import {
   getMetadataFromMediaPath,
@@ -104,17 +116,19 @@ import {
   isSong,
   isVideo,
 } from 'src/utils/media';
-import { createQueue } from 'src/utils/queue';
+import { createQueue, createSharedLock } from 'src/utils/queue';
 import {
   addFullFilePathToMultimediaItem,
   dedupeLinkedMultimedia,
   findDb,
+  getBibleReadingOrdinal,
   getDocumentExtractItems,
   getDocumentMultimediaItems,
   getMediaVideoMarkers,
   getMepsLanguagesByMediaItem,
   getPublicationInfoFromDb,
   type MepsLanguageByMediaItem,
+  readDocumentMultimediaItems,
   registerSqliteProviders,
   tableExists,
 } from 'src/utils/sqlite';
@@ -139,6 +153,7 @@ const {
   changeExt,
   closeSqliteConnection,
   closeSqliteConnections,
+  countFailedSqliteReads,
   dirname,
   downloadFile,
   executeQuery,
@@ -148,8 +163,9 @@ const {
   fileUrlToPath,
   fs,
   getZipEntries,
+  inspectPath,
   isSqliteDbCorrupt,
-  isUsablePath: isUsablePathRaw,
+  isUsablePath,
   join,
   pathToFileURL,
   readdir,
@@ -194,19 +210,34 @@ export const ensureWatchedMeetingDayFolders = async () => {
 
     const jwStore = useJwStore();
     const days = jwStore.lookupPeriod[currentCongregation] ?? [];
-    const meetingDayFolders = days
-      .filter((day) => {
-        if (!day.date || !currentStateStore.getMeetingType(day.date)) {
-          return false;
-        }
+    const meetingDays = days.filter((day) => {
+      if (!day.date || !currentStateStore.getMeetingType(day.date)) {
+        return false;
+      }
 
-        return Object.values(day.mediaSections ?? {}).some((section) =>
-          section.items?.some((item) => mediaItemIsDynamic(item)),
-        );
-      })
-      .map((day) => formatDate(day.date, 'YYYY-MM-DD'));
+      return Object.values(day.mediaSections ?? {}).some((section) =>
+        section.items?.some((item) => mediaItemIsDynamic(item)),
+      );
+    });
+    if (!meetingDays.length) return;
 
-    for (const folderName of new Set(meetingDayFolders)) {
+    // A date that already has a folder keeps it, whatever comes after its
+    // date: one made before the weekday was added, by M³ in another
+    // language, or renamed by hand.
+    const datesWithFolder = new Set(
+      (await readdir(watchFolder))
+        .filter((entry) => entry.isDirectory)
+        .map((entry) => getDatedFolderDate(entry.name)),
+    );
+    const weekdays = i18n.global.t('days-long').split('_');
+    const newFolderDates = new Set(
+      meetingDays
+        .map(({ date }) => formatDate(date, 'YYYY-MM-DD'))
+        .filter((folderDate) => !datesWithFolder.has(folderDate)),
+    );
+
+    for (const folderDate of newFolderDates) {
+      const folderName = getDatedFolderName(folderDate, weekdays);
       await ensureDir(join(watchFolder, folderName)); // NOSONAR: sequential - avoid flooding the network drive
     }
   } catch (error) {
@@ -328,6 +359,35 @@ const getPublicationMediaLinks = async (
 const getExpectedDownloadPath = (dir: string, url: string): string =>
   join(dir, sanitizeFilename(basename(url)));
 
+/** The size the server gives for a file, or 0 when it doesn't say. */
+const fetchFileSize = (url: string) =>
+  fetchRaw(url, { method: 'HEAD' }, true)
+    .then((response) => +(response?.headers?.get('content-length') ?? 0))
+    .catch(() => 0);
+
+/**
+ * Whether a downloaded file is complete. The website's lists give its size,
+ * but one with the wrong size made M³ download the file every time, and never
+ * use it. When the sizes differ, the file's own server decides.
+ */
+const isCompleteFile = async (
+  localSize: number,
+  listedSize: number,
+  url: string | undefined,
+) => {
+  if (localSize <= 0) return false;
+  if (localSize === listedSize) return true;
+  if (!url || localSize !== (await fetchFileSize(url))) return false;
+
+  log(
+    `⚠️ The website lists another size than the file has: ${listedSize} instead of ${localSize} bytes`,
+    'mediaFetching',
+    'warn',
+    { url },
+  );
+  return true;
+};
+
 const getValidLocalSongPath = async (song: SongItem): Promise<string> => {
   try {
     if (!song.path || !(await pathExists(song.path))) return '';
@@ -335,7 +395,9 @@ const getValidLocalSongPath = async (song: SongItem): Promise<string> => {
     if (!song.filesize) return song.path;
 
     const statistics = await stat(song.path);
-    if (statistics.size === song.filesize) return song.path;
+    if (await isCompleteFile(statistics.size, song.filesize, song.remoteUrl)) {
+      return song.path;
+    }
 
     log(
       `[${new Date().toISOString()}] Background music local file size mismatch`,
@@ -358,8 +420,32 @@ const getValidLocalSongPath = async (song: SongItem): Promise<string> => {
   }
 };
 
-const isUsablePathCache = new Map<string, boolean>();
-const inFlight = new Map<string, Promise<boolean>>();
+// The folders that could be written to this session, so each file of a
+// publication doesn't check its folder again. A folder that couldn't be
+// isn't kept for long: it may be fine the next time (a full disk with space
+// again, a drive that's back), and remembering it for the whole session made
+// M³ refuse every download to it until it restarted (MMM-V2-3QB). It's kept
+// for the downloads queued with it, though, so they don't each check it
+// again (writing a file, or waiting for a network drive to answer).
+const usableFolders = new Set<string>();
+const unusableFolders = new Map<string, { at: number; probe: PathProbe }>();
+const UNUSABLE_FOLDER_RECHECK_MS = 30_000;
+
+const probeDownloadFolder = async (dir: string): Promise<PathProbe> => {
+  if (usableFolders.has(dir)) return { usable: true };
+  const unusable = unusableFolders.get(dir);
+  if (unusable && Date.now() - unusable.at < UNUSABLE_FOLDER_RECHECK_MS) {
+    return unusable.probe;
+  }
+  const probe = await inspectPath(dir);
+  if (probe.usable) {
+    usableFolders.add(dir);
+    unusableFolders.delete(dir);
+  } else {
+    unusableFolders.set(dir, { at: Date.now(), probe });
+  }
+  return probe;
+};
 
 type InvalidJwpubRedownloadStatus = 'attempted' | 'failed' | 'recovered';
 
@@ -404,29 +490,6 @@ const isMemorialMeetingDate = (
 ) => {
   if (!meetingDate || !memorialDate) return false;
   return datesAreSame(meetingDate, memorialDate);
-};
-
-const isUsablePath = async (path: string) => {
-  if (isUsablePathCache.has(path)) {
-    return isUsablePathCache.get(path);
-  }
-
-  if (!inFlight.has(path)) {
-    const promise = isUsablePathRaw(path)
-      .then((result) => {
-        isUsablePathCache.set(path, result);
-        inFlight.delete(path);
-        return result;
-      })
-      .catch((err) => {
-        inFlight.delete(path);
-        throw err;
-      });
-
-    inFlight.set(path, promise);
-  }
-
-  return inFlight.get(path);
 };
 
 export const getJwLangCode = (mepsId?: number): JwLangCode | null => {
@@ -1008,59 +1071,223 @@ const extractIdentificationDb = async (
   return join(tempExplodePath, dbName);
 };
 
+interface JwpubIdentifyFailure {
+  error?: unknown;
+  errorCode?: string;
+  stage: JwpubIdentifyFailureStage;
+  zipEntries?: ZipEntriesDiagnostic;
+}
+
+type JwpubIdentifyFailureStage =
+  | 'contents-missing'
+  | 'db-extract'
+  | 'db-missing'
+  | 'publication-info'
+  | 'temp-unavailable'
+  | 'unexpected'
+  | 'zip-entries';
+
+const getJwpubErrorCode = (error: unknown) =>
+  getFilesystemErrorCode(error) ?? getErrorCode(error);
+
+const getZipFailureReason = (error: unknown) => {
+  const errorCode = getJwpubErrorCode(error);
+  if (errorCode) return errorCode;
+  const message = error === undefined ? '' : getErrorText(error);
+  return /end of central directory|not a zip file|truncated/i.test(message)
+    ? 'invalid-zip'
+    : 'zip-error';
+};
+
+const JW_PUB_FAILURE_SUMMARIES: Record<JwpubIdentifyFailureStage, string> = {
+  'contents-missing': 'the JWPUB archive has no contents entry',
+  'db-extract': 'the publication contents could not be extracted',
+  'db-missing': 'the JWPUB file has no publication database',
+  'publication-info': 'the publication information could not be read',
+  'temp-unavailable': 'the temporary folder is unavailable',
+  unexpected: 'an unexpected error occurred',
+  'zip-entries': 'the JWPUB archive could not be read',
+};
+
+const getJwpubFailureFingerprint = (failure: JwpubIdentifyFailure) => {
+  const fingerprint = ['jwpub-identify-failed', failure.stage];
+  if (failure.stage === 'zip-entries') {
+    fingerprint.push(getZipFailureReason(failure.error));
+  } else if (failure.stage === 'db-extract') {
+    fingerprint.push(failure.errorCode ?? 'extract-error');
+  }
+  return fingerprint;
+};
+
+const getJwpubFailureCaptionKey = (stage: JwpubIdentifyFailureStage) => {
+  if (stage === 'contents-missing')
+    return 'jwpub-file-invalid-caption-contents';
+  if (stage === 'db-missing') return 'jwpub-file-invalid-caption-database';
+  if (stage === 'temp-unavailable') {
+    return 'jwpub-file-invalid-caption-temporary';
+  }
+  return 'jwpub-file-invalid-caption';
+};
+
+/**
+ * Reports a JWPUB file that couldn't be identified (MMM-V2-3QF): why and
+ * where it failed, the file's details, and its archive listing when it could
+ * be read. The user is also told, instead of the file being silently
+ * skipped.
+ */
+const reportJwpubIdentifyFailure = async (
+  stagedPath: string,
+  sourcePath: string,
+  failure: JwpubIdentifyFailure,
+) => {
+  const file = await getPathDiagnostic(stagedPath);
+  const errorCode = failure.errorCode ?? getJwpubErrorCode(failure.error);
+  const errorText =
+    failure.error === undefined ? undefined : getErrorText(failure.error);
+  errorCatcher(
+    new Error(
+      `Could not identify JWPUB file: ${JW_PUB_FAILURE_SUMMARIES[failure.stage]}`,
+    ),
+    {
+      contexts: {
+        fn: {
+          args: {
+            errorCode,
+            errorText,
+            file,
+            filepath: sourcePath,
+            stage: failure.stage,
+            zipEntries: failure.zipEntries,
+          },
+          name: 'identifyJwpub',
+        },
+      },
+      fingerprint: getJwpubFailureFingerprint(failure),
+    },
+  );
+  createTemporaryNotification({
+    caption: i18n.global.t(getJwpubFailureCaptionKey(failure.stage)),
+    group: 'jwpubIdentifyFailed',
+    message: i18n.global.t('jwpub-file-invalid-message'),
+    timeout: 15_000,
+    type: 'negative',
+  });
+};
+
+interface JwpubIdentifySource {
+  dbPath?: string;
+  failure?: JwpubIdentifyFailure;
+  zipEntries?: ZipEntriesDiagnostic;
+}
+
+/** Peek at a JWPUB and extract its publication database to the temp folder. */
+const locateJwpubIdentificationDb = async (
+  jwpubPath: string,
+  tempExplodePath: string,
+): Promise<JwpubIdentifySource> => {
+  // 1. Peek at JWPUB to find 'contents'
+  let jwpubEntries: Record<string, number>;
+  try {
+    jwpubEntries = await getZipEntries(jwpubPath);
+  } catch (error) {
+    log(
+      `[identifyJwpub] Error reading JWPUB entries for ${jwpubPath}:`,
+      'mediaPlayback',
+      'error',
+      error,
+    );
+    if (isPermissionError(error)) invalidateCustomCachePath(error);
+    warnCloudJwpubUnavailable(jwpubPath, error);
+    return {
+      failure: {
+        error,
+        errorCode: getJwpubErrorCode(error),
+        stage: 'zip-entries',
+      },
+    };
+  }
+
+  const zipEntries = summarizeZipEntries(jwpubEntries);
+  const contentsSize = jwpubEntries['contents'];
+  if (!contentsSize) {
+    return {
+      failure: { stage: 'contents-missing', zipEntries },
+      zipEntries,
+    };
+  }
+
+  // 2. For small publications, read 'contents' in memory and write only the inner .db file to temp.
+  // Huge publications fall back to streamed disk extraction to avoid RAM spikes.
+  try {
+    const dbPath = await extractIdentificationDb(
+      jwpubPath,
+      tempExplodePath,
+      contentsSize,
+    );
+    if (!dbPath) {
+      return {
+        failure: { stage: 'db-missing', zipEntries },
+        zipEntries,
+      };
+    }
+    return { dbPath, zipEntries };
+  } catch (error) {
+    if (isPermissionError(error)) invalidateCustomCachePath(error);
+    return {
+      failure: {
+        error,
+        errorCode: getJwpubErrorCode(error),
+        stage: 'db-extract',
+        zipEntries,
+      },
+      zipEntries,
+    };
+  }
+};
+
 /**
  * Efficiently identifies a JWPUB file by peeking into its metadata
- * without full extraction.
+ * without full extraction. `sourcePath` is the file the user picked, when
+ * `jwpubPath` is M³'s staged copy of it, for the report.
  */
-export async function identifyJwpub(jwpubPath: string) {
+export async function identifyJwpub(jwpubPath: string, sourcePath = jwpubPath) {
   const tempDir = await getTempPath();
-  if (!tempDir) return;
+  if (!tempDir) {
+    await reportJwpubIdentifyFailure(jwpubPath, sourcePath, {
+      stage: 'temp-unavailable',
+    });
+    return;
+  }
 
   const extractionId = uuid();
   const tempExplodePath = join(tempDir, `identify-${extractionId}`);
   // Hoisted so the finally block can release the throwaway identification db
   // even when extraction fails before reaching the query below.
   let dbPath: string | undefined;
+  let zipEntries: undefined | ZipEntriesDiagnostic;
 
   try {
-    // 1. Peek at JWPUB to find 'contents'
-    let jwpubEntries: Record<string, number>;
-    try {
-      jwpubEntries = await getZipEntries(jwpubPath);
-    } catch (error) {
-      log(
-        `[identifyJwpub] Error reading JWPUB entries for ${jwpubPath}:`,
-        'mediaPlayback',
-        'error',
-        error,
-      );
-      if (isPermissionError(error)) invalidateCustomCachePath(error);
-      warnCloudJwpubUnavailable(jwpubPath, error);
-      return;
-    }
-    if (!jwpubEntries['contents']) return;
-
-    // 2. For small publications, read 'contents' in memory and write only the inner .db file to temp.
-    // Huge publications fall back to streamed disk extraction to avoid RAM spikes.
-    dbPath = await extractIdentificationDb(
+    const source = await locateJwpubIdentificationDb(
       jwpubPath,
       tempExplodePath,
-      jwpubEntries.contents,
     );
+    dbPath = source.dbPath;
+    zipEntries = source.zipEntries;
+    if (source.failure) {
+      await reportJwpubIdentifyFailure(jwpubPath, sourcePath, source.failure);
+      return;
+    }
     if (!dbPath) return;
 
     // 3. Get publication info
     return await getPublicationInfoFromDb(dbPath);
   } catch (error) {
     if (isPermissionError(error)) invalidateCustomCachePath(error);
-
-    errorCatcher(error, {
-      contexts: {
-        fn: {
-          args: { jwpubPath },
-          name: 'identifyJwpub',
-        },
-      },
+    await reportJwpubIdentifyFailure(jwpubPath, sourcePath, {
+      error,
+      errorCode: getErrorCode(error),
+      stage: 'unexpected',
+      zipEntries,
     });
     return undefined;
   } finally {
@@ -1599,6 +1826,7 @@ export const createMediaItemFromPath = async (
     thumbnailUrl?: string;
     title?: string;
     url?: string;
+    versions?: MediaVersions;
   },
   customDuration?: { max: number; min: number },
 ): Promise<MediaItem | undefined> => {
@@ -1661,6 +1889,7 @@ export const createMediaItemFromPath = async (
       title,
       type: 'media',
       uniqueId,
+      versions: additionalInfo?.versions,
     };
   } catch (error) {
     errorCatcher(error, {
@@ -1689,6 +1918,7 @@ export const addToAdditionMediaMapFromPath = async (
     thumbnailUrl?: string;
     title?: string;
     url?: string;
+    versions?: MediaVersions;
   },
   customDuration?: { max: number; min: number },
   appendToEnd = false,
@@ -1804,6 +2034,7 @@ const pollUntilDownloaded = (
   downloadId: string,
   destinationPath: string,
   remoteSize: number,
+  url: string,
   currentStateStore: ReturnType<typeof useCurrentStateStore>,
 ): Promise<DownloadedFile> =>
   new Promise<DownloadedFile>((resolve) => {
@@ -1818,7 +2049,7 @@ const pollUntilDownloaded = (
       }
       if (currentStateStore.downloadProgress[downloadId]?.complete) {
         clearInterval(interval);
-        void resolveDownloadedFile(destinationPath, remoteSize, resolve);
+        void resolveDownloadedFile(destinationPath, remoteSize, url, resolve);
         return;
       }
       const loaded =
@@ -1843,17 +2074,19 @@ const waitBeforeNextDownloadedFileCheck = () =>
 const resolveDownloadedFile = async (
   destinationPath: string,
   remoteSize: number,
+  url: string,
   resolve: (value: DownloadedFile) => void,
 ) => {
   const maxAttempts = 10;
+  let localSize = 0;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
       const fileExists = await pathExists(destinationPath); // NOSONAR: sequential - polls until ready
       if (fileExists) {
         const statistics = await stat(destinationPath); // NOSONAR: sequential - polls until ready
-        const hasExpectedSize =
-          remoteSize <= 0 || statistics.size === remoteSize;
-        if (statistics.size > 0 && hasExpectedSize) {
+        localSize = statistics.size;
+        const hasExpectedSize = remoteSize <= 0 || localSize === remoteSize;
+        if (localSize > 0 && hasExpectedSize) {
           resolve({ new: true, path: destinationPath });
           return;
         }
@@ -1865,6 +2098,10 @@ const resolveDownloadedFile = async (
       // and let the retry loop below re-check.
     }
     await waitBeforeNextDownloadedFileCheck(); // NOSONAR: sequential - polls until ready
+  }
+  if (await isCompleteFile(localSize, remoteSize, url)) {
+    resolve({ new: true, path: destinationPath });
+    return;
   }
   resolve({ error: true, path: destinationPath });
 };
@@ -1886,25 +2123,25 @@ export const downloadFileIfNeeded = async ({
   }
 
   let destinationPath = '';
+  // What M³ couldn't do in the folder, when it can't be used.
+  let failedProbeStage: PathProbeStage | undefined;
 
   try {
     const currentStateStore = useCurrentStateStore();
-    const dirIsUsable = await isUsablePath(dir);
-    if (!dirIsUsable) throw new Error('Unusable path');
+    const probe = await probeDownloadFolder(dir);
+    if (!probe.usable) {
+      failedProbeStage = probe.stage;
+      // The folder's own error, so that the report says why, and a full disk
+      // is told to the user like any other.
+      throw Object.assign(new Error(probe.message), { code: probe.code });
+    }
     if (!filename) filename = basename(url); // NOSONAR: '' means not set
     filename = sanitizeFilename(filename);
     destinationPath = join(dir, filename);
-    const remoteSize: number =
-      size || // NOSONAR: 0 falls back too
-      (await fetchRaw(url, { method: 'HEAD' }, true)
-        .then((response) => {
-          return +(response?.headers?.get('content-length') ?? 0);
-        })
-        .catch(() => 0));
+    const remoteSize: number = size || (await fetchFileSize(url)); // NOSONAR: 0 falls back too
     if (await pathExists(destinationPath)) {
       const statistics = await stat(destinationPath);
-      const localSize = statistics.size;
-      if (remoteSize > 0 && localSize === remoteSize) {
+      if (await isCompleteFile(statistics.size, remoteSize, url)) {
         return {
           new: false,
           path: destinationPath,
@@ -1941,6 +2178,7 @@ export const downloadFileIfNeeded = async ({
       downloadId,
       destinationPath,
       remoteSize,
+      url,
       currentStateStore,
     );
     return result;
@@ -1949,6 +2187,7 @@ export const downloadFileIfNeeded = async ({
       contexts: {
         fn: {
           dir,
+          failedProbeStage,
           filename,
           lowPriority,
           meetingDate,
@@ -1986,18 +2225,55 @@ const checkMissingDynamicMediaFile = async (
   return isMissing;
 };
 
+// The failed reads are counted for the whole app (see countFailedSqliteReads),
+// and meetings are fetched two at a time: another meeting's failed reads can
+// fall into this one's count. So a meeting is fetched again alone, once the
+// others being fetched are done, and only that fetch can say it failed.
+const meetingReads = createSharedLock();
+
+/**
+ * Fetches a meeting's media again if a database couldn't be read meanwhile: a
+ * failed query looks like one without results, so the meeting would come back
+ * with media missing, or none at all. Opening a damaged database again is also
+ * what gets it replaced. If it still can't be read, the result says so.
+ */
+const fetchUntilRead = async (
+  getMedia: () => Promise<MeetingMediaFetchResult>,
+  attemptsLeft = 1,
+): Promise<MeetingMediaFetchResult> => {
+  const fetchCounted = async () => {
+    const failedBefore = await countFailedSqliteReads();
+    const result = await getMedia();
+    const failedReads = (await countFailedSqliteReads()) - failedBefore;
+    return { failedReads, result };
+  };
+  const { failedReads, result } = attemptsLeft
+    ? await meetingReads.shared(fetchCounted)
+    : await meetingReads.exclusive(fetchCounted);
+  if (!failedReads) return result;
+
+  log(
+    `⚠️ ${failedReads} database reads failed while fetching the meeting's media`,
+    'mediaFetching',
+    'warn',
+    { attemptsLeft },
+  );
+  if (attemptsLeft) return fetchUntilRead(getMedia, attemptsLeft - 1);
+  return { ...result, error: true, incomplete: true };
+};
+
 const fetchMeetingMediaForDay = async (
   dayDate: Date,
   meetingType: null | string,
 ) => {
   if (meetingType === 'we') {
     log('🌅 Fetching weekend meeting media', 'mediaFetching', 'info');
-    return await getWeMedia(dayDate);
+    return await fetchUntilRead(() => getWeMedia(dayDate));
   }
 
   if (meetingType === 'mw') {
     log('🌆 Fetching midweek meeting media', 'mediaFetching', 'info');
-    return await getMwMedia(dayDate);
+    return await fetchUntilRead(() => getMwMedia(dayDate));
   }
 
   return null;
@@ -2138,7 +2414,9 @@ const processQueuedMeetingDay = async (day: DateInfo) => {
   log('✅ Media fetched successfully', 'mediaFetching', 'info');
   day.mediaSections ??= [];
   createMeetingSections(day);
-  replaceMissingMediaByPubMediaId(day, fetchResult.media);
+  replaceMissingMediaByPubMediaId(day, fetchResult.media, {
+    incomplete: fetchResult.incomplete,
+  });
   applyFetchedSectionTitles(day, fetchResult.sectionTitles);
   updateFetchedMeetingDayStatus(day, fetchResult.error);
 };
@@ -3970,11 +4248,32 @@ const isCbsParagraph = (
   media.BeginParagraphOrdinal >= context.lastParagraph - 2 &&
   media.BeginParagraphOrdinal < context.lastParagraph;
 
+// Where the Bible reading usually is in a workbook week, for one that doesn't
+// tell (see getBibleReadingOrdinal).
+const USUAL_BIBLE_READING_PARAGRAPH = 17;
+
+type MediaItemSource = 'additional' | 'dynamic' | 'playlist' | 'watched';
+
+/** The media items of these, without the ones that couldn't be mapped. */
 export const dynamicMediaMapper = async (
   allMedia: MultimediaItem[],
   lookupDate: Date,
-  source: 'additional' | 'dynamic' | 'playlist' | 'watched',
-): Promise<MediaItem[]> => {
+  source: MediaItemSource,
+  bibleReadingParagraph?: null | number,
+): Promise<MediaItem[]> =>
+  (await mapDynamicMedia(allMedia, lookupDate, source, bibleReadingParagraph))
+    .items;
+
+const mapDynamicMedia = async (
+  allMedia: MultimediaItem[],
+  lookupDate: Date,
+  source: MediaItemSource,
+  bibleReadingParagraph?: null | number,
+): Promise<{
+  /** Whether some media couldn't be mapped, and isn't in `items`. */
+  incomplete: boolean;
+  items: MediaItem[];
+}> => {
   const currentStateStore = useCurrentStateStore();
   const { currentSettings } = currentStateStore;
 
@@ -4049,6 +4348,8 @@ export const dynamicMediaMapper = async (
     };
 
     const mapperContext = {
+      bibleReadingParagraph:
+        bibleReadingParagraph ?? USUAL_BIBLE_READING_PARAGRAPH,
       calculatedSource,
       currentSettings,
       isAdditional,
@@ -4081,11 +4382,37 @@ export const dynamicMediaMapper = async (
       : allMedia;
 
     // --- Map media ---------------------------------------------------------
-    const mediaItems = await Promise.all(
-      filteredMedia.map((m, index) =>
-        mapDynamicMediaItem(m, index, mapperContext, createPubMediaId),
-      ),
+    // One that can't be mapped is left out: it doesn't cost the meeting the
+    // others.
+    const mappedItems = await Promise.all(
+      filteredMedia.map(async (m, index) => {
+        try {
+          return await mapDynamicMediaItem(
+            m,
+            index,
+            mapperContext,
+            createPubMediaId,
+          );
+        } catch (e) {
+          errorCatcher(e, {
+            contexts: {
+              fn: {
+                issue: m.IssueTagNumber,
+                keySymbol: m.KeySymbol,
+                labelType: typeof m.Label,
+                mimeType: m.MimeType,
+                multimediaId: m.MultimediaId,
+                name: 'mapDynamicMedia',
+                source,
+                track: m.Track,
+              },
+            },
+          });
+          return null;
+        }
+      }),
     );
+    const mediaItems = mappedItems.filter((item) => item !== null);
 
     // --- Group by extractCaption ------------------------------------------
     // Each media file is listed once per day, where it first comes: the same
@@ -4161,10 +4488,13 @@ export const dynamicMediaMapper = async (
       });
     }
 
-    return grouped;
+    return {
+      incomplete: mediaItems.length < mappedItems.length,
+      items: grouped,
+    };
   } catch (e) {
     errorCatcher(e);
-    return [];
+    return { incomplete: true, items: [] };
   }
 };
 
@@ -4191,6 +4521,7 @@ const getDynamicMediaFileUrl = async (
 const getDynamicMediaSection = (
   media: MultimediaItem,
   context: {
+    bibleReadingParagraph: number;
     isAdditional: boolean;
     isMeetingMw: boolean;
     isMeetingWe: boolean;
@@ -4198,7 +4529,7 @@ const getDynamicMediaSection = (
   },
 ): MediaSectionIdentifier => {
   if (context.isMeetingMw && context.middleSongParagraph > 0) {
-    return getMidweekDynamicMediaSection(media, context.middleSongParagraph);
+    return getMidweekDynamicMediaSection(media, context);
   }
 
   if (!context.isAdditional) return 'wt';
@@ -4207,10 +4538,12 @@ const getDynamicMediaSection = (
 
 const getMidweekDynamicMediaSection = (
   media: MultimediaItem,
-  middleSongParagraph: number,
+  context: { bibleReadingParagraph: number; middleSongParagraph: number },
 ): MediaSectionIdentifier => {
-  if (media.BeginParagraphOrdinal >= middleSongParagraph) return 'lac';
-  if (media.BeginParagraphOrdinal >= 18) return 'ayfm';
+  if (media.BeginParagraphOrdinal >= context.middleSongParagraph) return 'lac';
+  if (media.BeginParagraphOrdinal > context.bibleReadingParagraph) {
+    return 'ayfm';
+  }
   return 'tgw';
 };
 
@@ -4244,6 +4577,7 @@ const mapDynamicMediaItem = async (
   media: MultimediaItem,
   index: number,
   context: {
+    bibleReadingParagraph: number;
     calculatedSource: 'additional' | 'dynamic' | 'watched';
     currentSettings: ReturnType<typeof useCurrentStateStore>['currentSettings'];
     isAdditional: boolean;
@@ -4278,10 +4612,12 @@ const mapDynamicMediaItem = async (
   const customDuration =
     media.StartTime || media.EndTime
       ? {
-          max: media.EndTime ?? duration,
+          max: media.EndTime ?? media.Versions?.standard.duration ?? duration,
           min: media.StartTime ?? 0,
         }
       : undefined;
+  const times = { customDuration, markers: media.VideoMarkers };
+  const timesFit = fitsPublicationTimes(media.Versions);
   const paragraphNumbers = getParagraphNumbers(
     media.TargetParagraphNumberLabel,
     media.Caption,
@@ -4302,14 +4638,14 @@ const mapDynamicMediaItem = async (
 
   return {
     cbs: isCbsParagraph(media, context),
-    customDuration,
+    customDuration: timesFit ? customDuration : undefined,
     duration,
     extractCaption: media.ExtractCaption,
     fileUrl,
     isAudio: isAudioFile,
     isImage: isImage(media.FilePath),
     isVideo: isVideoFile,
-    markers: media.VideoMarkers,
+    markers: timesFit ? media.VideoMarkers : undefined,
     originalSection: getDynamicMediaSection(media, context),
     pubMediaId,
     repeat: !!media.Repeat,
@@ -4324,6 +4660,10 @@ const mapDynamicMediaItem = async (
       : media.Label || media.Caption,
     type: 'media',
     uniqueId,
+    versions:
+      media.Versions && !timesFit
+        ? { ...media.Versions, setAside: times }
+        : media.Versions,
   } as MediaItem;
 };
 
@@ -4352,6 +4692,27 @@ export const isWatchedItemOfFile = (
   item.source === 'watched' &&
   (item.fileUrl === pathToFileURL(watchedItemPath) ||
     item.uniqueId === getWatchedItemId(parentDate, watchedItemPath));
+
+/**
+ * Whether an item is one of a watched dated folder's files', since a date can
+ * have more than one folder (`2026-12-27` and `2026-12-27 Sunday`). An item
+ * whose id doesn't hold its file's path (a playlist's) counts as being in
+ * every folder of its date.
+ * @param parentDate The folder's date.
+ * @param folderPath The folder, as the folder watcher reports it.
+ */
+export const isWatchedItemInFolder = (
+  item: MediaItem,
+  parentDate: string,
+  folderPath: string,
+) => {
+  if (item.source !== 'watched') return false;
+  const fileIdStart = sanitizeId(`${formatDate(parentDate, 'YYYYMMDD')}-file:`);
+  if (!item.uniqueId.startsWith(fileIdStart)) return true;
+  return item.uniqueId.startsWith(
+    getWatchedItemId(parentDate, `${folderPath}/`),
+  );
+};
 
 export const watchedItemMapper: (
   parentDate: string,
@@ -4908,6 +5269,8 @@ const mergeWeekendSongs = (
 // of TS rejecting the property access on whichever branch omits it.
 interface MeetingMediaFetchResult {
   error: boolean;
+  /** Whether some of the meeting's media may be missing from `media`. */
+  incomplete?: boolean;
   media: Record<string, MediaItem[]>;
   sectionTitles?: Partial<Record<MediaSectionIdentifier, string>>;
 }
@@ -5088,14 +5451,15 @@ export const getWeMedia = async (
       meetingDate: formatDate(lookupDate, 'YYYYMMDD'),
       mepsLanguagesByMediaItem,
     });
-    const mediaForDay = await dynamicMediaMapper(
+    const { incomplete, items: mediaForDay } = await mapDynamicMedia(
       allMedia,
       lookupDate,
       'dynamic',
     );
 
     return {
-      error: false,
+      error: incomplete,
+      incomplete,
       media: { wt: mediaForDay },
       sectionTitles: title ? { wt: title } : undefined,
     };
@@ -5158,7 +5522,7 @@ export const getMwMedia = async (
           db.split('/').pop(),
       );
 
-    const mms = await getDocumentMultimediaItems(
+    const mms = await readDocumentMultimediaItems(
       { db, docId },
       currentStateStore.currentSettings?.includePrinted,
     );
@@ -5172,6 +5536,7 @@ export const getMwMedia = async (
     // );
 
     const {
+      incomplete: extractsIncomplete,
       items: extracts,
       mepsLanguagesByMediaItem: extractMepsLanguagesByMediaItem,
     } = await getDocumentExtractItems(
@@ -5196,14 +5561,18 @@ export const getMwMedia = async (
         meetingDate: formatDate(lookupDate, 'YYYYMMDD'),
         mepsLanguagesByMediaItem,
       })) || [];
-    const mediaForDay = await dynamicMediaMapper(
-      allMedia,
-      lookupDate,
-      'dynamic',
-    );
+    const { incomplete: mappingIncomplete, items: mediaForDay } =
+      await mapDynamicMedia(
+        allMedia,
+        lookupDate,
+        'dynamic',
+        await getBibleReadingOrdinal(db, docId),
+      );
+    const incomplete = extractsIncomplete || mappingIncomplete;
 
     return {
-      error: errors.length > 0,
+      error: incomplete || errors.length > 0,
+      incomplete,
       media: groupMediaByOriginalSection(mediaForDay),
     };
   } catch (e) {
@@ -5418,6 +5787,291 @@ const markMissingMediaDownloadErrors = (
   }
 };
 
+interface MissingMediaLanguages {
+  /** The languages to try, until one has the media. */
+  langsWritten: JwLangCode[];
+  /** The profile's local variant, if it could have the media. */
+  localLang?: JwLangCode;
+  versions?: MediaVersions;
+}
+
+const isWebsiteVideo = (media: MultimediaItem) =>
+  !!media.MimeType?.includes('video') && media.KeySymbol !== 'nwt';
+
+/**
+ * The languages to look for a missing media file in. A video's local version
+ * comes first when it's the one to use (see findVersionsOfVideo), and right
+ * after the media language otherwise.
+ * @param media The missing media
+ * @param languages The media language, then the others to try
+ * @returns The languages to try, with the video's versions if it has two
+ */
+const getMissingMediaLanguages = async (
+  media: MultimediaItem,
+  languages: JwLangCode[],
+): Promise<MissingMediaLanguages> => {
+  const [lang, ...otherLangs] = languages;
+  if (!lang || !isWebsiteVideo(media)) return { langsWritten: languages };
+
+  const versions = await findVersionsOfPublication(
+    createMissingMediaPublicationFetcher(media, lang),
+  );
+  const localLang = getPreferredVariant()?.langcode;
+  if (!localLang) return { langsWritten: languages };
+
+  const langsWritten =
+    versions?.using === 'local'
+      ? [localLang, ...languages]
+      : [lang, localLang, ...otherLangs];
+  return { langsWritten, localLang, versions };
+};
+
+/**
+ * Attaches known versions to an existing website video after a refresh, and
+ * switches to the local version's cached file (or reports that it needs
+ * downloading) when the local version is the one to use.
+ * @returns Whether the media still needs to be downloaded in the version in use
+ */
+const reconcileExistingMediaVersions = async (
+  media: MultimediaItem,
+  lang: JwLangCode | undefined,
+  keepMediaLabels: boolean,
+): Promise<boolean> => {
+  if (!lang || !isWebsiteVideo(media)) return false;
+
+  const versions = await findVersionsOfPublication(
+    createMissingMediaPublicationFetcher(media, lang),
+  );
+  if (!versions) return false;
+
+  const target = versions[versions.using];
+  const alreadyMatches =
+    !media.FilePath || basename(media.FilePath) === basename(target.url);
+  if (alreadyMatches) {
+    setMediaVersions(media, versions, target.lang, keepMediaLabels);
+    return false;
+  }
+
+  if (versions.using === 'local' && versions.publication) {
+    const localDir = await getPublicationDirectory({
+      ...versions.publication,
+      langwritten: target.lang,
+    });
+    const localPath = join(localDir, basename(target.url));
+    if (await pathExists(localPath)) {
+      media.FilePath = localPath;
+      media.StreamUrl = target.url;
+      media.ThumbnailUrl = target.thumbnailUrl ?? media.ThumbnailUrl;
+      setMediaVersions(media, versions, target.lang, keepMediaLabels);
+      return false;
+    }
+    return true;
+  }
+
+  setMediaVersions(media, versions, versions.standard.lang, keepMediaLabels);
+  return false;
+};
+
+/**
+ * Keeps a downloaded video's versions with it. The title and runtime are
+ * those the versions have, so that they're the same after a switch.
+ */
+const setMediaVersions = (
+  media: MultimediaItem,
+  versions: MediaVersions | undefined,
+  downloadedLang: JwLangCode,
+  keepMediaLabels: boolean,
+) => {
+  if (!versions) return;
+  const using = downloadedLang === versions.local.lang ? 'local' : 'standard';
+  const version = versions[using];
+  // Only in another language after all, such as the secondary one
+  if (version.lang !== downloadedLang) return;
+  media.Versions = { ...versions, using };
+  media.Duration = version.duration;
+  if (!keepMediaLabels) media.Label = version.title;
+};
+
+/**
+ * Downloads a media item in the first of its languages that has it, and only
+ * in that one.
+ * @returns The language it was downloaded in, and what was tried in vain
+ */
+const downloadInFirstLanguage = async ({
+  isDynamicMedia,
+  keepMediaLabels,
+  langsWritten,
+  localLang,
+  media,
+  meetingDate,
+}: {
+  isDynamicMedia: boolean;
+  keepMediaLabels: boolean;
+  langsWritten: JwLangCode[];
+  /** The local variant: most videos aren't in it, which is no error. */
+  localLang?: JwLangCode;
+  media: MultimediaItem;
+  meetingDate?: null | string;
+}) => {
+  const triedPublicationFetchers: PublicationFetcher[] = [];
+  if (!(media.KeySymbol || media.MepsDocumentId)) {
+    return { downloadedLang: undefined, triedPublicationFetchers };
+  }
+
+  for (const langwritten of langsWritten) {
+    const publicationFetcher = createMissingMediaPublicationFetcher(
+      media,
+      langwritten,
+    );
+    if (langwritten !== localLang) {
+      triedPublicationFetchers.push(publicationFetcher);
+    }
+
+    log(
+      '[processMissingMediaInfo] Trying media download',
+      'mediaProcessing',
+      'info',
+      { publicationFetcher },
+    );
+
+    try {
+      const download =
+        media.KeySymbol === 'nwt'
+          ? downloadBibleMissingMedia(media, langwritten, meetingDate)
+          : downloadStandardMissingMedia({
+              isDynamicMedia,
+              keepMediaLabels,
+              media,
+              meetingDate,
+              publicationFetcher,
+            });
+      // NOSONAR: sequential - stops at the first language that has it
+      if (await download) {
+        return { downloadedLang: langwritten, triedPublicationFetchers };
+      }
+    } catch (e) {
+      errorCatcher(e);
+    }
+  }
+  return { downloadedLang: undefined, triedPublicationFetchers };
+};
+
+const prepareMediaForProcessing = async (
+  allMedia: MultimediaItem[],
+  keepMediaLabels: boolean,
+) => {
+  allMedia.forEach((media) => normalizeWatchtowerMagazineSymbol(media));
+
+  const mediaChecksResults = await Promise.all(
+    allMedia.map((media) => checkMediaFileExistence(media)),
+  );
+
+  const currentLang = useCurrentStateStore().currentSettings?.lang;
+  const mediaToProcess: MultimediaItem[] = [];
+  const mediaToDownloadFallback = new WeakMap<MultimediaItem, string>();
+  for (const result of mediaChecksResults) {
+    if (!result) continue;
+    if (!result.exists) {
+      mediaToProcess.push(result.media);
+      continue;
+    }
+    // NOSONAR: sequential - keeps lookup order deterministic
+    const needsLocalDownload = await reconcileExistingMediaVersions(
+      result.media,
+      currentLang,
+      keepMediaLabels,
+    );
+    if (needsLocalDownload) {
+      mediaToDownloadFallback.set(result.media, result.media.FilePath);
+      result.media.FilePath = '';
+      mediaToProcess.push(result.media);
+    }
+  }
+
+  return { mediaToDownloadFallback, mediaToProcess };
+};
+
+const processMissingMediaItem = async ({
+  isDynamicMedia,
+  keepMediaLabels,
+  media,
+  mediaToDownloadFallback,
+  meetingDate,
+  mepsLanguagesByMediaItem,
+}: {
+  isDynamicMedia: boolean;
+  keepMediaLabels: boolean;
+  media: MultimediaItem;
+  mediaToDownloadFallback: WeakMap<MultimediaItem, string>;
+  meetingDate?: null | string;
+  mepsLanguagesByMediaItem?: MepsLanguageByMediaItem[];
+}): Promise<PublicationFetcher[]> => {
+  const currentStateStore = useCurrentStateStore();
+  const isSignLanguage = !!currentStateStore.currentLangObject?.isSignLanguage;
+  const effectiveMediaKeySymbol = getEffectiveMediaKeySymbol(
+    media,
+    isSignLanguage,
+  );
+  const languageCandidates = getMediaLanguageCandidates(
+    media,
+    effectiveMediaKeySymbol,
+    isSignLanguage,
+    mepsLanguagesByMediaItem,
+  );
+  const { langsWritten, localLang, versions } = await getMissingMediaLanguages(
+    media,
+    [...new Set(languageCandidates)].filter(isJwLangCandidate),
+  );
+
+  log(
+    '[processMissingMediaInfo] Language resolution',
+    'mediaProcessing',
+    'debug',
+    {
+      effectiveMediaKeySymbol,
+      fallbackLang: currentStateStore.currentSettings?.langFallback,
+      isSignLanguage,
+      keySymbol: media.KeySymbol,
+      langsWritten,
+      mepsLanguageAlternativeIndex: media.MepsLanguageAlternativeIndex,
+      mepsLanguageIndex: media.MepsLanguageIndex,
+      track: media.Track,
+    },
+  );
+
+  const { downloadedLang, triedPublicationFetchers } =
+    await downloadInFirstLanguage({
+      isDynamicMedia,
+      keepMediaLabels,
+      langsWritten,
+      localLang,
+      media,
+      meetingDate,
+    });
+
+  if (downloadedLang) {
+    setMediaVersions(media, versions, downloadedLang, keepMediaLabels);
+    return [];
+  }
+
+  const previousFilePath = mediaToDownloadFallback.get(media);
+  if (previousFilePath) {
+    media.FilePath = previousFilePath;
+    if (versions) {
+      setMediaVersions(
+        media,
+        versions,
+        versions.standard.lang,
+        keepMediaLabels,
+      );
+    }
+    return [];
+  }
+
+  markMissingMediaDownloadErrors(triedPublicationFetchers, meetingDate);
+  return triedPublicationFetchers;
+};
+
 export async function processMissingMediaInfo({
   allMedia,
   isDynamicMedia = false,
@@ -5432,101 +6086,21 @@ export async function processMissingMediaInfo({
   mepsLanguagesByMediaItem?: MepsLanguageByMediaItem[];
 }) {
   try {
-    const currentStateStore = useCurrentStateStore();
-    const errors = [];
+    const errors: PublicationFetcher[] = [];
+    const { mediaToDownloadFallback, mediaToProcess } =
+      await prepareMediaForProcessing(allMedia, keepMediaLabels);
 
-    allMedia.forEach((media) => normalizeWatchtowerMagazineSymbol(media));
-
-    const mediaChecksResults = await Promise.all(
-      allMedia.map((media) => checkMediaFileExistence(media)),
-    );
-
-    const mediaToProcess = mediaChecksResults.filter(
-      (result): result is { exists: false; media: MultimediaItem } =>
-        !!result && !result.exists,
-    );
-
-    for (const { media } of mediaToProcess) {
-      const isSignLanguage =
-        !!currentStateStore.currentLangObject?.isSignLanguage;
-      const effectiveMediaKeySymbol = getEffectiveMediaKeySymbol(
-        media,
-        isSignLanguage,
-      );
-      const languageCandidates = getMediaLanguageCandidates(
-        media,
-        effectiveMediaKeySymbol,
-        isSignLanguage,
-        mepsLanguagesByMediaItem,
-      );
-      const langsWritten = [...new Set(languageCandidates)].filter(
-        isJwLangCandidate,
-      );
-
-      log(
-        '[processMissingMediaInfo] Language resolution',
-        'mediaProcessing',
-        'debug',
-        {
-          effectiveMediaKeySymbol,
-          fallbackLang: currentStateStore.currentSettings?.langFallback,
-          isSignLanguage,
-          keySymbol: media.KeySymbol,
-          langsWritten,
-          mepsLanguageAlternativeIndex: media.MepsLanguageAlternativeIndex,
-          mepsLanguageIndex: media.MepsLanguageIndex,
-          track: media.Track,
-        },
-      );
-
-      let mediaWasDownloaded = false;
-      const triedPublicationFetchers: PublicationFetcher[] = [];
-
-      for (const langwritten of langsWritten) {
-        if (!langwritten || !(media.KeySymbol || media.MepsDocumentId))
-          continue;
-
-        const publicationFetcher = createMissingMediaPublicationFetcher(
+    for (const media of mediaToProcess) {
+      errors.push(
+        ...(await processMissingMediaItem({
+          isDynamicMedia,
+          keepMediaLabels,
           media,
-          langwritten,
-        );
-        triedPublicationFetchers.push(publicationFetcher);
-
-        log(
-          '[processMissingMediaInfo] Trying media download',
-          'mediaProcessing',
-          'info',
-          { publicationFetcher },
-        );
-
-        if (media.KeySymbol === 'nwt') {
-          const bibleDownload = downloadBibleMissingMedia(
-            media,
-            langwritten,
-            meetingDate,
-          );
-          mediaWasDownloaded = !!(await bibleDownload) || mediaWasDownloaded; // NOSONAR: sequential - each step needs the previous result
-          continue;
-        }
-
-        try {
-          const standardDownload = downloadStandardMissingMedia({
-            isDynamicMedia,
-            keepMediaLabels,
-            media,
-            meetingDate,
-            publicationFetcher,
-          });
-          mediaWasDownloaded = (await standardDownload) || mediaWasDownloaded; // NOSONAR: sequential - each step needs the previous result
-        } catch (e) {
-          errorCatcher(e);
-        }
-      }
-
-      if (!mediaWasDownloaded) {
-        markMissingMediaDownloadErrors(triedPublicationFetchers, meetingDate);
-        errors.push(...triedPublicationFetchers);
-      }
+          mediaToDownloadFallback,
+          meetingDate,
+          mepsLanguagesByMediaItem,
+        })),
+      );
     }
     return errors;
   } catch (e) {
@@ -5850,6 +6424,18 @@ const getPublicationMediaItems = (
   );
 };
 
+/**
+ * Whether the links hold files from more than one track. Picking the best
+ * resolution across several tracks would guess which media item is meant.
+ */
+const hasMultipleTracks = (
+  mediaLinks: MediaItemsMediatorFile[] | MediaLink[] | undefined,
+) => {
+  if (!mediaLinks?.length) return false;
+  const tracks = new Set(mediaLinks.map((mediaLink) => mediaLink.track));
+  return tracks.size > 1;
+};
+
 const shouldDownloadLowPriority = (
   isMemorialMeeting: boolean,
   meetingDate: string | undefined,
@@ -5952,6 +6538,21 @@ const downloadMissingMedia = async (
       publication,
       responseObject,
     );
+    const requestedTrack = publication.track;
+    const trackWasRequested =
+      typeof requestedTrack === 'number' && requestedTrack > 0;
+    if (!trackWasRequested && hasMultipleTracks(mediaItemLinks)) {
+      log(
+        'Publication has more than one track and no track was requested; not guessing a media file',
+        'mediaFetching',
+        'warn',
+        {
+          publication,
+          tracks: [...new Set(mediaItemLinks.map((link) => link.track))],
+        },
+      );
+      return { FilePath: '' };
+    }
     const bestItem = findBestResolution(
       mediaItemLinks,
       useCurrentStateStore().currentSettings?.maxRes,
@@ -6067,15 +6668,13 @@ const createPinyinAdditionalMedia = async ({
 };
 
 const queueAdditionalMediaDownload = ({
-  bestItem,
-  bestItemUrl,
   datedAdditionalMediaDir,
+  file,
   meetingDate,
   progressCategory,
 }: {
-  bestItem: MediaItemsMediatorFile | MediaLink;
-  bestItemUrl: string;
   datedAdditionalMediaDir: string;
+  file: { filesize?: number; url: string };
   meetingDate?: string;
   progressCategory: FileDownloader['progressCategory'];
 }) => {
@@ -6084,8 +6683,8 @@ const queueAdditionalMediaDownload = ({
     lowPriority: false,
     meetingDate,
     progressCategory,
-    size: bestItem.filesize,
-    url: bestItemUrl,
+    size: file.filesize,
+    url: file.url,
   });
 };
 
@@ -6146,7 +6745,27 @@ export interface DownloadAdditionalRemoteVideoOptions {
   thumbnailLookup?: PublicationFetcher;
   thumbnailUrl?: string;
   title?: string;
+  /** The video's versions, if it has two: the one in use is downloaded. */
+  versions?: MediaVersions;
 }
+
+/** The file to download for a video added by hand, with its details. */
+const getRemoteVideoFile = (
+  { mediaItemLinks, title, versions }: DownloadAdditionalRemoteVideoOptions,
+  maxRes: SettingsValues['maxRes'] | undefined,
+) => {
+  if (versions) return versions[versions.using];
+  const bestItem = findBestResolution(mediaItemLinks, maxRes);
+  const url = bestItem ? getMediaLinkUrl(bestItem) : undefined;
+  return bestItem && url
+    ? {
+        duration: bestItem.duration,
+        filesize: bestItem.filesize,
+        title,
+        url,
+      }
+    : undefined;
+};
 
 export const downloadAdditionalRemoteVideo = async (
   options: DownloadAdditionalRemoteVideoOptions,
@@ -6154,7 +6773,6 @@ export const downloadAdditionalRemoteVideo = async (
   const {
     appendToEnd = false,
     customDuration,
-    mediaItemLinks,
     meetingDate,
     onlyCreateItem = false,
     progressCategory,
@@ -6162,21 +6780,33 @@ export const downloadAdditionalRemoteVideo = async (
     song = false,
     thumbnailLookup,
     thumbnailUrl: thumbnailUrlOption,
-    title,
+    versions,
   } = options;
   try {
     const currentStateStore = useCurrentStateStore();
     const currentSettings = currentStateStore.currentSettings;
 
-    const bestItem = findBestResolution(
-      mediaItemLinks,
-      currentSettings?.maxRes,
-    );
-    const bestItemUrl = bestItem ? getMediaLinkUrl(bestItem) : undefined;
+    if (!versions && hasMultipleTracks(options.mediaItemLinks)) {
+      log(
+        'More than one track was given for one media item; not guessing a media file',
+        'mediaFetching',
+        'warn',
+        {
+          title: options.title,
+          tracks: [
+            ...new Set(options.mediaItemLinks.map((link) => link.track)),
+          ],
+        },
+      );
+      return undefined;
+    }
+
+    const file = getRemoteVideoFile(options, currentSettings?.maxRes);
+    const title = file?.title ?? options.title;
 
     // Pinyin song substitution: use local pinyin file instead of downloading
     const pinyinMedia = await createPinyinAdditionalMedia({
-      bestItemUrl,
+      bestItemUrl: file?.url,
       currentSettings,
       onlyCreateItem,
       section,
@@ -6185,7 +6815,7 @@ export const downloadAdditionalRemoteVideo = async (
     });
     if (pinyinMedia) return pinyinMedia;
 
-    if (!bestItem || !bestItemUrl) return undefined;
+    if (!file) return undefined;
 
     const datedAdditionalMediaDir =
       await currentStateStore.getDatedAdditionalMediaDirectory();
@@ -6202,28 +6832,28 @@ export const downloadAdditionalRemoteVideo = async (
         datedAdditionalMediaDir,
       );
 
-    const mediaFilePath = join(datedAdditionalMediaDir, basename(bestItemUrl));
+    const mediaFilePath = join(datedAdditionalMediaDir, basename(file.url));
 
     if (onlyCreateItem) {
       const mediaItem = await createMediaItemFromPath(
         mediaFilePath,
         undefined,
         {
-          duration: bestItem.duration,
-          filesize: bestItem.filesize,
+          duration: file.duration,
+          filesize: file.filesize,
           song: song ? song.toString() : undefined,
           thumbnailStreamUrl,
           thumbnailUrl,
           title,
-          url: bestItemUrl,
+          url: file.url,
+          versions,
         },
         customDuration,
       );
 
       queueAdditionalMediaDownload({
-        bestItem,
-        bestItemUrl,
         datedAdditionalMediaDir,
+        file,
         meetingDate,
         progressCategory,
       });
@@ -6236,80 +6866,33 @@ export const downloadAdditionalRemoteVideo = async (
       section,
       undefined,
       {
-        duration: bestItem.duration,
-        filesize: bestItem.filesize,
+        duration: file.duration,
+        filesize: file.filesize,
         song: song ? song.toString() : undefined,
         thumbnailStreamUrl,
         thumbnailUrl,
         title,
-        url: bestItemUrl,
+        url: file.url,
+        versions,
       },
       customDuration,
       appendToEnd,
     );
 
     queueAdditionalMediaDownload({
-      bestItem,
-      bestItemUrl,
       datedAdditionalMediaDir,
+      file,
       meetingDate,
       progressCategory,
     });
 
-    const key = bestItemUrl + datedAdditionalMediaDir;
+    const key = file.url + datedAdditionalMediaDir;
     return key;
   } catch (e) {
     errorCatcher(e);
     return undefined;
   }
 };
-
-const getPreferredImageTypes = (square: boolean): (keyof ImageTypeSizes)[] => {
-  if (square) return ['sqr', 'wss', 'lsr', 'pnr'];
-  return ['wss', 'lsr', 'sqr', 'pnr'];
-};
-
-const getImageSizesToConsider = (
-  minSize: keyof ImageSizes | undefined,
-): (keyof ImageSizes)[] => {
-  const sizeOrder: (keyof ImageSizes)[] = ['sm', 'md', 'lg', 'xl'];
-  const startIndex = minSize ? sizeOrder.indexOf(minSize) : 0;
-  return sizeOrder.slice(startIndex);
-};
-
-const getFirstPreferredImageSize = (
-  imageSizes: ImageSizes,
-  sizesToConsider: (keyof ImageSizes)[],
-) => {
-  const preferredSize = sizesToConsider.find((size) => size in imageSizes);
-  if (preferredSize) return imageSizes[preferredSize];
-
-  const fallbackSize = (Object.keys(imageSizes) as (keyof ImageSizes)[]).find(
-    (size) => !sizesToConsider.includes(size),
-  );
-  return fallbackSize ? imageSizes[fallbackSize] : undefined;
-};
-
-export function getBestImageUrl(
-  images: ImageTypeSizes,
-  minSize?: keyof ImageSizes,
-  square = false,
-) {
-  try {
-    const sizesToConsider = getImageSizesToConsider(minSize);
-
-    for (const key of getPreferredImageTypes(square)) {
-      const imageSizes = images[key];
-      if (!imageSizes) continue;
-
-      const imageUrl = getFirstPreferredImageSize(imageSizes, sizesToConsider);
-      if (imageUrl) return imageUrl;
-    }
-  } catch (e) {
-    errorCatcher(e);
-    return '';
-  }
-}
 
 export const getJwMediaInfo = async (publication: PublicationFetcher) => {
   const jwStore = useJwStore();
@@ -6327,7 +6910,7 @@ export const getJwMediaInfo = async (publication: PublicationFetcher) => {
       useCurrentStateStore().online,
     );
 
-    const jwMediaInfo = responseObject?.media[0];
+    const jwMediaInfo = responseObject?.media?.[0];
     if (!jwMediaInfo) return emptyResponse;
 
     const best = findBestResolution(
@@ -6340,7 +6923,7 @@ export const getJwMediaInfo = async (publication: PublicationFetcher) => {
       subtitles:
         !isMediaLink(best) && best?.subtitles ? best.subtitles.url : '',
       thumbnail: getBestImageUrl(jwMediaInfo.images) ?? '',
-      title: jwMediaInfo.title,
+      title: typeof jwMediaInfo.title === 'string' ? jwMediaInfo.title : '',
     };
   } catch (error) {
     errorCatcher(error);

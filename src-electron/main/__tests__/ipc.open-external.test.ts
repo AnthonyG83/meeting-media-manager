@@ -37,6 +37,7 @@ vi.mock('src-electron/main/window/window-main', () => ({
 }));
 
 // Everything else ipc.ts imports is only used inside other channels' handlers.
+vi.mock('src-electron/main/debug-package', () => ({}));
 vi.mock('src-electron/main/dev-faults', () => ({}));
 vi.mock('src-electron/main/dev-menu', () => ({}));
 vi.mock('src-electron/main/disk-space', () => ({}));
@@ -49,6 +50,7 @@ vi.mock('src-electron/main/pdf', () => ({}));
 vi.mock('src-electron/main/screen', () => ({}));
 vi.mock('src-electron/main/secrets', () => ({}));
 vi.mock('src-electron/main/session', () => ({}));
+vi.mock('src-electron/main/session-log', () => ({}));
 vi.mock('src-electron/main/shortcuts', () => ({}));
 vi.mock('src-electron/main/sqlite', () => ({}));
 vi.mock('src-electron/main/remote-view', () => ({

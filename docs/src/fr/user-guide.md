@@ -70,7 +70,7 @@ Pour présenter des médias lors d'une réunion :
 
 1. Sélectionnez la date et l'élément multimédia que vous souhaitez présenter
 2. Cliquez sur le bouton de lecture ou utilisez le raccourci clavier
-3. La lecture du média commencera sur l'affichage multimédia
+3. La lecture du média commencera dans la fenêtre multimédia
 4. Utilisez les contrôles pour lire, mettre en pause ou naviguer dans les médias
 
 ### Contrôles du lecteur multimédia {#media-player-controls}
@@ -78,7 +78,7 @@ Pour présenter des médias lors d'une réunion :
 Le lecteur multimédia fournit des contrôles complets :
 
 - **Lecture/Pause** - Démarrer ou mettre en pause la lecture des médias
-- **Arrêt** - Arrêter la lecture
+- **Arrêter** - Arrêter la lecture
 
 <!-- - **Previous/Next** - Navigate between media items
 - **Volume** - Adjust playback volume -->
@@ -148,7 +148,7 @@ Configurez des raccourcis clavier personnalisés pour un accès rapide. Notez qu
 - **Fenêtre multimédia** : Ouvrir/fermer la fenêtre multimédia
 - **Média précédent/suivant** - Naviguer entre les médias
 - **Pause/Reprendre** : Mettre en pause ou reprendre la lecture des médias
-- **Arrêter les médias** : Arrêter la lecture des médias
+- **Arrêter la lecture** : Arrêter la lecture des médias
 - **Basculer la musique** - Contrôler la musique de fond
 
 **Note (\*) :** Raccourci global - disponible même lorsque l'application n'est pas au premier plan
@@ -192,7 +192,7 @@ Dans la fenêtre contextuelle du minuteur, le bouton **Alerte main levée** fait
 
 #### Minuteur sur tablette {#user-guide-timer-remote}
 
-L'[affichage à distance](/settings-guide#remote-view), une fonction facultative, montre sur une tablette ou un téléphone placé au pupitre le minuteur, le compte à rebours avant la réunion, les mains levées dans Zoom et, en version bêta, les images et vidéos qu'affiche la fenêtre multimédia : l'orateur voit ainsi le temps restant en toute discrétion, tandis que toutes les commandes restent dans M³. Associez l'appareil une seule fois en scannant le code QR qu'affiche M³ ou en saisissant le code indiqué : le bouton de l'affichage à distance sur l'îlot d'actions ouvre sa fenêtre contextuelle, et M³ l'ouvre de lui-même avant les réunions tant qu'aucun appareil associé ne s'est connecté. Son affichage ciblé montre le temps dans un anneau de progression, avec à côté les noms des participants Zoom qui ont levé la main. La page garde aussi l'écran de la tablette allumé tant qu'elle est ouverte, afin qu'il ne se verrouille pas en pleine partie.
+L'[affichage à distance](/settings-guide#remote-view), une fonction facultative, montre sur une tablette ou un téléphone placé au pupitre le minuteur, le compte à rebours avant la réunion, les mains levées dans Zoom et, en version bêta, les images et vidéos qu'affiche la fenêtre multimédia : l'orateur voit ainsi le temps restant en toute discrétion, tandis que toutes les commandes restent dans M³. Associez l'appareil une seule fois en scannant le code QR qu'affiche M³ ou en saisissant le code indiqué : le bouton de l'affichage à distance sur l'îlot d'actions ouvre sa fenêtre contextuelle, et M³ l'ouvre de lui-même avant les réunions tant qu'aucun appareil associé ne s'est connecté. Son affichage ciblé montre le temps dans un anneau de progression, avec à côté les noms des participants Zoom qui ont levé la main ; un paramètre permet de garder ces noms dans cette liste en tout temps. La page garde aussi l'écran de la tablette allumé tant qu'elle est ouverte, afin qu'il ne se verrouille pas en pleine partie.
 
 #### Accès rapide {#user-guide-timer-quick-access}
 
@@ -218,6 +218,16 @@ M³ peut s'intégrer avec Zoom pour le partage d'écran automatique :
 2. **Configurer le raccourci** - Configurez le raccourci clavier de partage d'écran qui est configuré dans Zoom. Assurez-vous que la case à cocher « global » est cochée dans Zoom.
 3. **Contrôle automatique** - M³ basculera automatiquement le partage d'écran dans Zoom selon les besoins
 4. **Contrôle manuel** - Vous pouvez toujours contrôler manuellement le partage d'écran en utilisant Zoom si nécessaire
+
+### Étapes des parties sur Zoom {#zoom-part-steps}
+
+Une personne qui présente une partie depuis Zoom apparaît sur le téléviseur dans la fenêtre de Zoom, derrière la fenêtre multimédia. Pour chaque partie présentée depuis Zoom, M³ peut ajouter deux étapes à la liste des médias : **Masquer les médias**, à cliquer au début de la partie pour que le téléviseur affiche Zoom, et **Afficher les médias**, à cliquer une fois la partie terminée. Après un clic sur la première, la seconde porte la mention **Suivante**. Pour voir comment cela fonctionne, [essayez la configuration de Zoom](/zoom-display-setup-demo) dans votre navigateur.
+
+- **Avant la réunion** - Quand M³ demande si quelqu'un sera sur Zoom, répondez **Oui**, puis choisissez les parties. **Sélectionner toutes les parties habituelles** et **Tous les exposés d'élèves** en choisissent plusieurs à la fois, et **Ajouter une autre partie** ajoute une partie de votre choix, comme une interview. Avant la réunion de fin de semaine, le discours public est déjà choisi. Les parties sont numérotées comme dans le cahier Vie et ministère : de 1 à 3 pour les parties de la section **Joyaux de la Parole de Dieu**, et à partir de 4 pour les exposés d'élèves. Les parties de la section **Vie chrétienne** et l'**étude biblique de l'assemblée** sont numérotées une fois que le nombre de parties de la semaine est défini dans le minuteur de réunion.
+- **Les médias d'une partie** - Lors de la réunion de semaine, une section comporte plusieurs parties : M³ demande donc quels médias de la section accompagnent chaque partie choisie, et place ses étapes autour d'eux. Choisissez **Aucun de ces médias** pour les placer à la fin des médias de la section. M³ ne pose pas la question pour le discours public, l'étude de La Tour de Garde ou les discours du responsable de circonscription, qui ont leur propre section, ni pour l'étude biblique de l'assemblée, dont il connaît déjà les médias.
+- **Leur emplacement** - Les étapes du discours public se placent après son cantique d'ouverture, autour des médias du discours. Faites glisser une étape, ou utilisez ses flèches, pour la déplacer n'importe où : l'étape **Afficher les médias** d'une partie reste toujours après son étape **Masquer les médias**.
+- **Refaire la configuration** - Pour refaire la configuration de la réunion d'aujourd'hui, par exemple quand on apprend qu'un orateur sera sur Zoom, choisissez **Ajouter des médias** › **Configurer Zoom pour les participants à distance**, ou **Plus d'options** › **Configurer Zoom pour les participants à distance** dans la fenêtre du gestionnaire de réunions Zoom. Elle commence par les parties.
+- **N'importe quel jour** - Pour modifier les parties de la réunion du jour sélectionné, choisissez **Ajouter des médias** › **Étapes des parties sur Zoom**. Décocher une partie retire ses deux étapes ; une partie cochée reçoit ses étapes à la fin de sa section. La corbeille d'une étape retire aussi les deux étapes de sa partie.
 
 ## Intégration OBS Studio {#user-guide-obs-integration}
 
@@ -349,7 +359,7 @@ Ajoutez des médias depuis un dossier synchronisé par une application de stocka
 
 1. **Activer la fonction** - Répondez « Oui » quand l'assistant de configuration pose la question sur les applications de stockage cloud, ou allez dans **Paramètres** > **Intégrations** > **Dossier partagé** et activez **Ajouter des médias depuis un dossier partagé**
 2. **Choisir le dossier** - Choisissez un dossier dans votre application de stockage cloud, idéalement un nouveau dossier réservé à cet usage
-3. **Dossiers datés** - M³ y crée un dossier pour chaque réunion à venir, nommé d'après la date de la réunion écrite sous la forme année-mois-jour (par exemple, `2026-03-25`)
+3. **Dossiers datés** - M³ y crée un dossier pour chaque réunion à venir, nommé d'après la date de la réunion écrite sous la forme année-mois-jour, suivie du jour de la semaine (par exemple, `2026-03-25 Mercredi`)
 4. **Ajouter des fichiers** - Placez des photos, des vidéos, des fichiers audio ou des listes de lecture JW Library dans le dossier d'une réunion, et ils sont ajoutés automatiquement à la liste des médias de cette réunion. Pour un autre jour, créez un dossier nommé de la même façon
 5. **Dossiers passés** - Quand une semaine est terminée, M³ supprime les dossiers de cette semaine et leurs fichiers, pour toutes les personnes qui utilisent le dossier partagé. Désactivez **Supprimer les dossiers des réunions passées** pour les conserver
 
@@ -445,7 +455,7 @@ Configurez des raccourcis clavier personnalisés pour une utilisation efficace :
 
 - Vérifiez le paramètre de langue des médias
 - Assurez-vous que la langue est disponible sur JW.org
-- Essayez une langue secondaire
+- Essayez une langue secondaire des médias
 - Vérifiez le paramètre de langue de l'interface
 
 #### Code PIN des paramètres oublié {#user-guide-forgotten-settings-pin}

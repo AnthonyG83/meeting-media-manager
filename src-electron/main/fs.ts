@@ -1,6 +1,8 @@
 import type {
   ExtractNestedZipEntryOptions,
   FileDialogFilter,
+  PathProbe,
+  PathProbeStage,
   UnzipOptions,
   UnzipResult,
 } from 'src/types';
@@ -34,6 +36,7 @@ import {
   JWPUB_EXTENSIONS,
   PDF_EXTENSIONS,
 } from 'src/constants/media';
+import { getDatedFolderDate } from 'src/shared/dated-folders';
 import {
   getCloudStorageProvider,
   getFilesystemErrorCode,
@@ -619,7 +622,24 @@ export async function getAppDataPath(): Promise<string> {
   return defaultAppDataPath;
 }
 
-const isUsablePathPromises = new Map<string, Promise<boolean>>();
+const pathProbes = new Map<string, Promise<PathProbe>>();
+
+// The folder checks that failed and were reported this session: a folder
+// that keeps failing the same way (a drive that's gone, a read-only disk) is
+// checked again on each try, but reported once (the breadcrumbs still show
+// each failure).
+const reportedProbeFailures = new Set<string>();
+
+const isFirstProbeFailure = (
+  basePath: string,
+  code: string | undefined,
+  stage: PathProbeStage,
+) => {
+  const key = [basePath, code ?? '', stage].join('\n');
+  if (reportedProbeFailures.has(key)) return false;
+  reportedProbeFailures.add(key);
+  return true;
+};
 
 const getProbePathContext = (basePath: string) => {
   const resolvedBase = resolve(basePath);
@@ -880,18 +900,27 @@ export async function ensureMacosFolderPermission(
   return { path: folderPath, selectedPath, status: 'failed' };
 }
 
-export function isUsablePath(basePath?: string): Promise<boolean> {
-  if (!basePath) return Promise.resolve(false);
+/**
+ * Checks whether M³ can use a folder, by writing to it (and on macOS, also
+ * reading a file that's already there).
+ * @param basePath The folder to check
+ * @returns Whether it can be used, and if not, what went wrong
+ */
+export function inspectPath(basePath?: string): Promise<PathProbe> {
+  if (!basePath) {
+    return Promise.resolve({ message: 'No folder given', usable: false });
+  }
 
-  if (!isUsablePathPromises.has(basePath)) {
-    const promise = (async () => {
+  let probe = pathProbes.get(basePath);
+  if (!probe) {
+    probe = (async (): Promise<PathProbe> => {
       const { resolvedBase, testDir, testFile } = getProbePathContext(basePath);
       const likelyNetworkPath = isPossiblyNetworkFolderPath(
         basePath,
         process.platform,
       );
 
-      let probeStage: 'cleanup' | 'read-existing' | 'write' = 'write';
+      let probeStage: PathProbeStage = 'write';
 
       try {
         if (isInvalidWindowsResolvedPath(resolvedBase)) {
@@ -911,7 +940,7 @@ export function isUsablePath(basePath?: string): Promise<boolean> {
           await verifySomeExistingFileReadable(resolvedBase);
         }
 
-        return true;
+        return { usable: true };
       } catch (e) {
         const PERMISSION_ERRORS = new Set(['EACCES', 'EPERM']);
         const code = getErrorCode(e);
@@ -939,7 +968,11 @@ export function isUsablePath(basePath?: string): Promise<boolean> {
           level: transientNetworkError ? 'warning' : 'error',
           message: '[isUsablePath] Probe failed',
         });
-        if (!PERMISSION_ERRORS.has(code ?? '') && !transientNetworkError) {
+        if (
+          !PERMISSION_ERRORS.has(code ?? '') &&
+          !transientNetworkError &&
+          isFirstProbeFailure(basePath, code, probeStage)
+        ) {
           captureElectronError(e, {
             contexts: {
               fn: {
@@ -955,18 +988,27 @@ export function isUsablePath(basePath?: string): Promise<boolean> {
             },
           });
         }
-        return false;
+        return {
+          code,
+          message: e instanceof Error ? e.message : String(e),
+          stage: probeStage,
+          usable: false,
+        };
       }
     })().finally(() => {
       // Remove from cache after it resolves
       // so failures OR success can be retried later
-      isUsablePathPromises.delete(basePath);
+      pathProbes.delete(basePath);
     });
 
-    isUsablePathPromises.set(basePath, promise);
+    pathProbes.set(basePath, probe);
   }
 
-  return isUsablePathPromises.get(basePath) || Promise.resolve(false);
+  return probe;
+}
+
+export async function isUsablePath(basePath?: string): Promise<boolean> {
+  return (await inspectPath(basePath)).usable;
 }
 
 export async function openFileDialog(
@@ -2089,20 +2131,22 @@ const decompressWithLocalFallback = async (
 };
 
 const watchers = new Set<FSWatcher>();
-const datePattern = /^\d{4}-\d{2}-\d{2}$/; // YYYY-MM-DD
 const WATCH_POLL_INTERVAL_MS = 1000;
 // The media calendar starts on the current week's first day, at most 6 days
 // ago, so a dated folder older than this can never match a day it shows.
 const PAST_DAY_FOLDER_MAX_AGE_DAYS = 7;
 
 /**
- * Whether a YYYY-MM-DD folder is too old to show up in the media calendar.
- * Users can keep past dated folders in the watched folder (by turning off
- * their automatic deletion), and watching all of them would only slow the
- * watcher down, especially when it polls a network folder.
+ * Whether a meeting's folder (`2026-12-27` or `2026-12-27 Sunday`) is too old
+ * to show up in the media calendar. Users can keep past dated folders in the
+ * watched folder (by turning off their automatic deletion), and watching all
+ * of them would only slow the watcher down, especially when it polls a
+ * network folder.
  */
 export const isLongPastDayFolder = (folderName: string, now = new Date()) => {
-  const [year, month, day] = folderName.split('-').map(Number);
+  const date = getDatedFolderDate(folderName);
+  if (!date) return false;
+  const [year, month, day] = date.split('-').map(Number);
   if (!year || !month || !day) return false;
   const cutoff = new Date(now);
   cutoff.setHours(0, 0, 0, 0);
@@ -2142,9 +2186,11 @@ export function watchFolder(folderPath: string) {
           if (!stats) return false; // Don't ignore anything if no stats are available
           const dirPath = toUnix(stats.isDirectory() ? fp : dirname(fp)); // If this isn't a directory, get the parent directory
           const dirOfNote = basename(dirPath); // Get the name of the directory
-          // Ignore files in a directory whose name doesn't match YYYY-MM-DD,
-          // or whose date is long past
-          return !datePattern.test(dirOfNote) || isLongPastDayFolder(dirOfNote);
+          // Ignore files in a directory whose name doesn't start with
+          // YYYY-MM-DD, or whose date is long past
+          return (
+            !getDatedFolderDate(dirOfNote) || isLongPastDayFolder(dirOfNote)
+          );
         } catch (error) {
           captureElectronError(error, {
             contexts: {
@@ -2194,7 +2240,8 @@ export function watchFolder(folderPath: string) {
           const dirOfNote = basename(dirPath); // Get the name of the directory
           sendToWindow(mainWindowInfo.mainWindow, 'watchFolderUpdate', {
             changedPath,
-            day: dirOfNote,
+            // The meeting's date, without the weekday or anything else after it
+            day: getDatedFolderDate(dirOfNote) ?? dirOfNote,
             event,
           });
         } catch (error) {

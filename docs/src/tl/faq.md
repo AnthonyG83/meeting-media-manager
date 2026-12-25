@@ -35,7 +35,7 @@ Sinusuportahan ng M³ ang Windows, macOS, at Linux:
 - **Media**: Mag-download ng media sa alinman sa daan-daang wikang available sa opisyal na website ng mga Saksi ni Jehova
 - **Interface ng app**: Gamitin ang interface ng M³ sa maraming iba’t ibang wika
 - **Hiwalay na mga setting**: Puwede mong gamitin ang interface sa isang wika habang nagda-download ng media sa ibang wika
-- **Mga fallback na wika**: Mag-set ng mga fallback na wika para kapag walang available na media sa pangunahing wika
+- **Ikalawang wika ng media**: Pumili ng wikang gagamitin kapag walang available na media sa wika ng media
 - **Suporta sa subtitle**: Mag-download at magpakita ng mga subtitle sa iba’t ibang wika
 
 ## Pag-install at Pag-set Up {#installation-setup}
@@ -183,7 +183,7 @@ Walang built-in na recorder ang M³, pero matutulungan ka nitong kontrolin ang p
 Kung nagtatabi ka ng mga file para sa mga pulong sa isang cloud storage app gaya ng Dropbox, OneDrive, iCloud Drive o Google Drive, puwedeng awtomatikong idagdag ng M³ ang mga ito sa tamang pulong:
 
 1. Pumili ng folder sa cloud storage app mo, sa setup wizard o sa **Mga Setting** > **Mga Integration** > **Naka-share na folder**. Pinakamabuti kung bagong folder na para lang dito.
-2. Gumagawa ang M³ ng folder sa loob nito para sa bawat darating na pulong, na ang pangalan ay ang petsa ng pulong sa ayos na taon-buwan-araw (halimbawa, `2026-03-25`).
+2. Gumagawa ang M³ ng folder sa loob nito para sa bawat darating na pulong, na ang pangalan ay ang petsa ng pulong sa ayos na taon-buwan-araw, kasunod ang araw ng linggo (halimbawa, `2026-03-25 Miyerkules`).
 3. Kapag kailangan, maglagay ng mga larawan, video, audio file, o JW Library playlist sa folder ng isang pulong. Idinadagdag ang mga ito sa listahan ng media ng pulong na iyon, sa bawat computer na gumagamit ng parehong folder.
 4. Para magdagdag ng mga file para sa ibang araw, gumawa ng folder para dito, na pinangalanan sa ganoon ding paraan.
 
@@ -262,7 +262,7 @@ Suriin ang mga setting na ito para sa wika:
 1. **Wika ng interface**: Suriin ang setting mo para sa wika ng app
 2. **Wika ng media**: Suriin ang wikang ginagamit mo sa pagda-download ng media
 3. **Availability sa wika**: Tiyaking available ang wika ng media sa opisyal na website ng mga Saksi ni Jehova
-4. **Fallback na wika**: Subukang mag-set ng fallback na wika
+4. **Ikalawang Wika ng Media**: Subukang mag-set ng ikalawang wika ng media
 
 ### :wrench: Hindi na nagbubukas ang M³ pagkatapos ng update. Ano ang dapat kong gawin? {#faq-update-interrupted}
 
@@ -279,22 +279,18 @@ Para maiwasan ito, sa Windows, ini-install ng M³ ang na-download na update sa s
 
 ## Suporta at Komunidad {#support-community}
 
-### :radioactive: Paano ako mag-uulat ng isyu? {#how-do-i-report-an-issue}
+### :radioactive: Paano ako magre-report ng isyu? {#how-do-i-report-an-issue}
 
-Pakisuyong [mag-ulat ng isyu](https://github.com/sircharlo/meeting-media-manager/issues) sa opisyal na GitHub repository. Isama ang:
-
-- Detalyadong paglalarawan ng problema
-- Mga hakbang para maulit ang problema
-- Ang operating system mo at ang bersiyon ng M³
-- Anumang error message, log, at screenshot
+1. I-click ang logo ng M³ sa kaliwang itaas ng M³ para buksan ang window na "Tungkol sa app na ito".
+2. I-click ang **Magpadala ng debug package**. Sinasabi ng debug package sa mga developer ng M³ kung ano ang ginagawa ng M³, nang walang anumang puwedeng magpakilala sa iyo o sa kongregasyon mo. Makikita mo kung ano mismo ang laman nito bago mo ito ipadala, at ang mga developer lang ang makakakita nito. Kapag naipadala na ito, bibigyan ka ng M³ ng maikling code.
+3. I-click ang **I-report ang problema sa GitHub**. Bubuksan nito ang form para sa bug report sa GitHub, at nakalagay na roon ang bersiyon ng M³, ang operating system mo, at ang code. Kung sa ibang pagkakataon mo ire-report ang problema, i-click ang **Mag-report ng problema** sa window na "Tungkol sa app na ito", o [mag-report ng isyu](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) at i-paste ang code sa field na **Debug package code**.
+4. Ilarawan kung ano ang nangyari at kung paano ito mauulit, at magdagdag ng mga screenshot o error message kung mayroon ka.
 
 ### :new: Paano ako makakahiling ng bagong feature o pagpapahusay? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Pakisuyong [magsimula ng discussion](https://github.com/sircharlo/meeting-media-manager/discussions) sa opisyal na GitHub repository. Ilarawan ang:
+Kung alam mo kung ano ang gusto mong gawin ng M³, [humiling ng feature](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) sa GitHub. Ilarawan ang problemang malulutas nito at kung paano mo gustong gumana ito.
 
-- Ang feature na gusto mong makita
-- Kung paano ito makakatulong sa mga user
-- Anumang espesipikong kailangan o kagustuhan
+Kung may ideya kang gusto mo munang pag-usapan, [magsimula ng discussion para sa ideya](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Ayos lang kahit hindi pa buo ang ideya: puwedeng tumulong ang iba para mahubog ito.
 
 ### :handshake: Paano ako makakapag-ambag ng code? {#how-can-i-contribute-some-code}
 
@@ -358,7 +354,7 @@ Oo! Ginawa ang M³ nang isinasaalang-alang ang seguridad at privacy:
 - **Lokal na storage**: Naka-store sa computer mo mismo ang lahat ng data ng pulong
 - **Direktang pagda-download**: Direktang dina-download ang media mula sa opisyal na website ng mga Saksi ni Jehova
 - **Open source**: Puwedeng suriin at i-verify ng sinuman ang code
-- **Mga bug report**: Puwedeng mangolekta ng limitadong data para sa pag-uulat ng mga bug
+- **Mga bug report**: Puwedeng mangolekta ng limitadong data para sa pagre-report ng mga bug
 
 Para sa mga detalye, basahin ang [privacy policy](privacy) ng M³.
 

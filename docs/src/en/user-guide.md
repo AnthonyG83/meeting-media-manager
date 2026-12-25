@@ -189,7 +189,7 @@ A **Hand alert** button in the timer popup shows a large hand on the timer displ
 
 #### Timer on a Tablet {#user-guide-timer-remote}
 
-The optional [remote view](/settings-guide#remote-view) shows the timer, the countdown to the meeting, Zoom's raised hands and, in beta, the pictures and videos the media window shows on a tablet or phone at the lectern, so the speaker sees the remaining time privately, while all the controls stay in M³. Pair the device once by scanning the QR code M³ shows, or by typing its code: the remote view button on the action island opens its popup, and M³ opens it by itself before meetings until a paired device connects. Its focus layout shows the time in a progress ring, with the names of Zoom participants who raised their hand listed beside it. The page also keeps the tablet's screen awake while it's open, so it doesn't lock mid-part.
+The optional [remote view](/settings-guide#remote-view) shows the timer, the countdown to the meeting, Zoom's raised hands and, in beta, the pictures and videos the media window shows on a tablet or phone at the lectern, so the speaker sees the remaining time privately, while all the controls stay in M³. Pair the device once by scanning the QR code M³ shows, or by typing its code: the remote view button on the action island opens its popup, and M³ opens it by itself before meetings until a paired device connects. Its focus layout shows the time in a progress ring, with the names of Zoom participants who raised their hand listed beside it; a setting can keep those names in that list at all times. The page also keeps the tablet's screen awake while it's open, so it doesn't lock mid-part.
 
 #### Quick Access {#user-guide-timer-quick-access}
 
@@ -215,6 +215,16 @@ M³ can integrate with Zoom for automatic screen sharing:
 2. **Configure Shortcut** - Set up the screen sharing keyboard shortcut that is configured in Zoom. Make sure that the "global" checkbox is checked in Zoom.
 3. **Automatic Control** - M³ will automatically toggle screen sharing in Zoom as needed
 4. **Manual Override** - You can still manually control screen sharing using Zoom if needed
+
+### Zoom Part Steps {#zoom-part-steps}
+
+Someone presenting a part from Zoom is seen on the TV through the Zoom window, behind the media display. For each part presented from Zoom, M³ can add two steps to the media list: **Hide media display**, to click when the part starts, so the TV shows Zoom, and **Show media display**, to click once it's over. After the first is clicked, the second is marked **Next**. To see how it works, [try the Zoom setup](/zoom-display-setup-demo) in your browser.
+
+- **Before the meeting** - When M³ asks whether anyone will be on Zoom, answer **Yes**, then pick the parts. **Select all usual parts** and **All student parts** pick several at once, and **Add another part** adds a part of your own, such as an interview. Before the weekend meeting, the public talk is already picked. Parts are numbered as in the workbook: 1 to 3 for the **Treasures From God's Word** parts and from 4 for the student parts. The **Living as Christians** parts and the **Congregation Bible Study** are numbered once the week's number of parts is set in the meeting timer.
+- **Which media go with a part** - In the midweek meeting, a section has several parts, so M³ asks which of the section's media go with each part picked and puts its steps around them. Choose **None of these** to put them at the end of the section's media. M³ doesn't ask for the public talk, the Watchtower Study or the circuit overseer's talks, which have their own section, nor for the Congregation Bible Study, whose media it knows.
+- **Where they go** - The public talk's steps go after its opening song, around the talk's media. Drag a step, or use its arrows, to move it anywhere: a part's **Show media display** step always stays after its **Hide media display** step.
+- **Going through it again** - To go through the setup again for today's meeting, such as when a speaker turns out to be on Zoom, choose **Add media** › **Set up Zoom for remote participants**, or **More options** › **Set up Zoom for remote participants** in the Zoom Meeting Manager's window. It starts with the parts.
+- **Any day** - To change the parts of the selected day's meeting, choose **Add media** › **Zoom part steps**. Unticking a part removes its two steps; a part ticked gets its steps at the end of its section. The bin on a step also removes both of its part's steps.
 
 ## OBS Studio Integration {#user-guide-obs-integration}
 
@@ -346,7 +356,7 @@ Add media from a folder kept in sync by a cloud storage app, such as Dropbox, On
 
 1. **Turn It On** - Answer "Yes" when the setup wizard asks about cloud storage apps, or go to **Settings** > **Integrations** > **Shared folder** and turn on **Add media from a shared folder**
 2. **Choose the Folder** - Pick a folder inside your cloud storage app, ideally a new one used only for this
-3. **Dated Folders** - M³ creates a folder inside it for each upcoming meeting, named with the meeting's date written as year-month-day (for example, `2026-03-25`)
+3. **Dated Folders** - M³ creates a folder inside it for each upcoming meeting, named with the meeting's date written as year-month-day, then its weekday (for example, `2026-03-25 Wednesday`)
 4. **Add Files** - Put photos, videos, audio files or JW Library playlists in a meeting's folder, and they're added to that meeting's media list automatically. For another day, create a folder named the same way
 5. **Past Folders** - When a week is over, M³ deletes that week's folders and their files, for everyone who uses the shared folder. Turn off **Delete past meeting folders** to keep them
 
@@ -442,7 +452,7 @@ Configure custom keyboard shortcuts for efficient operation:
 
 - Check media language setting
 - Ensure language is available on JW.org
-- Try a fallback language
+- Try a secondary media language
 - Verify interface language setting
 
 #### Forgotten Settings PIN {#user-guide-forgotten-settings-pin}

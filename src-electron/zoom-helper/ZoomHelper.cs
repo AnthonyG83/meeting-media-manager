@@ -242,6 +242,16 @@ namespace M3.ZoomHelper
         public const int TextType = 50020;
         public const int SplitButtonType = 50031;
         public const int PaneType = 50033;
+        public const int ComboBoxType = 50003;
+        public const int DataItemType = 50029;
+        public const int DocumentType = 50030;
+        public const int GroupType = 50026;
+        public const int HyperlinkType = 50005;
+        public const int ImageType = 50006;
+        public const int RadioButtonType = 50013;
+        public const int SliderType = 50016;
+        public const int ToolBarType = 50021;
+        public const int TreeItemType = 50024;
         public const int InvokePattern = 10000;
         public const int LegacyIAccessiblePattern = 10018;
         public const int ScrollItemPattern = 10017;
@@ -1027,6 +1037,14 @@ namespace M3.ZoomHelper
             return Native.PostMessage(target, Native.WmLButtonUp, IntPtr.Zero, point);
         }
 
+        /// <summary>Whether the control is on screen, where a real click
+        /// would land on it.</summary>
+        static bool IsOnScreen(El element)
+        {
+            try { return element.Raw.CurrentIsOffscreen == 0 && element.Area > 0; }
+            catch (Exception) { return false; } // the element went away
+        }
+
         /// <summary>A turn of the mouse wheel sent to a window, over a screen
         /// point (wheel messages carry screen coordinates).</summary>
         static void PostWheel(IntPtr window, int x, int y, int delta)
@@ -1548,9 +1566,17 @@ namespace M3.ZoomHelper
             {
                 // While sharing, Zoom hides the meeting window behind its share
                 // toolbar, and in its mini view behind a thumbnail: still in a
-                // meeting.
+                // meeting. Dialogs are read either way, so the check sees a
+                // join error or join preview instead of waiting 90 seconds
+                // (MMM-V2-3MW).
                 var miniView = InMiniView();
-                return new Dictionary<string, object> { { "found", sharing || miniView }, { "miniView", miniView }, { "sharing", sharing } };
+                return new Dictionary<string, object>
+                {
+                    { "dialogs", ZoomDialogClasses() },
+                    { "found", sharing || miniView },
+                    { "miniView", miniView },
+                    { "sharing", sharing },
+                };
             }
             var toolbarVisible = Uia.FirstByClass(window, ControlPanelClass) != null;
             var toolbarRead = toolbarVisible || ToolbarWindow(window) != null;
@@ -1804,7 +1830,19 @@ namespace M3.ZoomHelper
             var unchanged = find();
             if (unchanged != null && FirstSegment(unchanged.Name) == current)
             {
-                if (!repressPosted || !TryPostClick(unchanged)) Press(unchanged);
+                if (!repressPosted || !TryPostClick(unchanged))
+                {
+                    Press(unchanged);
+                }
+                else if (!WaitUntil(reachedWanted, RepressAfterMs))
+                {
+                    // The click sent to the toolbar went unanswered too
+                    // (MMM-V2-3PT): a real click, as the last resort, while
+                    // the button still reads as before and is on screen, so
+                    // it can't undo a slow press or click elsewhere.
+                    unchanged = find();
+                    if (unchanged != null && FirstSegment(unchanged.Name) == current && IsOnScreen(unchanged)) Click(unchanged);
+                }
             }
             if (!WaitUntil(reachedWanted, WaitTimeoutMs - RepressAfterMs)) throw new ZoomActionError(what + "-not-changed");
             return Changed(true);
@@ -1825,7 +1863,16 @@ namespace M3.ZoomHelper
         public static Dictionary<string, object> SetMic(bool on, string onTitle, string offTitle)
         {
             if (FindMeetingWindow() == null && IsSharing())
+            {
+                // Not joined to computer audio, the share toolbar shows "Join
+                // audio" in place of the microphone button: nothing to mute or
+                // unmute, as the meeting window's path says below (MMM-V2-3PQ).
+                var buttons = ShareToolbarButtons();
+                var names = new List<string>();
+                foreach (var button in buttons) names.Add(button.Name);
+                if (ShareToolbarShowsJoinAudio(names)) throw new ZoomActionError("audio-not-joined");
                 return SetButtonState(() => ShareToolbarMicButton(onTitle, offTitle), "share-toolbar-mic", on, onTitle, offTitle, true);
+            }
             var window = RequireMeetingWindow();
             if (!AudioJoined(window)) throw new ZoomActionError("audio-not-joined");
             return SetButtonState(() => MicButton(window), "mic", on, onTitle, offTitle);
@@ -3534,7 +3581,9 @@ namespace M3.ZoomHelper
         // every entry as on screen, even one scrolled under its footer or past
         // its edge, where a click would select or share something else. So the
         // entry is found by its exact title, and its position is read afresh
-        // before every click.
+        // before every click. Zoom 7.3 lists only the first nine windows (its
+        // own two included) and the rest behind a button under them (see
+        // ShowMoreWindowsButton).
 
         /// <summary>Whether a share picker entry stands for the window: its
         /// name contains the window's title. Zoom adds the entry's place in
@@ -3558,6 +3607,12 @@ namespace M3.ZoomHelper
             return found;
         }
 
+        static int SharePickerEntryCount(El picker)
+        {
+            try { return Uia.Descendants(picker, Uia.ListItemType).Count; }
+            catch (Exception) { return 0; }
+        }
+
         static string ShareItemsLayout(El picker)
         {
             var layout = new StringBuilder();
@@ -3566,11 +3621,51 @@ namespace M3.ZoomHelper
             return layout.ToString();
         }
 
+        /// <summary>The button under the picker's list of windows that lists
+        /// the rest of them (Zoom 7.3: "Show 23 more", in Zoom's language),
+        /// or null. Known by its place alone, the next thing after a list of
+        /// entries, never by its words: the picker's own Share button, which
+        /// shares at once, also has a number in its name ("Share Screen 3"),
+        /// but no list right before it. Read 2026-12-23 (7.3.0.55624): the
+        /// list, then a pane holding the button between two spacers.</summary>
+        static El ShowMoreWindowsButton(El picker)
+        {
+            var walker = Uia.Automation.ControlViewWalker;
+            foreach (var button in Uia.Descendants(picker, Uia.ButtonType))
+            {
+                try
+                {
+                    var ancestor = walker.GetParentElement(button.Raw);
+                    for (int level = 0; level < 2 && ancestor != null; level++)
+                    {
+                        var previous = walker.GetPreviousSiblingElement(ancestor);
+                        if (previous != null && previous.CurrentControlType == Uia.ListType &&
+                            walker.GetFirstChildElement(previous) != null) return button;
+                        ancestor = walker.GetParentElement(ancestor);
+                    }
+                }
+                catch (Exception) { } // the picker changed meanwhile
+            }
+            return null;
+        }
+
         /// <summary>Waits for the window to be listed, then for the picker to
-        /// stop adding and moving entries.</summary>
+        /// stop adding and moving entries. A window Zoom keeps behind its
+        /// "Show more" button (see ShowMoreWindowsButton) gets that button
+        /// pressed, without the mouse: it sits under the visible part of the
+        /// picker, where a click would land on something else.</summary>
         static El WaitForShareItem(El picker, string windowTitle)
         {
-            if (WaitFor(() => ShareItem(picker, windowTitle), found => found != null, 4000) == null) return null;
+            var showedMore = false;
+            var found = WaitFor(() =>
+            {
+                var item = ShareItem(picker, windowTitle);
+                if (item != null || showedMore) return item;
+                var more = ShowMoreWindowsButton(picker);
+                if (more != null) showedMore = TryInvoke(more) || TryDefaultAction(more);
+                return null;
+            }, item => item != null, 4000);
+            if (found == null) return null;
             string previous = null;
             WaitUntil(() =>
             {
@@ -3603,10 +3698,18 @@ namespace M3.ZoomHelper
         /// <summary>Scrolls the picker until its entry for the window can be
         /// clicked: through UI Automation where the entry supports it, else by
         /// sending the picker turns of the mouse wheel, and only if it ignores
-        /// those, with the real wheel.</summary>
+        /// those, with the real wheel. A turn scrolls Zoom's picker little
+        /// (35 pixels in 7.2.5), and the entry can be listed far below what
+        /// the picker shows: windows are listed by when they were last used,
+        /// and nobody clicks M3's media window, so it sinks as others are
+        /// used ("23 of 33", 900 pixels down, took 26 turns). So once a turn
+        /// shows how far one goes, the picker gets as many turns at once as
+        /// the entry's distance from its middle takes (Zoom takes them all,
+        /// 33 settling within half a second).</summary>
         static El ScrollShareItemIntoReach(El picker, string windowTitle)
         {
             var item = ShareItem(picker, windowTitle);
+            var turns = 1;
             for (int i = 0; i < 12 && item != null; i++)
             {
                 if (IsClickable(item)) return item;
@@ -3621,10 +3724,16 @@ namespace M3.ZoomHelper
                 var middle = (area.top + area.bottom) / 2;
                 var delta = item.CenterY > middle ? -Native.WheelDelta : Native.WheelDelta;
                 var top = item.Rect.top;
-                PostWheel(picker.Raw.CurrentNativeWindowHandle, item.CenterX, middle, delta);
+                var handle = picker.Raw.CurrentNativeWindowHandle;
+                for (int turn = 0; turn < turns; turn++) PostWheel(handle, item.CenterX, middle, delta);
                 Thread.Sleep(300);
                 item = ShareItem(picker, windowTitle);
-                if (item == null || item.Rect.top != top) continue;
+                if (item == null) continue;
+                if (item.Rect.top != top)
+                {
+                    turns = WheelTurnsToMiddle(item, middle, Math.Abs(item.Rect.top - top) / turns);
+                    continue;
+                }
                 MoveCursor(item.CenterX, middle);
                 Thread.Sleep(50);
                 Native.mouse_event(Native.MouseWheel, 0, 0, unchecked((uint)delta), UIntPtr.Zero);
@@ -3632,6 +3741,16 @@ namespace M3.ZoomHelper
                 item = ShareItem(picker, windowTitle);
             }
             return item != null && IsClickable(item) ? item : null;
+        }
+
+        /// <summary>How many turns of the wheel bring the entry to the
+        /// picker's middle, at the pixels a turn just scrolled: at least one,
+        /// and no more than a long list takes, should Zoom have scrolled
+        /// unusually little.</summary>
+        static int WheelTurnsToMiddle(El item, int middle, int pixelsPerTurn)
+        {
+            if (pixelsPerTurn <= 0) return 1;
+            return Math.Max(1, Math.Min(60, Math.Abs(item.CenterY - middle) / pixelsPerTurn));
         }
 
         /// <summary>Whether the window is the picker's one selected entry. Zoom
@@ -3865,6 +3984,17 @@ namespace M3.ZoomHelper
             return ByName(buttons, FirstSegment(onTitle ?? "")) ?? ByName(buttons, FirstSegment(offTitle ?? ""));
         }
 
+        /// <summary>Whether a share toolbar shows Zoom's "Join audio" button in
+        /// place of the microphone's: the host isn't joined to computer audio,
+        /// so there's no microphone to mute or unmute (MMM-V2-3PQ). False when
+        /// its name isn't learned or isn't on the toolbar.</summary>
+        public static bool ShareToolbarShowsJoinAudio(IList<string> names)
+        {
+            if (string.IsNullOrEmpty(Known.JoinAudio)) return false;
+            foreach (var name in names) if (FirstSegment(name) == Known.JoinAudio) return true;
+            return false;
+        }
+
         /// <summary>The share toolbar's buttons while sharing, for the user to
         /// pick which one stops sharing when M3 can't tell. Zoom exposes the
         /// toolbar's status texts as (invokable) buttons too, so they're
@@ -4033,13 +4163,34 @@ namespace M3.ZoomHelper
                 };
             }
             var problem = SelectShareWindow(picker, windowTitle);
+            // Privacy-safe diagnostics for MMM-V2-3NC: how many entries the
+            // picker showed, whether any matched M3's window title and whether
+            // a visible media window existed. Entry names stay out of reports.
+            // Listed is what the lookup that waits for the entry found (see
+            // SelectShareWindow): a scan after the attempts to select it could
+            // miss an entry Zoom was redrawing, and say it isn't listed when
+            // it wasn't selected.
+            var entryCount = SharePickerEntryCount(picker);
+            var windowListed = problem != "window-to-share-not-found";
+            var mediaWindowFound = !string.IsNullOrEmpty(windowTitle) && TopWindowsTitled(windowTitle).Count > 0;
+            // Zoom still keeping windows behind its "Show more" button: as it
+            // should once the media window was listed above it, else Zoom
+            // turned the button's press down.
+            var moreWindowsHidden = ShowMoreWindowsButton(picker) != null;
             CloseSharePicker(picker);
-            return new Dictionary<string, object>
+            var result = new Dictionary<string, object>
             {
+                { "entryCount", entryCount },
+                { "mediaWindowFound", mediaWindowFound },
+                { "moreWindowsHidden", moreWindowsHidden },
                 { "opened", true },
-                { "windowListed", problem != "window-to-share-not-found" },
+                { "windowListed", windowListed },
                 { "windowSelected", problem == null },
             };
+            // What Zoom showed, picker included, for a report of the failure
+            // (MMM-V2-3NC).
+            if (problem != null) result["snapshot"] = Snapshot();
+            return result;
         }
 
         // --- Window layout -------------------------------------------------------------
@@ -4543,15 +4694,17 @@ namespace M3.ZoomHelper
 
         /// <summary>What Zoom showed when an action failed (or when M3 asks,
         /// with the snapshot command), for M3's error reports: Zoom's
-        /// version, its visible windows' classes, the names of its toolbar
-        /// and participants panel buttons, those of its other
-        /// windows (dialogs in the way) and of the share toolbar, and the
-        /// names M3 knows. Nothing personal: no window titles, no participant
-        /// rows, nothing in a list. Reads only, without moving the mouse or
-        /// focus. After a failed action, also the windows Zoom showed as it
-        /// started (see WindowsBefore), so that one that came up meanwhile
-        /// shows; and, first, how quickly Zoom answers (see
-        /// ZoomAnswerMs).</summary>
+        /// version, its visible windows' classes, every visible window's
+        /// visible controls and their text (see AllWindowControls), the names
+        /// of its toolbar and participants panel buttons, those of the share
+        /// toolbar, and the names M3 knows. It leaves out what's personal as
+        /// far as it can tell: no window titles, no participant rows, nothing
+        /// in a list, and long numbers are masked; a name Zoom shows elsewhere,
+        /// such as in a notice, can still be read. Reads only, without moving
+        /// the mouse or focus. After a
+        /// failed action, also the windows Zoom showed as it started (see
+        /// WindowsBefore), so that one that came up meanwhile shows; and,
+        /// first, how quickly Zoom answers (see ZoomAnswerMs).</summary>
         public static Dictionary<string, object> Snapshot(List<object> windowsBefore = null)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -4565,7 +4718,7 @@ namespace M3.ZoomHelper
                 snapshot["meetingWindows"] = MeetingWindowStates();
                 var shareToolbars = TopWindows(ShareToolbarClass, false);
                 snapshot["shareToolbarWindow"] = shareToolbars.Count > 0 ? WindowState(shareToolbars[0]) : "none";
-                snapshot["dialogs"] = DialogControlNames();
+                snapshot["windowControls"] = AllWindowControls();
                 var sharing = IsSharing();
                 snapshot["sharing"] = sharing;
                 if (sharing) snapshot["shareToolbar"] = ShareToolbarControlNames();
@@ -4698,36 +4851,13 @@ namespace M3.ZoomHelper
         }
 
         // A snapshot stays small and quick whatever Zoom has open.
-        const int SnapshotMaxWindows = 8;
         const int SnapshotMaxNames = 25;
         const int SnapshotMaxNameLength = 120;
-        const int SnapshotWindowsBudgetMs = 1500;
 
         static readonly int[] SnapshotControlTypes =
         {
             Uia.ButtonType, Uia.CheckBoxType, Uia.MenuItemType, Uia.TabItemType, Uia.SplitButtonType,
         };
-
-        /// <summary>Zoom's other visible windows (dialogs and popups that may
-        /// be in the way), keyed by class and size, with their controls'
-        /// names (see ControlNames).</summary>
-        static Dictionary<string, object> DialogControlNames()
-        {
-            var dialogs = new Dictionary<string, object>();
-            var elapsed = System.Diagnostics.Stopwatch.StartNew();
-            foreach (var entry in ZoomWindows())
-            {
-                if (dialogs.Count >= SnapshotMaxWindows || elapsed.ElapsedMilliseconds > SnapshotWindowsBudgetMs) break;
-                if (IsZoomMainWindow(entry.Value)) continue;
-                Native.Rect rect;
-                if (!Native.GetWindowRect(entry.Key, out rect)) continue;
-                var key = entry.Value + " " + (rect.Right - rect.Left) + "x" + (rect.Bottom - rect.Top);
-                var unique = key;
-                for (int n = 2; dialogs.ContainsKey(unique); n++) unique = key + " #" + n;
-                dialogs[unique] = ControlNames(entry.Key);
-            }
-            return dialogs;
-        }
 
         static List<object> ShareToolbarControlNames()
         {
@@ -4737,7 +4867,7 @@ namespace M3.ZoomHelper
 
         /// <summary>The names of a window's buttons, menu entries, checkboxes
         /// and tabs, capped. None inside a list: Zoom lists people, chat
-        /// messages and the windows offered for sharing.</summary>
+        /// messages and the windows offered for sharing (see InAnyList).</summary>
         static List<object> ControlNames(IntPtr handle)
         {
             var names = new List<object>();
@@ -4749,7 +4879,7 @@ namespace M3.ZoomHelper
                 {
                     if (names.Count >= SnapshotMaxNames) break;
                     if (element.Name.Length == 0) continue;
-                    if (lists.Exists(list => Contains(list.Rect, element))) continue;
+                    if (InAnyList(element, lists)) continue;
                     var name = CappedName(element.Name);
                     if (!names.Contains(name)) names.Add(name);
                 }
@@ -4761,6 +4891,123 @@ namespace M3.ZoomHelper
         static string CappedName(string name)
         {
             return name.Length > SnapshotMaxNameLength ? name.Substring(0, SnapshotMaxNameLength) + "..." : name;
+        }
+
+        // Every visible Zoom window's controls and text, for the snapshot: it
+        // stays small and quick whatever Zoom has open.
+        const int SnapshotMaxAllWindows = 12;
+        const int SnapshotMaxControlsPerWindow = 60;
+        const int SnapshotMaxControlsTotal = 300;
+        const int SnapshotAllWindowsBudgetMs = 2500;
+
+        /// <summary>Whether an element lies in any of these lists: Zoom lists
+        /// people, chat messages and the windows offered for sharing there,
+        /// which M3 leaves out of its reports. Any overlap counts, so an entry
+        /// that sticks out of its list is left out too.</summary>
+        static bool InAnyList(El element, List<El> lists)
+        {
+            var r = element.Rect;
+            foreach (var list in lists)
+            {
+                var l = list.Rect;
+                if (r.left < l.right && r.right > l.left && r.top < l.bottom && r.bottom > l.top) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Every visible Zoom window, its own included (the meeting,
+        /// its toolbar and panels, sharing, the home window, dialogs in the
+        /// way, notices), keyed by class, size and state, with its visible
+        /// controls and their text (see WindowControlTexts): what can be seen
+        /// and pressed when an action fails, to understand breakage in any
+        /// Zoom version or language.</summary>
+        static Dictionary<string, object> AllWindowControls()
+        {
+            var byWindow = new Dictionary<string, object>();
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            var total = 0;
+            foreach (var entry in ZoomWindows())
+            {
+                if (byWindow.Count >= SnapshotMaxAllWindows || total >= SnapshotMaxControlsTotal || elapsed.ElapsedMilliseconds > SnapshotAllWindowsBudgetMs) break;
+                Native.Rect rect;
+                if (!Native.GetWindowRect(entry.Key, out rect)) continue;
+                var kind = IsZoomMainWindow(entry.Value) ? "" : ", dialog";
+                var key = entry.Value + " " + (rect.Right - rect.Left) + "x" + (rect.Bottom - rect.Top) + " " + WindowState(entry.Key) + kind;
+                var unique = key;
+                for (int n = 2; byWindow.ContainsKey(unique); n++) unique = key + " #" + n;
+                var budget = Math.Min(SnapshotMaxControlsPerWindow, SnapshotMaxControlsTotal - total);
+                var controls = WindowControlTexts(entry.Key, rect, budget, elapsed);
+                total += controls.Count;
+                byWindow[unique] = controls;
+            }
+            return byWindow;
+        }
+
+        /// <summary>The visible controls of a window and their text, as
+        /// "type: name", capped. Nothing inside a list: Zoom lists people,
+        /// chat messages and the windows offered for sharing there, which M3
+        /// leaves out of its reports. Only what's on screen: a control with
+        /// no place, or outside its window, is left out. Long numbers, such
+        /// as a meeting ID, a passcode or a phone number, are masked.</summary>
+        static List<object> WindowControlTexts(IntPtr handle, Native.Rect windowRect, int budget, System.Diagnostics.Stopwatch elapsed)
+        {
+            var controls = new List<object>();
+            try
+            {
+                var window = Uia.FromHandle(handle);
+                var elements = Uia.Descendants(window, 0);
+                var lists = elements.FindAll(element => element.ControlType == Uia.ListType);
+                foreach (var element in elements)
+                {
+                    if (controls.Count >= budget || elapsed.ElapsedMilliseconds > SnapshotAllWindowsBudgetMs) break;
+                    if (element.Name.Length == 0 || element.Area == 0) continue;
+                    var r = element.Rect;
+                    if (r.right <= windowRect.Left || r.left >= windowRect.Right || r.bottom <= windowRect.Top || r.top >= windowRect.Bottom) continue;
+                    if (InAnyList(element, lists)) continue;
+                    var text = ControlTypeName(element.ControlType) + ": " + CappedName(MaskNumbers(element.Name));
+                    if (!controls.Contains(text)) controls.Add(text);
+                }
+            }
+            catch (Exception) { } // the window went away
+            return controls;
+        }
+
+        static string ControlTypeName(int controlType)
+        {
+            switch (controlType)
+            {
+                case Uia.ButtonType: return "button";
+                case Uia.CheckBoxType: return "checkbox";
+                case Uia.ComboBoxType: return "combo";
+                case Uia.DataItemType: return "data";
+                case Uia.DocumentType: return "document";
+                case Uia.EditType: return "edit";
+                case Uia.GroupType: return "group";
+                case Uia.HyperlinkType: return "link";
+                case Uia.ImageType: return "image";
+                case Uia.ListItemType: return "item";
+                case Uia.ListType: return "list";
+                case Uia.MenuItemType: return "menu";
+                case Uia.PaneType: return "pane";
+                case Uia.RadioButtonType: return "radio";
+                case Uia.SliderType: return "slider";
+                case Uia.SplitButtonType: return "split";
+                case Uia.TabItemType: return "tab";
+                case Uia.TextType: return "text";
+                case Uia.ToolBarType: return "toolbar";
+                case Uia.TreeItemType: return "tree";
+                default: return "control";
+            }
+        }
+
+        // Six digits or more, with spaces, dashes, dots or brackets between them.
+        static readonly Regex LongNumber = new Regex(@"(?<!\d)\d(?:[\s\-().]*\d){5,}(?!\d)");
+
+        /// <summary>A long number in a control's text, masked: a meeting ID, a
+        /// numeric passcode or a phone number must not reach M3's reports.</summary>
+        public static string MaskNumbers(string text)
+        {
+            return string.IsNullOrEmpty(text) ? text : LongNumber.Replace(text, "[number]");
         }
 
         static string cachedZoomVersion;
@@ -4844,7 +5091,9 @@ namespace M3.ZoomHelper
         // mini view, its popped-out panels (such as the participants list),
         // sharing (the toolbar, the annotation layer and its button), Zoom's
         // home window, its menus' shadows, its notification toasts (one shows
-        // as sharing starts and stays briefly after it stops), its corner
+        // as sharing starts and stays briefly after it stops) and the shield
+        // that comes with one for a second or two as the meeting opens
+        // (DsToastShield, 7.2.5), its corner
         // notices (the "talking while muted" prompt, and the "note taking is
         // now available" notice that closes itself after 30 seconds) and its
         // meeting notices (the "your volume is low" strip, with its "Increase
@@ -4855,7 +5104,7 @@ namespace M3.ZoomHelper
         {
             MeetingWindowClass, FloatVideoClass, PoppedOutPanelClass, ShareToolbarClass, AnnotationLayerClass,
             AnnotateButtonClass, "ZPPTMainFrmWndClassEx", "ZPToolBarParentWndClass",
-            "ZoomShadowFrameClass", "VideoFrameWndClass", "DsToast", "CVoiceActivityDetectedDlgCls",
+            "ZoomShadowFrameClass", "VideoFrameWndClass", "DsToast", "DsToastShield", "CVoiceActivityDetectedDlgCls",
             "zMeetingNotificationWndClass", "ZPReactionAwarenessWndClass",
         };
 

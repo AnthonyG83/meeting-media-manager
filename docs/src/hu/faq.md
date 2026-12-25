@@ -1,4 +1,4 @@
-# Gyakran Ismételt Kérdések {#frequently-asked-questions}
+# Gyakran ismételt kérdések {#frequently-asked-questions}
 
 ## Általános kérdések {#general-questions}
 
@@ -35,7 +35,7 @@ Az M³ támogatja a Windows, macOS és Linux operációs rendszereket:
 - **Média**: Médiaanyagok letöltése a Jehova Tanúi hivatalos honlapján elérhető több száz nyelv bármelyikén
 - **Alkalmazásfelület**: Használja az M³ felületét számos különböző nyelven
 - **Független beállítások**: A felületet használhatja egy nyelven, miközben a médiát egy másik nyelven tölti le
-- **Tartalék nyelvek**: Konfigurálja a tartalék nyelveket arra az esetre, ha a média nem érhető el az elsődleges nyelven
+- **Média másodlagos nyelve**: Válasszon nyelvet arra az esetre, ha a média nem érhető el a média nyelvén
 - **Feliratok támogatása**: Feliratok letöltése és megjelenítése különböző nyelveken
 
 ## Telepítés és beállítás {#installation-setup}
@@ -52,7 +52,7 @@ Az M³ tartalmaz egy beállítási varázslót, amely végigvezeti Önt a legfon
 2. Válassza ki a profil típusát (Általános vagy Egyéb)
 3. Adja meg a gyülekezet adatait
 4. Állítsa be az összejövetelek időpontjait
-5. Konfigurálja az opcionális funkciókat, például az OBS integrációt
+5. Konfigurálja az opcionális funkciókat, például az OBS-integrációt
 
 ## Médiakezelés {#faq-media-management}
 
@@ -78,10 +78,10 @@ Igen! Az M³ lehetővé teszi, hogy:
 Az egyéni médiát többféle módon importálhatja:
 
 - **Fájl importálása**: Az importálás gombbal videókat, képeket vagy hangfájlokat adhat hozzá
-- **Fogd és vidd**: Húzza a fájlokat közvetlenül az M³-ba
+- **Húzás**: Húzza a fájlokat közvetlenül az M³-ba
 - **Mappafigyelés**: Állítson be egy figyelt mappát az automatikus importáláshoz
 - **JWPUB-fájlok és lejátszási listák**: Kiadványok és lejátszási listák importálása
-- **Nyilvános előadások médiája**: S-34 vagy S-34mp JWPUB-fájlok importálása a nyilvános előadások médiájához
+- **Nyilvános előadás médiája**: S-34 vagy S-34mp JWPUB-fájlok importálása a nyilvános előadások médiájához
 - **Biblia és Magyarázatos Biblia eszközök**: Bibliai hangfelvételek, a Magyarázatos Biblia médiaanyagai vagy jelnyelvű bibliai médiaanyagok hozzáadása
 
 ### :speaker: Importálhatok hangfelvételeket a Bibliából? {#audio-bible}
@@ -128,7 +128,7 @@ A háttérzene funkciói a következők:
 
 ### :stopwatch: Van az M³-ban összejöveteli időzítő? {#faq-meeting-timer}
 
-Igen. Ha engedélyezve van, az M³ külön időzítőablakot jeleníthet meg a programot tartók idejének méréséhez. Fel- vagy visszaszámolhat, megjelenítheti az aktuális időt, az összejövetel előtti visszaszámlálást, és opcionálisan jelezheti az időtúllépést, illetve azt, hogy az összejövetel milyen ütemben halad a tervhez képest. A programrészek időtartama szabadon módosítható, különleges programokhoz egyéni programrészek adhatók hozzá, az időzítő pedig a műveleti panelről (akár az egérmutató ráhelyezésével) vagy a főablakba rögzített panelről is vezérelhető.
+Igen. Ha engedélyezve van, az M³ külön időzítőablakot jeleníthet meg a programot tartók idejének méréséhez. Fel- vagy visszaszámolhat, megjelenítheti az aktuális időt, az összejövetel előtti visszaszámlálást, és opcionálisan jelezheti az időtúllépést, illetve azt, hogy az összejövetel milyen ütemben halad az ütemezéshez képest. A programrészek időtartama szabadon módosítható, különleges programokhoz egyéni programrészek adhatók hozzá, az időzítő pedig a műveleti panelről (akár az egérmutató ráhelyezésével) vagy a főablakba rögzített panelről is vezérelhető.
 
 Az időzítő egy bétafunkció, ezért csak akkor szabad engedélyezni, ha azt helyi szinten jóváhagyták.
 
@@ -144,11 +144,11 @@ A Zoom-integrációhoz:
 
 ### :video_camera: Hogyan állíthatom be az OBS Studio-integrációt? {#faq-obs-setup}
 
-Az OBS Studio-val történő integrációhoz:
+Az OBS Studióval történő integrációhoz:
 
-1. Telepítse az OBS Studiot és a WebSocket bővítményt
+1. Telepítse az OBS Studiót és a WebSocket-bővítményt
 2. Engedélyezze az OBS-integrációt az M³ beállításaiban
-3. Írja be az OBS portot és a jelszót
+3. Írja be az OBS-portot és a jelszót
 4. Konfigurálja a kamera, a média és a képek jeleneteit
 5. Tesztelje a lejátszást
 
@@ -173,7 +173,7 @@ Ez a beállítás késlelteti a képek OBS-ben való megosztását, amíg Ön k�
 
 Az M³ nem rendelkezik beépített felvevővel, de kétféle módon tudja segíteni a felvétel vezérlését:
 
-- Ha az OBS Studio programot használja, engedélyezze az OBS felvételi vezérlőelemeit, és az OBS felugró ablakából indítsa el vagy állítsa le az OBS felvételt
+- Ha az OBS Studio programot használja, engedélyezze az OBS felvételi vezérlőelemeit, és az OBS felugró ablakából indítsa el vagy állítsa le az OBS-felvételt
 - Ha másik felvételi alkalmazást használ, állítsa be a billentyűparancsokat úgy, hogy az M³ az összejövetel-felvételek párbeszédablakából küldhesse el a kezdés és leállítás parancsokat
 
 ## Fejlett funkciók {#faq-advanced-features}
@@ -183,7 +183,7 @@ Az M³ nem rendelkezik beépített felvevővel, de kétféle módon tudja segít
 Ha az összejövetelekhez szükséges fájlokat egy felhőalapú tárhelyalkalmazásban, például a Dropboxban, a OneDrive-ban, az iCloud Drive-ban vagy a Google Drive-ban tárolja, az M³ automatikusan hozzáadhatja őket a megfelelő összejövetelhez:
 
 1. Válasszon egy mappát a felhőalapú tárhelyalkalmazásban, a beállítási varázslóban vagy a **Beállítások** > **Integrációk** > **Megosztott mappa** menüpontban. A legjobb egy új mappa, amelyet csak erre használ.
-2. Az M³ ebben minden közelgő összejövetelhez létrehoz egy mappát, amelynek neve az összejövetel dátuma év-hónap-nap formában (például `2026-03-25`).
+2. Az M³ ebben minden közelgő összejövetelhez létrehoz egy mappát, amelynek neve az összejövetel dátuma év-hónap-nap formában, majd a hét napja (például `2026-03-25 szerda`).
 3. Bármikor, amikor szükséges, tegyen fényképeket, videókat, hangfájlokat vagy JW Library-lejátszási listákat egy összejövetel mappájába. Ezek bekerülnek az adott összejövetel médialistájába minden olyan számítógépen, amely ugyanazt a mappát használja.
 4. Ha egy másik napra szeretne fájlokat hozzáadni, hozzon létre neki egy ugyanígy elnevezett mappát.
 
@@ -215,7 +215,7 @@ A profilok JSON-fájlba is exportálhatók, majd egy másik számítógépen vag
 
 Ellenőrizze ezeket a gyakori problémákat:
 
-1. **Összejövetelek ütemezése**: Ellenőrizze, hogy az összejövetelek napjai és időpontjai helyesek-e
+1. **Összejöveteli időpontok**: Ellenőrizze, hogy az összejövetelek napjai és időpontjai helyesek-e
 2. **Nyelvi beállítások**: Győződjön meg arról, hogy a média nyelve helyesen van beállítva
 3. **Internetkapcsolat**: Ellenőrizze az internetkapcsolatát
 4. **Nyelvi elérhetőség**: Ellenőrizze, hogy a média elérhető-e a kiválasztott nyelven
@@ -227,8 +227,8 @@ Ellenőrizze ezeket a gyakori problémákat:
 Ellenőrizze ezeket az OBS-hez kapcsolódó problémákat:
 
 1. **OBS telepítése**: Győződjön meg arról, hogy az OBS Studio telepítve van és fut
-2. **WebSocket bővítmény**: Ellenőrizze, hogy a WebSocket bővítmény telepítve van-e
-3. **Port és jelszó**: Ellenőrizze az OBS port és jelszó beállításait
+2. **WebSocket-bővítmény**: Ellenőrizze, hogy a WebSocket-bővítmény telepítve van-e
+3. **Port és jelszó**: Ellenőrizze az OBS-port és -jelszó beállításait
 4. **Tűzfal**: Győződjön meg arról, hogy a tűzfal nem blokkolja a kapcsolatot
 
 ### :speaker: Az OBS Studio használata esetén a Meeting Media Manager automatikusan továbbítja a média hangját a Zoomnak? {#audio-to-zoom}
@@ -244,7 +244,7 @@ Ellenőrizze ezeket az OBS-hez kapcsolódó problémákat:
 - Alternatív megoldásként fontolja meg a Zoom-integráció használatát, mivel ez a Zoom saját képernyőmegosztását használja.
 
 **Miért van erre szükség?**
-Az M³ hanggal ellátott médiát játszik le a számítógépen, de ez az audio nem kerül automatikusan továbbításra a videó streamen keresztül a Zoomba, ha OBS Studio-t használ. Az Eredeti hang beállítás lehetővé teszi, hogy a Zoom képernyőmegosztás közben rögzítse a számítógépen lejátszott hangot, ha a számítógép megfelelően van beállítva (például ha a számítógépben van egy második hangkártya, amelyet a médialejátszáshoz használnak, és amelyet a Zoom mikrofonként figyel).
+Az M³ hanggal ellátott médiát játszik le a számítógépen, de ez az audio nem kerül automatikusan továbbításra a videó streamen keresztül a Zoomba, ha OBS Studiót használ. Az Eredeti hang beállítás lehetővé teszi, hogy a Zoom-képernyőmegosztás közben rögzítse a számítógépen lejátszott hangot, ha a számítógép megfelelően van beállítva (például ha a számítógépben van egy második hangkártya, amelyet a médialejátszáshoz használnak, és amelyet a Zoom mikrofonként figyel).
 
 ### :snail: Az M³ lassan fut. Hogyan javíthatom a teljesítményt? {#performance-issues}
 
@@ -262,7 +262,7 @@ Ellenőrizze a következő nyelvi beállításokat:
 1. **Felület nyelve**: Ellenőrizze a megjelenítési nyelv beállításait
 2. **Média nyelve**: Ellenőrizze a média letöltésének nyelvét
 3. **Nyelvi elérhetőség**: Győződjön meg arról, hogy a média nyelve elérhető Jehova Tanúi hivatalos honlapján
-4. **Tartalék nyelv**: Próbáljon meg beállítani egy tartalék nyelvet
+4. **Média másodlagos nyelve**: Próbálja meg beállítani a média másodlagos nyelvét
 
 ### :wrench: Az M³ egy frissítés után nem nyílik meg. Mit kell tennem? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Az ilyen megszakadás elkerülése érdekében az M³ Windows rendszeren a letö
 
 ### :radioactive: Hogyan tudok problémát jelenteni? {#how-do-i-report-an-issue}
 
-Kérjük, [jelentse a problémát](https://github.com/sircharlo/meeting-media-manager/issues) a hivatalos GitHub-tárolóban. Az alábbiakat írja bele:
-
-- A probléma részletes leírása
-- A probléma reprodukálásának lépései
-- Az operációs rendszer és az M³ verziója
-- Bármilyen hibaüzenet, naplófájl és képernyőkép
+1. Kattintson az M³ bal felső sarkában lévő M³-logóra „Az alkalmazás névjegye” ablak megnyitásához.
+2. Kattintson a **Diagnosztikai csomag küldése** gombra. A diagnosztikai csomag megmutatja az M³ fejlesztőinek, hogy mit csinált éppen az M³, anélkül, hogy bármi olyat tartalmazna, ami alapján Önt vagy a gyülekezetét azonosítani lehetne. Elküldés előtt pontosan megnézheti, mit tartalmaz, és csak a fejlesztők láthatják. Az elküldése után az M³ egy rövid kódot ad Önnek.
+3. Kattintson a **Probléma bejelentése a GitHubon** gombra. Ez megnyitja a GitHubon a hibabejelentő űrlapot, amelyben az M³ verziója, az operációs rendszere és a kód már ki van töltve. Ha később jelenti be a problémát, kattintson „Az alkalmazás névjegye” ablakban a **Probléma bejelentése** gombra, vagy [nyisson egy hibajegyet](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml), és illessze be a kódot a **Debug package code** (Diagnosztikai csomag kódja) mezőbe.
+4. Írja le, mi történt és hogyan lehet újra előidézni, és ha vannak, csatoljon képernyőképeket vagy hibaüzeneteket.
 
 ### :new: Hogyan kérhetek új funkciót vagy fejlesztést? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Kérjük, [nyisson egy beszélgetést](https://github.com/sircharlo/meeting-media-manager/discussions) a hivatalos GitHub-tárolóban. Írja le:
+Ha tudja, mit szeretne, hogy az M³ tegyen, [kérjen új funkciót](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) a GitHubon. Írja le, milyen problémát oldana meg, és hogyan képzeli el a működését.
 
-- A funkció, amelyet szívesen látna
-- Milyen előnyökkel járna ez a felhasználók számára
-- Bármilyen speciális igény vagy elképzelés
+Ha van egy ötlete, amelyet előbb szeretne megbeszélni, [nyisson egy beszélgetést az ötletéről](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Egy vázlatos ötlet is elég: mások segíthetnek kidolgozni.
 
 ### :handshake: Hogyan járulhatok hozzá a kódhoz? {#how-can-i-contribute-some-code}
 

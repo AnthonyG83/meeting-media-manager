@@ -35,7 +35,7 @@ Suportaran ti M³ ti Windows, macOS, ken Linux:
 - **Media**: I-download ti media iti aniaman kadagiti ginasut a lengguahe nga adda iti opisial a website dagiti Saksi ni Jehova
 - **Interface ti App**: Usarem ti interface ti M³ iti adu a nadumaduma a lengguahe
 - **Naisalumina a Setting**: Mabalinmo nga usaren ti interface iti maysa a lengguahe bayat nga agi-download-ka iti media iti sabali a lengguahe
-- **Dagiti maikadua a lengguahe**: I-set dagiti maikadua a lengguahe a mausar no awan ti media iti kangrunaan a lengguahe
+- **Maikadua a lengguahe ti media**: Agpili iti lengguahe a mausar no awan ti media iti lengguahe ti media
 - **Suporta para kadagiti subtitle**: I-download ken ipakita dagiti subtitle iti nadumaduma a lengguahe
 
 ## Panangi-install ken Setup {#installation-setup}
@@ -122,7 +122,7 @@ Karaman kadagiti feature ti background music ti:
 
 - Automatiko a panangi-play no agrugi ti M³, sakbay a mangrugi ti gimong
 - Automatiko a panangisardeng sakbay a mangrugi dagiti gimong
-- Panangirugi manen babaen ti maysa nga click kalpasan dagiti gimong
+- Panangirugi manen babaen ti maysa a click kalpasan dagiti gimong
 - Bukod a kontrol ti kapigsa ti uni
 - Mabalin nga i-set ti palugit nga oras sakbay nga agsardeng ti musika
 
@@ -183,7 +183,7 @@ Awan ti naikabil a recorder iti M³, ngem makatulong dayta a mangkontrol iti pan
 No idulinmo dagiti file para kadagiti gimong iti cloud storage nga app a kas iti Dropbox, OneDrive, iCloud Drive wenno Google Drive, mabalin nga automatiko nga inayon ti M³ dagitoy iti husto a gimong:
 
 1. Pumilika iti folder iti cloud storage nga app-mo, iti setup wizard wenno iti **Dagiti Setting** > **Dagiti Integration** > **Nai-share a folder**. Nasaysayaat no baro a folder a para laeng iti daytoy.
-2. Agaramid ti M³ iti folder iti uneg dayta para iti tunggal sumaruno a gimong, a nanaganan iti petsa ti gimong a naisurat kas tawen-bulan-aldaw (kas pagarigan, `2026-03-25`).
+2. Agaramid ti M³ iti folder iti uneg dayta para iti tunggal sumaruno a gimong, a nanaganan iti petsa ti gimong a naisurat kas tawen-bulan-aldaw, sa ti aldaw ti lawas (kas pagarigan, `2026-03-25 Miercoles`).
 3. Ikabilmo dagiti ladawan, video, audio file wenno playlist ti JW Library iti folder ti maysa a gimong no kasapulam. Mainayon dagitoy iti listaan ti media dayta a gimong, iti tunggal kompiuter nga agus-usar iti isu met laeng a folder.
 4. Tapno agnayon iti file para iti sabali nga aldaw, agaramidka iti folder para iti dayta, a nanaganan iti isu met laeng a wagas.
 
@@ -275,26 +275,22 @@ No naiddep wenno nai-restart ti kompiuter bayat nga ii-install ti M³ ti maysa n
 
 No saan a makakonekta iti internet ti kompiuter, kadawyan nga adda pay laeng sadiay ti installer nga in-download ti M³: pindutem ti `Win+R`, isuratmo ti `%LOCALAPPDATA%\meeting-media-manager-updater\pending`, sa ipaandarmo ti installer iti folder a malukatan.
 
-Tapno maliklikan daytoy, iti Windows, i-install ti M³ ti nai-download nga update inton sumaruno a mailukat dayta, imbes nga inton maiserra dayta. No nai-install ti M³ para kadagiti amin nga agus-usar iti kompiuter, umuna nga agkiddaw ti Windows iti pammalubos, isu nga aguray ti M³ agingga a piliem nga i-install ti update.
+Tapno maliklikan daytoy, iti Windows, i-install ti M³ ti nai-download nga update inton sumaruno a mailukat dayta, imbes nga inton maiserra dayta. No nai-install ti M³ para kadagiti amin nga agar-aramat iti kompiuter, umuna nga agkiddaw ti Windows iti pammalubos, isu nga aguray ti M³ agingga a piliem nga i-install ti update.
 
 ## Tulong ken Komunidad {#support-community}
 
 ### :radioactive: Kasano nga i-report ti problema? {#how-do-i-report-an-issue}
 
-Pangngaasim ta [i-report-mo ti problema](https://github.com/sircharlo/meeting-media-manager/issues) iti opisial a repository iti GitHub. Iramanmo:
-
-- Detalyado a deskripsion ti problema
-- Dagiti addang tapno maulit ti problema
-- Ti operating system-mo ken ti bersion ti M³
-- Aniaman a mensahe ti error, log, ken screenshot
+1. I-click-mo ti logo ti M³ iti ngato a kannigid ti M³ tapno malukatan ti window a "Maipapan iti daytoy nga app".
+2. I-click-mo ti **Itulod ti debug package**. Ibaga ti debug package kadagiti developer ti M³ no ania ti ar-aramiden ti M³, nga awan ti aniaman a mabalin a makailasin kenka wenno iti kongregasionmo. Makitam no ania a talaga ti linaonna sakbay nga itulodmo, ken dagiti developer laeng ti makakita iti dayta. Kalpasan a maitulod dayta, ikkannaka ti M³ iti ababa a code.
+3. I-click-mo ti **I-report ti problema iti GitHub**. Manglukat daytoy iti porma ti bug report iti GitHub, a nakasuraten ti bersion ti M³, ti operating system-mo, ken ti code. No madamdama nga i-report-mo ti problema, i-click-mo ti **I-report ti problema** iti window a "Maipapan iti daytoy nga app", wenno [agaramid iti issue](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) ket i-paste-mo ti code iti field a **Debug package code**.
+4. Iladawam no ania ti napasamak ken no kasano a mapasamak manen dayta, ken iramanmo dagiti screenshot wenno mensahe ti error no adda.
 
 ### :new: Kasano a kiddawek ti baro a feature wenno pannakapasayaat? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Pangngaasim ta [irugim ti maysa a discussion](https://github.com/sircharlo/meeting-media-manager/discussions) iti opisial a repository iti GitHub. Iladawam:
+No ammom ti kayatmo nga aramiden ti M³, [agkiddawka iti feature](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) iti GitHub. Iladawam ti problema a masolbar daytoy ken no kasano ti kayatmo a panagandarna.
 
-- Ti feature a kayatmo a makita
-- No kasano a makatulong dayta kadagiti agar-aramat
-- Aniaman nga espesipiko a kasapulan wenno kayat
+No adda kapanunotam a kayatmo nga umuna a pagsaritaan, [irugim ti discussion para iti kapanunotam](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Mayat latta uray no saan pay a naan-anay ti kapanunotam: makatulong dagiti dadduma a mangbukel iti dayta.
 
 ### :handshake: Kasano a makaipaayak iti code? {#how-can-i-contribute-some-code}
 

@@ -35,7 +35,7 @@ M³ ondersteunt Windows, macOS en Linux:
 - **Media**: Download media in een van de honderden talen die beschikbaar zijn op de officiële website van Jehovah's Getuigen
 - **App-interface**: Gebruik de interface van M³ in veel verschillende talen
 - **Onafhankelijke instellingen**: Je kunt de interface in de ene taal gebruiken terwijl je media in een andere taal downloadt
-- **Reservetalen**: Configureer reservetalen voor gevallen waarin media niet beschikbaar is in de hoofdtaal
+- **Tweede mediataal**: Kies een taal om te gebruiken wanneer media niet beschikbaar is in de mediataal
 - **Ondertiteling**: Download en toon ondertiteling in verschillende talen
 
 ## Installatie en instellen {#installation-setup}
@@ -81,7 +81,7 @@ Je kunt op verschillende manieren eigen media importeren:
 - **Slepen en neerzetten**: Sleep bestanden rechtstreeks in M³
 - **Mapbewaking**: Stel een bewaakte map in voor automatische import
 - **JWPUB-bestanden en afspeellijsten**: Importeer publicaties en afspeellijsten vanuit JW Library
-- **Media voor openbare lezingen**: Importeer S-34- of S-34mp-JWPUB-bestanden voor de media van openbare lezingen
+- **Media voor de openbare lezing**: Importeer S-34- of S-34mp-JWPUB-bestanden voor de media van openbare lezingen
 - **Hulpmiddelen voor de Bijbel en de Studiebijbel**: Voeg audio-opnamen van de Bijbel, media uit de Studiebijbel of media uit de Bijbel in gebarentaal toe
 
 ### :speaker: Kan ik audio-opnames van de Bijbel importeren? {#audio-bible}
@@ -183,7 +183,7 @@ M³ heeft geen ingebouwde recorder, maar kan op twee manieren helpen om de opnam
 Als je bestanden voor vergaderingen bewaart in een cloudopslag-app zoals Dropbox, OneDrive, iCloud Drive of Google Drive, kan M³ ze automatisch aan de juiste vergadering toevoegen:
 
 1. Kies een map in je cloudopslag-app, in de installatiewizard of via **Instellingen** > **Integraties** > **Gedeelde map**. Een nieuwe map die je alleen hiervoor gebruikt, werkt het best.
-2. M³ maakt daarin een map aan voor elke komende vergadering, met de datum van de vergadering als naam in de vorm jaar-maand-dag (bijvoorbeeld `2026-03-25`).
+2. M³ maakt daarin een map aan voor elke komende vergadering, met de datum van de vergadering als naam in de vorm jaar-maand-dag, gevolgd door de dag van de week (bijvoorbeeld `2026-03-25 Woensdag`).
 3. Zet foto's, video's, audiobestanden of JW Library-afspeellijsten in de map van een vergadering wanneer je maar wilt. Ze worden toegevoegd aan de medialijst van die vergadering, op elke computer die dezelfde map gebruikt.
 4. Wil je bestanden voor een andere dag toevoegen, maak dan een map voor die dag aan met een naam in dezelfde vorm.
 
@@ -250,7 +250,7 @@ M³ speelt media af met geluid op je computer, maar deze audio wordt niet automa
 
 Probeer deze prestatie-optimalisaties:
 
-1. **Download alle koninkrijksliederen**: Sla via de instellingen alle liedvideo's vooraf op in de cache
+1. **Videobestanden van koninkrijksliederen cachen**: Sla via de instellingen alle liedvideo's vooraf op in de cache
 2. **Andere apps sluiten**: Sluit onnodige applicaties
 3. **Schijfruimte controleren**: Zorg ervoor dat je voldoende vrije schijfruimte hebt
 4. **Resolutie verlagen**: Verlaag de instelling voor de maximale resolutie
@@ -262,7 +262,7 @@ Controleer deze taalinstellingen:
 1. **Interfacetaal**: Controleer de taalinstelling voor de weergave
 2. **Mediataal**: Controleer de taal voor het downloaden van media
 3. **Taalbeschikbaarheid**: Zorg ervoor dat de mediataal beschikbaar is op de officiële website van Jehovah's Getuigen
-4. **Reservetaal**: Probeer een reservetaal in te stellen
+4. **Tweede mediataal**: Probeer een tweede mediataal in te stellen
 
 ### :wrench: M³ opent niet meer na een update. Wat moet ik doen? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Om te voorkomen dat een installatie zo halverwege stopt, installeert M³ op Wind
 
 ### :radioactive: Hoe meld ik een probleem? {#how-do-i-report-an-issue}
 
-Maak alsjeblieft [een issue aan](https://github.com/sircharlo/meeting-media-manager/issues) op de officiële GitHub-repository. Vermeld daarbij:
-
-- Een gedetailleerde beschrijving van het probleem
-- Stappen om het probleem te reproduceren
-- Je besturingssysteem en de versie van M³
-- Eventuele foutmeldingen, logs en schermafbeeldingen
+1. Klik linksboven in M³ op het M³-logo om het venster "Over deze app" te openen.
+2. Klik op **Diagnosepakket versturen**. Een diagnosepakket laat de ontwikkelaars van M³ zien waar M³ mee bezig was, zonder iets wat jou of je gemeente zou kunnen identificeren. Je kunt precies zien wat het bevat voordat je het verstuurt, en alleen de ontwikkelaars kunnen het zien. Als het is verstuurd, geeft M³ je een korte code.
+3. Klik op **Probleem op GitHub melden**. Dit opent het formulier voor bugmeldingen op GitHub, waarin je versie van M³, je besturingssysteem en de code al zijn ingevuld. Als je het probleem later meldt, klik dan op **Probleem melden** in het venster "Over deze app", of [maak een issue aan](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) en plak de code in het veld **Debug package code**.
+4. Beschrijf wat er gebeurde en hoe je het opnieuw kunt laten gebeuren, en voeg schermafbeeldingen of foutmeldingen toe als je die hebt.
 
 ### :new: Hoe kan ik een nieuwe functie of verbetering aanvragen? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Start alsjeblieft [een discussie](https://github.com/sircharlo/meeting-media-manager/discussions) op de officiële GitHub-repository. Beschrijf:
+Als je weet wat je wilt dat M³ doet, [vraag dan een functie aan](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) op GitHub. Beschrijf welk probleem de functie zou oplossen en hoe je zou willen dat ze werkt.
 
-- De functie die je graag zou zien
-- Welk voordeel dit biedt voor gebruikers
-- Eventuele specifieke vereisten of voorkeuren
+Als je een idee hebt waarover je eerst wilt praten, [start dan een discussie over je idee](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Een ruw idee is prima: anderen kunnen helpen het vorm te geven.
 
 ### :handshake: Hoe kan ik bijdragen aan de code? {#how-can-i-contribute-some-code}
 

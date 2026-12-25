@@ -1,10 +1,10 @@
 # Informativa sulla privacy {#privacy-policy}
 
-Data di entrata in vigore: 15 dicembre 2026
+Data di entrata in vigore: 22 dicembre 2026
 
 Meeting Media Manager (M³) è un'app gratuita e open source realizzata da volontari. Questa informativa spiega quali dati gestisce M³ e dove finiscono. Si applica a ogni versione di M³: i programmi di installazione e la versione portatile scaricabili da questo sito, e le versioni presenti nel Microsoft Store e nello Snap Store.
 
-**In breve:** M³ non ha account, né pubblicità, né tracker pubblicitari o di marketing. Le tue impostazioni e i tuoi media restano sul tuo computer. Per individuare e risolvere i problemi, M³ invia ai suoi sviluppatori dati diagnostici: segnalazioni di errore e informazioni su ogni sessione e sulla velocità con cui funziona M³. M³ ne esclude ciò che potrebbe identificare te o la tua congregazione, e il tuo indirizzo IP non viene conservato.
+**In breve:** M³ non ha account, né pubblicità, né tracker pubblicitari o di marketing. Le tue impostazioni e i tuoi media restano sul tuo computer. Per individuare e risolvere i problemi, M³ invia ai suoi sviluppatori dati diagnostici: segnalazioni di errore e informazioni su ogni sessione e sulla velocità con cui funziona M³. M³ fa tutto il possibile per escluderne ciò che potrebbe identificare te o la tua congregazione, e il tuo indirizzo IP non viene conservato.
 
 ## Cosa resta sul tuo computer {#on-your-computer}
 
@@ -13,7 +13,8 @@ M³ conserva quanto segue nella sua cartella dei dati sul tuo computer:
 - le impostazioni di ogni congregazione o gruppo, come il nome, gli orari delle adunanze, la lingua e le integrazioni;
 - i media e le pubblicazioni che scarica, e i media che aggiungi tu;
 - la password di OBS Studio, se lo usi. M³ la cifra con l'archivio delle password del tuo sistema operativo, quando è disponibile; quando non lo è, M³ la memorizza come testo semplice e te lo segnala;
-- le impostazioni dell'integrazione con Zoom, se la usi.
+- le impostazioni dell'integrazione con Zoom, se la usi;
+- un log di ciò che M³ ha fatto durante le sue ultime 5 sessioni, per i pacchetti diagnostici (vedi sotto). M³ ne esclude i nomi delle tue cartelle e dei tuoi file, gli indirizzi web che non usa direttamente, il nome del tuo computer e il tuo nome utente.
 
 Le segnalazioni di errore includono alcune di queste impostazioni (vedi sotto), ma mai quelle che potrebbero identificare te o la tua congregazione.
 
@@ -37,6 +38,8 @@ M³ invia dati diagnostici a [Sentry](https://sentry.io), il servizio che i suoi
 
 **Informazioni sulle prestazioni**, in ogni sessione: quanto tempo impiegano ad aprirsi le pagine di M³ e quanto tempo impiegano le sue richieste ai server elencati sotto, con i loro indirizzi.
 
+**Pacchetti diagnostici**, solo quando ne invii uno, con il pulsante **Invia un pacchetto diagnostico** nella finestra Informazioni di M³. Un pacchetto può contenere informazioni sul tuo sistema, sui tuoi schermi e sulla tua scheda grafica, il log delle ultime 5 sessioni di M³, le sue impostazioni e ciò che stava facendo; sei tu a scegliere quali di queste parti inviare, e M³ ti mostra esattamente cosa contiene ciascuna prima che tu la invii. Oltre a quanto elencato sotto, M³ esclude da un pacchetto i nomi e i testi che hai inserito in M³: i nomi delle sezioni personalizzate, dei separatori e delle voci delle liste di controllo, i titoli dei media che aggiungi, le tue note, i nomi dei dispositivi associati e i nomi delle scene di OBS Studio, che diventano "scene 1", "scene 2" e così via. Ogni pacchetto riceve un breve codice, che puoi indicare quando segnali un problema, così gli sviluppatori possono trovarlo. Solo gli sviluppatori di M³ possono vederlo: non viene mai reso pubblico.
+
 ### Cosa esclude M³ {#left-out}
 
 Prima di inviare i suoi dati diagnostici, M³ rimuove ciò che potrebbe identificare te o la tua congregazione:
@@ -45,8 +48,10 @@ Prima di inviare i suoi dati diagnostici, M³ rimuove ciò che potrebbe identifi
 - il PIN delle impostazioni e la password di OBS Studio;
 - i nomi delle cartelle e dei file sul tuo computer: restano solo l'unità o la cartella di primo livello di una cartella, e il tipo di un file;
 - le note che aggiungi agli elementi multimediali;
-- l'indirizzo nell'impostazione «Indirizzo web», quando non è quello predefinito;
+- l'indirizzo nell'impostazione "Indirizzo web", quando non è quello predefinito;
 - il tuo nome utente, nei percorsi delle cartelle presenti nelle sue segnalazioni.
+
+C'è un'eccezione. Quando qualcosa non va con Zoom, una segnalazione può indicare anche ciò che Zoom mostrava sullo schermo, come le sue finestre e i nomi dei suoi pulsanti, così da poter capire il problema. M³ fa tutto il possibile per escluderne qualsiasi cosa possa identificare qualcuno: esclude ciò che Zoom elenca, come i partecipanti, i messaggi della chat e le finestre proposte per la condivisione, e nasconde i numeri lunghi, come gli ID delle adunanze, i passcode e i numeri di telefono. Zoom può mostrare un nome anche altrove, per esempio in un avviso che qualcuno ha alzato la mano, quindi M³ non può garantire che nessun nome venga mai incluso in quella parte di una segnalazione.
 
 I dati non contengono alcun nome, indirizzo email o account, perché M³ non ne ha. M³ chiede a Sentry di non registrare il tuo indirizzo IP, e Sentry è impostato per non conservarlo.
 

@@ -81,8 +81,8 @@ Per le adunanze di congregazione **ibride** o **in presenza**, la modalità di p
 ### Funzionalità avanzate {#about-advanced-features}
 
 - **Cartella condivisa**: aggiungi automaticamente i media alle adunanze da una cartella sincronizzata da Dropbox, OneDrive, iCloud Drive o Google Drive
-- **Esportazione media**: Esporta automaticamente i media in cartelle, organizzati per data
-- **Presentazione del sito**: Presenta il sito ufficiale sui monitor esterni
+- **Esportazione dei media**: Esporta automaticamente i media in cartelle, organizzati per data
+- **Presentazione del sito web**: Presenta il sito ufficiale sui monitor esterni
 - **Timer dell'adunanza**: finestra timer facoltativa per cronometrare le parti dell'adunanza
 - **Strumenti per la registrazione dell'adunanza**: controlla la registrazione di OBS o un'applicazione di registrazione esterna
 - **Scorciatoie da tastiera**: Scorciatoie da tastiera personalizzabili per molte funzioni
@@ -98,7 +98,7 @@ I media per le adunanze dei Testimoni di Geova possono essere scaricati automati
 
 M³ è stato tradotto in molte lingue da volontari. Puoi impostare la lingua dell'interfaccia di M³ che preferisci, indipendentemente dalla lingua usata per scaricare i media. Questo significa che puoi usare M³ nella tua lingua preferita e scaricare i media in qualsiasi altra lingua supportata.
 
-Per dettagli sulle lingue di ripiego e i sottotitoli, consulta le [FAQ](faq#language-support).
+Per dettagli sulla lingua media secondaria e i sottotitoli, consulta le [FAQ](faq#language-support).
 
 ## Requisiti di sistema {#system-requirements}
 

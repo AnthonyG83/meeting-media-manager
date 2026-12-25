@@ -1,5 +1,5 @@
 <template>
-  <q-layout class="non-selectable column no-wrap" view="hHh LpR lFr">
+  <q-layout class="non-selectable column no-wrap" view="hHh LpR lFf">
     <!-- Top bar -->
     <HeaderBase />
 
@@ -174,6 +174,7 @@ import {
   clearMeetingCheckStatusPruneTimers,
   downloadSongbookVideos,
   getJwMepsInfo,
+  isWatchedItemInFolder,
   isWatchedItemOfFile,
   setUrlVariables,
   watchedItemMapper,
@@ -183,6 +184,7 @@ import {
   registerAllCustomShortcuts,
   unregisterAllCustomShortcuts,
 } from 'src/helpers/keyboardShortcuts';
+import { dropUnfitLanguageVariant } from 'src/helpers/language-variants';
 import {
   markUnplayable,
   removeOrphanedConversions,
@@ -204,6 +206,7 @@ import {
 import {
   checkLowDiskSpaceAndNotify,
   createTemporaryNotification,
+  notifyAudioOutputFailed,
   notifyDiskFull,
   notifyYeartextPreviewFailed,
 } from 'src/helpers/notifications';
@@ -231,6 +234,7 @@ import {
   scheduleNextZoomStep,
   scheduleZoomAutomations,
 } from 'src/helpers/zoom-meeting-day';
+import { keepZoomStepsInOrder } from 'src/helpers/zoom-part-steps';
 import {
   runZoomStartupCheck,
   watchZoomChanges,
@@ -711,6 +715,23 @@ async function handleAddWatchFolderEvent(
   sortMediaItems(dayObj.mediaSections);
 }
 
+/**
+ * A dated folder that appeared (it's about to be read again) or went away:
+ * takes its files' items off the list. Only that folder's, since a date can
+ * have more than one (`2026-12-27` and `2026-12-27 Sunday`).
+ */
+function handleDayFolderEvent(
+  dayObj: DateInfo,
+  day: string,
+  folderPath?: string,
+) {
+  if (!folderPath) return;
+  removeWatchedItems(
+    dayObj,
+    (item) => !!item && isWatchedItemInFolder(item, day, folderPath),
+  );
+}
+
 async function handleUnlinkCleanup(changedPath: string) {
   try {
     const filename = basename(changedPath);
@@ -777,6 +798,7 @@ function sortMediaItems(sections: MediaSectionWithConfig[]) {
       return aOrder - bOrder || SORTER.compare(a.title, b.title);
     });
   }
+  keepZoomStepsInOrder(sections);
 }
 
 const updateWatchFolderRef = async ({
@@ -826,7 +848,7 @@ const updateWatchFolderRef = async ({
       /* falls through */
 
       case 'unlinkDir':
-        removeWatchedItems(dayObj, (item) => item?.source === 'watched');
+        handleDayFolderEvent(dayObj, day, changedPath);
         break;
 
       case 'unlink':
@@ -1238,6 +1260,11 @@ const { post: postOnline } = useBroadcastChannel<boolean, boolean>({
 
 const { data: gpuDecodeFailed } = useBroadcastChannel<number, number>({
   name: 'gpu-decode-failed',
+});
+
+// The computer's sound output kept failing, which ended the media.
+const { data: audioOutputFailed } = useBroadcastChannel<number, number>({
+  name: 'audio-output-failed',
 });
 
 // A file the media window has no decoder for on this computer (HEVC on a
@@ -1973,6 +2000,8 @@ watchImmediate(displayCameraId, (newCameraId) => {
   }
 });
 
+watch(() => currentSettings.value?.lang, dropUnfitLanguageVariant);
+
 watch(
   () => currentLangObject.value?.isSignLanguage,
   (newIsSignLanguage) => {
@@ -1988,6 +2017,8 @@ watch(
     currentSettings.value?.lang,
     currentSettings.value?.langFallback,
     currentSettings.value?.langSubtitles,
+    // Profiles from before this setting get 'none': that's no change
+    currentSettings.value?.langVariant ?? 'none',
     currentSettings.value?.enableSubtitles,
     currentSettings.value?.mwDay,
     currentSettings.value?.weDay,
@@ -2147,6 +2178,7 @@ watchImmediate(
     currentSettings.value?.remoteViewShowCountdown,
     currentSettings.value?.remoteViewCountdownMinutes,
     currentSettings.value?.remoteViewShowHands,
+    currentSettings.value?.remoteViewHandsAsList,
     currentSettings.value?.remoteViewShowMedia,
     currentSettings.value?.remoteViewFocusLayout,
     currentSettings.value?.remoteViewKeepAwake,
@@ -2459,6 +2491,8 @@ useIntervalFn(
 // Tells the user the disk is full whenever a write fails for lack of space
 // (downloads say so through onDownloadError instead).
 useEventListener(globalThis, DISK_FULL_ERROR_EVENT, notifyDiskFull);
+
+whenever(audioOutputFailed, notifyAudioOutputFailed);
 
 watch(noDecoderHere, (failure) => {
   if (failure?.url) void markUnplayable(failure.url);

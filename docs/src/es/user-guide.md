@@ -70,7 +70,7 @@ Para presentar archivos multimedia durante una reunión:
 
 1. Selecciona la fecha y el archivo multimedia que quieres presentar
 2. Haz clic en el botón de reproducción o usa el atajo de teclado
-3. Los archivos multimedia empezarán a reproducirse en la pantalla de presentación
+3. Los archivos multimedia empezarán a reproducirse en la ventana de archivos multimedia
 4. Usa los controles para reproducir, pausar o navegar por los archivos multimedia
 
 ### Controles del reproductor multimedia {#media-player-controls}
@@ -155,13 +155,13 @@ Configura atajos de teclado personalizados para acceder rápidamente a las funci
 
 ## Herramientas de pantalla {#display-tools}
 
-### Ventana de presentación de archivos multimedia {#media-display-window}
+### Ventana de archivos multimedia {#media-display-window}
 
-La ventana de presentación de archivos multimedia es la que ve el auditorio. Puede colocarse en una pantalla externa o usarse en modo ventana, según tu equipo.
+La ventana de archivos multimedia es la que ve el auditorio. Puede colocarse en una pantalla externa o usarse en modo ventana, según tu equipo.
 
 Usa la ventana emergente de pantalla para:
 
-- Mostrar u ocultar la presentación de archivos multimedia
+- Mostrar u ocultar la ventana de archivos multimedia
 - Elegir la pantalla o el tipo de ventana
 - Seleccionar un fondo personalizado temporal en lugar del texto del año
 - Usar una cámara disponible como fondo. Esto se usa principalmente en congregaciones de lenguaje de señas.
@@ -188,11 +188,11 @@ El número de partes, las duraciones modificadas, las partes personalizadas y lo
 
 #### Aviso de mano levantada {#user-guide-timer-hand-alert}
 
-El botón **Aviso de mano levantada** en la ventana emergente del cronómetro muestra una mano grande en la pantalla del cronómetro para llamar la atención del presidente, por ejemplo, cuando alguien en Zoom levanta la mano. Con el [ayudante para manos levantadas de Zoom Meeting Manager](/settings-guide#zoom-meeting-manager-hand-alert), M³ la muestra automáticamente cada vez que alguien levanta la mano en Zoom, junto con su nombre, y te permite activar su micrófono, y luego volver a silenciarlo y bajarle la mano con un solo clic en cada caso.
+El botón **Aviso de mano levantada** en la ventana emergente del cronómetro muestra una mano grande en la pantalla del cronómetro para llamar la atención del presidente, por ejemplo, cuando alguien en Zoom levanta la mano. Con el [ayudante para manos levantadas del Administrador de reuniones de Zoom](/settings-guide#zoom-meeting-manager-hand-alert), M³ la muestra automáticamente cada vez que alguien levanta la mano en Zoom, junto con su nombre, y te permite activar su micrófono, y luego volver a silenciarlo y bajarle la mano con un solo clic en cada caso.
 
 #### El cronómetro en una tableta {#user-guide-timer-remote}
 
-La [vista remota](/settings-guide#remote-view) opcional muestra en una tableta o teléfono en el atril el cronómetro, la cuenta regresiva para la reunión, las manos levantadas en Zoom y, en beta, las imágenes y los videos que muestra la ventana de multimedia, para que el discursante vea el tiempo restante de forma privada mientras todos los controles permanecen en M³. Vincula el dispositivo una sola vez escaneando el código QR que muestra M³ o escribiendo el código que aparece: el botón de la vista remota en la isla de acciones abre su ventana emergente, y M³ la abre por sí solo antes de las reuniones hasta que se conecte un dispositivo vinculado. Su vista enfocada muestra el tiempo en un anillo de progreso, con los nombres de los participantes de Zoom que han levantado la mano enumerados al lado. La página también mantiene encendida la pantalla de la tableta mientras está abierta, para que no se bloquee a mitad de una parte.
+La [vista remota](/settings-guide#remote-view) opcional muestra en una tableta o teléfono en el atril el cronómetro, la cuenta regresiva para la reunión, las manos levantadas en Zoom y, en beta, las imágenes y los videos que muestra la ventana de archivos multimedia, para que el discursante vea el tiempo restante de forma privada mientras todos los controles permanecen en M³. Vincula el dispositivo una sola vez escaneando el código QR que muestra M³ o escribiendo el código que aparece: el botón de la vista remota en la isla de acciones abre su ventana emergente, y M³ la abre por sí solo antes de las reuniones hasta que se conecte un dispositivo vinculado. Su vista enfocada muestra el tiempo en un anillo de progreso, con los nombres de los participantes de Zoom que han levantado la mano enumerados al lado; una opción permite mantener siempre esos nombres en la lista. La página también mantiene encendida la pantalla de la tableta mientras está abierta, para que no se bloquee a mitad de una parte.
 
 #### Acceso rápido {#user-guide-timer-quick-access}
 
@@ -218,6 +218,16 @@ M³ se puede integrar con Zoom para compartir pantalla automáticamente:
 2. **Configurar atajo** - Configura el atajo de teclado para compartir pantalla que está establecido en Zoom. Asegúrate de que la casilla "global" esté marcada en Zoom.
 3. **Control automático** - M³ activará o desactivará automáticamente la pantalla compartida en Zoom cuando sea necesario
 4. **Control manual** - Puedes seguir controlando manualmente la pantalla compartida desde Zoom si hace falta
+
+### Pasos de las partes por Zoom {#zoom-part-steps}
+
+Quien presenta una parte desde Zoom se ve en el televisor a través de la ventana de Zoom, detrás de la ventana de archivos multimedia. Por cada parte que se presenta desde Zoom, M³ puede añadir dos pasos a la lista de archivos multimedia: **Ocultar ventana de archivos multimedia**, en el que se hace clic cuando empieza la parte para que el televisor muestre Zoom, y **Mostrar ventana de archivos multimedia**, en el que se hace clic cuando termina. Después de hacer clic en el primero, el segundo aparece marcado como **Siguiente**. Para ver cómo funciona, [prueba la configuración de Zoom](/zoom-display-setup-demo) en tu navegador.
+
+- **Antes de la reunión** - Cuando M³ pregunte si alguien participará por Zoom, responde **Sí** y luego elige las partes. **Seleccionar todas las partes habituales** y **Todas las asignaciones de estudiante** eligen varias a la vez, y **Añadir otra parte** añade una parte propia, como una entrevista. Antes de la reunión del fin de semana, el discurso público ya está elegido. Las partes se numeran como en la Guía de actividades: del 1 al 3 para las partes de **Tesoros de la Biblia** y a partir del 4 para las asignaciones de estudiante. Las partes de **Nuestra vida cristiana** y el **Estudio bíblico de la congregación** se numeran una vez que se indica el número de partes de la semana en el cronómetro de la reunión.
+- **Qué archivos multimedia van con una parte** - En la reunión de entre semana, una sección tiene varias partes, así que M³ pregunta qué archivos multimedia de la sección van con cada parte elegida y coloca sus pasos alrededor de ellos. Elige **Ninguno de estos** para ponerlos al final de los archivos multimedia de la sección. M³ no lo pregunta para el discurso público, el Estudio de La Atalaya ni los discursos del superintendente de circuito, que tienen su propia sección, ni para el Estudio bíblico de la congregación, cuyos archivos multimedia ya conoce.
+- **Dónde se colocan** - Los pasos del discurso público van después de su canción de inicio, alrededor de los archivos multimedia del discurso. Arrastra un paso, o usa sus flechas, para moverlo a cualquier lugar: el paso **Mostrar ventana de archivos multimedia** de una parte siempre se queda después de su paso **Ocultar ventana de archivos multimedia**.
+- **Repetir la configuración** - Para volver a hacer la configuración de la reunión de hoy, por ejemplo, cuando resulta que un discursante participará por Zoom, elige **Añadir archivos multimedia** › **Configurar Zoom para los participantes remotos**, o **Más opciones** › **Configurar Zoom para los participantes remotos** en la ventana del Administrador de reuniones de Zoom. Empieza por las partes.
+- **Cualquier día** - Para cambiar las partes de la reunión del día seleccionado, elige **Añadir archivos multimedia** › **Pasos de las partes por Zoom**. Al desmarcar una parte se quitan sus dos pasos; una parte marcada recibe sus pasos al final de su sección. La papelera de un paso también quita los dos pasos de su parte.
 
 ## Integración con OBS Studio {#user-guide-obs-integration}
 
@@ -248,7 +258,7 @@ M³ cambia automáticamente las escenas de OBS durante las presentaciones:
 Activa esta opción para retrasar el envío de imágenes a OBS hasta que se active manualmente:
 
 1. Activa "No compartir imágenes automáticamente" en los ajustes de OBS
-2. Las imágenes solo se compartirán cuando hagas clic en el botón **Mostrar imagen a los participantes de Zoom** sobre la imagen en pantalla. Esto es útil para mostrar primero las imágenes al auditorio presencial.
+2. Las imágenes solo se compartirán cuando hagas clic en el botón **Mostrar imagen para los participantes de Zoom** sobre la imagen en pantalla. Esto es útil para mostrar primero las imágenes al auditorio presencial.
 
 #### Comportamiento del cambio de escenas {#user-guide-scene-switching}
 
@@ -316,7 +326,7 @@ Añade tus propios archivos multimedia a M³:
 2. **Arrastrar y soltar** - Arrastra archivos directamente a M³
 3. **Carpeta compartida** - Añade archivos multimedia automáticamente desde una carpeta sincronizada con Dropbox, OneDrive, iCloud Drive o Google Drive
 4. **Archivos JWPUB y listas de reproducción** - Importa publicaciones y listas de reproducción
-5. **Archivos multimedia de discursos públicos (S-34 / S-34mp)** - Importa archivos multimedia de discursos públicos mediante archivos JWPUB S‑34 o S‑34mp
+5. **Archivos multimedia del discurso público (S-34 / S-34mp)** - Importa archivos multimedia de discursos públicos mediante archivos JWPUB S‑34 o S‑34mp
 6. **Videos del sitio web oficial** - Busca videos y añádelos a la fecha seleccionada
 7. **Archivos multimedia de la Biblia de estudio y la Biblia en lenguaje de señas** - Añade imágenes, videos, mapas, referencias históricas o videos de la Biblia en lenguaje de señas para los pasajes seleccionados
 
@@ -349,7 +359,7 @@ Añade archivos multimedia desde una carpeta sincronizada con una aplicación de
 
 1. **Actívalo** - Responde "Sí" cuando el asistente de configuración pregunte sobre aplicaciones de almacenamiento en la nube, o ve a **Configuración** > **Integraciones** > **Carpeta compartida** y activa **Añadir archivos multimedia desde una carpeta compartida**
 2. **Elige la carpeta** - Elige una carpeta dentro de tu aplicación de almacenamiento en la nube, preferiblemente una nueva dedicada solo a esto
-3. **Carpetas fechadas** - M³ crea una carpeta dentro para cada próxima reunión, nombrada con la fecha de la reunión escrita como año-mes-día (por ejemplo, `2026-03-25`)
+3. **Carpetas fechadas** - M³ crea una carpeta dentro para cada próxima reunión, nombrada con la fecha de la reunión escrita como año-mes-día, seguida del día de la semana (por ejemplo, `2026-03-25 Miércoles`)
 4. **Añade archivos** - Pon fotos, videos, archivos de audio o listas de reproducción de JW Library en la carpeta de una reunión y se añadirán automáticamente a la lista de multimedia de esa reunión. Para otro día, crea una carpeta nombrada de la misma manera
 5. **Carpetas pasadas** - Cuando termina una semana, M³ elimina las carpetas de esa semana y sus archivos para todos los que usan la carpeta compartida. Desactiva **Eliminar carpetas de reuniones pasadas** para conservarlos
 
@@ -375,8 +385,8 @@ Comparte el sitio web oficial en pantallas externas:
 ### Controles del sitio web {#website-controls}
 
 - **Abrir sitio web** - Abre una ventana aparte del sitio web
-- **Iniciar duplicación** - Muestra la ventana del sitio web en la pantalla de archivos multimedia para el auditorio
-- **Detener duplicación** - Deja de mostrar el sitio web y vuelve al texto del año o al fondo de la pantalla de archivos multimedia
+- **Iniciar duplicación** - Muestra la ventana del sitio web en la ventana de archivos multimedia para el auditorio
+- **Detener duplicación** - Deja de mostrar el sitio web y vuelve al texto del año o al fondo de la ventana de archivos multimedia
 - **Navegación** - Controles de navegación estándar del navegador
 - **Actualizar** - Vuelve a cargar la página actual
 - **Cerrar** - Sale del modo de presentación del sitio web
@@ -435,7 +445,7 @@ Configura atajos de teclado personalizados para trabajar con eficiencia:
 
 #### Problemas de rendimiento {#user-guide-performance-issues}
 
-- Guardar en caché los archivos de video del cancionero
+- Guardar en caché los videos del cancionero
 - Reduce la resolución máxima
 - Borra archivos antiguos de la caché
 - Comprueba el espacio disponible en disco
@@ -445,7 +455,7 @@ Configura atajos de teclado personalizados para trabajar con eficiencia:
 
 - Revisa la configuración del idioma de los archivos multimedia
 - Asegúrate de que el idioma esté disponible en JW.org
-- Prueba con un idioma alternativo
+- Prueba con un idioma secundario de los archivos multimedia
 - Revisa la configuración del idioma de la interfaz
 
 #### PIN de configuración olvidado {#user-guide-forgotten-settings-pin}
