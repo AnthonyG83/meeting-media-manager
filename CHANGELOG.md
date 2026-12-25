@@ -4,6 +4,12 @@
 
 For translations of the most important changes, see the [`./release-notes/`](./release-notes/) directory.
 
+## UPCOMING VERSION
+
+### 🐞 Bug Fixes
+
+- 🐞 **Zoom Meeting Manager**: M³ could miss the raised hand of a Zoom participant with a number in brackets in their name, such as "Smith family (3)", and the hands of everyone listed between two such participants. It took those names for headings of Zoom's participants list, like "Waiting room (2)".
+
 ## v26.12.5
 
 ### ✨ New Features
