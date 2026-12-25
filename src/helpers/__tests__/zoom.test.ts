@@ -160,13 +160,17 @@ beforeEach(() => {
   zoomState.runLabel = null;
   Object.assign(mediaPlaying, AT_REST);
   Object.assign(currentSettings, {
+    zoomAutoFocusMediaWindow: false,
+    zoomEnable: false,
     zoomMeetingManagerAutoLaunchMeeting: false,
+    zoomMeetingManagerAutomateMediaSharing: false,
     zoomMeetingManagerAutomateMeetingAudioSettings: false,
     zoomMeetingManagerAutomatePostMeetingAudioSettings: false,
     zoomMeetingManagerMuteHostMicDuringMedia: false,
     zoomMeetingManagerPostMeetingAskToUnmute: true,
     zoomMicOffTitle: 'Unmute',
     zoomMicOnTitle: 'Mute',
+    zoomScreenShareShortcut: null,
     zoomVideoOffTitle: 'Start Video',
     zoomVideoOnTitle: 'Stop Video',
   });
@@ -554,6 +558,33 @@ describe('automated media sharing', () => {
     expect(zoomSharing).toBe(false);
   });
 
+  it('starts sharing again after a stop that is still under way', async () => {
+    const { automateZoomMediaSharing } = await import('../zoom');
+    await automateZoomMediaSharing(true);
+
+    const respond = zoomCommandMock.getMockImplementation();
+    if (!respond) throw new Error('Missing Zoom command mock');
+    let releaseStop!: () => void;
+    const stopGate = new Promise<void>((resolve) => {
+      releaseStop = resolve;
+    });
+    zoomCommandMock.mockImplementation(async (command) => {
+      if (command.type === 'stop-share') await stopGate;
+      return respond(command);
+    });
+
+    const stopping = automateZoomMediaSharing(false);
+    await vi.waitFor(() => expect(commandTypes()).toContain('stop-share'));
+    const restarting = automateZoomMediaSharing(true);
+    releaseStop();
+    await Promise.all([stopping, restarting]);
+
+    expect(zoomSharing).toBe(true);
+    expect(
+      commandTypes().filter((type) => type === 'start-share'),
+    ).toHaveLength(2);
+  });
+
   it('leaves a share the user started alone, then and after the media', async () => {
     zoomSharing = true;
     const { automateZoomMediaSharing } = await import('../zoom');
@@ -880,7 +911,9 @@ describe('testing the share window', () => {
     const { testZoomShareEntry } = await import('../zoom');
 
     expect(await testZoomShareEntry('Share')).toEqual({
+      entryCount: undefined,
       error: undefined,
+      mediaWindowFound: undefined,
       opened: false,
       pickerError: 'share-picker-not-found',
       pressedVia: 'more',
@@ -890,6 +923,35 @@ describe('testing the share window', () => {
       windowSelected: false,
       windowsLeft: ['zBubbleBaseClass'],
       windowsOpened: ['zBubbleBaseClass', 'ZPMoreMenuClass'],
+    });
+  });
+
+  it('passes on the picker diagnostics when the picker opened', async () => {
+    zoomCommandMock.mockResolvedValue({
+      entryCount: 12,
+      mediaWindowFound: true,
+      moreWindowsHidden: true,
+      ok: true,
+      opened: true,
+      windowListed: false,
+      windowSelected: false,
+    });
+    const { testZoomShareEntry } = await import('../zoom');
+
+    expect(await testZoomShareEntry('Share')).toEqual({
+      entryCount: 12,
+      error: undefined,
+      mediaWindowFound: true,
+      moreWindowsHidden: true,
+      opened: true,
+      pickerError: undefined,
+      pressedVia: undefined,
+      presses: undefined,
+      snapshot: undefined,
+      windowListed: false,
+      windowSelected: false,
+      windowsLeft: undefined,
+      windowsOpened: undefined,
     });
   });
 });
@@ -2183,6 +2245,85 @@ describe('stopping Zoom sharing after media', () => {
     await Promise.resolve();
     expect(commandTypes()).not.toContain('stop-share');
   });
+
+  it('sends the stop shortcut only for a share M³ started', async () => {
+    vi.useFakeTimers();
+    try {
+      Object.assign(currentSettings, {
+        zoomEnable: true,
+        zoomMeetingManagerAutomateMediaSharing: false,
+        zoomScreenShareShortcut: 'Ctrl+Alt+S',
+      });
+      const { sendKeyboardShortcut } =
+        await import('src/helpers/keyboard-shortcuts');
+      const sendShortcut = vi.mocked(sendKeyboardShortcut);
+      const { stopZoomSharingAfterMedia, triggerZoomScreenShare } =
+        await import('../zoom');
+
+      // Nothing was shared by M³ (an image, say): the toggle stays untouched.
+      stopZoomSharingAfterMedia();
+      expect(sendShortcut).not.toHaveBeenCalled();
+
+      // A start still on its way is called off, not toggled off.
+      triggerZoomScreenShare(true);
+      vi.advanceTimersByTime(200);
+      stopZoomSharingAfterMedia();
+      vi.advanceTimersByTime(500);
+      expect(sendShortcut).not.toHaveBeenCalled();
+
+      // A share M³ started is stopped, once.
+      triggerZoomScreenShare(true);
+      vi.advanceTimersByTime(500);
+      expect(sendShortcut).toHaveBeenCalledTimes(1);
+      stopZoomSharingAfterMedia();
+      expect(sendShortcut).toHaveBeenCalledTimes(2);
+      stopZoomSharingAfterMedia();
+      expect(sendShortcut).toHaveBeenCalledTimes(2);
+      expect(sendShortcut).toHaveBeenLastCalledWith('Ctrl+Alt+S', 'Zoom');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('starting Zoom sharing for media', () => {
+  it('uses the keyboard shortcut when the Meeting Manager does not automate media sharing', async () => {
+    vi.useFakeTimers();
+    try {
+      Object.assign(currentSettings, {
+        zoomEnable: true,
+        zoomMeetingManagerAutomateMediaSharing: false,
+        zoomScreenShareShortcut: 'Ctrl+Alt+S',
+      });
+      const { sendKeyboardShortcut } =
+        await import('src/helpers/keyboard-shortcuts');
+      const sendShortcut = vi.mocked(sendKeyboardShortcut);
+      const { startZoomSharingForMedia } = await import('../zoom');
+
+      expect(await startZoomSharingForMedia()).toBe(true);
+      expect(sendShortcut).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(500);
+      expect(sendShortcut).toHaveBeenCalledWith('Ctrl+Alt+S', 'Zoom');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shares through the Meeting Manager when its media sharing is automated', async () => {
+    Object.assign(currentSettings, {
+      zoomEnable: true,
+      zoomMeetingManagerAutomateMediaSharing: true,
+      zoomScreenShareShortcut: 'Ctrl+Alt+S',
+    });
+    const { sendKeyboardShortcut } =
+      await import('src/helpers/keyboard-shortcuts');
+    const sendShortcut = vi.mocked(sendKeyboardShortcut);
+    const { startZoomSharingForMedia } = await import('../zoom');
+
+    expect(await startZoomSharingForMedia()).toBe(true);
+    expect(commandTypes()).toEqual(['meeting', 'start-share']);
+    expect(sendShortcut).not.toHaveBeenCalled();
+  });
 });
 
 describe("acting on a raised hand's participant", () => {
@@ -2314,7 +2455,7 @@ describe('warning about an older Zoom', () => {
           group: 'zoom-outdated-version',
           icon: 'mmm-warning',
           message:
-            'Zoom 6.5.12 is older than Zoom 7.2.1, the version M³ is tested with',
+            'Zoom 6.5.12 is older than Zoom 7.0.0, the version M³ is tested with',
           timeout: 15_000,
           type: 'warning',
         },
@@ -2327,13 +2468,13 @@ describe('warning about an older Zoom', () => {
 
     zoomSays('6.5.12.14128');
     await getZoomMeetingState();
-    zoomSays('7.1.9.48550');
+    zoomSays('6.7.8.32670');
     await getZoomMeetingState();
 
     expect(versionWarnings()).toHaveLength(2);
   });
 
-  it.each(['7.2.1.48556', '7.3.0.100'])(
+  it.each(['7.0.0.30000', '7.0.5.38856', '7.2.1.48556', '7.3.0.100'])(
     'says nothing about Zoom %s',
     async (version) => {
       zoomSays(version);
@@ -2391,7 +2532,7 @@ describe('warning about an older Zoom', () => {
         expect(versionWarnings()).toHaveLength(1);
         expect(versionWarnings()[0]?.[0]).toMatchObject({
           message:
-            'Zoom 6.5.12 is older than Zoom 7.2.1, the version M³ is tested with',
+            'Zoom 6.5.12 is older than Zoom 7.0.0, the version M³ is tested with',
         });
         expect(commandTypes()).toEqual([]);
       },
@@ -2405,7 +2546,7 @@ describe('warning about an older Zoom', () => {
 
       expect(versionWarnings()[0]?.[0]).toMatchObject({
         message:
-          'Zoom 6.5.12 is older than Zoom 7.2.1, the version M³ is tested with',
+          'Zoom 6.5.12 is older than Zoom 7.0.0, the version M³ is tested with',
       });
     });
 
@@ -2444,9 +2585,14 @@ describe('warning about an older Zoom', () => {
 describe('describing Zoom for error reports', () => {
   it('reads what Zoom shows, without the overlay', async () => {
     const snapshot = {
-      dialogs: { 'SomeZoomDialog 420x240': ['Join', 'Cancel'] },
       meeting: false,
       sharing: false,
+      windowControls: {
+        'SomeZoomDialog 420x240 shown, dialog': [
+          'button: Join',
+          'button: Cancel',
+        ],
+      },
       windows: ['SomeZoomDialog'],
       zoomVersion: '7.2.5.51704',
     };

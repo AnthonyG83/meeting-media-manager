@@ -68,7 +68,7 @@ Numele congregației tale. Acesta este folosit pentru organizare și afișare.
 
 **Implicit**: Gol (trebuie setat în timpul configurării)
 
-### Limba întrunirilor {#meeting-language}
+### Limba conținutului media {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ Limba principală pentru descărcarea fișierelor media. Aceasta ar trebui să c
 
 **Implicit**: Engleză (E)
 
-### Limba de rezervă {#fallback-language}
+### Limbă secundară pentru conținutul media {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ O limbă secundară folosită când fișierele media nu sunt disponibile în lim
 **Opțiuni**: Toate limbile disponibile pe site-ul oficial al Martorilor lui Iehova
 
 **Implicit**: Niciuna
+
+### Varianta regională a limbii {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Unele videoclipuri sunt disponibile și într-o variantă regională a limbii conținutului media, cum ar fi franceza canadiană pentru franceză. Această setare alege varianta respectivă și apare doar când limba conținutului media are una.
+
+Când un videoclip este disponibil în variantă, M³ folosește acea versiune dacă este la fel de lungă ca cea obișnuită: atunci este același film, cu propria coloană sonoră. Dacă cele două nu au aceeași durată, versiunea variantei poate fi o ediție mai veche sau mai nouă a videoclipului, așa că M³ o păstrează pe cea obișnuită și marchează videoclipul în lista elementelor media cu un buton portocaliu. Fă clic pe el pentru a compara ambele versiuni una lângă alta, cu imagini preluate din ambele în aceleași momente, și alege versiunea de utilizat. M³ reține această alegere pentru videoclip.
+
+Când versiunea regională este același film (sau este aleasă manual), M³ o caută mai întâi pe ea, apoi limba conținutului media, apoi limba secundară pentru conținutul media. În caz contrar, M³ caută mai întâi în limba conținutului media, apoi în variantă, apoi în limba secundară pentru conținutul media.
+
+**Opțiuni**: Automat, una dintre variantele limbii conținutului media sau Niciunul. Automat alege varianta regiunii computerului, în funcție de fusul orar și setările regionale. Locația computerului nu este căutată și nu este trimisă nicăieri.
+
+**Implicit**: Automat pentru profilurile noi, Niciuna pentru profilurile create înainte de a exista această setare
 
 ### Ziua întrunirii din timpul săptămânii {#midweek-meeting-day}
 
@@ -183,11 +197,13 @@ Sincronizează manual programul actual și viitor al întrunirilor cu informați
 
 <!-- **Setting**: `zoomDisplaySetupHelp` -->
 
-Cineva care prezintă o parte din Zoom este văzut pe televizor prin fereastra Zoom, care este de obicei ascunsă în spatele ecranului media: ascunde ecranul media pentru a o arăta. Înainte de fiecare întrunire, M³ întreabă dacă vreuna dintre părțile zilei va fi prezentată de cineva din Zoom (înainte de întrunirea de la sfârșitul săptămânii, dacă vorbitorul va fi din Zoom). Dacă da, te ajută să pregătești fereastra Zoom pe televizor: ascunde pentru o clipă ecranul media ca să poți verifica dacă fereastra Zoom este pe televizor și umple tot ecranul, îți spune cum să o faci pe ecran complet dacă nu este (dublu clic în mijlocul ferestrei Zoom), arată din nou ecranul media deasupra ferestrei Zoom, indică butoanele care le ascund și le arată când este momentul să arăți fereastra Zoom, apoi îți spune când totul este gata.
+Cineva care prezintă o parte de pe Zoom este văzut pe televizor prin fereastra Zoom, care este de obicei ascunsă în spatele ecranului media: ascunde ecranul media pentru a o arăta. Înainte de fiecare întrunire, M³ întreabă dacă vreuna dintre părțile zilei va fi prezentată de cineva pe Zoom (înainte de întrunirea de la sfârșitul săptămânii, dacă vorbitorul va fi pe Zoom). Dacă da, te ajută să pregătești fereastra Zoom pe televizor: ascunde pentru o clipă ecranul media ca să poți verifica dacă fereastra Zoom este pe televizor și umple tot ecranul, îți spune cum să o faci pe tot ecranul dacă nu este (dublu clic în mijlocul ferestrei Zoom), arată din nou ecranul media deasupra ferestrei Zoom, indică butoanele care îl ascund și îl arată când este momentul să arăți fereastra Zoom, apoi îți spune când totul este gata.
 
-Când opțiunea **Meeting window view** din Zoom este setată pe **Dual window**, Zoom arată participanții într-o a doua fereastră care poate rămâne pe televizor. Cu [Managerul întrunirilor Zoom](#zoom-meeting-manager) activat, M³ mută acea fereastră și pe televizor și o face pe ecran complet pentru tine.
+Când opțiunea **Meeting window view** din Zoom este setată pe **Dual window**, Zoom arată participanții într-o a doua fereastră care poate rămâne pe televizor. Cu [Managerul întrunirilor Zoom](#zoom-meeting-manager) activat, M³ mută acea fereastră și pe televizor și o face pe tot ecranul pentru tine.
 
-M³ întreabă o dată pe întrunire, de la cu puțin peste o oră înainte de începerea ei până la începerea ei, și doar cât timp ecranul media umple un ecran al său. Pentru a dezactiva întrebarea, alege **Nu mă mai întreba**, apoi **Oprește**.
+M³ întreabă o dată pe întrunire, de la cu puțin peste o oră înainte de începerea ei până la începerea ei, și doar cât timp ecranul media umple un ecran al său. Pentru a dezactiva întrebarea, alege **Nu mă mai întreba**, apoi **Dezactivează**.
+
+După **Da**, M³ întreabă și ce părți vor fi prezentate de pe Zoom și adaugă în lista elementelor media un pas **Ascunde ecranul media** și un pas **Afișează ecranul media** pentru fiecare dintre ele: vezi [Pașii pentru părțile de pe Zoom](/user-guide#zoom-part-steps). De asemenea, poți [încerca configurarea Zoom](/zoom-display-setup-demo) în browser.
 
 **Implicit**: `true`
 
@@ -318,11 +334,11 @@ Exclude imaginile din notele de subsol din descărcările de fișiere media, câ
 
 **Implicit**: `false`
 
-#### Exclude videoclipurile suplimentare pentru studiul Turnului de veghe {#exclude-additional-watchtower-study-videos}
+#### Exclude videoclipurile suplimentare pentru Studiul Turnului de veghe {#exclude-additional-watchtower-study-videos}
 
 <!-- **Setting**: `excludeWtParagraphVideos` -->
 
-Exclude videoclipurile suplimentare menționate în paragrafele studiului Turnului de veghe.
+Exclude videoclipurile suplimentare menționate în paragrafele Studiului Turnului de veghe.
 
 **Implicit**: `false`
 
@@ -364,7 +380,7 @@ Limba pentru subtitrări (poate fi diferită de limba conținutului media).
 
 ### Gestionarea cache-ului {#cache-management}
 
-#### Pune în cache fișierele video ale cântărilor {#enable-extra-cache}
+#### Salvează în cache videoclipurile din cartea de cântări {#enable-extra-cache}
 
 <!-- **Setting**: `enableExtraCache` -->
 
@@ -438,7 +454,7 @@ Aceste setări se află în categoria **Integrări**.
 
 M³ poate adăuga conținut media în întrunirile tale dintr-un dosar sincronizat de o aplicație de stocare în cloud, cum ar fi Dropbox, OneDrive, iCloud Drive sau Google Drive. Aceasta este utilă când alții pregătesc conținut media pentru părțile lor și ți-l împărtășesc sau când M³ este folosit pe mai multe computere. Funcționează și un dosar de pe acest computer sau din rețeaua ta.
 
-M³ creează un dosar în dosarul partajat pentru fiecare întrunire viitoare, numit după data întrunirii scrisă ca an-lună-zi (de exemplu, `2026-03-25`). Pune fotografii, videoclipuri, fișiere audio sau liste de redare JW Library în dosarul unei întruniri și vor fi adăugate automat în lista elementelor media a acelei întruniri. Pentru a adăuga fișiere pentru altă zi, creează un dosar pentru acea zi, numit la fel. Orice altceva din dosarul partajat este ignorat.
+M³ creează un dosar în dosarul partajat pentru fiecare întrunire viitoare, numit după data întrunirii scrisă ca an-lună-zi, urmată de ziua săptămânii (de exemplu, `2026-03-25 miercuri`). Pune fotografii, videoclipuri, fișiere audio sau liste de redare JW Library în dosarul unei întruniri și vor fi adăugate automat în lista elementelor media a acelei întruniri. Pentru a adăuga fișiere pentru altă zi, creează un dosar pentru acea zi, numit la fel. Orice altceva din dosarul partajat este ignorat.
 
 :::tip Sfat
 
@@ -497,7 +513,7 @@ Alege cum arată ceasul ora din zi, în fereastra cronometrului și în vizualiz
 
 Ambele sunt activate implicit.
 
-Când secundele sunt afișate, **Afișează secundele mai mici** le face mai mici și mai estompate, ridicate lângă minute, astfel încât orele și minutele să iasă în evidență. Este dezactivată implicit și nu schimbă ceasul analogic.
+Când secundele sunt afișate, **Afișează secunde mai mici** le face mai mici și mai estompate, ridicate lângă minute, astfel încât orele și minutele să iasă în evidență. Este dezactivată implicit și nu schimbă ceasul analogic.
 
 ### Acces rapid la cronometru {#timer-quick-access}
 
@@ -505,16 +521,16 @@ Când secundele sunt afișate, **Afișează secundele mai mici** le face mai mic
 
 Alege cum se ajunge la cronometru din fereastra principală:
 
-- **Comenzi rapide la trecerea cu mouse-ul peste butonul cronometrului**: trecerea cu mouse-ul peste butonul cronometrului din insula de acțiuni arată partea cronometrată, cu butoanele Începe, Pauză, Oprește și Partea următoare, fără a deschide fereastra pop-up completă a cronometrului. Activată în mod implicit.
+- **Controale rapide la trecerea cursorului peste butonul cronometrului**: trecerea cursorului peste butonul cronometrului din insula de acțiuni arată partea cronometrată, cu butoanele Începe, Pauză, Oprește și Partea următoare, fără a deschide fereastra pop-up completă a cronometrului. Activată în mod implicit.
 - **Afișează un panou al cronometrului în fereastra principală**: păstrează întreaga listă a părților întrunirii și comenzile cronometrului într-un panou fixat în partea dreaptă a ferestrei principale, mereu vizibil. Fereastra pop-up completă rămâne disponibilă din insula de acțiuni pentru setările ferestrei și ale ecranului.
 
-### Cronometrează sfatul separat {#timer-separate-counsel}
+### Cronometrează sfaturile separat {#timer-separate-counsel}
 
 <!-- **Setting**: `timerSeparateCounsel` -->
 
-Cronometrează minutul de sfat de după Citirea Bibliei și de după fiecare parte a secțiunii Să fim mai eficienți în predicare ca pe o parte separată. Este listat sub partea pe care o urmează, iar **Partea următoare** trece de la partea elevului la sfat, apoi la partea următoare. Astfel, președintele poate vedea cât mai rămâne din minut, în timp ce timpul elevului este în continuare înregistrat pentru raportul de cronometrare, unde sfatul are propria linie.
+Cronometrează minutul de sfaturi de după Citirea Bibliei și de după fiecare parte a secțiunii Să fim mai eficienți în predicare ca pe o parte separată. Este listat sub partea pe care o urmează, iar **Partea următoare** trece de la partea elevului la sfaturi, apoi la partea următoare. Astfel, președintele poate vedea cât mai rămâne din minut, în timp ce timpul elevului este în continuare înregistrat pentru raportul de cronometrare, unde sfaturile au propria linie.
 
-Sfatul durează întotdeauna un minut. Programul întrunirii, orele de începere planificate și indicatorul de avans/întârziere rămân la fel ca atunci când această setare este dezactivată.
+Sfaturile durează întotdeauna un minut. Programul întrunirii, orele de începere planificate și indicatorul de avans/întârziere rămân la fel ca atunci când această setare este dezactivată.
 
 **Implicit**: `false`
 
@@ -536,6 +552,16 @@ Formatul de numărătoare inversă **Ceas analogic cu arc de timp** arată timpu
 
 Afișează o numărătoare inversă înainte de întrunirile programate și, opțional, afișează dacă întrunirea este înainte sau în urma programului. Numărătoarea inversă a întrunirii apare doar pe ecranul cronometrului, nu pe ecranul media principal.
 
+### Scurtează studiul care începe cu întârziere {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+În modul de numărătoare inversă, numără invers timpul Studiului Bibliei în congregație și al Studiului Turnului de veghe până la ora programată pentru încheierea lor, astfel încât un studiu care începe cu întârziere să fie scurtat, iar întrunirea să se poată încheia totuși la timp. De exemplu, un studiu care începe cu 5 minute întârziere primește 25 de minute în loc de 30. Un studiu care începe la timp sau mai devreme își păstrează tot timpul alocat: nu durează niciodată mai mult decât s-a planificat. Celelalte părți primesc întotdeauna tot timpul alocat.
+
+Fără această setare, un studiu primește tot timpul alocat, oricât de târziu ar începe, dacă nu îi schimbi ora de încheiere în fereastra pop-up a cronometrului. O oră de încheiere pe care o schimbi acolo este folosită întotdeauna, indiferent dacă această setare este activată sau dezactivată.
+
+**Implicit**: `false`
+
 ### Aspectul cronometrului și depășirea timpului {#timer-appearance-and-overtime}
 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
@@ -548,15 +574,16 @@ Pentru cele mai mari cifre, setează **Dimensiunea cronometrului** la **Umple fe
 
 ### Vizualizare de la distanță {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Când este activată, M³ servește un ecran doar cu citire în rețeaua ta locală pentru o tabletă sau un telefon de la pupitru, astfel încât vorbitorul să vadă ora fără ca aceasta să fie pe ecranul congregației sau într-o partajare Zoom. Toate comenzile rămân în M³ și doar [dispozitivele asociate](#remote-view-pairing) o pot vedea.
 
 Ce afișează are o setare proprie pentru fiecare parte:
 
 - **Afișează cronometrul întrunirii**: partea cronometrată, timpul rămas și depășirea timpului, în timpul întrunirii. Este oferită doar când cronometrul întrunirii este activat.
-- **Afișează numărătoarea inversă până la întrunire**: înainte de întrunire, o numărătoare inversă până la ora de începere, conform programului întrunirilor. **Începe numărătoarea inversă cu atâtea minute înainte** stabilește când apare.
+- **Afișează numărătoarea inversă până la întrunire**: înainte de întrunire, o numărătoare inversă până la ora de începere, conform programului întrunirilor. **Pornește numărătoarea inversă cu acest număr de minute înainte** stabilește când apare.
 - **Afișează mâinile ridicate din Zoom**: participanții Zoom care au mâna ridicată, în ordinea în care au ridicat-o. Este oferită doar când alerta de mâini ridicate a Managerului întrunirilor Zoom este activată (Windows).
+- **Afișează întotdeauna mâinile ridicate ca listă**: afișează aceste mâini ridicate în lista numerotată de lângă cronometru chiar și fără **Aranjamentul focalizat** sau o imagine ori un videoclip, în locul mâinii galbene mari și al rândului cu nume. Este dezactivată în mod implicit. Este oferită doar când **Afișează mâinile ridicate din Zoom** este activată, iar **Aranjamentul focalizat**, care le listează întotdeauna, este dezactivat.
 - **Afișează fereastra media** (beta): imaginile și videoclipurile pe care le arată fereastra media (vezi [Fereastra media](#remote-view-media)).
 
 Când nu este nimic altceva de arătat, ecranul arată ora din zi. Cu opțiunea **Menține ecranul pornit** (activată implicit), pagina menține ecranul dispozitivului treaz cât timp este deschisă, astfel încât o tabletă de la pupitru să nu se blocheze sau să nu se estompeze în mijlocul părții. Se setează aici, în M³, nu pe dispozitiv. Acolo unde browserul nu permite asta pe adresa HTTP simplă a paginii, redă în schimb un videoclip fără sunet pentru a menține ecranul pornit.
@@ -654,32 +681,32 @@ Zoom nu oferă o interfață adecvată de automatizare, așa că M³ controleaz�
 
 <!-- **Settings**: `zoomMeetingManagerHandAlert` -->
 
-În timpul unei întruniri, M³ urmărește lista participanților din Zoom pentru mâini ridicate, în fiecare secundă. Cât timp partajezi în Zoom, Zoom își ascunde fereastra de întrunire și, odată cu ea, lista: M³ deschide atunci lista într-o fereastră proprie din bara de instrumente de partajare a Zoom, pentru a continua să o citească. Când cineva își ridică mâna, o notificare în M³ îți permite să **activezi sonorul** acelui participant cu un clic și, după ce termină de vorbit, să **oprești sonorul și să-i cobori mâna** cu alt clic. Butonul Zoom din insula de acțiuni listează mâinile ridicate cu aceleași butoane. Fiecare acțiune se aplică rândului respectivului participant din Zoom, după numele său exact; dacă doi participanți au același nume, M³ nu acționează asupra niciunui.
+În timpul unei întruniri, M³ urmărește lista participanților din Zoom pentru mâini ridicate, în fiecare secundă. Cât timp partajezi în Zoom, Zoom își ascunde fereastra de întrunire și, odată cu ea, lista: M³ deschide atunci lista într-o fereastră proprie din bara de instrumente de partajare a Zoom, pentru a continua să o citească. Când cineva își ridică mâna, o notificare în M³ îți permite să **activezi microfonul** acelui participant cu un clic și, după ce termină de vorbit, să **dezactivezi microfonul și să-i cobori mâna** cu alt clic. Butonul Zoom din insula de acțiuni listează mâinile ridicate cu aceleași butoane. Fiecare acțiune se aplică rândului respectivului participant din Zoom, după numele său exact; dacă doi participanți au același nume, M³ nu acționează asupra niciunui.
 
-Dacă [cronometrul întrunirii](#meeting-timer) este activat, pe ecranul cronometrului pentru președinte apare și o mână mare cu numele participantului, iar un buton **Alertă mână ridicată** din ferestrele pop-up ale cronometrului și Zoom o afișează manual. Această parte necesită afișajul cronometrului; notificările și butoanele funcționează și fără el.
+Dacă [cronometrul întrunirii](#meeting-timer) este activat, pe ecranul cronometrului pentru președinte apare și o mână mare cu numele participantului, iar un buton **Alertă mână ridicată** din ferestrele pop-up ale cronometrului și Zoom o afișează manual. Această parte necesită ecranul cronometrului; notificările și butoanele funcționează și fără el.
 
-Zoom marchează mâinile ridicate în limba sa, așa că M³ trebuie mai întâi să învețe cum: cu întrunirea deschisă în Zoom, apasă **Învață cum marchează Zoom mâinile ridicate**. M³ îți ridică propria mână, citește cum o marchează Zoom în lista participanților și ce intrare din meniu o coboară, apoi o coboară din nou. Asistentul de configurare oferă și acest pas.
+Zoom marchează mâinile ridicate în limba sa, așa că M³ trebuie mai întâi să învețe cum: cu întrunirea deschisă în Zoom, fă clic pe **Deschide asistentul de configurare**, apoi, la pasul pentru mâini ridicate, pe **Ridică-mi și coboară-mi mâna**. M³ îți ridică propria mână, citește cum o marchează Zoom în lista participanților și ce intrare din meniu o coboară, apoi o coboară din nou.
 
 **Implicit**: `false`
 
-#### Aranjarea ferestrelor {#zoom-meeting-manager-window-layout}
+#### Aranjamentul ferestrelor {#zoom-meeting-manager-window-layout}
 
 <!-- **Setting**: `zoomMeetingManagerWindowLayout` -->
 
-M³ poate pune fereastra întrunirii din Zoom și propria fereastră principală acolo unde dorești pe ecranele tale. Asistentul de configurare întreabă unde, în doi pași, iar butonul **Alege aranjarea** de aici îi redeschide oricând:
+M³ poate pune fereastra întrunirii din Zoom și propria fereastră principală acolo unde dorești pe ecranele tale. Asistentul de configurare întreabă unde, în doi pași, iar butonul **Alege aranjamentul** de aici îi redeschide oricând:
 
 1. Pe o hartă a ecranelor tale așa cum sunt aranjate, alege ecranul pentru întrunirea Zoom. Ecranul pe care fereastra media îl umple nu este niciodată oferit. Dacă ecranul Zoom nu este cel pe care se află M³, alege dacă Zoom îl are doar pentru el sau îl împarte cu M³ (M³ se mută apoi și el acolo).
 2. Pe o reprezentare a acelui ecran la forma sa reală, trage separatorul pentru a-l împărți între M³ și Zoom. Se fixează pe proporțiile obișnuite (jumătate, o treime, un sfert și așa mai departe); ține `Alt` apăsat pentru a-l trage liber. Separatorul nu lasă niciodată o fereastră mai mică decât poate fi: Zoom are nevoie de mai mult spațiu cât timp lista sa de participanți este deschisă. Pe un ecran în orientare portret, cele două ferestre se așază una deasupra celeilalte.
 
-De îndată ce se deschide întrunirea, M³ deschide lista participanților din Zoom dacă i-ai cerut asta, apoi așază ambele ferestre la locul lor. De atunci, menține Zoom acolo unde îi este locul: când Zoom își mută sau redimensionează singur fereastra, după partajarea ecranului sau când lista participanților se deschide ori se închide, M³ o pune la loc. Dacă muți sau redimensionezi singur Zoom, M³ îl lasă acolo unde l-ai pus până la următoarea întrunire. De fiecare dată când M³ mută singur Zoom, o notificare spune acest lucru, cu două butoane în caz că te încurcă: **Lasă Zoom în pace** oprește această funcție până când M³ repornește, iar **Oprește** dezactivează aranjarea ferestrelor până când o reactivezi aici. Când ecranele sunt conectate sau deconectate, M³ aranjează din nou ferestrele; dacă ecranul Zoom nu mai există, Zoom împarte ecranul M³ și M³ te anunță.
+De îndată ce se deschide întrunirea, M³ deschide lista participanților din Zoom dacă i-ai cerut asta, apoi așază ambele ferestre la locul lor. De atunci, menține Zoom acolo unde îi este locul: când Zoom își mută sau redimensionează singur fereastra, după partajarea ecranului sau când lista participanților se deschide ori se închide, M³ o pune la loc. Dacă muți sau redimensionezi singur Zoom, M³ îl lasă acolo unde l-ai pus până la următoarea întrunire. De fiecare dată când M³ mută singur Zoom, o notificare spune acest lucru, cu două butoane în caz că te încurcă: **Lasă Zoom în pace** oprește această funcție până când M³ repornește, iar **Dezactivează** dezactivează aranjamentul ferestrelor până când îl reactivezi aici. Când ecranele sunt conectate sau deconectate, M³ aranjează din nou ferestrele; dacă ecranul Zoom nu mai există, Zoom împarte ecranul M³ și M³ te anunță.
 
 În timp ce Zoom partajează fereastra media, el își ascunde propria fereastră de întrunire, inclusiv lista participanților. Cu opțiunea **Afișează lista participanților în timpul partajării** activată, M³ deschide apoi lista participanților din Zoom într-o fereastră proprie, în locul ferestrei Zoom, ca să vezi în continuare cine ridică mâna pentru a comenta. Dacă o închizi, rămâne închisă până la următoarea partajare; Zoom o închide singur când partajarea se oprește, iar fereastra sa de întrunire revine la loc.
 
-Când opțiunea **Meeting window view** din Zoom este setată pe **Dual window** (**Use dual monitors** în versiunile mai vechi de Zoom), Zoom deschide o a doua fereastră (care arată ecranul partajat sau vorbitorul). M³ o pune pe ecran complet pe ecranul ferestrei media, în spatele ferestrei media: ascunde fereastra media pentru a o vedea, de exemplu pentru a-i vedea pe participanți.
+Când opțiunea **Meeting window view** din Zoom este setată pe **Dual window** (**Use dual monitors** în versiunile mai vechi de Zoom), Zoom deschide o a doua fereastră (care arată ecranul partajat sau vorbitorul). M³ o pune pe tot ecranul ferestrei media, în spatele ferestrei media: ascunde fereastra media pentru a o vedea, de exemplu pentru a-i vedea pe participanți.
 
-Când **Aliniază-le cu Windows** este activată, M³ aliniază cele două ferestre una lângă alta folosind funcția de aliniere proprie Windows, ca și cum le-ai fi tras la marginile ecranului, astfel încât tragerea marginii dintre ele le redimensionează pe amândouă. Pentru a face asta, M³ aduce fiecare fereastră în față pentru o clipă.
+Când **Fixează-le cu Windows** este activată, M³ fixează cele două ferestre una lângă alta folosind funcția de fixare proprie Windows, ca și cum le-ai fi tras la marginile ecranului, astfel încât tragerea marginii dintre ele le redimensionează pe amândouă. Pentru a face asta, M³ aduce fiecare fereastră în față pentru o clipă.
 
-Butonul **Aranjează ferestrele** din fereastra pop-up Zoom pune totul la loc oricând. Aranjarea ferestrelor este păstrată pentru fiecare computer, deoarece depinde de ecranele sale.
+Butonul **Aranjează ferestrele** din fereastra pop-up Zoom pune totul la loc oricând. Aranjamentul ferestrelor este păstrat pentru fiecare computer, deoarece depinde de ecranele sale.
 
 **Implicit**: dezactivat
 
@@ -855,7 +882,7 @@ Afișează un mâner mic pe fiecare element media pentru a-l trage și a-i schim
 
 **Implicit**: `true`
 
-### Note pentru elementele media {#media-notes}
+### Note media {#media-notes}
 
 #### Note pe elementele media {#enable-media-item-notes}
 
@@ -873,7 +900,7 @@ Odată ce o imagine este mărită, tragerea miniaturii acesteia mută imaginea. 
 
 <!-- **Setting**: `showImagePanButtons` -->
 
-Afișează butoane cu săgeți în colțul din dreapta sus al miniaturii unei imagini mărite, când indici spre ea, pentru a te deplasa în imagine în linie dreaptă: sus, jos, stânga sau dreapta. Apasă o săgeată pentru a te mișca puțin sau ține-o apăsată pentru a continua să te miști. Și tragerea miniaturii funcționează în continuare. Săgețile apar și peste o imagine mărită în [Vizualizarea de pregătire](/user-guide#prepare-media).
+Afișează butoane cu săgeți în colțul din dreapta sus al miniaturii unei imagini mărite, când indici spre ea, pentru a te deplasa în imagine în linie dreaptă: sus, jos, stânga sau dreapta. Fă clic pe o săgeată pentru a te mișca puțin sau ține-o apăsată pentru a continua să te miști. Și tragerea miniaturii funcționează în continuare. Săgețile apar și peste o imagine mărită în [Vizualizarea de pregătire](/user-guide#prepare-media).
 
 **Implicit**: `false`
 
@@ -887,11 +914,11 @@ Afișează butoane cu săgeți în colțul din dreapta sus al miniaturii unei im
 
 ### Anulează {#undo}
 
-#### Anulează modificările din lista elementelor media {#enable-media-list-undo}
+#### Anulează modificările listei elementelor media {#enable-media-list-undo}
 
 <!-- **Setting**: `enableMediaListUndo` -->
 
-După ce ascunzi, ștergi sau muți elemente media, M³ afișează o notificare cu un buton **Anulează** timp de câteva secunde. Mutarea include tragerea elementelor într-o ordine nouă sau în altă secțiune, **Mută în secțiune**, **Mută mai sus**/**Mută mai jos** și **Resetează ordinea**.
+După ce ascunzi, ștergi sau muți elemente media, M³ afișează o notificare cu un buton **Anulează** timp de câteva secunde. Mutarea include tragerea elementelor într-o ordine nouă sau în altă secțiune, **Mută în secțiune**, **Mută în sus**/**Mută în jos** și **Resetează ordinea**.
 
 Poți apăsa și Ctrl+Z (Cmd+Z pe Mac) în lista elementelor media pentru a anula modificările recente una câte una, până la ultimele 20. Modificările pot fi anulate până când treci la altă zi sau schimbi profilul. Într-un câmp de text, Ctrl+Z anulează în continuare ce ai tastat, ca de obicei. Dacă ai atribuit Ctrl+Z uneia dintre [scurtăturile de tastatură](#settings-guide-keyboard-shortcuts) ale M³, acea scurtătură are prioritate: folosește în schimb butonul **Anulează**.
 
@@ -957,7 +984,7 @@ Alege cum folosește M³ GPU-ul pe acest computer. Aceasta este o setare la nive
 
 - **Accelerare completă**: totul este desenat și decodat de GPU. Cea mai bună performanță; folosește-l cu excepția cazului în care vezi probleme grafice.
 - **Interfață software, video hardware**: interfața este desenată pe CPU, în timp ce decodarea și prezentarea video rămân pe GPU. Menține videoclipurile fluide, dar derularea și mutarea ferestrelor pot fi mai lente. Aceasta este soluția recomandată pentru erori grafice, pâlpâire sau ecrane negre.
-- **Totul pe software**: fără nicio utilizare a GPU-ului. Opțiunea cea mai lentă pentru video; folosește-o doar dacă celelalte moduri arată în continuare probleme.
+- **Totul în software**: fără nicio utilizare a GPU-ului. Opțiunea cea mai lentă pentru video; folosește-o doar dacă celelalte moduri arată în continuare probleme.
 
 **Implicit**: Accelerare completă
 

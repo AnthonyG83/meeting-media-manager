@@ -30,7 +30,7 @@ A interface principal do M³ é formada por várias áreas importantes:
 
 - **Gaveta de navegação** - Acesse diferentes seções e configurações
 - **Visualização do calendário** - Navegue pela mídia por data
-- **Lista de mídia** - Veja e gerencie a mídia das datas selecionadas
+- **Lista de mídias** - Veja e gerencie a mídia das datas selecionadas
 - **Barra de ferramentas** - Acesso rápido às funções mais usadas
 - **Barra de status** - Mostra o progresso dos downloads e o status dos cânticos de fundo e da conexão com o OBS Studio
 
@@ -58,9 +58,9 @@ O M³ organiza automaticamente a mídia por tipo de reunião e por seção:
 
 ### Mídia oculta e ausente {#hidden-and-missing-media}
 
-A mídia pode ser ocultada da lista de mídia da reunião sem excluir os arquivos baixados automaticamente. Se alguma mídia for ocultada por engano, use **Mostrar mídia oculta** no dia selecionado, ou desfaça a ação na hora se a opção **Desfazer alterações na lista de mídias** estiver ativada.
+A mídia pode ser ocultada da lista de mídias da reunião sem excluir os arquivos baixados automaticamente. Se alguma mídia for ocultada por engano, use **Mostrar mídia oculta** no dia selecionado, ou desfaça a ação na hora se a opção **Desfazer alterações na lista de mídias** estiver ativada.
 
-Se o M³ informar que há mídia faltando, primeiro verifique se o item deve ficar disponível mais perto da data da reunião. Você também pode adicionar o item que falta manualmente usando o menu **Adicionar mídia** ou arrastando-o para a lista de mídia.
+Se o M³ informar que há mídia faltando, primeiro verifique se o item deve ficar disponível mais perto da data da reunião. Você também pode adicionar o item que falta manualmente usando o menu **Adicionar mídia** ou arrastando-o para a lista de mídias.
 
 ## Apresentação de mídia {#media-presentation}
 
@@ -86,7 +86,7 @@ O reprodutor de mídia oferece controles completos:
 <!-- - **Fullscreen** - Toggle fullscreen mode -->
 
 - **Zoom/deslocamento** - Mantenha Ctrl ou Shift pressionado e use a roda do mouse, ou faça o gesto de pinça no touchpad, para aplicar zoom; depois arraste para mover a imagem (em imagens; veja [Zoom e deslocamento](#zoom-pan) para mover em linha reta)
-- **Visualização ao vivo** - Quando ativado, mostra uma visualização da janela de mídia do público no aplicativo principal
+- **Pré-visualização ao vivo** - Quando ativado, mostra uma pré-visualização da janela de mídia do público no aplicativo principal
 - **Velocidade de reprodução** - Quando ativada nas configurações, ajuste a velocidade do áudio e do vídeo pelo menu de contexto do item de mídia
 
 ### Recursos avançados de apresentação {#advanced-presentation}
@@ -136,7 +136,7 @@ Em imagens, aplique zoom com a roda do mouse, com o gesto de pinça no touchpad 
 
 Configure atalhos de teclado personalizados para ter acesso rápido. Observe que nenhum atalho de teclado vem definido por padrão.
 
-**Controles de mídia integrados** (quando a janela principal está em foco e mostrando a lista de mídia):
+**Controles de mídia integrados** (quando a janela principal está em foco e mostrando a lista de mídias):
 
 - **Tab/Shift+Tab** - Navega entre os itens de mídia
 - **Seta para cima/para baixo** - Navega entre os itens de mídia
@@ -155,9 +155,9 @@ Configure atalhos de teclado personalizados para ter acesso rápido. Observe que
 
 ## Ferramentas de exibição {#display-tools}
 
-### Janela de exibição de mídia {#media-display-window}
+### Janela de mídia {#media-display-window}
 
-A janela de exibição de mídia é a janela voltada para o público. Ela pode ser colocada em uma tela externa ou usada em modo janela, dependendo do seu equipamento.
+A janela de mídia é a janela voltada para o público. Ela pode ser colocada em uma tela externa ou usada em modo janela, dependendo do seu equipamento.
 
 Use o pop-up de exibição para:
 
@@ -192,7 +192,7 @@ Um botão **Alerta de mão levantada** no pop-up do temporizador mostra uma mão
 
 #### Temporizador em um tablet {#user-guide-timer-remote}
 
-A [visualização remota](/settings-guide#remote-view) opcional mostra em um tablet ou celular na tribuna o temporizador, a contagem regressiva para a reunião, as mãos levantadas no Zoom e, em versão beta, as imagens e os vídeos que a janela de mídia mostra, para que o orador veja o tempo restante de forma discreta, enquanto todos os controles continuam no M³. Pareie o dispositivo uma única vez lendo o código QR que o M³ mostra ou digitando o código exibido: o botão da visualização remota na barra de ações abre o pop-up dela, e o M³ o abre sozinho antes das reuniões até que um dispositivo pareado se conecte. Seu layout de foco mostra o tempo em um anel de progresso, com os nomes dos participantes do Zoom que levantaram a mão listados ao lado. A página também mantém a tela do tablet ligada enquanto está aberta, para que ela não bloqueie no meio de uma parte.
+A [visualização remota](/settings-guide#remote-view) opcional mostra em um tablet ou celular na tribuna o temporizador, a contagem regressiva para a reunião, as mãos levantadas no Zoom e, em versão beta, as imagens e os vídeos que a janela de mídia mostra, para que o orador veja o tempo restante de forma discreta, enquanto todos os controles continuam no M³. Pareie o dispositivo uma única vez lendo o código QR que o M³ mostra ou digitando o código exibido: o botão da visualização remota na barra de ações abre o pop-up dela, e o M³ o abre sozinho antes das reuniões até que um dispositivo pareado se conecte. Seu layout de foco mostra o tempo em um anel de progresso, com os nomes dos participantes do Zoom que levantaram a mão listados ao lado; uma configuração permite manter esses nomes sempre nessa lista. A página também mantém a tela do tablet ligada enquanto está aberta, para que ela não bloqueie no meio de uma parte.
 
 #### Acesso rápido {#user-guide-timer-quick-access}
 
@@ -218,6 +218,16 @@ O M³ pode se integrar ao Zoom para compartilhar a tela automaticamente:
 2. **Configurar o atalho** - Defina o atalho de teclado de compartilhamento de tela que está configurado no Zoom. Verifique se a caixa de seleção "global" está marcada no Zoom.
 3. **Controle automático** - O M³ ativa e desativa automaticamente o compartilhamento de tela no Zoom conforme necessário
 4. **Intervenção manual** - Você ainda pode controlar manualmente o compartilhamento de tela pelo Zoom, se necessário
+
+### Etapas das partes no Zoom {#zoom-part-steps}
+
+Quem apresenta uma parte pelo Zoom aparece na TV pela janela do Zoom, atrás da janela de mídia. Para cada parte apresentada pelo Zoom, o M³ pode adicionar duas etapas à lista de mídias: **Ocultar janela de mídia**, em que você clica quando a parte começa, para a TV mostrar o Zoom, e **Mostrar janela de mídia**, em que você clica quando a parte termina. Depois que você clica na primeira, a segunda fica marcada como **Próxima**. Para ver como funciona, [experimente a configuração do Zoom](/zoom-display-setup-demo) no seu navegador.
+
+- **Antes da reunião** - Quando o M³ perguntar se alguém vai participar pelo Zoom, responda **Sim** e depois escolha as partes. **Selecionar todas as partes habituais** e **Todas as designações de estudante** escolhem várias partes de uma vez, e **Adicionar outra parte** adiciona uma parte personalizada, como uma entrevista. Antes da reunião do fim de semana, o discurso público já vem escolhido. As partes são numeradas como na apostila: de 1 a 3 para as partes de **Tesouros da Palavra de Deus** e a partir de 4 para as designações de estudante. As partes de **Nossa Vida Cristã** e o **Estudo bíblico de congregação** são numerados quando o número de partes da semana é definido no temporizador da reunião.
+- **Quais mídias pertencem a uma parte** - Na reunião do meio de semana, uma seção tem várias partes, por isso o M³ pergunta quais mídias da seção pertencem a cada parte escolhida e coloca as etapas da parte em volta delas. Escolha **Nenhuma destas** para colocar as etapas no fim das mídias da seção. O M³ não pergunta isso para o discurso público, o Estudo de A Sentinela ou os discursos do superintendente de circuito, que têm sua própria seção, nem para o Estudo bíblico de congregação, cujas mídias ele já conhece.
+- **Onde elas ficam** - As etapas do discurso público ficam depois do cântico inicial, em volta das mídias do discurso. Arraste uma etapa, ou use as setas dela, para movê-la para qualquer lugar: a etapa **Mostrar janela de mídia** de uma parte sempre fica depois da etapa **Ocultar janela de mídia** da mesma parte.
+- **Refazer a configuração** - Para refazer a configuração para a reunião de hoje, por exemplo, quando o orador acaba participando pelo Zoom, escolha **Adicionar mídia** › **Configurar o Zoom para participantes remotos**, ou **Mais opções** › **Configurar o Zoom para participantes remotos** na janela do Gerenciador de Reuniões do Zoom. Ela começa pelas partes.
+- **Qualquer dia** - Para mudar as partes da reunião do dia selecionado, escolha **Adicionar mídia** › **Etapas das partes no Zoom**. Desmarcar uma parte remove as duas etapas dela; uma parte marcada recebe as etapas no fim da seção dela. A lixeira de uma etapa também remove as duas etapas da parte.
 
 ## Integração com o OBS Studio {#user-guide-obs-integration}
 
@@ -349,15 +359,15 @@ Adicione mídia de uma pasta sincronizada por um aplicativo de armazenamento em 
 
 1. **Ative o recurso** - Responda "Sim" quando o assistente de configuração inicial perguntar sobre aplicativos de armazenamento em nuvem, ou vá em **Configurações** > **Integrações** > **Pasta compartilhada** e ative **Adicionar mídia de uma pasta compartilhada**
 2. **Escolha a pasta** - Selecione uma pasta dentro do aplicativo de armazenamento em nuvem, de preferência uma nova, usada só para isso
-3. **Pastas com data** - O M³ cria dentro dela uma pasta para cada reunião futura, com a data da reunião no formato ano-mês-dia (por exemplo, `2026-03-25`)
-4. **Adicione arquivos** - Coloque fotos, vídeos, arquivos de áudio ou listas de reprodução do JW Library na pasta de uma reunião, e eles serão adicionados automaticamente à lista de mídia dessa reunião. Para outro dia, crie uma pasta com o nome no mesmo formato
+3. **Pastas com data** - O M³ cria dentro dela uma pasta para cada reunião futura, com a data da reunião no formato ano-mês-dia, seguida do dia da semana (por exemplo, `2026-03-25 Quarta-feira`)
+4. **Adicione arquivos** - Coloque fotos, vídeos, arquivos de áudio ou listas de reprodução do JW Library na pasta de uma reunião, e eles serão adicionados automaticamente à lista de mídias dessa reunião. Para outro dia, crie uma pasta com o nome no mesmo formato
 5. **Pastas antigas** - Quando uma semana termina, o M³ exclui as pastas dessa semana e os arquivos dentro delas, para todos que usam a pasta compartilhada. Desative **Excluir pastas de reuniões passadas** para mantê-las
 
 ### Exportação de mídia {#user-guide-media-export}
 
 Exporte automaticamente a mídia para pastas organizadas:
 
-1. **Ativar a exportação automática** - Ative a exportação de mídia nas configurações
+1. **Habilitar a exportação automática** - Ative a exportação de mídia nas configurações
 2. **Selecionar a pasta de exportação** - Escolha onde salvar os arquivos exportados
 3. **Organização automática** - Os arquivos são organizados por data e por seção
 4. **Opções de formato** - Converta os arquivos para MP4 para ter mais compatibilidade
@@ -380,7 +390,7 @@ Compartilhe o site oficial em telas externas:
 - **Navegação** - Controles de navegação padrão do navegador
 - **Atualizar** - Recarrega a página atual
 - **Fechar** - Sai do modo de apresentação de site
-- **Retorno automático** - Se desejar, volta automaticamente à lista de mídia ao parar o espelhamento do site
+- **Retorno automático** - Se desejar, volta automaticamente à lista de mídias ao parar o espelhamento do site
 
 ## Gravações de reuniões {#meeting-recordings}
 
@@ -445,7 +455,7 @@ Configure atalhos de teclado personalizados para trabalhar com mais eficiência:
 
 - Verifique a configuração do idioma da mídia
 - Verifique se o idioma está disponível no JW.org
-- Tente um idioma secundário
+- Tente um idioma secundário de mídia
 - Verifique a configuração do idioma da interface
 
 #### PIN das configurações esquecido {#user-guide-forgotten-settings-pin}
@@ -465,7 +475,7 @@ Se você tiver problemas:
 
 1. **Consulte a documentação** - Leia este manual e o restante da documentação disponível
 2. **Pesquise problemas relatados** - Procure problemas semelhantes no GitHub
-3. **Relate problemas** - Crie um novo relato de problema com informações detalhadas
+3. **Relate problemas** - Crie uma nova issue com informações detalhadas
 
 ## Boas práticas {#best-practices}
 

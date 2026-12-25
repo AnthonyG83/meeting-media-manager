@@ -35,7 +35,7 @@ O M³ funciona no Windows, macOS e Linux:
 - **Mídias**: Baixe mídias em qualquer uma das centenas de idiomas disponíveis no site oficial das Testemunhas de Jeová
 - **Interface do aplicativo**: Use a interface do M³ em vários idiomas diferentes
 - **Configurações independentes**: Você pode usar a interface em um idioma e baixar as mídias em outro
-- **Idiomas alternativos**: Configure idiomas alternativos para quando a mídia não estiver disponível no idioma principal
+- **Idioma secundário de mídia**: Escolha um idioma para usar quando a mídia não estiver disponível no idioma de mídia
 - **Suporte a legendas**: Baixe e exiba legendas em vários idiomas
 
 ## Instalação e configuração {#installation-setup}
@@ -64,7 +64,7 @@ O M³ baixa automaticamente as mídias das próximas reuniões ao:
 2. Determinar quais mídias são necessárias
 3. Baixar do site oficial das Testemunhas de Jeová no idioma selecionado
 4. Organizar as mídias por data e tipo de reunião
-5. Armazenar arquivos em cache para uso offline
+5. Armazenar arquivos em cache para uso off-line
 
 ### :calendar: Posso baixar mídias para datas específicas? {#specific-dates}
 
@@ -81,7 +81,7 @@ Você pode importar mídias personalizadas de várias maneiras:
 - **Arrastar e soltar**: Arraste os arquivos diretamente para o M³
 - **Monitoramento de pasta**: Configure uma pasta monitorada para importações automáticas
 - **Arquivos e listas de reprodução JWPUB**: Importe publicações e listas de reprodução
-- **Mídias de discursos públicos**: Importe arquivos JWPUB S-34 ou S-34mp para obter as mídias dos discursos públicos
+- **Mídia do discurso público**: Importe arquivos JWPUB S-34 ou S-34mp para obter as mídias dos discursos públicos
 - **Ferramentas da Bíblia e da Bíblia de estudo**: Adicione gravações em áudio da Bíblia, mídias da Bíblia de estudo ou mídias da Bíblia em língua de sinais
 
 ### :speaker: Posso importar gravações de áudio da Bíblia? {#audio-bible}
@@ -130,7 +130,7 @@ Os recursos de música de fundo incluem:
 
 Sim. Quando ativado, o M³ pode mostrar uma janela de temporizador separada para controlar o tempo dos oradores. Ele pode fazer contagem progressiva ou regressiva, mostrar a hora atual e uma contagem regressiva antes da reunião e, se você quiser, indicar o tempo excedido ou se a reunião está adiantada ou atrasada em relação ao programa. A duração das partes pode ser ajustada livremente, partes personalizadas podem ser adicionadas para programas especiais, e o temporizador pode ser controlado pela barra de ações (inclusive ao passar o mouse) ou por um painel fixo na janela principal.
 
-O temporizador é um recurso beta e só deve ser habilitado se aprovado localmente.
+O temporizador é um recurso beta e só deve ser ativado se aprovado localmente.
 
 ### :video_camera: Como faço para configurar a integração com o Zoom? {#zoom-setup}
 
@@ -183,7 +183,7 @@ O M³ não tem um gravador próprio, mas pode ajudar a controlar a gravação de
 Se você guarda arquivos para as reuniões em um aplicativo de armazenamento em nuvem, como Dropbox, OneDrive, iCloud Drive ou Google Drive, o M³ pode adicioná-los automaticamente à reunião certa:
 
 1. Escolha uma pasta no seu aplicativo de armazenamento em nuvem, no assistente de configuração ou em **Configurações** > **Integrações** > **Pasta compartilhada**. O melhor é usar uma pasta nova, só para isso.
-2. O M³ cria dentro dela uma pasta para cada reunião futura, com a data da reunião no formato ano-mês-dia (por exemplo, `2026-03-25`).
+2. O M³ cria dentro dela uma pasta para cada reunião futura, com a data da reunião no formato ano-mês-dia, seguida do dia da semana (por exemplo, `2026-03-25 Quarta-feira`).
 3. Coloque fotos, vídeos, arquivos de áudio ou listas de reprodução do JW Library na pasta de uma reunião sempre que precisar. Eles são adicionados à lista de mídias dessa reunião em todos os computadores que usam a mesma pasta.
 4. Para adicionar arquivos para outro dia, crie uma pasta para ele, com o nome no mesmo formato.
 
@@ -260,9 +260,9 @@ Tente estas otimizações de desempenho:
 Verifique estas configurações de idioma:
 
 1. **Idioma da interface**: Verifique a configuração do idioma de exibição
-2. **Idioma da mídia**: Verifique o idioma de download da mídia
+2. **Idioma de mídia**: Verifique o idioma de download da mídia
 3. **Disponibilidade do idioma**: Certifique-se de que o idioma da mídia está disponível no site oficial das Testemunhas de Jeová
-4. **Idioma alternativo**: Tente configurar um idioma alternativo
+4. **Idioma secundário de mídia**: Tente configurar um idioma secundário de mídia
 
 ### :wrench: O M³ não abre depois de uma atualização. O que devo fazer? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Para evitar isso, no Windows, o M³ instala uma atualização baixada na próxim
 
 ### :radioactive: Como faço para relatar um problema? {#how-do-i-report-an-issue}
 
-Por favor, [registre um problema](https://github.com/sircharlo/meeting-media-manager/issues) no repositório oficial do GitHub. Inclua:
-
-- Descrição detalhada do problema
-- Passos para reproduzir o problema
-- Seu sistema operacional e versão do M³
-- Quaisquer mensagens de erro, logs e capturas de tela
+1. Clique no logotipo do M³, no canto superior esquerdo do aplicativo, para abrir a janela Sobre.
+2. Clique em **Enviar um pacote de depuração**. Um pacote de depuração mostra aos desenvolvedores do M³ o que o M³ estava fazendo, sem nada que possa identificar você ou sua congregação. Você pode ver exatamente o que ele contém antes de enviá-lo, e só os desenvolvedores podem vê-lo. Depois do envio, o M³ fornece um código curto.
+3. Clique em **Relatar o problema no GitHub**. Isso abre o formulário para relatar bugs no GitHub, com a versão do M³, o seu sistema operacional e o código já preenchidos. Se você relatar o problema mais tarde, clique em **Relatar um problema** na janela Sobre ou [abra uma issue](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) e cole o código no campo **Debug package code**.
+4. Descreva o que aconteceu e como reproduzir o problema, e adicione capturas de tela ou mensagens de erro, se tiver.
 
 ### :new: Como posso solicitar um novo recurso ou melhoria? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Por favor, [abra uma discussão](https://github.com/sircharlo/meeting-media-manager/discussions) no repositório oficial do GitHub. Descreva:
+Se você sabe o que gostaria que o M³ fizesse, [solicite um recurso](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) no GitHub. Descreva o problema que esse recurso resolveria e como você gostaria que ele funcionasse.
 
-- O recurso que você gostaria de ver
-- Como isso beneficiaria os usuários
-- Quaisquer requisitos ou preferências específicas
+Se você tem uma ideia que gostaria de discutir antes, [abra uma discussão sobre a sua ideia](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Não precisa ser uma ideia pronta: outras pessoas podem ajudar a dar forma a ela.
 
 ### :handshake: Como posso contribuir com código? {#how-can-i-contribute-some-code}
 

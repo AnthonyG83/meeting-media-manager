@@ -78,7 +78,7 @@ Om media te presenteren tijdens een vergadering:
 De mediaspeler biedt uitgebreide bedieningselementen:
 
 - **Afspelen/Pauzeren** - Start of pauzeer het afspelen van media
-- **Stop** - Stop het afspelen
+- **Stoppen** - Stop het afspelen
 
 <!-- - **Previous/Next** - Navigate between media items
 - **Volume** - Adjust playback volume -->
@@ -97,7 +97,7 @@ Stel aangepaste start- en eindtijden in voor video's en audiobestanden, zodat ma
 
 1. Klik op de tijdsduur linksboven op de miniatuur van het item, of kies **Voorbereiden** in het menu ervan
 2. Stel de start en het einde in: sleep de grepen van de groene balk, typ de tijden, of ga naar het juiste frame en klik op **Start hier** of **Einde hier**
-3. Sluit de weergave. Wijzigingen worden meteen toegepast: **Wijzigingen ongedaan maken** zet terug wat het item had toen de weergave openging, en **Reset** speelt weer het hele bestand af
+3. Sluit de weergave. Wijzigingen worden meteen toegepast: **Wijzigingen ongedaan maken** zet terug wat het item had toen de weergave openging, en **Resetten** speelt weer het hele bestand af
 
 De tijdsduur op de miniatuur toont dan de start- en eindtijd.
 
@@ -123,7 +123,7 @@ Voor video's en audiobestanden:
 - **Groene balk** - Het deel dat op het scherm wordt afgespeeld. Sleep de grepen om de start of het einde te verschuiven, en de media toont waar ze staan. Een greep met de focus verschuift één frame met **←** en **→** (één seconde met **Shift**)
 - **Start hier / Einde hier** - Maak van de huidige positie het punt waar de media op het scherm begint of stopt
 - **Velden Start / Einde** - Typ een exacte tijd, zoals `1:05.5` (of `65.5` seconden), en druk dan op **Enter**. Een start na het einde speelt tot het einde van het bestand, en een einde vóór de start speelt vanaf het begin. Een tijd die de media niet kan hebben, wordt teruggezet
-- **Duur** - Hoe lang de media op het scherm wordt afgespeeld. **Reset** speelt weer het hele bestand af
+- **Duur** - Hoe lang de media op het scherm wordt afgespeeld. **Resetten** speelt weer het hele bestand af
 - **Framesnelheid** - Totdat een video even in deze weergave is afgespeeld, gaat M³ uit van 24 frames per seconde. Speel hem kort af, dan verspringen de frameknoppen precies één eigen frame per keer
 
 Wijzigingen worden meteen toegepast, en de tijdsduur op de miniatuur past zich aan. **Wijzigingen ongedaan maken** zet de start, het einde, de zoom en de verschuiving terug die het item had toen de weergave openging. Als een bestand ontbreekt, kun je de start en het einde toch instellen, door ze te typen of met de groene balk.
@@ -159,7 +159,7 @@ Configureer aangepaste sneltoetsen voor snelle toegang. Merk op dat er standaard
 
 Het mediavenster is het venster dat het publiek ziet. Afhankelijk van je apparatuur kun je het op een extern scherm plaatsen of in venstermodus gebruiken.
 
-Met het pop-upvenster voor de mediaweergave kun je:
+Met het pop-upvenster voor het mediavenster kun je:
 
 - Het mediavenster tonen of verbergen
 - Het type scherm of venster kiezen
@@ -192,11 +192,11 @@ Een knop **Handsignaal** in het pop-upvenster van de timer toont een grote hand 
 
 #### Timer op een tablet {#user-guide-timer-remote}
 
-De optionele [weergave op afstand](/settings-guide#remote-view) toont de timer, het aftellen tot de vergadering, de opgestoken handen in Zoom en, in bèta, de foto's en video's die het mediavenster toont op een tablet of telefoon bij het spreekgestoelte, zodat de spreker voor zichzelf ziet hoeveel tijd er nog over is, terwijl alle bediening in M³ blijft. Koppel het apparaat één keer door de QR-code te scannen die M³ toont, of door de getoonde code in te typen: de knop van de weergave op afstand op de actiebalk opent het pop-upvenster, en M³ opent het vóór vergaderingen vanzelf tot er een gekoppeld apparaat verbinding maakt. De focusindeling toont de tijd in een voortgangsring, met de namen van Zoom-deelnemers die hun hand hebben opgestoken ernaast. De pagina houdt ook het scherm van de tablet wakker zolang hij open is, zodat het niet vergrendelt midden in een onderdeel.
+De optionele [weergave op afstand](/settings-guide#remote-view) toont de timer, het aftellen tot de vergadering, de opgestoken handen in Zoom en, in bèta, de foto's en video's die het mediavenster toont op een tablet of telefoon bij het spreekgestoelte, zodat de spreker voor zichzelf ziet hoeveel tijd er nog over is, terwijl alle bediening in M³ blijft. Koppel het apparaat één keer door de QR-code te scannen die M³ toont, of door de getoonde code in te typen: de knop van de weergave op afstand op de actiebalk opent het pop-upvenster, en M³ opent het vóór vergaderingen vanzelf tot er een gekoppeld apparaat verbinding maakt. De focusindeling toont de tijd in een voortgangsring, met de namen van Zoom-deelnemers die hun hand hebben opgestoken ernaast; met een instelling blijven die namen altijd in die lijst staan. De pagina houdt ook het scherm van de tablet wakker zolang hij open is, zodat het niet vergrendelt midden in een onderdeel.
 
 #### Snelle toegang {#user-guide-timer-quick-access}
 
-Als je de muisaanwijzer op de timerknop op de actiebalk houdt, zie je het onderdeel dat getimed wordt, met de knoppen Starten, Pauzeren, Stop en Volgend onderdeel. Met een instelling kun je ook een timerpaneel aan de rechterkant van het hoofdvenster vastzetten, met de hele lijst van onderdelen en de timerbediening, altijd in beeld. Zie de [Instellingengids](/settings-guide#timer-quick-access).
+Als je de muisaanwijzer op de timerknop op de actiebalk houdt, zie je het onderdeel dat getimed wordt, met de knoppen Starten, Pauzeren, Stoppen en Volgend onderdeel. Met een instelling kun je ook een timerpaneel aan de rechterkant van het hoofdvenster vastzetten, met de hele lijst van onderdelen en de timerbediening, altijd in beeld. Zie de [Instellingengids](/settings-guide#timer-quick-access).
 
 ## Achtergrondmuziek {#user-guide-background-music}
 
@@ -218,6 +218,16 @@ M³ kan worden geïntegreerd met Zoom voor automatisch schermdelen:
 2. **Sneltoets configureren** - Stel de sneltoets voor schermdelen in die in Zoom is geconfigureerd. Zorg ervoor dat het selectievakje "globaal" is aangevinkt in Zoom.
 3. **Automatische bediening** - M³ zal Zoom-schermdelen automatisch aan- of uitzetten wanneer dat nodig is
 4. **Handmatig ingrijpen** - Je kunt het scherm delen indien nodig nog steeds zelf in Zoom bedienen
+
+### Stappen voor onderdelen via Zoom {#zoom-part-steps}
+
+Wie een onderdeel via Zoom heeft, is op de tv te zien in het Zoom-venster, achter het mediavenster. Voor elk onderdeel via Zoom kan M³ twee stappen toevoegen aan de medialijst: **Mediavenster verbergen**, om op te klikken als het onderdeel begint, zodat de tv Zoom toont, en **Mediavenster tonen**, om op te klikken zodra het voorbij is. Nadat er op de eerste is geklikt, krijgt de tweede het label **Volgende**. Om te zien hoe het werkt, kun je [de Zoom-configuratie in je browser uitproberen](/zoom-display-setup-demo).
+
+- **Vóór de vergadering** - Als M³ vraagt of iemand een onderdeel via Zoom heeft, antwoord je **Ja** en kies je daarna de onderdelen. **Alle gebruikelijke onderdelen selecteren** en **Alle leerlingtoewijzingen** kiezen er meerdere tegelijk, en **Nog een onderdeel toevoegen** voegt een eigen onderdeel toe, zoals een interview. Vóór de weekendvergadering is de openbare lezing al gekozen. De onderdelen zijn genummerd zoals in het werkboek: 1 tot en met 3 voor de onderdelen van **Schatten uit Gods Woord** en vanaf 4 voor de leerlingtoewijzingen. De onderdelen van **Leven als Christenen** en de **Gemeentebijbelstudie** worden genummerd zodra het aantal onderdelen van die week in de vergadertimer is ingesteld.
+- **Welke media bij een onderdeel horen** - In de doordeweekse vergadering heeft een sectie meerdere onderdelen, dus vraagt M³ welke media van de sectie bij elk gekozen onderdeel horen, en zet het de stappen van dat onderdeel eromheen. Kies **Geen van deze** om ze aan het eind van de media van de sectie te zetten. M³ vraagt dit niet voor de openbare lezing, de Wachttoren-studie of de lezingen van de kringopziener, die een eigen sectie hebben, en ook niet voor de Gemeentebijbelstudie, waarvan M³ de media kent.
+- **Waar ze komen** - De stappen van de openbare lezing komen na het openingslied, rond de media van de lezing. Sleep een stap, of gebruik de pijlen ervan, om hem ergens anders te zetten: de stap **Mediavenster tonen** van een onderdeel blijft altijd na de bijbehorende stap **Mediavenster verbergen**.
+- **Opnieuw doorlopen** - Om de configuratie voor de vergadering van vandaag opnieuw te doorlopen, bijvoorbeeld als blijkt dat een spreker via Zoom spreekt, kies je **Media toevoegen** › **Zoom instellen voor deelnemers op afstand**, of **Meer opties** › **Zoom instellen voor deelnemers op afstand** in het venster van de Zoom-vergaderbeheerder. Die begint bij de onderdelen.
+- **Op elke dag** - Om de onderdelen van de vergadering van de geselecteerde dag te wijzigen, kies je **Media toevoegen** › **Stappen voor onderdelen via Zoom**. Als je een onderdeel uitvinkt, worden de twee stappen ervan verwijderd; een aangevinkt onderdeel krijgt zijn stappen aan het eind van zijn sectie. Ook de prullenbak op een stap verwijdert beide stappen van het onderdeel.
 
 ## OBS Studio-integratie {#user-guide-obs-integration}
 
@@ -248,7 +258,7 @@ M³ schakelt automatisch tussen OBS-scènes tijdens presentaties:
 Schakel deze optie in om het delen van afbeeldingen naar OBS uit te stellen tot het handmatig wordt geactiveerd:
 
 1. Schakel "Deel afbeeldingen niet automatisch" in bij de OBS-instellingen
-2. Afbeeldingen worden pas gedeeld als je bij de afbeelding die wordt getoond op de knop **Toon plaatje voor de Zoom-deelnemers** klikt. Dit is handig om afbeeldingen eerst aan het aanwezige publiek te tonen.
+2. Afbeeldingen worden pas gedeeld als je bij de afbeelding die wordt getoond op de knop **Plaatje tonen voor de Zoom-deelnemers** klikt. Dit is handig om afbeeldingen eerst aan het aanwezige publiek te tonen.
 
 #### Gedrag bij scènewisselingen {#user-guide-scene-switching}
 
@@ -316,7 +326,7 @@ Voeg je eigen mediabestanden toe aan M³:
 2. **Slepen en neerzetten** - Sleep bestanden rechtstreeks naar M³
 3. **Gedeelde map** - Voeg automatisch media toe uit een map die door Dropbox, OneDrive, iCloud Drive of Google Drive gesynchroniseerd wordt
 4. **JWPUB-bestanden en afspeellijsten** - Importeer publicaties en afspeellijsten
-5. **Media voor openbare lezingen (S-34 / S-34mp)** - Importeer media voor openbare lezingen met JWPUB-bestanden van de S‑34 of S‑34mp
+5. **Media voor de openbare lezing (S-34 / S-34mp)** - Importeer media voor openbare lezingen met JWPUB-bestanden van de S‑34 of S‑34mp
 6. **Video's van de officiële website** - Zoek naar video's en voeg ze toe aan de geselecteerde datum
 7. **Media uit de Studiebijbel en de Bijbel in gebarentaal** - Voeg afbeeldingen, video's, kaarten, historische verwijzingen of video's uit de Bijbel in gebarentaal toe voor geselecteerde passages
 
@@ -349,7 +359,7 @@ Voeg media toe uit een map die gesynchroniseerd wordt door een cloudopslag-app, 
 
 1. **Inschakelen** - Antwoord "Ja" als de installatiewizard naar cloudopslag-apps vraagt, of ga naar **Instellingen** > **Integraties** > **Gedeelde map** en schakel **Media toevoegen uit een gedeelde map** in
 2. **Kies de map** - Kies een map in je cloudopslag-app, het liefst een nieuwe die je alleen hiervoor gebruikt
-3. **Gedateerde mappen** - M³ maakt daarin een map aan voor elke komende vergadering, met de datum van de vergadering als naam in de vorm jaar-maand-dag (bijvoorbeeld `2026-03-25`)
+3. **Gedateerde mappen** - M³ maakt daarin een map aan voor elke komende vergadering, met de datum van de vergadering als naam in de vorm jaar-maand-dag, gevolgd door de dag van de week (bijvoorbeeld `2026-03-25 Woensdag`)
 4. **Bestanden toevoegen** - Zet foto's, video's, audiobestanden of JW Library-afspeellijsten in de map van een vergadering, en ze worden automatisch toegevoegd aan de medialijst van die vergadering. Maak voor een andere dag een map aan met een naam in dezelfde vorm
 5. **Eerdere mappen** - Als een week voorbij is, verwijdert M³ de mappen van die week en de bestanden erin, voor iedereen die de gedeelde map gebruikt. Schakel **Mappen van eerdere vergaderingen verwijderen** uit om ze te bewaren
 
@@ -374,9 +384,9 @@ Deel de officiële website op externe schermen:
 
 ### Bediening van de website {#website-controls}
 
-- **Open website** - Open een apart websitevenster
-- **Begin met presenteren** - Toon het websitevenster in het mediavenster voor het publiek
-- **Stop met presenteren** - Stop met het tonen van de website en ga terug naar de jaartekst of de achtergrond van het mediavenster
+- **Website openen** - Open een apart websitevenster
+- **Beginnen met presenteren** - Toon het websitevenster in het mediavenster voor het publiek
+- **Stoppen met presenteren** - Stop met het tonen van de website en ga terug naar de jaartekst of de achtergrond van het mediavenster
 - **Navigatie** - Standaard navigatieknoppen van een browser
 - **Vernieuwen** - Laad de huidige pagina opnieuw
 - **Sluiten** - Sluit de modus voor websitepresentatie af
@@ -435,7 +445,7 @@ Configureer aangepaste sneltoetsen voor een efficiënte werking:
 
 #### Prestatieproblemen {#user-guide-performance-issues}
 
-- Download alle koninkrijksliederen
+- Sla alle koninkrijksliederen op in de cache
 - Verlaag de maximale resolutie
 - Wis oude bestanden uit de cache
 - Controleer de beschikbare schijfruimte
@@ -445,7 +455,7 @@ Configureer aangepaste sneltoetsen voor een efficiënte werking:
 
 - Controleer de instelling voor de mediataal
 - Zorg ervoor dat de taal beschikbaar is op JW.org
-- Probeer een reservetaal
+- Probeer een tweede mediataal
 - Controleer de instelling voor de interfacetaal
 
 #### Pincode van de instellingen vergeten {#user-guide-forgotten-settings-pin}

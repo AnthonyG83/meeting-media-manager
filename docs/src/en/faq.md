@@ -35,7 +35,7 @@ M³ supports Windows, macOS, and Linux:
 - **Media**: Download media in any of hundreds of languages available on the official website of Jehovah's Witnesses
 - **App Interface**: Use M³'s interface in many different languages
 - **Independent Settings**: You can use the interface in one language while downloading media in another
-- **Fallback languages**: Configure fallback languages for when media isn't available in the primary language
+- **Secondary media language**: Choose a language to use when media isn't available in the media language
 - **Subtitle support**: Download and display subtitles in various languages
 
 ## Installation and Setup {#installation-setup}
@@ -182,7 +182,7 @@ M³ does not include a built-in recorder, but it can help control recording in t
 If you keep files for meetings in a cloud storage app like Dropbox, OneDrive, iCloud Drive or Google Drive, M³ can add them to the right meeting automatically:
 
 1. Choose a folder in your cloud storage app, in the setup wizard or in **Settings** > **Integrations** > **Shared folder**. A new folder used only for this is best.
-2. M³ creates a folder inside it for each upcoming meeting, named with the meeting's date written as year-month-day (for example, `2026-03-25`).
+2. M³ creates a folder inside it for each upcoming meeting, named with the meeting's date written as year-month-day, then its weekday (for example, `2026-03-25 Wednesday`).
 3. Put photos, videos, audio files or JW Library playlists in a meeting's folder whenever you need to. They're added to that meeting's media list, on every computer that uses the same folder.
 4. To add files for another day, create a folder for it, named the same way.
 
@@ -260,7 +260,7 @@ Verify these language settings:
 1. **Interface Language**: Check your display language setting
 2. **Media Language**: Verify your media download language
 3. **Language Availability**: Ensure the media language is available on the official website of Jehovah's Witnesses
-4. **Fallback Language**: Try setting a fallback language
+4. **Secondary Media Language**: Try setting a secondary media language
 
 ### :wrench: M³ won't open after an update. What should I do? {#faq-update-interrupted}
 
@@ -279,20 +279,16 @@ To prevent this, M³ on Windows installs a downloaded update the next time it's 
 
 ### :radioactive: How do I report an issue? {#how-do-i-report-an-issue}
 
-Please [file an issue](https://github.com/sircharlo/meeting-media-manager/issues) on the official GitHub repository. Include:
-
-- Detailed description of the problem
-- Steps to reproduce the issue
-- Your operating system and M³ version
-- Any error messages, logs and screenshots
+1. Click the M³ logo at the top left of M³ to open the About window.
+2. Click **Send a debug package**. A debug package tells M³'s developers what M³ was doing, without anything that could identify you or your congregation. You can see exactly what it holds before you send it, and only the developers can see it. When it's sent, M³ gives you a short code.
+3. Click **Report the problem on GitHub**. This opens the bug report form on GitHub with your M³ version, your operating system and the code already filled in. If you report the problem later, click **Report a problem** in the About window, or [file an issue](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) and paste the code in the **Debug package code** field.
+4. Describe what happened and how to make it happen again, and add screenshots or error messages if you have any.
 
 ### :new: How can I request a new feature or enhancement? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Please [open a discussion](https://github.com/sircharlo/meeting-media-manager/discussions) on the official GitHub repository. Describe:
+If you know what you'd like M³ to do, [request a feature](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) on GitHub. Describe the problem it would solve and how you'd like it to work.
 
-- The feature you'd like to see
-- How it would benefit users
-- Any specific requirements or preferences
+If you have an idea you'd like to talk over first, [start an idea discussion](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). A rough idea is fine: others can help shape it.
 
 ### :handshake: How can I contribute some code? {#how-can-i-contribute-some-code}
 

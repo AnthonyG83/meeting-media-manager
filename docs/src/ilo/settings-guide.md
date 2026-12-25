@@ -68,7 +68,7 @@ Ti nagan ti kongregasionmo. Maus-usar daytoy para iti panangurnos ken panangipak
 
 **Default**: Blanko (masapul a maikabil bayat ti setup)
 
-### Lengguahe ti Gimong {#meeting-language}
+### Lengguahe ti Media {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ Ti kangrunaan a lengguahe para iti panangi-download iti media. Rumbeng a daytoy 
 
 **Default**: Ingles (E)
 
-### Maikadua a Lengguahe {#fallback-language}
+### Maikadua a Lengguahe ti Media {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ Maikadua a lengguahe a mausar no awan ti media iti kangrunaan a lengguahe.
 **Dagiti opsion**: Amin a lengguahe nga adda iti opisial a website dagiti Saksi ni Jehova
 
 **Default**: Awan
+
+### Lokal a Variant ti Lengguahe {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Adda met dagiti video a magun-od iti rehional a variant ti lengguahe ti media, kas iti Canadian French para iti Pranses. Pilien daytoy a setting dayta a variant, ket agparang laeng dayta no adda variant ti lengguahe ti media.
+
+No adda video a magun-od iti variant, us-usaren ti M³ dayta a bersion no agpada ti kabayagna iti kadawyan: isu met laeng a film, nga addaan iti bukodna a soundtrack. No saan nga agpada ti kabayag dagiti dua, mabalin a daan wenno baro a bersion ti video ti bersion ti variant, isu a taginayonen ti M³ ti kadawyan ken markaanna ti video iti listaan ti media iti orange a button. I-click dayta tapno agabay a maiyasping dagiti dua a bersion, nga addaan kadagiti ladawan manipud iti dua iti agpada a momento, ken pilien ti usaren. Malagip ti M³ dayta a pili para iti video.
+
+No isu met laeng a film ti lokal a bersion (wenno napili a manual), sukimaten ti M³ dayta a damo, sa ti lengguahe ti media, sa ti maikadua a lengguahe ti media. No saan, sukimaten ti M³ iti lengguahe ti media a damo, sa ti variant, sa ti maikadua a lengguahe ti media.
+
+**Dagiti opsion**: Automatiko, maysa kadagiti variant ti lengguahe ti media, wenno Awan. Pilien ti Automatiko ti variant ti rehion ti kompiuter, babaen ti time zone ken regional settings-na. Saan a sukimaten wenno ipatulod iti uray sadino ti lokasion ti kompiuter.
+
+**Default**: Automatiko para kadagiti baro a profile, Awan para kadagiti profile a naaramid sakbay nga adda daytoy a setting
 
 ### Aldaw ti Gimong iti Tengnga ti Lawas {#midweek-meeting-day}
 
@@ -188,6 +202,8 @@ Ti asinoman nga agar-aramid iti paset babaen ti Zoom ket makita iti TV babaen ti
 No naka-set iti **Dual window** ti **Meeting window view** ti Zoom, ipakita ti Zoom dagiti participant iti maikadua a window a mabalin nga agtalinaed iti TV. No naka-on ti [Zoom Meeting Manager](#zoom-meeting-manager), iyakar met ti M³ dayta a window iti TV ken pagbalinenna a full screen para kenka.
 
 Maminsan laeng nga agdamag ti M³ iti tunggal gimong, manipud iti nasurok bassit a maysa nga oras sakbay a mangrugi dayta agingga iti panagrugina, ken bayat laeng a punnuen ti iskrin ti media ti bukodna nga iskrin. Tapno i-off ti saludsod, piliem ti **Dinak damagen manen**, sa ti **I-off**.
+
+Kalpasan ti **Wen**, damagen met ti M³ no ania kadagiti paset ti maaramid babaen ti Zoom, ken mangnayon iti addang nga **Ilemmeng ti iskrin ti media** ken addang nga **Ipakita ti iskrin ti media** iti listaan ti media para iti tunggal maysa kadagitoy: kitaem ti [Dagiti Addang para kadagiti Paset iti Zoom](/user-guide#zoom-part-steps). Mabalinmo met a [padasen ti setup ti Zoom](/zoom-display-setup-demo) iti browser-mo.
 
 **Default**: `true`
 
@@ -438,7 +454,7 @@ Adda dagitoy a setting iti kategoria a **Dagiti Integration**.
 
 Makainayon ti M³ iti media kadagiti gimongmo manipud iti folder a pagtalinaeden a naka-sync ti maysa nga app ti cloud storage, kas iti Dropbox, OneDrive, iCloud Drive wenno Google Drive. Makatulong daytoy no dagiti dadduma ti mangisagana iti media para kadagiti pasetda sada i-share kenka, wenno no maus-usar ti M³ iti nasurok a maysa a kompiuter. Mabalin met ti folder iti daytoy a kompiuter wenno iti network-mo.
 
-Agaramid ti M³ iti folder iti uneg ti nai-share a folder para iti tunggal sumaruno a gimong, a ti naganna ket ti petsa ti gimong a naisurat kas tawen-bulan-aldaw (kas pagarigan, `2026-03-25`). Ikabil dagiti ladawan, video, audio file wenno playlist ti JW Library iti folder ti maysa a gimong, ket automatiko a mainayon dagitoy iti listaan ti media dayta a gimong. Tapno agnayon iti file para iti sabali nga aldaw, agaramidka iti folder para iti dayta, a nanaganan iti isu met laeng a wagas. Baybay-an ti M³ ti aniaman a sabali nga adda iti nai-share a folder.
+Agaramid ti M³ iti folder iti uneg ti nai-share a folder para iti tunggal sumaruno a gimong, a ti naganna ket ti petsa ti gimong a naisurat kas tawen-bulan-aldaw, sa ti aldaw ti lawas (kas pagarigan, `2026-03-25 Miercoles`). Ikabil dagiti ladawan, video, audio file wenno playlist ti JW Library iti folder ti maysa a gimong, ket automatiko a mainayon dagitoy iti listaan ti media dayta a gimong. Tapno agnayon iti file para iti sabali nga aldaw, agaramidka iti folder para iti dayta, a nanaganan iti isu met laeng a wagas. Baybay-an ti M³ ti aniaman a sabali nga adda iti nai-share a folder.
 
 :::tip Singasing
 
@@ -508,7 +524,7 @@ Piliem no kasano a maaramat ti timer manipud iti kangrunaan a window:
 - **Napartak a kontrol no i-hover ti button ti timer**: no i-hover-mo ti button ti timer iti isla dagiti aksion, maipakita ti paset a matiempuan, agraman dagiti button nga Irugi, I-pause, Isardeng ken Sumaruno a paset, a saan a malukatan ti intero a popup ti timer. Naka-on iti default.
 - **Ipakita ti panel ti timer iti kangrunaan a window**: ipakitana ti intero a listaan dagiti paset ti gimong ken dagiti kontrol ti timer iti maysa a panel a naikabit iti kannawan a sikigan ti kangrunaan a window, a kanayon a makita. Mabalin pay laeng a luktan ti intero a popup manipud iti isla dagiti aksion para kadagiti setting ti window ken iskrin.
 
-### Orasan a naisina ti balakad {#timer-separate-counsel}
+### Orasan a Naisina ti Balakad {#timer-separate-counsel}
 
 <!-- **Setting**: `timerSeparateCounsel` -->
 
@@ -536,6 +552,16 @@ Ti pormat ti countdown nga **Analog a relo nga addaan iti arko ti oras** ket ipa
 
 Ipakita ti countdown sakbay dagiti naiskediul a gimong, ken no kayatmo, ipakita no nasapa wenno naladaw ti gimong iti eskediulna. Iti iskrin laeng ti timer nga agparang ti countdown ti gimong, saan nga iti kangrunaan nga iskrin ti media.
 
+### Paababaen ti Panagadal a Naladaw nga Agrugi {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+Iti mode nga agbilang a pababa, pagpatinggaen ti countdown ti Panagadal ti Kongregasion iti Biblia ken ti Panagadal iti Pagwanawanan iti naiskediul nga oras ti panaggibusda, tapno mapaababa ti panagadal a naladaw nga agrugi ket malpas latta ti gimong iti husto nga oras. Kas pagarigan, no agrugi ti panagadal iti 5 a minuto a naladaw, 25 a minuto ti maaddaanna imbes a 30. Intero latta ti oras ti panagadal nga agrugi iti husto nga oras wenno nasapa: saan a pulos a nabaybayag ngem ti naplano. Kanayon nga intero ti oras dagiti dadduma a paset.
+
+No naka-off daytoy a setting, intero latta ti oras ti panagadal uray kasano kaladaw ti panagrugina, malaksid no sukatam ti oras ti panaggibusna iti popup ti timer. Kanayon a mausar ti oras ti panaggibus a sinukatam sadiay, naka-on man wenno naka-off daytoy a setting.
+
+**Default**: `false`
+
 ### Itsura ti Timer ken Panaglabes iti Oras {#timer-appearance-and-overtime}
 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
@@ -548,7 +574,7 @@ Para iti kadadakkelan a numero, i-set ti **Kadakkel ti timer** iti **Punnuen ti 
 
 ### Remote View {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 No naka-on, mangipaay ti M³ iti iskrin a para laeng iti panangkita iti lokal a network-mo para iti tablet wenno telepono iti pulpito, tapno makita ti ispiker ti oras a saan nga agparang dayta iti iskrin ti kongregasion wenno iti panangi-share iti Zoom. Agtalinaed iti M³ amin a kontrol, ket dagiti laeng [naka-pair a device](#remote-view-pairing) ti makakita iti dayta.
 
@@ -557,6 +583,7 @@ Addaan ti tunggal paset nga ipakpakitana iti bukodna a setting:
 - **Ipakita ti timer ti gimong**: ti paset nga or-orasan, ti nabati nga oras, ken ti sobra nga oras, bayat ti gimong. Maipaay laeng daytoy no naka-on ti timer ti gimong.
 - **Ipakita ti countdown ti gimong**: sakbay ti gimong, maysa a countdown agingga iti oras ti pangrugianna, a maibatay iti eskediul ti gimong. Ti **Rugian ti countdown iti kastoy a minuto sakbayna** ti mangikeddeng no kaano nga agparang dayta.
 - **Ipakita dagiti nakangato nga ima manipud iti Zoom**: dagiti participant iti Zoom a nakangato ti imada, iti urnos ti panangingatoda. Maipaay laeng daytoy no naka-on ti Katulongan iti nakangato nga ima ti Zoom Meeting Manager (Windows).
+- **Kanayon nga ipakita dagiti nakangato nga ima a kas listaan**: ipakitana dagita a nakangato nga ima iti listaan nga addaan iti numero iti abay ti timer uray awan ti **Focus layout** ken awan ti ladawan wenno video, imbes a ti dakkel a duyaw nga ima ken ti linia dagiti nagan. Naka-off daytoy a kas default. Maipaay laeng daytoy no naka-on ti **Ipakita dagiti nakangato nga ima manipud iti Zoom** ken naka-off ti **Focus layout**, a kanayon a mangilista kadagitoy.
 - **Ipakita ti window ti media** (beta): dagiti ladawan ken video nga ipakpakita ti window ti media (kitaem ti [Window ti Media](#remote-view-media)).
 
 No awanen ti sabali nga ipakita, ipakita ti iskrin ti oras. No naka-on ti **Pagtalinaeden a naka-on ti iskrin** (naka-on a kas default), pagtalinaeden ti panid a naka-on ti iskrin ti device bayat a nakalukat dayta, tapno saan nga ag-lock wenno agkusnaw ti tablet iti pulpito iti tengnga ti paset. Maikabil daytoy ditoy, iti M³, saan nga iti device. No saan nga ipalubos dayta ti browser iti plain-HTTP nga address ti panid, mangi-play ketdi iti video nga awan unina tapno agtalinaed a naka-on ti iskrin.
@@ -646,7 +673,7 @@ Ti Zoom Meeting Manager (beta, para laeng iti Windows) ket kontrolenna para kenk
 
 <!-- **Setting**: `zoomCancelAutomationShortcut` -->
 
-Awan ti umiso nga automation interface ti Zoom, isu a kontrolen ti M³ ti app ti Zoom babaen ti accessibility interface-na, nga agandar uray saan nga agkuti ti mouse, uray no ilemmeng ti Zoom ti toolbar-na. Iparang latta ti Zoom ti window-na iti sangoanan iti apagbiit no ipindot ti M³ dagiti button-na, ken agkuti laeng ti mouse kas maudi a pamuspusan, no saan nga ikaskaso ti Zoom ti amin a sabali a wagas. Tunggal kontrolen ti M³ ti Zoom, kalubanna ti bukodna a window iti pakaammo a "Kontkontrolen ti M³ ti Zoom" a mangibaga no ania ti mapaspasamak, a kadua ti button a **I-cancel daytoy nga automation**. Agparang met ti isu met laeng a pakaammo bayat ti panangsukimat ti setup assistant ken bayat ti self-test. Ti global a keyboard shortcut (default `Ctrl+Alt+Escape`), nga aktibo laeng bayat nga agandar ti automation, ti mang-cancel iti dayta uray sadino ti ayanmo, uray no adda iti Zoom ti focus. No i-cancel-mo, dagus nga agsardeng ti M³; mabalin a nagkagudua ti naaramid iti Zoom, isu a sukimatem dayta.
+Awan ti umiso nga automation interface ti Zoom, isu a kontrolen ti M³ ti app ti Zoom babaen ti accessibility interface-na, nga agandar uray saan nga agkuti ti mouse, uray no ilemmeng ti Zoom ti toolbar-na. Iparang latta ti Zoom ti window-na iti sangoanan iti apagbiit no ipindot ti M³ dagiti button-na, ken agkuti laeng ti mouse kas maudi a pamuspusan, no saan nga ikaskaso ti Zoom ti amin a sabali a wagas. Tunggal kontrolen ti M³ ti Zoom, kalubanna ti bukodna a window iti pakaammo a "Kontkontrolen ti M³ ti Zoom" a mangibaga no ania ti mapaspasamak, a kadua ti button nga **I-cancel daytoy nga automation**. Agparang met ti isu met laeng a pakaammo bayat ti panangsukimat ti setup assistant ken bayat ti self-test. Ti global a keyboard shortcut (default `Ctrl+Alt+Escape`), nga aktibo laeng bayat nga agandar ti automation, ti mang-cancel iti dayta uray sadino ti ayanmo, uray no adda iti Zoom ti focus. No i-cancel-mo, dagus nga agsardeng ti M³; mabalin a nagkagudua ti naaramid iti Zoom, isu a sukimatem dayta.
 
 **Default**: `Ctrl+Alt+Escape`
 
@@ -658,7 +685,7 @@ Bayat ti gimong, kitkitaen ti M³ ti listaan dagiti participant iti Zoom iti tun
 
 No naka-enable ti [timer ti gimong](#meeting-timer), agparang met ti dakkel nga ima a kadua ti nagan ti participant iti iskrin ti timer para iti tserman, ket ti button a **Pakaammo babaen ti ima** kadagiti popup ti timer ken ti Zoom ti mangipakita iti dayta no kayatmo. Masapul daytoy a paset ti iskrin ti timer; agandar dagiti pakaammo ken button uray awan dayta.
 
-Markaan ti Zoom dagiti nakangato nga ima iti bukodna a lengguahe, isu a masapul nga umuna nga adalen ti M³ no kasano: bayat a nakalukat ti gimongmo iti Zoom, i-click-mo ti **Adalen no kasano a markaan ti Zoom dagiti nakangato nga ima**. Ingato ti M³ ti bukodmo nga ima, basaenna no kasano a markaan ti Zoom dayta iti listaan dagiti participant ken no ania nga opsion iti menu ti mangibaba iti dayta, sa ibabana manen. Adda met daytoy nga addang iti setup assistant.
+Markaan ti Zoom dagiti nakangato nga ima iti bukodna a lengguahe, isu a masapul nga umuna nga adalen ti M³ no kasano: bayat a nakalukat ti gimongmo iti Zoom, i-click-mo ti **Luktan ti setup assistant**, sa ti **Ingato ken ibaba ti imak** iti addangna para kadagiti nakangato nga ima. Ingato ti M³ ti bukodmo nga ima, basaenna no kasano a markaan ti Zoom dayta iti listaan dagiti participant ken no ania nga opsion iti menu ti mangibaba iti dayta, sa ibabana manen.
 
 **Default**: `false`
 
@@ -677,9 +704,9 @@ Bayat nga i-share ti Zoom ti window ti media, ilemmengna ti bukodna a window ti 
 
 No ti **Meeting window view** ti Zoom ket naka-set iti **Dual window** (**Use dual monitors** kadagiti daan a bersion ti Zoom), aglukat ti Zoom iti maikadua a window (a mangipakita iti nai-share nga iskrin wenno iti ispiker). Ikabil ti M³ dayta a full screen iti iskrin ti window ti media, iti likud ti window ti media: ilemmengmo ti window ti media tapno maipakita dayta, kas pagarigan tapno makita dagiti participant.
 
-No naka-on ti **I-snap dagitoy babaen ti Windows**, i-snap ti M³ ti dua a window nga agsibay babaen ti bukod a panag-snap ti Windows, a kasla in-drag-mo ida iti igid ti iskrin, isu nga no i-drag ti beddeng iti nagbaetanda, agbaliw ti kadakkel ti dua. Tapno maaramid dayta, iparang ti M³ ti tunggal window iti sangoanan iti apagbiit.
+No naka-on ti **I-snap dagitoy babaen ti Windows**, i-snap ti M³ ti dua a window nga agsibay babaen ti bukod a panag-snap ti Windows, a kasla in-drag-mo ida iti igid ti iskrin, isu a no i-drag ti beddeng iti nagbaetanda, agbaliw ti kadakkel ti dua. Tapno maaramid dayta, iparang ti M³ ti tunggal window iti sangoanan iti apagbiit.
 
-Ti button a **Urnosen dagiti window** iti popup ti Zoom ket isublina amin iti lugarda iti aniaman nga oras. Maidulin ti layout dagiti window para iti tunggal kompiuter, yantangay agpannuray dayta kadagiti iskrin ti kompiuter.
+Ti button nga **Urnosen dagiti window** iti popup ti Zoom ket isublina amin iti lugarda iti aniaman nga oras. Maidulin ti layout dagiti window para iti tunggal kompiuter, yantangay agpannuray dayta kadagiti iskrin ti kompiuter.
 
 **Default**: naka-off
 
@@ -833,7 +860,7 @@ I-set up dagiti shortcut para iti panangi-play iti media:
 
 <!-- **Setting**: `addMediaButtonSections` -->
 
-Piliem no ania kadagiti seksion ti gimong ti addaan iti bukodda a button a pangnayon iti bukodmo a media, malaksid iti button a "Inayon ti media" iti toolbar iti ngato, nga agandar a kanayon iti tunggal seksion.
+Piliem no ania kadagiti seksion ti gimong ti addaan iti bukodda a button a pangnayon iti bukodmo a media, malaksid iti button nga "Inayon ti media" iti toolbar iti ngato, nga agandar a kanayon iti tunggal seksion.
 
 **Default**: Palawag Publiko, Panagbiag kas Kristiano, Panagbisita ti Manangaywan iti Sirkito, ken dagiti custom a seksion
 
@@ -841,7 +868,7 @@ Piliem no ania kadagiti seksion ti gimong ti addaan iti bukodda a button a pangn
 
 <!-- **Setting**: `compactAddMediaButton` -->
 
-Icon laeng ti ipakita para iti button a "Inayon pay ti media"/"Inayon ti kanta" kadagiti header ti seksion. No naka-disable, mangipakita met ti button iti teksto iti abay ti icon no umanay ti espasio.
+Icon laeng ti ipakita para iti button nga "Inayon pay ti media"/"Inayon ti kanta" kadagiti header ti seksion. No naka-disable, mangipakita met ti button iti teksto iti abay ti icon no umanay ti espasio.
 
 **Default**: `true`
 
@@ -951,15 +978,15 @@ Ti kangrunaan a domain a mausar iti panangi-download kadagiti publikasion ken me
 
 <!-- **Setting**: `graphicsMode` -->
 
-Pilien no kasano a usaren ti M³ ti GPU iti daytoy a kompiuter. Daytoy ket setting para iti intero a kompiuter, saan a para iti tunggal profile, ken masapul nga i-restart tapno agepekto. Natalged a sukatan daytoy: pilien ti mode a kaimbagan nga agandar iti daytoy a kompiuter.
+Pilien no kasano nga usaren ti M³ ti GPU iti daytoy a kompiuter. Daytoy ket setting para iti intero a kompiuter, saan a para iti tunggal profile, ken masapul nga i-restart tapno agepekto. Natalged a sukatan daytoy: pilien ti mode a kaimbagan nga agandar iti daytoy a kompiuter.
 
 **Dagiti opsion**:
 
-- **Naan-anay a acceleration**: dagiti amin ket idrowing ken ma-decode ti GPU. Daytoy ti kapartakan; usaren daytoy no awan dagiti problema iti graphics.
+- **Naan-anay nga acceleration**: dagiti amin ket idrowing ken ma-decode ti GPU. Daytoy ti kapartakan; usaren daytoy no awan dagiti problema iti graphics.
 - **Software interface, hardware a video**: ti interface ket idrowing ti CPU bayat a ti panag-decode ken panagiparang ti video ket agtalinaed iti GPU. Saanto a nabuntog ti video, ngem ti panag-scroll ken panagiyakar kadagiti window ket mabalin a nabuntog. Daytoy ti mairekomenda a solusion para kadagiti glitch ti graphics, flicker, wenno nangisit nga iskrin.
 - **Amin a software**: awan a pulos ti panagusar iti GPU. Daytoy ti kabumbuntugan a pagpilian para iti video; usaren laeng daytoy no dagiti dadduma a mode ket agipakpakita pay kadagiti problema.
 
-**Default**: Naan-anay a acceleration
+**Default**: Naan-anay nga acceleration
 
 #### Ilemmeng ti Palagip Maipapan iti Hardware Acceleration {#suppress-hardware-acceleration-reminder}
 

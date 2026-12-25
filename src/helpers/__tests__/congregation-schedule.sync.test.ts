@@ -68,7 +68,10 @@ vi.mock('stores/current-state', () => ({
   useCurrentStateStore: () => currentStateStore,
 }));
 
-const jwStore = { urlVariables: { base: 'jw.org' } };
+const jwStore = {
+  jwLanguages: { list: [{ langcode: 'E' }, { langcode: 'F' }] },
+  urlVariables: { base: 'jw.org' },
+};
 
 vi.mock('stores/jw', () => ({
   useJwStore: () => jwStore,
@@ -216,6 +219,108 @@ describe('syncMeetingScheduleManually', () => {
   });
 });
 
+describe('a schedule the meetings site sent with mistakes', () => {
+  const answerWith = (meeting: object) => {
+    vi.mocked(fetchJson).mockImplementation(async (url: string) => {
+      if (url.includes('/congregations')) return [suggestion];
+      if (url.includes('/meeting-search')) {
+        return {
+          ...meetingSearchResponse,
+          items: [{ congregationMeetings: [{ ...onlineMeeting, ...meeting }] }],
+        };
+      }
+      return null;
+    });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    currentStateStore.online = true;
+    currentStateStore.currentSettings = { ...alreadyCurrentSettings };
+  });
+
+  it.each([
+    ['no weekday', { midweekMeetingDay: null }],
+    ['a weekday that does not exist', { weekendMeetingDay: 9 }],
+    ['no time', { weekendMeetingTime: null }],
+    ['a time that does not exist', { midweekMeetingTime: '29:75:00' }],
+    ['a time written otherwise', { midweekMeetingTime: '7:00 PM' }],
+  ])("keeps the profile's when there's %s", async (_name, meeting) => {
+    answerWith({ midweekMeetingTime: '18:30:00', ...meeting });
+    const { syncMeetingScheduleManually } =
+      await import('../congregation-schedule');
+
+    await syncMeetingScheduleManually();
+
+    expect(currentStateStore.currentSettings).toEqual(alreadyCurrentSettings);
+    expect(updateLookupPeriodMock).not.toHaveBeenCalled();
+    expect(createTemporaryNotificationMock).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: 'meeting-schedule-sync-unavailable' }),
+    );
+  });
+
+  it('reports the days and times it got', async () => {
+    answerWith({ midweekMeetingDay: null, weekendMeetingTime: null });
+    const { syncMeetingScheduleManually } =
+      await import('../congregation-schedule');
+
+    await syncMeetingScheduleManually();
+
+    expect(errorCatcherMock).toHaveBeenCalledExactlyOnceWith(
+      new Error("The meetings site's schedule can't be used"),
+      {
+        contexts: {
+          fn: {
+            midweek: { time: '19:00', weekday: null },
+            name: 'toScheduleSettings',
+            weekend: { time: 'null', weekday: 7 },
+          },
+        },
+      },
+    );
+  });
+
+  it('takes over a Sunday written as day 0', async () => {
+    answerWith({ midweekMeetingTime: '18:30:00', weekendMeetingDay: 0 });
+    const { syncMeetingScheduleManually } =
+      await import('../congregation-schedule');
+
+    await syncMeetingScheduleManually();
+
+    expect(currentStateStore.currentSettings).toMatchObject({
+      mwStartTime: '18:30',
+      weDay: '6',
+    });
+  });
+
+  it.each([
+    ['in the past', '2020-01-06', 'current'],
+    ['to come', '2099-01-05', 'future'],
+    ['that cannot be read', 'soon', undefined],
+  ])('uses a change on a date %s', async (_name, futureDate, expected) => {
+    const { normalizeSchedule } = await import('../congregation-schedule');
+    const meeting = { time: '19:30', weekday: 3 } as const;
+
+    const normalized = normalizeSchedule({
+      changeStamp: null,
+      current: null,
+      future: { midweek: meeting, weekend: meeting },
+      futureDate,
+    });
+
+    const times = {
+      mwDay: '2',
+      mwStartTime: '19:30',
+      weDay: '2',
+      weStartTime: '19:30',
+    };
+    expect(normalized).toEqual({
+      current: expected === 'current' ? times : null,
+      future: expected === 'future' ? { date: '2099/01/05', ...times } : null,
+    });
+  });
+});
+
 describe('syncMeetingSchedule (automatic sync, boolean contract preserved)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -255,6 +360,56 @@ describe('syncMeetingSchedule (automatic sync, boolean contract preserved)', () 
 
     await expect(syncMeetingSchedule()).resolves.toBe(false);
     expect(createTemporaryNotificationMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('findMeetingMediaLanguage', () => {
+  const languages = [
+    { code: 'F', languageGuid: 'guid-french', name: 'French' },
+    { code: 'CHM', languageGuid: 'guid-mandarin', name: 'Chinese (Mandarin)' },
+  ];
+
+  beforeEach(() => {
+    // The languages are remembered until M³ restarts.
+    vi.resetModules();
+    vi.clearAllMocks();
+    currentStateStore.online = true;
+  });
+
+  it("finds a language by the meetings site's ID, and asks for the list once", async () => {
+    vi.mocked(fetchJson).mockResolvedValue(languages);
+    const { findMeetingMediaLanguage } =
+      await import('../congregation-schedule');
+
+    expect(await findMeetingMediaLanguage('guid-french')).toBe('F');
+    expect(await findMeetingMediaLanguage('guid-french')).toBe('F');
+    expect(fetchJson).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["isn't one of the website's", 'guid-mandarin'],
+    ["isn't on the meetings site", 'guid-other'],
+  ])('finds nothing for a language that %s', async (_, guid) => {
+    vi.mocked(fetchJson).mockResolvedValue(languages);
+    const { findMeetingMediaLanguage } =
+      await import('../congregation-schedule');
+
+    expect(await findMeetingMediaLanguage(guid)).toBeNull();
+  });
+
+  it.each([
+    ['a failed request', null],
+    ['an empty list', []],
+    ["an answer that isn't a list", { message: 'Busy' }],
+  ])('asks again after %s', async (_, answer) => {
+    vi.mocked(fetchJson)
+      .mockResolvedValueOnce(answer)
+      .mockResolvedValueOnce(languages);
+    const { findMeetingMediaLanguage } =
+      await import('../congregation-schedule');
+
+    expect(await findMeetingMediaLanguage('guid-french')).toBeNull();
+    expect(await findMeetingMediaLanguage('guid-french')).toBe('F');
   });
 });
 

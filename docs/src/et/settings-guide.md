@@ -1,6 +1,6 @@
 # Sättete juhend {#settings-guide}
 
-See põhjalik juhend selgitab kõiki M³-s saadaval olevaid sätteid, mis on järjestatud kategooriate kaupa. Nende sättete mõistmine aitab sul M³ seadistada nii, et see vastaks täielikult teie koguduse vajadustele.
+See põhjalik juhend selgitab kõiki M³-s saadaval olevaid sätteid, mis on järjestatud kategooriate kaupa. Nende sättete mõistmine aitab sul M³ seadistada nii, et see vastaks täielikult sinu koguduse vajadustele.
 
 Enamik sätteid kuulub profiilile, mida parajasti kasutad. Need vähesed sätted, mis on M³ seadetes märgitud kui **Kõik profiilid**, on kõigil profiilidel ühised: kui muudad neist ühte, muutub see kõigis profiilides.
 
@@ -68,7 +68,7 @@ Koguduse nimi. Seda kasutatakse organiseerimiseks ja kuvamiseks.
 
 **Vaikimisi**: tühi (tuleb määrata seadistamise ajal)
 
-### Koosoleku keel {#meeting-language}
+### Meedia keel {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ Meediafailide allalaadimise peamine keel. See peaks vastama koguduse koosolekute
 
 **Vaikimisi**: inglise keel (Eng)
 
-### Varukeel {#fallback-language}
+### Teisene meedia keel {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ Teine keel, mida kasutatakse, kui meedia ei ole kättesaadav esimeses keeles.
 **Valikud**: Kõik Jehoova tunnistajate ametlikul veebisaidil kättesaadavad keeled
 
 **Vaikimisi**: Tühi
+
+### Kohalik keelevariant {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Mõned videod on saadaval ka meedia keele piirkondlikus variandis, näiteks Kanada prantsuse keeles prantsuse keele jaoks. See seade valib selle variandi ja kuvatakse ainult siis, kui meedia keelel on variant olemas.
+
+Kui video on variandis saadaval, kasutab M³ seda versiooni, kui see on tavalisest versioonist sama pikk: siis on see sama film, oma heliribaga. Kui need kaks pole sama pikad, võib variandi versioon olla video vanem või uuem väljaanne, seega jätab M³ tavalise versiooni alles ja märgib video meedialoendis oranži nupuga. Klõpsa sellel, et võrrelda mõlemat versiooni kõrvuti, mõlemast samadel hetkedel võetud piltidega, ja valida, millist kasutada. M³ jätab selle valiku selle video jaoks meelde.
+
+Kui kohalik versioon on sama film (või valitud käsitsi), otsib M³ esmalt seda, seejärel meedia keelt ja seejärel teisest meedia keelt. Vastasel juhul otsib M³ esmalt meedia keelest, seejärel variandist ja seejärel teisesest meedia keelest.
+
+**Valikud**: Automaatne, üks meedia keele variantidest või Mitte ükski. Automaatne valib arvuti piirkonna variandi selle ajavööndi ja piirkondlike seadete järgi. Arvuti asukohta ei otsita ega saadeta kuhugi.
+
+**Vaikimisi**: uutes profiilides automaatne, enne selle seade olemasolu loodud profiilides mitte ükski
 
 ### Nädalasisene koosoleku päev {#midweek-meeting-day}
 
@@ -189,6 +203,8 @@ Kui Zoomi seade **Meeting window view** on väärtusel **Dual window**, näitab 
 
 M³ küsib iga koosoleku kohta ühe korra, alates veidi rohkem kui tund enne koosoleku algust kuni selle alguseni, ja ainult siis, kui meediaaken täidab terve eraldi ekraani. Küsimuse väljalülitamiseks vali **Ära enam küsi** ja seejärel **Lülita välja**.
 
+Pärast vastust **Jah** küsib M³ ka, milliseid osi esitatakse Zoomi kaudu, ja lisab igaühe jaoks meedialoendisse sammud **Peida meediaaken** ja **Näita meediaakent**: vaata jaotist [Zoomi osade sammud](/user-guide#zoom-part-steps). Saad ka oma brauseris [Zoomi seadistust proovida](/zoom-display-setup-demo).
+
 **Vaikimisi**: `lubatud`
 
 ## Meedia & taasesitamine {#media-retrieval-and-playback}
@@ -217,7 +233,7 @@ Näita meediaakna reaalajas eelvaadet pildi või video kuvamise ajal.
 
 **Vaikimisi**: `lubatud`
 
-#### Alusta taasesitust - peatatud {#begin-playback-paused}
+#### Alusta taasesitust pausitud olekus {#begin-playback-paused}
 
 <!-- **Setting**: `beginPlaybackPaused` -->
 
@@ -276,7 +292,7 @@ Luba üleminekuga varjamine või näitamine meediaaknas.
 
 **Vaikimisi**: `lubatud`
 
-#### Luba taasesituse kiiruse reguleerimine {#enable-playback-speed-control}
+#### Luba taasesituskiiruse reguleerimine {#enable-playback-speed-control}
 
 <!-- **Setting**: `enablePlaybackSpeedControl` -->
 
@@ -318,11 +334,11 @@ Võimaluse korral jäta allmärkuste pildid meedia allalaadimistest välja.
 
 **Vaikimisi**: `väljas`
 
-#### Jäta välja täiendavad Vahitorni õppevideod {#exclude-additional-watchtower-study-videos}
+#### Jäta välja täiendavad Vahitorni-uurimise videod {#exclude-additional-watchtower-study-videos}
 
 <!-- **Setting**: `excludeWtParagraphVideos` -->
 
-Ära lisa videoid, millele viidatakse Vahitorni uurimise lõikudes.
+Ära lisa videoid, millele viidatakse Vahitorni-uurimise lõikudes.
 
 **Vaikimisi**: `väljas`
 
@@ -334,11 +350,11 @@ Vali väljaanded, mille viidatud videoid koguduse piibliuurimise ajal ei näidat
 
 **Vaikimisi**: Walk Courageously With God (`wcg`)
 
-#### Ära kaasa meediat "Õpeta armastusega" brošüürist {#exclude-theocratic-ministry-school}
+#### Ära kaasa meediat „Keskendu ettelugemisele ja õpetamisele“ brošüürist {#exclude-theocratic-ministry-school}
 
 <!-- **Setting**: `excludeTh` -->
 
-Ära kaasa meediafaile "Õpeta armastusega" (th) brošüürist allalaadimiste hulka.
+Ära kaasa meediafaile „Keskendu ettelugemisele ja õpetamisele“ (th) brošüürist allalaadimiste hulka.
 
 **Vaikimisi**: `lubatud`
 
@@ -390,7 +406,7 @@ Kustuta automaatselt vanad vahemällu salvestatud failid, et säästa kettaruumi
 
 ### Pinyini laulupealkirjad {#pinyin-song-titles}
 
-#### Eelista pinyin laule {#enable-pinyin-songs}
+#### Eelista pinyini laule {#enable-pinyin-songs}
 
 <!-- **Setting**: `enablePinyinSongs` -->
 
@@ -406,9 +422,9 @@ Kaust, mis sisaldab pinyini videolaule (nt `sjjm_s-Pi_CHS_066_r720P.mp4`). Kui l
 
 **Vaikimisi**: Tühi
 
-### Media Export {#settings-guide-media-export}
+### Meedia eksport {#settings-guide-media-export}
 
-#### Luba meedia automaatne eksportimine {#enable-media-auto-export}
+#### Luba meedia automaatne eksport {#enable-media-auto-export}
 
 <!-- **Setting**: `enableMediaAutoExport` -->
 
@@ -438,7 +454,7 @@ Need seaded on kategoorias **Koostöö**.
 
 M³ saab lisada sinu koosolekutele meediat kaustast, mida hoiab sünkroonis pilvesalvestusrakendus, näiteks Dropbox, OneDrive, iCloud Drive või Google Drive. See on kasulik, kui teised valmistavad oma osade jaoks meediat ette ja jagavad seda sinuga või kui M³ on kasutusel rohkem kui ühes arvutis. Sobib ka kaust selles arvutis või sinu võrgus.
 
-M³ loob jagatud kausta sisse iga eesseisva koosoleku jaoks kausta, mille nimi on koosoleku kuupäev kujul aasta-kuu-päev (näiteks `2026-03-25`). Pane fotod, videod, helifailid või JW Library esitusloendid koosoleku kausta ja need lisatakse automaatselt selle koosoleku meedialoendisse. Mõne muu päeva jaoks failide lisamiseks loo selle jaoks samamoodi nimetatud kaust. Kõike muud jagatud kaustas eiratakse.
+M³ loob jagatud kausta sisse iga eesseisva koosoleku jaoks kausta, mille nimi on koosoleku kuupäev kujul aasta-kuu-päev, millele järgneb nädalapäev (näiteks `2026-03-25 Kolmapäev`). Pane fotod, videod, helifailid või JW Library esitusloendid koosoleku kausta ja need lisatakse automaatselt selle koosoleku meedialoendisse. Mõne muu päeva jaoks failide lisamiseks loo selle jaoks samamoodi nimetatud kaust. Kõike muud jagatud kaustas eiratakse.
 
 :::tip Nõuanne
 
@@ -484,7 +500,7 @@ Luba eraldi taimeri akna kasutamine koosoleku osade ajastamiseks. Taimer on beet
 
 <!-- **Settings**: `timerAutoOpen`, `timerMode`, `timerHourFormat`, `timerShowOnActionIsland` -->
 
-Määrake, kas ajastuse aken avatakse automaatselt, kas osalejate taimerid loevad vaikimisi üles või alla, kas kell kasutab 12- või 24-tunnist ajavormingut ning kas ajastuse hetkeväärtus kuvatakse tegevusala ajastuse nupul.
+Määra, kas ajastuse aken avatakse automaatselt, kas osalejate taimerid loevad vaikimisi üles või alla, kas kell kasutab 12- või 24-tunnist ajavormingut ning kas ajastuse hetkeväärtus kuvatakse tegevusala ajastuse nupul.
 
 ### Kell {#timer-clock}
 
@@ -512,7 +528,7 @@ Vali, kuidas põhiaknast taimerini jõuda:
 
 <!-- **Setting**: `timerSeparateCounsel` -->
 
-Ajasta Piibli lugemise ja iga „Valmistume kuulutustööks” osa järel antavate nõuannete minut eraldi osana. Nõuanded on loetletud selle osa all, millele need järgnevad, ning **Järgmine osa** liigub õpilase osalt nõuannetele ja siis järgmise osa juurde. Nii näeb juhataja, kui palju minutist on veel jäänud, samal ajal kui õpilase enda aeg salvestatakse endiselt ajaarvestuse aruande jaoks, kus nõuanded on eraldi real.
+Ajasta Piibli lugemise ja iga „Valmistume kuulutustööks“ osa järel antavate nõuannete minut eraldi osana. Nõuanded on loetletud selle osa all, millele need järgnevad, ning **Järgmine osa** liigub õpilase osalt nõuannetele ja siis järgmise osa juurde. Nii näeb juhataja, kui palju minutist on veel jäänud, samal ajal kui õpilase enda aeg salvestatakse endiselt ajaarvestuse aruande jaoks, kus nõuanded on eraldi real.
 
 Nõuanded kestavad alati ühe minuti. Koosoleku ajakava, planeeritud algusajad ja graafikust ees või maas olemise näidik jäävad samaks nagu siis, kui see seade on välja lülitatud.
 
@@ -528,19 +544,29 @@ Taimeri kaugkuva on nüüd [kaugkuva](#remote-view), millel on seadetes oma jaot
 
 Vali kellaaja ja tagasilugemistimeri jaoks analoog- või digitaalne kuvamisviis. Tagasilugemise hoiatusnäidik võib viimasel minutil muuta analoogse tagasilugemise ringi hoiatusvärviks.
 
-Loendurivorming **Analoogkell ajakaarega** näitab osa järelejäänud aega analoogkella sihverplaadil sektorina minutiosutist kuni kavandatud lõpuni, nii et ühe pilguga näed nii kellaaega kui ka järelejäänud aega. Ületatud aeg kuvatakse teise sektorina ajaületuse värviga. See kehtib ka koosoleku-eelse loenduse kohta ja töötab ka ülespoole loendamise režiimis.
+Loendurivorming **Analoogkell ajakaarega** näitab osa järelejäänud aega analoogkella sihverplaadil sektorina minutiosutist kuni kavandatud lõpuni, nii et ühe pilguga näed nii kellaaega kui ka järelejäänud aega. Ületatud aeg kuvatakse teise sektorina ajaületuse värviga. See kehtib ka koosolekueelse loenduse kohta ja töötab ka ülespoole loendamise režiimis.
 
 ### Koosoleku taimer ja ajakava staatus {#meeting-countdown-and-schedule-status}
 
 <!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
 
-Näita enne planeeritud koosolekuid tagasiarvestust ja vajaduse korral ka seda, kas koosolek on graafikust ees või maha jäänud. Koosoleku alguseni jäänud aeg kuvatakse ainult taimeriekraanil, mitte peamisel meediaekraanil.
+Näita enne planeeritud koosolekuid tagasiarvestust ja vajaduse korral ka seda, kas koosolek on graafikust ees või maha jäänud. Koosoleku alguseni jäänud aeg kuvatakse ainult taimeri ekraanil, mitte peamises meediaaknas.
+
+### Lühenda hilja alanud uurimist {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+Allapoole loendamise režiimis kestab koguduse piibliuurimise ja Vahitorni-uurimise tagasilugemine kuni nende planeeritud lõpuajani, nii et hilja alanud uurimist lühendatakse ja koosolek saab siiski õigel ajal lõppeda. Näiteks 5 minutit hiljem alanud uurimine saab 30 minuti asemel 25 minutit. Õigel ajal või varem alanud uurimine saab kogu oma aja: see ei ole kunagi planeeritust pikem. Teised osad saavad alati kogu oma aja.
+
+Ilma selle seadeta saab uurimine kogu oma aja, ükskõik kui hilja see algab, välja arvatud juhul, kui muudad taimeri hüpikaknas selle lõpuaega. Seal muudetud lõpuaega kasutatakse alati, olenemata sellest, kas see seade on sisse või välja lülitatud.
+
+**Vaikimisi**: `väljas`
 
 ### Taimeri välimus ja üle aja minek {#timer-appearance-and-overtime}
 
 <!-- **Settings**: `timerBackgroundColor`, `timerTextColor`, `timerTextSize`, `timerOvertimeIndicator`, `timerOvertimeBackgroundColor`, `timerOvertimeTextColor`, `timerOvertimeAnimation`, `timerOvertimeShowAmountOnly` -->
 
-Saate kohandada taimeri teksti suurust ja värve ning seadistada üle aja näitajaid, nagu näiteks vahelduvad värvid, vilkumine ja ainult möödunud üle aja kuvamine loendamisrežiimis.
+Saad kohandada taimeri teksti suurust ja värve ning seadistada üle aja näitajaid, nagu näiteks vahelduvad värvid, vilkumine ja ainult möödunud üle aja kuvamine loendamisrežiimis.
 
 Võimalikult suurte numbrite jaoks vali sätte **Taimeri suurus** väärtuseks **Täida aken**. Kellaaeg, osade taimer ja loendur on siis nii suured, kui taimeri aken võimaldab, olenemata akna suurusest.
 
@@ -548,7 +574,7 @@ Võimalikult suurte numbrite jaoks vali sätte **Taimeri suurus** väärtuseks *
 
 ### Kaugkuva {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Kui see on sisse lülitatud, pakub M³ sinu kohalikus võrgus ainult vaatamiseks mõeldud ekraani kõnepuldi juures olevale tahvelarvutile või telefonile, et kõneleja näeks aega, ilma et see oleks koguduse ekraanil või Zoomi jagamises. Kõik juhtnupud jäävad M³-sse ja seda näevad ainult [seotud seadmed](#remote-view-pairing).
 
@@ -557,6 +583,7 @@ Igal asjal, mida see näitab, on oma seade:
 - **Näita koosoleku taimerit**: ajastatav programmiosa, järelejäänud aeg ja üleaeg koosoleku ajal. Seda pakutakse ainult siis, kui koosoleku taimer on sisse lülitatud.
 - **Näita tagasilugemist koosoleku alguseni**: enne koosolekut tagasilugemine selle algusajani, koosolekute ajakava järgi. **Alusta tagasilugemist nii mitu minutit enne** määrab, millal see ilmub.
 - **Näita Zoomis tõstetud käsi**: Zoomi osalejad, kelle käsi on tõstetud, selles järjekorras, nagu nad käe tõstsid. Seda pakutakse ainult siis, kui Zoomi koosolekuhalduri tõstetud käte abiline on sisse lülitatud (Windows).
+- **Näita tõstetud käsi alati loendina**: näitab neid tõstetud käsi taimeri kõrval nummerdatud loendis ka ilma **fookusvaateta** ning ilma pildi või videota, suure kollase käe ja nimede rea asemel. Vaikimisi välja lülitatud. Seda pakutakse ainult siis, kui **Näita Zoomis tõstetud käsi** on sisse lülitatud ja **Fookusvaade**, mis loetleb need alati, on välja lülitatud.
 - **Näita meediaakent** (beeta): pildid ja videod, mida meediaaken näitab (vt [Meediaaken](#remote-view-media)).
 
 Kui muud näidata pole, näitab ekraan kellaaega. Kui **Hoia ekraan sees** on sisse lülitatud (vaikimisi sees), hoiab leht seadme ekraani avatud olles ärkvel, et kõnepuldi juures olev tahvelarvuti programmiosa keskel lukku ei läheks ega tumeneks. See seatakse siin, M³-s, mitte seadmes. Kui brauser ei luba seda lehe tavalisel HTTP-aadressil, esitab see ekraani sisselülitamiseks vaikse video.
@@ -626,7 +653,7 @@ Luba Zoom-koosolekute koostöö funktsioonid.
 
 <!-- **Setting**: `zoomScreenShareShortcut` -->
 
-Klaviatuuri kiirklahv Zoom ekraani jagamise käivitamiseks.
+Klaviatuuri kiirklahv Zoomi ekraani jagamise käivitamiseks.
 
 **Vaikimisi**: Tühi
 
@@ -658,7 +685,7 @@ Koosoleku ajal jälgib M³ iga sekund Zoomi osalejate loendit, et näha tõstetu
 
 Kui [koosoleku taimer](#meeting-timer) on sisse lülitatud, ilmub juhataja jaoks taimeri ekraanile ka suur käsi koos osaleja nimega ning taimeri ja Zoomi hüpikakende nupp **Käetõstmise märguanne** näitab seda käsitsi. See osa vajab taimeri ekraani; teated ja nupud töötavad ka ilma selleta.
 
-Zoom märgib tõstetud käsi oma keeles, seega peab M³ esmalt selgeks õppima, kuidas: kui sinu koosolek on Zoomis avatud, klõpsa **Õpi selgeks, kuidas Zoom tõstetud käsi märgib**. M³ tõstab sinu enda käe, loeb, kuidas Zoom seda osalejate loendis märgib ja milline menüükäsk selle langetab, ning langetab selle siis uuesti. Seda sammu pakub ka seadistusabiline.
+Zoom märgib tõstetud käsi oma keeles, seega peab M³ esmalt selgeks õppima, kuidas: kui sinu koosolek on Zoomis avatud, klõpsa **Ava seadistusabiline** ja seejärel selle tõstetud käte sammus **Tõsta ja langeta minu käsi**. M³ tõstab sinu enda käe, loeb, kuidas Zoom seda osalejate loendis märgib ja milline menüükäsk selle langetab, ning langetab selle siis uuesti.
 
 **Vaikimisi**: `väljas`
 
@@ -695,9 +722,9 @@ Luba OBS Studio koostöö automaatseks stseenide vahetamiseks.
 
 :::warning Oluline märkus
 
-**Audio seadistamine vajalik**: OBS Studio koostöö toetab ainult ekraani jagamist. M³ meediafailide heli **ei edastata automaatselt** Zoom osalejatele, kui kasutatakse OBS Studio. Sul on vaja seadistada Zoom'i originaalheli seaded või kasuta funktsiooni „Jaga arvuti heli”, tagamaks, et koosoleku osalejad kuuleksid meedia heli. Täpsed heliseadete juhised leiate [kasutusjuhendist](/user-guide#audio-configuration).
+**Audio seadistamine vajalik**: OBS Studio koostöö toetab ainult ekraani jagamist. M³ meediafailide heli **ei edastata automaatselt** Zoomi osalejatele, kui kasutatakse OBS Studio. Sul on vaja seadistada Zoomi originaalheli seaded või kasuta funktsiooni „Jaga arvuti heli“, tagamaks, et koosoleku osalejad kuuleksid meedia heli. Täpsed heliseadete juhised leiad [kasutusjuhendist](/user-guide#audio-configuration).
 
-**Märkus**: Zoom-koostöö kasutab Zoom-i enda ekraani jagamise funktsiooni, mis töötleb heli sujuvamalt kui OBS Studio koostöö.
+**Märkus**: Zoom-koostöö kasutab Zoomi enda ekraani jagamise funktsiooni, mis töötleb heli sujuvamalt kui OBS Studio koostöö.
 
 :::
 
@@ -736,9 +763,9 @@ Määra, milliseid OBS-stseene kasutada erinevateks eesmärkideks:
 
 :::warning Oluline märkus
 
-**Audio seadistamine vajalik**: OBS Studio koostöö toetab ainult meedia ja stseenide vahetamist. M³ meediafailide heli **ei edastata automaatselt** Zoomi või OBS Studiosse. Videovoog töötab nagu virtuaalne kaamera ilma helita, täpselt nagu veebikaamera. Sul on vaja seadistada Zoom'i originaalheli seaded või kasuta funktsiooni „Jaga arvuti heli”, tagamaks, et koosoleku osalejad kuuleksid meedia heli. Täpsed heliseadete juhised leiate [kasutusjuhendist](/user-guide#audio-configuration).
+**Audio seadistamine vajalik**: OBS Studio koostöö toetab ainult meedia ja stseenide vahetamist. M³ meediafailide heli **ei edastata automaatselt** Zoomi või OBS Studiosse. Videovoog töötab nagu virtuaalne kaamera ilma helita, täpselt nagu veebikaamera. Sul on vaja seadistada Zoomi originaalheli seaded või kasuta funktsiooni „Jaga arvuti heli“, tagamaks, et koosoleku osalejad kuuleksid meedia heli. Täpsed heliseadete juhised leiad [kasutusjuhendist](/user-guide#audio-configuration).
 
-**Alternatiiv**: Kaaluge Zoom-koostöö kasutamist, kuna see kasutab Zoom-i enda ekraani jagamise funktsiooni, mis töötab heliga sujuvamalt.
+**Alternatiiv**: Kaalu Zoom-koostöö kasutamist, kuna see kasutab Zoomi enda ekraani jagamise funktsiooni, mis töötab heliga sujuvamalt.
 
 :::
 
@@ -748,41 +775,41 @@ Määra, milliseid OBS-stseene kasutada erinevateks eesmärkideks:
 
 <!-- **Setting**: `enableCustomEvents` -->
 
-Luba kohandatud otseteed, mis käivituvad, kui tuvastatakse teatud sündmus (nt meedia esitamine, pausile panemine või peatamine).
+Luba kohandatud kiirklahvid, mis käivituvad, kui tuvastatakse teatud sündmus (nt meedia esitamine, pausile panemine või peatamine).
 
 **Vaikimisi**: `väljas`
 
-#### Kohandatud sündmuste otseteed {#custom-event-shortcuts}
+#### Kohandatud sündmuste kiirklahvid {#custom-event-shortcuts}
 
-##### Esita meedia - otsetee {#custom-event-media-play-shortcut}
+##### Esita meedia - kiirklahv {#custom-event-media-play-shortcut}
 
 <!-- **Setting**: `customEventMediaPlayShortcut` -->
 
-Meedia mängimisel käivituv otsetee.
+Meedia mängimisel käivituv kiirklahv.
 
 **Vaikimisi**: Tühi
 
-##### Pausil meedia - otsetee {#custom-event-media-pause-shortcut}
+##### Pausil meedia - kiirklahv {#custom-event-media-pause-shortcut}
 
 <!-- **Setting**: `customEventMediaPauseShortcut` -->
 
-Meedia pausil käivituv otsetee.
+Meedia pausil käivituv kiirklahv.
 
 **Vaikimisi**: Tühi
 
-##### Peata meedia - otsetee {#custom-event-media-stop-shortcut}
+##### Peata meedia - kiirklahv {#custom-event-media-stop-shortcut}
 
 <!-- **Setting**: `customEventMediaStopShortcut` -->
 
-Meedia peatamisel käivituv otsetee.
+Meedia peatamisel käivituv kiirklahv.
 
 **Vaikimisi**: Tühi
 
-##### Viimane laul - otsetee {#custom-event-last-song-shortcut}
+##### Viimane laul - kiirklahv {#custom-event-last-song-shortcut}
 
 <!-- **Setting**: `customEventLastSongShortcut` -->
 
-Klahvide otsetee, mis käivitub, kui koosoleku ajal mängitakse viimane laul.
+Kiirklahv, mis käivitub, kui koosoleku ajal mängitakse viimane laul.
 
 **Vaikimisi**: Tühi
 
@@ -792,7 +819,7 @@ Klahvide otsetee, mis käivitub, kui koosoleku ajal mängitakse viimane laul.
 
 <!-- **Setting**: `recordingEnable` -->
 
-Luba M³ juhtida klahvikombinatsioonide abil eraldi salvestusrakendust. See ei salvestata M³-s; see saadab seadistatud kiirklahvid, kui vajutad koosoleku salvestuste hüpikaknas nuppu **Salvestamise alustamine** või **Salvestamise lõpetamine**.
+Luba M³ juhtida kiirklahvide abil eraldi salvestusrakendust. See ei salvesta M³-s; see saadab seadistatud kiirklahvid, kui vajutad koosoleku salvestuste hüpikaknas nuppu **Alusta salvestamist** või **Lõpeta salvestamine**.
 
 See valik on peidetud, kui OBS-i salvestusfunktsioonid on sisse lülitatud. Kui kasutad OBS Studiot, kasuta selle asemel OBS-i integratsiooni salvestusfunktsioone.
 
@@ -802,9 +829,9 @@ See valik on peidetud, kui OBS-i salvestusfunktsioonid on sisse lülitatud. Kui 
 
 <!-- **Settings**: `recordingStartShortcut`, `recordingStopShortcut`, `recordingFolder` -->
 
-Määra salvestamise alustamiseks vajalik klahvikombinatsioon, salvestamise lõpetamiseks vajalik valikuline klahvikombinatsioon ning kaust, kuhu välisrakendus salvestused salvestab. Kui peatamise kiirklahvi pole määratud, kasutab M³ uuesti käivitamise kiirklahvi. Kui kaust on seadistatud, kuvab M³ selle avamiseks nuppu.
+Määra salvestamise alustamiseks vajalik kiirklahv, salvestamise lõpetamiseks vajalik valikuline kiirklahv ning kaust, kuhu välisrakendus salvestused salvestab. Kui peatamise kiirklahvi pole määratud, kasutab M³ uuesti käivitamise kiirklahvi. Kui kaust on seadistatud, kuvab M³ selle avamiseks nuppu.
 
-## Kasutajaliides & otseteed {#interface-shortcuts}
+## Kasutajaliides & kiirklahvid {#interface-shortcuts}
 
 ### Kiirklahvid {#settings-guide-keyboard-shortcuts}
 
@@ -820,20 +847,20 @@ Luba meedia juhtimiseks kohandatavad kiirklahvid.
 
 Meedia esitamise kiirklahvide seadistamine:
 
-- **Meedia aken**: ava/sulge meedia aken
+- **Meediaaken**: ava/sulge meediaaken
 - **Eelmine meedia**: Mine eelmise meediaelemendi juurde
 - **Järgmine meedia**: Mine järgmise meediaelemendi juurde
 - **Paus/Jätka**: Meedia esitamise paus või jätkamine
-- **Stop Media**: Peata meedia taasesitus
+- **Peata meedia esitamine**: Peata meedia taasesitus
 - **Taustamuusika lüliti**: Lülita taustamuusika sisse või välja
 
 ### Nupp meedia lisamiseks {#add-more-media-button}
 
-#### Koosoleku osad nupuga „Lisa juurde meediafaile“ {#add-media-button-sections}
+#### Koosoleku jaotised nupuga „Lisa juurde meediafaile“ {#add-media-button-sections}
 
 <!-- **Setting**: `addMediaButtonSections` -->
 
-Vali, millistel koosoleku osadel on oma nupp enda meedia lisamiseks, lisaks ülemise tööriistariba nupule „Lisa meediafail“, mis töötab alati kõigi osade puhul.
+Vali, millistel koosoleku jaotistel on oma nupp enda meedia lisamiseks, lisaks ülemise tööriistariba nupule „Lisa meediafail“, mis töötab alati kõigi jaotiste puhul.
 
 **Vaikimisi**: avalik kõne, „Kristlik eluviis“, ringkonnaülevaataja külastus ja kohandatud jaotised
 
@@ -885,7 +912,7 @@ Kui lohistad suurendatud pildi pisipilti, hoia all Shift-klahvi, et liigutada pi
 
 **Vaikimisi**: `väljas`
 
-### Tagasivõtmine {#undo}
+### Võta tagasi {#undo}
 
 #### Meedialoendi muudatuste tagasivõtmine {#enable-media-list-undo}
 
@@ -929,7 +956,7 @@ See säte on kõigil profiilidel ühine, seega on see märgitud kui **Kõik prof
 
 **Vaikimisi**: `lubatud`
 
-### Ohutsoon {#danger-zone}
+### Ohtlikud valikud {#danger-zone}
 
 :::warning Hoiatus
 
@@ -961,7 +988,7 @@ Vali, kuidas M³ selles arvutis GPU-d kasutab. See on kogu arvutit hõlmav seade
 
 **Vaikimisi**: Täiskiirendus
 
-#### Riistvarakiirenduse meeldetuletuse väljalülitamine {#suppress-hardware-acceleration-reminder}
+#### Riistvarakiirenduse meeldetuletuse summutamine {#suppress-hardware-acceleration-reminder}
 
 <!-- **Setting**: `suppressHardwareAccelerationReminder` -->
 
@@ -989,7 +1016,7 @@ Lülita automaatne meedia allalaadimine täielikult välja. Kasuta seda ainult p
 ### Edasijõudnud kasutajatele {#advanced-users}
 
 1. Kasuta jagatud kausta, et lisada meediat pilvesalvestusest, näiteks Dropboxist või OneDrive'ist
-2. Luba meedia automaatne eksportimine varundamise eesmärgil
+2. Luba meedia automaatne eksport varundamise eesmärgil
 3. Seadista kiirklahvid tõhusaks tööks
 4. Zoom-koostöö seadistamine automaatseks ekraani jagamiseks
 
@@ -1003,8 +1030,8 @@ Lülita automaatne meedia allalaadimine täielikult välja. Kasuta seda ainult p
 ### Probleemide lahendamine {#settings-guide-troubleshooting}
 
 - Kui meedia ei lae alla, kontrolli koosoleku ajakava seadeid
-- Kui OBS Studio koostöö ei tööta, kontrolli porti ja parooli seadeid
+- Kui OBS Studio koostöö ei tööta, kontrolli porti ja salasõna seadeid
 - Kui programmi jõudlus on aeglane, proovi lisada täiendavat vahemälu või vähendada resolutsiooni
 - Kui on keelega probleeme, kontrolli nii kasutajaliidese kui ka meedia keelesätteid
-- Kui Zoom osalejad ei kuule meediaheli, vaata üle Zoom'i originaalheli seaded või kasutage funktsiooni „Jaga arvuti heli”
-- **Nipp**: Kaalu OBS Studio asemel Zoom-i koostöö kasutamist, et heliga oleks lihtsam töötada
+- Kui Zoomi osalejad ei kuule meediaheli, vaata üle Zoomi originaalheli seaded või kasuta funktsiooni „Jaga arvuti heli“
+- **Nipp**: Kaalu OBS Studio asemel Zoomi koostöö kasutamist, et heliga oleks lihtsam töötada

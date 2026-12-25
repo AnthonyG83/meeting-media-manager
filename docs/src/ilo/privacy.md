@@ -1,10 +1,10 @@
 # Pagannurotan iti Kinapribado {#privacy-policy}
 
-Petsa ti panagepekto: Disiembre 15, 2026
+Petsa ti panagepekto: Disiembre 22, 2026
 
 Ti Meeting Media Manager (M³) ket libre ken open-source nga app nga inaramid dagiti boluntario. Ilawlawag daytoy a pagannurotan no ania a data ti imanehoen ti M³ ken no sadino ti papananna. Agaplikar daytoy iti amin a bersion ti M³: dagiti installer ken ti portable a bersion manipud iti daytoy a website, ken dagiti bersion iti Microsoft Store ken Snap Store.
 
-**Iti ababa:** Awan ti account ti M³, awan ti anunsio, ken awan ti tracker para iti panangianunsio wenno marketing. Agtalinaed iti kompiutermo dagiti setting ken media-mo. Tapno masarakan ken masimpa dagiti problema, itulod ti M³ kadagiti developer-na ti diagnostic a data: dagiti report ti error, ken impormasion maipapan iti tunggal session ken iti kapartak ti panagandar ti M³. Saan nga iraman ti M³ iti dayta dagiti mabalin a makailasin kenka wenno iti kongregasionmo, ken saan a maidulin ti IP address-mo.
+**Iti ababa:** Awan ti account ti M³, awan ti anunsio, ken awan ti tracker para iti panangianunsio wenno marketing. Agtalinaed iti kompiutermo dagiti setting ken media-mo. Tapno masarakan ken masimpa dagiti problema, itulod ti M³ kadagiti developer-na ti diagnostic a data: dagiti report ti error, ken impormasion maipapan iti tunggal session ken iti kapartak ti panagandar ti M³. Aramiden ti M³ ti amin a kabaelanna tapno saanna nga iraman iti dayta dagiti mabalin a makailasin kenka wenno iti kongregasionmo, ken saan a maidulin ti IP address-mo.
 
 ## Dagiti agtalinaed iti kompiutermo {#on-your-computer}
 
@@ -13,7 +13,8 @@ Idulin ti M³ dagiti sumaganad iti folder ti data-na iti kompiutermo:
 - dagiti setting ti tunggal kongregasion wenno grupo, kas iti naganna, eskediul ti gimong, lengguahe, ken dagiti integration;
 - dagiti media ken publikasion nga i-download-na, ken dagiti media nga inayonmo;
 - ti password para iti OBS Studio, no us-usarem dayta. I-encrypt ti M³ dayta a password babaen ti pagidulinan ti password ti operating system-mo, no adda; no awan, idulin ti M³ ti password kas plain text ken ipakaammona dayta kenka;
-- dagiti setting ti integration-mo iti Zoom, no us-usarem dayta.
+- dagiti setting ti integration-mo iti Zoom, no us-usarem dayta;
+- ti log ti inaramid ti M³ kadagiti maudi a 5 a session-na, para kadagiti debug package (kitaem iti baba). Saan nga iraman ti M³ iti dayta dagiti nagan dagiti folder ken file-mo, dagiti address ti website a saan nga us-usaren ti M³ a mismo, ken ti nagan ti kompiutermo ken ti user name-mo.
 
 Mairaman ti dadduma kadagitoy a setting kadagiti report ti error (kitaem iti baba), ngem pulos a saan a mairaman dagiti setting a mabalin a makailasin kenka wenno iti kongregasionmo.
 
@@ -37,6 +38,8 @@ Itulod ti M³ ti diagnostic a data iti [Sentry](https://sentry.io), ti serbisio 
 
 **Impormasion maipapan iti performance**, iti tunggal session: no kasano kabayag a malukatan dagiti panid ti M³, ken no kasano kabayag dagiti kiddawna kadagiti server iti baba, agraman dagiti address-da.
 
+**Dagiti debug package**, no laeng agitulodka iti maysa, babaen ti **Itulod ti debug package** iti window a "Maipapan iti daytoy nga app" ti M³. Mabalin a mairaman iti maysa a package ti impormasion maipapan iti sistema-mo, dagiti iskrin ken graphics-na, ti log ti M³ kadagiti maudi a 5 a session-na, dagiti setting-na, ken ti ar-aramidenna; sika ti mangpili no ania kadagitoy ti itulod, ket ipakita ti M³ kenka no ania a talaga ti linaon ti tunggal maysa sakbay nga itulodmo. Malaksid kadagiti nailista iti baba, saan nga iraman ti M³ iti package dagiti pinanagananmo wenno insuratmo iti M³: dagiti nagan dagiti custom a seksion, divider, ken aramiden kadagiti checklist, dagiti titulo ti media nga inayonmo, dagiti notam, dagiti nagan dagiti naka-pair a device, ken dagiti nagan dagiti scene iti OBS Studio, nga agbalin a "scene 1", "scene 2", ken dadduma pay. Maaddaan ti package iti ababa a code, a mabalinmo nga ited no i-report-mo ti problema, tapno masarakan dayta dagiti developer. Dagiti mangmantener laeng iti M³ ti makakita iti dayta: saan a maipablaak iti publiko.
+
 ### Dagiti saan nga iraman ti M³ {#left-out}
 
 Sakbay nga itulodna ti diagnostic a data-na, ikkaten ti M³ dagiti mabalin a makailasin kenka wenno iti kongregasionmo:
@@ -45,8 +48,10 @@ Sakbay nga itulodna ti diagnostic a data-na, ikkaten ti M³ dagiti mabalin a mak
 - ti PIN dagiti setting ken ti password ti OBS Studio;
 - dagiti nagan dagiti folder ken file iti kompiutermo: ti laeng mabati ket ti drive wenno ti kangatoan a folder ti maysa a folder, ken ti kita ti maysa a file;
 - dagiti nota nga inayonmo kadagiti media;
-- ti address iti setting a "Address ti website", no saan a dayta ti default nga address;
+- ti address iti setting nga "Address ti website", no saan a dayta ti default nga address;
 - ti user name-mo, kadagiti path ti folder kadagiti report-na.
+
+Adda maysa a laksid. No adda problema iti Zoom, mabalin met nga ibaga ti report no ania ti impakita ti Zoom iti iskrin, kas kadagiti window-na ken dagiti nagan dagiti button-na, tapno maawatan ti problema. Aramiden ti M³ ti amin a kabaelanna tapno saanna nga iraman sadiay ti aniaman a mabalin a makailasin iti maysa a tao: saanna nga iraman ti ilista ti Zoom, kas kadagiti participant, chat message, ken dagiti window a maidaton a mai-share, ket ilemmengna dagiti atiddog a numero, kas kadagiti meeting ID, passcode, ken numero ti telepono. Mabalin met nga ipakita ti Zoom ti nagan iti sabali a lugar, kas iti pakaammo nga adda nangingato iti imana, isu a saan a maigarantiya ti M³ nga awan ti nagan a mairaman iti dayta a paset ti report.
 
 Awan ti nagan, email address, wenno account a nairaman iti data, gapu ta awan ti aniaman kadagitoy ti M³. Kiddawen ti M³ iti Sentry a saanna nga i-record ti IP address-mo, ken naisaad ti Sentry a saan nga idulin dayta.
 
@@ -67,7 +72,7 @@ No us-usarem dagitoy, agtrabaho met ti M³ a kadua dagitoy, iti kompiutermo wenn
 
 - **Zoom:** Kontrolen ti M³ ti Zoom app iti kompiutermo. Ti M³ a mismo ket saan nga agitulod iti aniaman kadagiti server ti Zoom.
 - **OBS Studio:** Kumonektar ti M³ iti OBS Studio iti kompiutermo wenno iti lokal a network.
-- **Ti remote view:** Agpaandar ti M³ iti bassit a web server iti lokal a network-mo, tapno mabalin nga ipakita ti tablet wenno telepono nga in-pair-mo iti dayta ti timer ti gimong, ti countdown ti gimong, dagiti nakangato nga ima iti Zoom, ken, no i-on-mo, ti ladawan wenno video nga ipakpakita ti window ti media (dayta laeng a file, kadagiti naka-pair laeng a device, ken bayat laeng nga ipakpakita dayta). Iti computer-mo laeng a malagip dagiti naka-pair a device.
+- **Ti remote view:** Agpaandar ti M³ iti bassit a web server iti lokal a network-mo, tapno mabalin nga ipakita ti tablet wenno telepono nga in-pair-mo iti dayta ti timer ti gimong, ti countdown ti gimong, dagiti nakangato nga ima iti Zoom, ken, no i-on-mo, ti ladawan wenno video nga ipakpakita ti window ti media (dayta laeng a file, kadagiti naka-pair laeng a device, ken bayat laeng nga ipakpakita dayta). Iti kompiutermo laeng a malagip dagiti naka-pair a device.
 
 No ipakitam ti opisial a website dagiti Saksi ni Jehova iti window ti website ti M³, agandar dayta a kas iti panagandarna iti web browser.
 

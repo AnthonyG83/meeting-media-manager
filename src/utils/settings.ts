@@ -10,6 +10,7 @@ import { settingsDefinitions } from 'src/constants/settings';
 import { syncMeetingScheduleManually } from 'src/helpers/congregation-schedule';
 import { errorCatcher } from 'src/helpers/error-catcher';
 import { resetFeatureNudgesForCurrentProfile } from 'src/helpers/feature-nudges';
+import { keepMediaInOneIntegration } from 'src/helpers/media-sharing-transition';
 import { isZoomSetupNeeded } from 'src/helpers/zoom';
 import { getDateDiff, getSpecificWeekday, isInPast } from 'src/utils/date';
 import { parseZoomMeetingId } from 'src/utils/zoom';
@@ -98,13 +99,18 @@ export const getBlockingSettings = (
   settings: null | Partial<SettingsValues> | undefined,
   settingId: keyof SettingsValues,
 ): (keyof SettingsValues)[] => {
-  const { disableWhen } = settingsDefinitions[settingId] ?? {};
+  const { disableWhen, disableWhenUnless } =
+    settingsDefinitions[settingId] ?? {};
   if (!settings || !disableWhen) return [];
   // A setting that is on (or set, like a scene) can always be turned off
   // (or cleared), even if both ended up on.
   if (settings[settingId]) return [];
   const blockers = Array.isArray(disableWhen) ? disableWhen : [disableWhen];
-  return blockers.filter((blocker) => isSettingInEffect(settings, blocker));
+  return blockers.filter((blocker) => {
+    if (!isSettingInEffect(settings, blocker)) return false;
+    const unless = disableWhenUnless?.[blocker];
+    return !unless || !isSettingInEffect(settings, unless);
+  });
 };
 
 /**
@@ -177,6 +183,8 @@ export const performActions = (actions: SettingsItemAction[] | undefined) => {
         globalThis.dispatchEvent(new CustomEvent('openRemoteViewPairing'));
       } else if (action === 'resetFeatureNudges') {
         resetFeatureNudgesForCurrentProfile();
+      } else if (action === 'keepMediaInOneIntegration') {
+        keepMediaInOneIntegration();
       } else if (action === 'openZoomSetupAssistantIfNeeded') {
         // Turning the Zoom Meeting Manager on opens the assistant, unless
         // it was already set up (so finishing the assistant, which turns

@@ -68,7 +68,7 @@ O nome da sua congregação. Isto é usado para fins de organização e exibiç�
 
 **Padrão**: Vazio (deve ser definido durante a configuração)
 
-### Idioma da reunião {#meeting-language}
+### Idioma de mídia {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ O idioma principal para downloads de mídia. Isto deve corresponder ao idioma us
 
 **Padrão**: Inglês (E)
 
-### Idioma secundário {#fallback-language}
+### Idioma secundário de mídia {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ Um idioma secundário a ser usado quando a mídia não está disponível no idio
 **Opções**: Todas as línguas disponíveis no site oficial das Testemunhas de Jeová
 
 **Padrão**: Nenhum
+
+### Variante local do idioma {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Alguns vídeos também estão disponíveis em uma variante regional do idioma de mídia, como o francês canadense para o francês. Esta configuração escolhe essa variante e só aparece quando o idioma de mídia tem uma.
+
+Quando um vídeo está disponível na variante, o M³ usa essa versão se ela tiver a mesma duração da habitual: é então o mesmo filme, com sua própria trilha sonora. Se as duas não tiverem a mesma duração, a versão da variante pode ser uma edição mais antiga ou mais recente do vídeo, por isso o M³ mantém a habitual e marca o vídeo na lista de mídias com um botão laranja. Clique nele para comparar as duas versões lado a lado, com imagens dos dois nos mesmos momentos, e escolher qual usar. O M³ se lembra dessa escolha para o vídeo.
+
+Quando a versão local é o mesmo filme (ou foi escolhida manualmente), o M³ procura por ela primeiro, depois pelo idioma de mídia e depois pelo idioma secundário de mídia. Caso contrário, o M³ procura primeiro no idioma de mídia, depois na variante e depois no idioma secundário de mídia.
+
+**Opções**: Automático, uma das variantes do idioma de mídia ou Nenhum. Automático escolhe a variante da região do computador, a partir do fuso horário e das configurações regionais. A localização do computador não é consultada nem enviada para lugar nenhum.
+
+**Padrão**: Automático para novos perfis, Nenhum para perfis criados antes de esta configuração existir
 
 ### Dia da reunião do meio de semana {#midweek-meeting-day}
 
@@ -187,7 +201,9 @@ Quem apresenta uma parte pelo Zoom aparece na TV pela janela do Zoom, que normal
 
 Com a opção **Meeting window view** do Zoom definida como **Dual window**, o Zoom mostra os participantes em uma segunda janela que pode ficar na TV. Com o [Gerenciador de Reuniões do Zoom](#zoom-meeting-manager) ativado, o M³ também move essa janela para a TV e a coloca em tela cheia para você.
 
-O M³ pergunta uma vez por reunião, durante pouco mais de uma hora antes do início dela, e só enquanto a janela de mídia ocupa uma tela só para ela. Para desativar a pergunta, escolha **Não perguntar novamente** e depois **Desativar**.
+O M³ pergunta uma vez por reunião, desde pouco mais de uma hora antes do início até a reunião começar, e só enquanto a janela de mídia ocupa uma tela só para ela. Para desativar a pergunta, escolha **Não perguntar novamente** e depois **Desativar**.
+
+Depois de **Sim**, o M³ também pergunta quais partes vão ser apresentadas pelo Zoom e adiciona uma etapa **Ocultar janela de mídia** e uma etapa **Mostrar janela de mídia** à lista de mídias para cada uma delas: veja [Etapas das partes no Zoom](/user-guide#zoom-part-steps). Você também pode [experimentar a configuração do Zoom](/zoom-display-setup-demo) no seu navegador.
 
 **Padrão**: `true`
 
@@ -438,7 +454,7 @@ Estas configurações ficam na categoria **Integrações**.
 
 O M³ pode adicionar mídia às suas reuniões a partir de uma pasta sincronizada por um aplicativo de armazenamento em nuvem, como Dropbox, OneDrive, iCloud Drive ou Google Drive. Isso é útil quando outras pessoas preparam a mídia das suas partes e compartilham com você, ou quando o M³ é usado em mais de um computador. Uma pasta neste computador ou na sua rede também funciona.
 
-O M³ cria dentro da pasta compartilhada uma pasta para cada reunião futura, com a data da reunião no formato ano-mês-dia (por exemplo, `2026-03-25`). Coloque fotos, vídeos, arquivos de áudio ou listas de reprodução do JW Library na pasta de uma reunião, e eles serão adicionados automaticamente à lista de mídia dessa reunião. Para adicionar arquivos para outro dia, crie uma pasta para ele, com o nome no mesmo formato. Qualquer outra coisa na pasta compartilhada é ignorada.
+O M³ cria dentro da pasta compartilhada uma pasta para cada reunião futura, com a data da reunião no formato ano-mês-dia, seguida do dia da semana (por exemplo, `2026-03-25 Quarta-feira`). Coloque fotos, vídeos, arquivos de áudio ou listas de reprodução do JW Library na pasta de uma reunião, e eles serão adicionados automaticamente à lista de mídias dessa reunião. Para adicionar arquivos para outro dia, crie uma pasta para ele, com o nome no mesmo formato. Qualquer outra coisa na pasta compartilhada é ignorada.
 
 :::tip Dica
 
@@ -534,7 +550,17 @@ O formato de contagem regressiva **Relógio analógico com arco de tempo** mostr
 
 <!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
 
-Mostra uma contagem regressiva antes das reuniões programadas e, opcionalmente, indica se a reunião está adiantada ou atrasada. A contagem regressiva da reunião aparece apenas na tela do temporizador, não na exibição de mídia principal.
+Mostra uma contagem regressiva antes das reuniões programadas e, opcionalmente, indica se a reunião está adiantada ou atrasada. A contagem regressiva da reunião aparece apenas na tela do temporizador, não na janela de mídia principal.
+
+### Encurtar um estudo que começar atrasado {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+No modo de contagem regressiva, faz a contagem do Estudo bíblico de congregação e do Estudo de A Sentinela até o horário programado para o fim de cada um, para que um estudo que começar atrasado seja encurtado e a reunião ainda possa terminar na hora. Por exemplo, um estudo que começar 5 minutos atrasado fica com 25 minutos em vez de 30. Um estudo que começar na hora ou antes mantém todo o seu tempo: ele nunca dura mais do que o planejado. As outras partes sempre ficam com todo o seu tempo.
+
+Sem esta configuração, um estudo fica com todo o seu tempo, por mais atrasado que comece, a menos que você altere a hora de término dele no pop-up do temporizador. Uma hora de término alterada ali é sempre usada, com esta configuração ativada ou desativada.
+
+**Padrão**: `false`
 
 ### Aparência do temporizador e tempo excedido {#timer-appearance-and-overtime}
 
@@ -548,7 +574,7 @@ Para ter os números no maior tamanho possível, defina **Tamanho do temporizado
 
 ### Visualização remota {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Quando ativada, o M³ disponibiliza na sua rede local uma tela somente leitura para um tablet ou celular na tribuna, para que o orador veja o tempo sem que ele apareça na tela da congregação ou no compartilhamento do Zoom. Todos os controles continuam no M³, e somente [dispositivos pareados](#remote-view-pairing) podem vê-la.
 
@@ -557,6 +583,7 @@ Cada coisa que ela mostra tem sua própria configuração:
 - **Mostrar o temporizador da reunião**: a parte que está sendo cronometrada, o tempo restante e o tempo excedido, durante a reunião. Só aparece quando o temporizador da reunião está ativado.
 - **Mostrar a contagem regressiva para a reunião**: antes da reunião, uma contagem regressiva até o horário de início, de acordo com a programação das reuniões. **Iniciar a contagem regressiva estes minutos antes** define quando ela aparece.
 - **Mostrar as mãos levantadas no Zoom**: os participantes do Zoom que estão com a mão levantada, na ordem em que levantaram. Só aparece quando o assistente de mãos levantadas do Gerenciador de Reuniões do Zoom está ativado (Windows).
+- **Sempre mostrar as mãos levantadas em uma lista**: mostra essas mãos levantadas na lista numerada ao lado do temporizador mesmo sem o **Layout de foco** e sem uma imagem ou um vídeo, em vez da mão amarela grande e da linha de nomes. Vem desativada por padrão. Só aparece quando **Mostrar as mãos levantadas no Zoom** está ativada e o **Layout de foco**, que sempre as lista, está desativado.
 - **Mostrar a janela de mídia** (beta): as imagens e os vídeos que a janela de mídia mostra (veja [Janela de mídia](#remote-view-media)).
 
 Quando não há mais nada para mostrar, a tela mostra a hora. Com **Manter a tela ligada** (ativado por padrão), a página mantém a tela do dispositivo ligada enquanto está aberta, para que um tablet na tribuna não bloqueie nem escureça no meio de uma parte. Isso é configurado aqui, no M³, e não no dispositivo. Onde o navegador não permite isso no endereço HTTP simples da página, ela reproduz um vídeo silencioso para manter a tela ligada.
@@ -658,7 +685,7 @@ Durante uma reunião, o M³ verifica a cada segundo a lista de participantes do 
 
 Se o [temporizador da reunião](#meeting-timer) estiver ativado, uma mão grande com o nome do participante também aparece na tela do temporizador para o presidente, e um botão **Alerta de mão levantada** nos pop-ups do temporizador e do Zoom mostra o alerta manualmente. Essa parte precisa da tela do temporizador; as notificações e os botões funcionam sem ela.
 
-O Zoom marca as mãos levantadas no idioma em que está configurado, por isso primeiro o M³ precisa aprender como: com sua reunião aberta no Zoom, clique em **Aprender como o Zoom marca as mãos levantadas**. O M³ levanta sua própria mão, lê como o Zoom a marca na lista de participantes e qual item do menu a abaixa, e depois a abaixa novamente. O assistente de configuração também oferece essa etapa.
+O Zoom marca as mãos levantadas no idioma em que está configurado, por isso primeiro o M³ precisa aprender como: com sua reunião aberta no Zoom, clique em **Abrir o assistente de configuração** e depois, na etapa de mãos levantadas, em **Levantar e abaixar minha mão**. O M³ levanta sua própria mão, lê como o Zoom a marca na lista de participantes e qual item do menu a abaixa, e depois a abaixa novamente.
 
 **Padrão**: `false`
 

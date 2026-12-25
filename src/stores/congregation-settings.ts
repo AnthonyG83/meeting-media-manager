@@ -90,16 +90,63 @@ export const backfillQuickStartTourSeen = (
  * `defaultSettings` for every key, including these.
  */
 export const missingSettingsBackfillOverrides: Partial<SettingsValues> = {
+  // Their videos stay those of the media language: "Did you know?" suggests
+  // the local variant where there's one. New congregations get 'auto'.
+  langVariant: 'none',
   // Existing installs already relied on the whole row being draggable, with
   // no handle at all - keep that exact behavior instead of introducing new
   // UI chrome unasked for. New congregations get the real default (true).
   showMediaDragHandle: false,
 };
 
-export const deserializeCongregationSettings = (data: string): Store =>
-  transformObsPasswords(JSON.parse(data) as Store, (value) =>
-    globalThis.electronApi.decryptSecretSync(value),
-  );
+/** Where a copy of the saved profiles goes when they can't be read. */
+const UNREADABLE_PROFILES_KEY = 'congregation-settings-unreadable';
+
+/**
+ * Empties the OBS passwords in the text of the saved profiles, also one cut
+ * off at the end of the text.
+ */
+const withoutObsPasswords = (data: string) =>
+  data.replaceAll(/"obsPassword":"(?:[^"\\]|\\.)*\\?"?/gs, '"obsPassword":""');
+
+/**
+ * Keeps a copy of saved profiles that can't be read, and reports them. The
+ * store starts empty without them, and its next save replaces them.
+ *
+ * The copy leaves out the OBS passwords: nothing ever removes it, and they're
+ * plain text on a computer that can't encrypt them.
+ */
+const keepUnreadableProfiles = (data: string, error: unknown) => {
+  let copyKept = true;
+  try {
+    localStorage.setItem(UNREADABLE_PROFILES_KEY, withoutObsPasswords(data));
+  } catch {
+    copyKept = false;
+  }
+  // Not the error itself: its message quotes the data.
+  errorCatcher(new Error("The saved profiles can't be read"), {
+    contexts: {
+      fn: {
+        copyKept,
+        errorName: (error as Error | undefined)?.name,
+        length: data.length,
+        name: 'deserializeCongregationSettings',
+        startsAndEndsAsObject: data.startsWith('{') && data.endsWith('}'),
+      },
+    },
+  });
+};
+
+export const deserializeCongregationSettings = (data: string): Store => {
+  try {
+    return transformObsPasswords(JSON.parse(data) as Store, (value) =>
+      globalThis.electronApi.decryptSecretSync(value),
+    );
+  } catch (error) {
+    keepUnreadableProfiles(data, error);
+    throw error;
+  }
+};
 
 // Re-encrypting obsPassword on every serialize would run a blocking
 // encryptSecretSync IPC call (plus an OS keychain round trip) once per

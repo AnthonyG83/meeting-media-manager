@@ -162,10 +162,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@isaacs/nonrecursive-glob-match@npm:^1.1.0":
-  version: 1.1.0
-  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.0"
-  checksum: 10c0/89f8535f3d8147649360de992f58fba2b0e97b687e18cdc16c5b34a6c52afff4f474d05c5a0b6411708614f368cf19c41b037d3a1c6c6821e02aee967d888e98
+"@isaacs/nonrecursive-glob-match@npm:^1.1.10":
+  version: 1.1.10
+  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.10"
+  checksum: 10c0/99b36dc89f185d15202306f5372a5f9246e2df494d6ad5b9226e966579dbc34f028169b9abc6ebdc031583f6099efca88ecb1266d0e74d2ae11eb05100dbbf45
   languageName: node
   linkType: hard
 
@@ -1004,12 +1004,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"brace-expansion@npm:^5.0.12, brace-expansion@npm:^5.0.8":
+"brace-expansion@npm:^5.0.8":
   version: 5.1.4
   resolution: "brace-expansion@npm:5.1.4"
   dependencies:
     balanced-match: "npm:^4.0.2"
   checksum: 10c0/6ee4d862ff25029b3d8955a1add3644a25e70832167e4ec92cbcdf2990491fa37ed5f352cdaaaee8ff26437552196d54a211e43125aa6197aa6ab4b185b3c2f7
+  languageName: node
+  linkType: hard
+
+"brace-expansion@npm:^5.1.6":
+  version: 5.1.6
+  resolution: "brace-expansion@npm:5.1.6"
+  dependencies:
+    balanced-match: "npm:^4.0.2"
+  checksum: 10c0/853d067337ae8a971ef55c0883d7145b3eba1582fb673de8933ba6215868dfb1ba299081549a98e4d80a84efdb81bc5dfd4d6657c26892ffc59f3da8d6969314
   languageName: node
   linkType: hard
 
@@ -1248,13 +1257,6 @@ __metadata:
   version: 0.0.1
   resolution: "concat-map@npm:0.0.1"
   checksum: 10c0/c996b1cfdf95b6c90fee4dae37e332c8b6eb7d106430c17d538034c0ad9a1630cb194d2ab37293b1bdd4d779494beee7786d586a50bd9376fd6f7bcc2bd4c98f
-  languageName: node
-  linkType: hard
-
-"content-type@npm:^3.1.1":
-  version: 3.1.1
-  resolution: "content-type@npm:3.1.1"
-  checksum: 10c0/a9ff3f2afac5aae1356f545e19fc0d6dca644ee3bf694b788f178185954bfe46ba51ca309950e40e07681290da0b7934652fdb5b7fa4ec1e7d43cb71bd703e1f
   languageName: node
   linkType: hard
 
@@ -2409,7 +2411,7 @@ __metadata:
     heic-convert: "npm:^2.1.0"
     is-online: "npm:^12.0.2"
     mime: "npm:^4.1.2"
-    music-metadata: "npm:^13.1.0"
+    music-metadata: "npm:^13.5.0"
     robotjs: "npm:^0.9.1"
     upath: "npm:^3.0.8"
     yauzl: "npm:^3.4.0"
@@ -2481,12 +2483,12 @@ __metadata:
   linkType: hard
 
 "minimatch@npm:^11.0.8":
-  version: 11.0.13
-  resolution: "minimatch@npm:11.0.13"
+  version: 11.0.22
+  resolution: "minimatch@npm:11.0.22"
   dependencies:
-    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
-    brace-expansion: "npm:^5.0.12"
-  checksum: 10c0/4f6e8c5f2a0832c24827452e30006566542ee799146badf286fb15981ba2569d215c42cf975514730b93328a13a172c24d1a6362af3ae09244899efc6edfe308
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.10"
+    brace-expansion: "npm:^5.1.6"
+  checksum: 10c0/e65d3680c1f32a573e72171d57558f6a0e89f0921202a2302bebfd2929d401fd59615f8f6cfba8256e8655c5ef61df1ef1768cb420b333a8b3d20a88cb52ab6e
   languageName: node
   linkType: hard
 
@@ -2547,19 +2549,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"music-metadata@npm:^13.1.0":
-  version: 13.1.0
-  resolution: "music-metadata@npm:13.1.0"
+"music-metadata@npm:^13.5.0":
+  version: 13.5.0
+  resolution: "music-metadata@npm:13.5.0"
   dependencies:
     "@borewit/text-codec": "npm:^0.2.3"
     "@tokenizer/token": "npm:^0.3.0"
-    content-type: "npm:^3.1.1"
     debug: "npm:^4.4.3"
     media-typer: "npm:^2.0.0"
-    strtok3: "npm:^10.8.0"
+    strtok3: "npm:^10.9.0"
     token-types: "npm:^6.1.2"
     win-guid: "npm:^0.2.1"
-  checksum: 10c0/b6554571e6934620c8998f525327d8ea552b31d71b8ca41d15357da77715451273bd67ef05003adb059d75cfb658df8e00799cc95d9b69a06e86ce34a6ba9cfa
+  checksum: 10c0/026b848e9550282407296aa6806f8413d1940d6cea884c5563e8902b1e8f3527c57366e898472d9d61b35ab041d62cb6898f2f7cdb46600162727ab1de61053a
   languageName: node
   linkType: hard
 
@@ -3294,12 +3295,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"strtok3@npm:^10.8.0":
-  version: 10.8.0
-  resolution: "strtok3@npm:10.8.0"
+"strtok3@npm:^10.9.0":
+  version: 10.9.0
+  resolution: "strtok3@npm:10.9.0"
   dependencies:
     "@tokenizer/token": "npm:^0.3.0"
-  checksum: 10c0/a29d06bba72f96208a4ea79e1feb0e4d45d8c1796ae4f108d1d3e8f3453d56cfd4a9fc25e9624fe335b6670ef00dd2e3907121f61030b6145d59f26792e2502a
+  checksum: 10c0/938cf250cbc8485b9da4cfcecdf08f0a5b0d3369b5313860ef24dd47b240aad8aa74c1c433c3887bacb9c100b6e81625fc623ff887661e99ff0375944437a023
   languageName: node
   linkType: hard
 

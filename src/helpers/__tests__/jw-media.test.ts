@@ -38,6 +38,10 @@ const formatDateMock = vi.fn();
 const getTempPathMock = vi.fn(async () => '/tmp');
 const isUsablePathMock = vi.fn(async () => true);
 const invalidateCustomCachePathMock = vi.fn();
+const ENGLISH_WEEKDAYS =
+  'Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday';
+// The app language's weekday names, as the "days-long" string has them
+const weekdayNames = { value: ENGLISH_WEEKDAYS };
 const currentStateStore = {
   currentCongregation: '',
   currentLangObject: undefined as undefined | { isSignLanguage?: boolean },
@@ -66,7 +70,9 @@ vi.mock('boot/globals', () => ({
 vi.mock('boot/i18n', () => ({
   i18n: {
     global: {
-      t: vi.fn((key: string) => key),
+      t: vi.fn((key: string) =>
+        key === 'days-long' ? weekdayNames.value : key,
+      ),
     },
   },
 }));
@@ -121,7 +127,7 @@ vi.mock('src/helpers/usage', () => ({
 
 vi.mock('src/shared/vanilla', () => ({
   log: logMock,
-  sanitizeFilename: vi.fn(),
+  sanitizeFilename: vi.fn((value: string) => value),
   uuid: vi.fn(() => 'uuid'),
 }));
 
@@ -216,6 +222,7 @@ describe('jw-media helpers', () => {
     currentStateStore.getMeetingType.mockReturnValue(null);
     jwStore.lookupPeriod = {};
     jwStore.jwMepsLanguages = { list: [] };
+    weekdayNames.value = ENGLISH_WEEKDAYS;
 
     extractNestedZipEntryMock.mockResolvedValue({ path: '/tmp/db.db' });
     getZipEntriesMock.mockResolvedValue({});
@@ -248,6 +255,7 @@ describe('jw-media helpers', () => {
         stat: statMock,
       },
       getZipEntries: getZipEntriesMock,
+      inspectPath: vi.fn(async () => ({ usable: true })),
       isSqliteDbCorrupt: isSqliteDbCorruptMock,
       isUsablePath: isUsablePathMock,
       join: joinMock,
@@ -980,6 +988,132 @@ describe('jw-media helpers', () => {
     expect(closeCallOrder ?? 0).toBeLessThan(removeCallOrder ?? 0);
   });
 
+  // MMM-V2-3QF: a JWPUB that isn't a valid archive only said that it couldn't
+  // be identified, with the reason hidden in a breadcrumb, and the user was
+  // told nothing.
+  it('reports why a JWPUB archive could not be read, with file details, and tells the user', async () => {
+    const zipError = new Error(
+      "Error invoking remote method 'getZipEntries': Error: End of central directory record signature not found. Either not a zip file, or file is truncated.",
+    );
+    getZipEntriesMock.mockRejectedValueOnce(zipError);
+    statMock.mockResolvedValueOnce({ size: 2048 });
+    const { identifyJwpub } = await import('../jw-media');
+
+    await expect(
+      identifyJwpub('/tmp/staged.jwpub', '/tmp/Downloads/publication.jwpub'),
+    ).resolves.toBeUndefined();
+
+    expect(errorCatcherMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Could not identify JWPUB file: the JWPUB archive could not be read',
+      }),
+      expect.objectContaining({
+        contexts: expect.objectContaining({
+          fn: expect.objectContaining({
+            args: expect.objectContaining({
+              errorText: zipError.message,
+              file: { exists: true, size: 2048 },
+              filepath: '/tmp/Downloads/publication.jwpub',
+              stage: 'zip-entries',
+            }),
+            name: 'identifyJwpub',
+          }),
+        }),
+        fingerprint: ['jwpub-identify-failed', 'zip-entries', 'invalid-zip'],
+      }),
+    );
+    expect(createTemporaryNotificationMock).toHaveBeenCalledWith({
+      caption: 'jwpub-file-invalid-caption',
+      group: 'jwpubIdentifyFailed',
+      message: 'jwpub-file-invalid-message',
+      timeout: 15_000,
+      type: 'negative',
+    });
+  });
+
+  it('reports a JWPUB without publication contents, with its archive listing, and tells the user', async () => {
+    getZipEntriesMock.mockResolvedValueOnce({ 'META-INF/MANIFEST.MF': 10 });
+    statMock.mockResolvedValueOnce({ size: 512 });
+    const { identifyJwpub } = await import('../jw-media');
+
+    await expect(
+      identifyJwpub('/tmp/staged.jwpub', '/tmp/Downloads/publication.jwpub'),
+    ).resolves.toBeUndefined();
+
+    expect(errorCatcherMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Could not identify JWPUB file: the JWPUB archive has no contents entry',
+      }),
+      expect.objectContaining({
+        contexts: expect.objectContaining({
+          fn: expect.objectContaining({
+            args: expect.objectContaining({
+              file: { exists: true, size: 512 },
+              filepath: '/tmp/Downloads/publication.jwpub',
+              stage: 'contents-missing',
+              zipEntries: {
+                contentsSize: undefined,
+                entryCount: 1,
+                sampleEntries: ['META-INF/MANIFEST.MF'],
+                totalUncompressedSize: 10,
+              },
+            }),
+            name: 'identifyJwpub',
+          }),
+        }),
+        fingerprint: ['jwpub-identify-failed', 'contents-missing'],
+      }),
+    );
+    expect(createTemporaryNotificationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        caption: 'jwpub-file-invalid-caption-contents',
+        group: 'jwpubIdentifyFailed',
+        type: 'negative',
+      }),
+    );
+  });
+
+  it('reports a JWPUB without a publication database, and tells the user', async () => {
+    getZipEntriesMock.mockResolvedValueOnce({ contents: 100 });
+    extractNestedZipEntryMock.mockResolvedValueOnce({ path: undefined });
+    statMock.mockResolvedValueOnce({ size: 1024 });
+    const { identifyJwpub } = await import('../jw-media');
+
+    await expect(
+      identifyJwpub('/tmp/staged.jwpub', '/tmp/Downloads/publication.jwpub'),
+    ).resolves.toBeUndefined();
+
+    expect(errorCatcherMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Could not identify JWPUB file: the JWPUB file has no publication database',
+      }),
+      expect.objectContaining({
+        contexts: expect.objectContaining({
+          fn: expect.objectContaining({
+            args: expect.objectContaining({
+              file: { exists: true, size: 1024 },
+              filepath: '/tmp/Downloads/publication.jwpub',
+              stage: 'db-missing',
+              zipEntries: expect.objectContaining({ contentsSize: 100 }),
+            }),
+            name: 'identifyJwpub',
+          }),
+        }),
+        fingerprint: ['jwpub-identify-failed', 'db-missing'],
+      }),
+    );
+    expect(createTemporaryNotificationMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        caption: 'jwpub-file-invalid-caption-database',
+        group: 'jwpubIdentifyFailed',
+        type: 'negative',
+      }),
+    );
+  });
+
   it('captures diagnostics when a jwpub is missing the contents entry', async () => {
     const { unzipJwpub } = await import('../jw-media');
 
@@ -1317,6 +1451,66 @@ describe('jw-media helpers', () => {
     ).toBe(false);
   });
 
+  it("knows a watched folder's items when its date has more than one folder", async () => {
+    const { sanitizeId } = await import('src/utils/general');
+    vi.mocked(sanitizeId).mockImplementation((value: string) => value);
+    formatDateMock.mockReturnValue('20261227');
+    vi.mocked(globalThis.electronApi.pathToFileURL).mockImplementation(
+      (path: string) => `file://${path}`,
+    );
+    const { isWatchedItemInFolder } = await import('../jw-media');
+    const watched = (uniqueId: string): MediaItem => ({
+      fileUrl: 'file:///anywhere.mp4',
+      source: 'watched',
+      title: 'Talk',
+      type: 'media',
+      uniqueId,
+    });
+    const folder = '/watch/2026-12-27 Sunday';
+
+    expect(
+      isWatchedItemInFolder(
+        watched('20261227-file:///watch/2026-12-27 Sunday/talk.mp4'),
+        '2026/12/27',
+        folder,
+      ),
+    ).toBe(true);
+    // The date's other folder
+    expect(
+      isWatchedItemInFolder(
+        watched('20261227-file:///watch/2026-12-27/talk.mp4'),
+        '2026/12/27',
+        folder,
+      ),
+    ).toBe(false);
+    // A folder whose name starts with this one's
+    expect(
+      isWatchedItemInFolder(
+        watched('20261227-file:///watch/2026-12-27 Sunday 2/talk.mp4'),
+        '2026/12/27',
+        folder,
+      ),
+    ).toBe(false);
+    // A playlist's item, whose id doesn't tell its folder
+    expect(
+      isWatchedItemInFolder(
+        watched('pub-nwtsty-1-video'),
+        '2026/12/27',
+        folder,
+      ),
+    ).toBe(true);
+    expect(
+      isWatchedItemInFolder(
+        {
+          ...watched('20261227-file:///watch/2026-12-27 Sunday/talk.mp4'),
+          source: 'additional',
+        },
+        '2026/12/27',
+        folder,
+      ),
+    ).toBe(false);
+  });
+
   it('creates watched folders for meeting days with dynamic media', async () => {
     const meetingDate = new Date('2026-06-14T12:00:00.000Z');
     const childDynamicDate = new Date('2026-06-21T12:00:00.000Z');
@@ -1383,8 +1577,79 @@ describe('jw-media helpers', () => {
     await ensureWatchedMeetingDayFolders();
 
     expect(ensureDirMock).toHaveBeenCalledTimes(2);
-    expect(ensureDirMock).toHaveBeenCalledWith('/watch/2026-06-14');
-    expect(ensureDirMock).toHaveBeenCalledWith('/watch/2026-06-21');
+    expect(ensureDirMock).toHaveBeenCalledWith('/watch/2026-06-14 Sunday');
+    expect(ensureDirMock).toHaveBeenCalledWith('/watch/2026-06-21 Sunday');
+  });
+
+  it('names new watched folders with the weekday in the app language', async () => {
+    weekdayNames.value = 'dimanche_lundi_mardi_mercredi_jeudi_vendredi_samedi';
+    currentStateStore.currentCongregation = 'abc';
+    currentStateStore.currentSettings = {
+      enableFolderWatcher: true,
+      folderToWatch: '/watch',
+    };
+    currentStateStore.getMeetingType.mockReturnValue('mw');
+    formatDateMock.mockReturnValue('2026-12-31');
+    jwStore.lookupPeriod = {
+      abc: [
+        {
+          date: new Date(2026, 11, 31),
+          mediaSections: [{ items: [{ source: 'dynamic' }] }],
+        },
+      ],
+    };
+
+    const { ensureWatchedMeetingDayFolders } = await import('../jw-media');
+
+    await ensureWatchedMeetingDayFolders();
+
+    expect(ensureDirMock).toHaveBeenCalledExactlyOnceWith(
+      '/watch/2026-12-31 jeudi',
+    );
+  });
+
+  it('keeps the folder a meeting already has, whatever follows its date', async () => {
+    const meetingDates = [
+      new Date(2026, 11, 27),
+      new Date(2026, 11, 31),
+      new Date(2027, 0, 3),
+    ];
+    currentStateStore.currentCongregation = 'abc';
+    currentStateStore.currentSettings = {
+      enableFolderWatcher: true,
+      folderToWatch: '/watch',
+    };
+    currentStateStore.getMeetingType.mockReturnValue('we');
+    formatDateMock.mockImplementation((date: Date) =>
+      [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0'),
+      ].join('-'),
+    );
+    jwStore.lookupPeriod = {
+      abc: meetingDates.map((date) => ({
+        date,
+        mediaSections: [{ items: [{ source: 'dynamic' }] }],
+      })),
+    };
+    readdirMock.mockResolvedValue([
+      // Made before folders had their weekday
+      { isDirectory: true, name: '2026-12-27' },
+      // Made by M³ in another language
+      { isDirectory: true, name: '2026-12-31 jeudi' },
+      // A file, not a folder
+      { isDirectory: false, name: '2027-01-03 Sunday' },
+    ]);
+
+    const { ensureWatchedMeetingDayFolders } = await import('../jw-media');
+
+    await ensureWatchedMeetingDayFolders();
+
+    expect(readdirMock).toHaveBeenCalledWith('/watch');
+    expect(ensureDirMock).toHaveBeenCalledExactlyOnceWith(
+      '/watch/2027-01-03 Sunday',
+    );
   });
 
   it('skips creating watched folders when the watch folder is not a usable path', async () => {
@@ -1717,6 +1982,81 @@ describe('jw-media helpers', () => {
       '20270108-file:///pubs/lmd_E/cnt_2.jpg',
     ]);
   });
+
+  it.each([
+    // The week of December 14, 2026, where the Bible reading is at 17.
+    { bibleReading: 17, expected: ['tgw', 'ayfm', 'ayfm', 'lac'] },
+    // The week of November 9, 2026, where it's at 18.
+    { bibleReading: 18, expected: ['tgw', 'tgw', 'ayfm', 'lac'] },
+    // A week that doesn't tell.
+    { bibleReading: null, expected: ['tgw', 'ayfm', 'ayfm', 'lac'] },
+  ])(
+    'ends Treasures From God\u2019s Word at the Bible reading ($bibleReading)',
+    async ({ bibleReading, expected }) => {
+      currentStateStore.currentSettings = {};
+
+      const { isCoWeek, isMwMeetingDay, isWeMeetingDay } =
+        await import('src/helpers/date');
+      const { convertImageIfNeeded } = await import('src/utils/converters');
+      const { sanitizeId } = await import('src/utils/general');
+      const { isLikelyFile, isSong } = await import('src/utils/media');
+
+      vi.mocked(isMwMeetingDay).mockReturnValue(true);
+      vi.mocked(isWeMeetingDay).mockReturnValue(false);
+      vi.mocked(isCoWeek).mockReturnValue(false);
+      vi.mocked(convertImageIfNeeded).mockImplementation(
+        async (path) => path as string,
+      );
+      vi.mocked(sanitizeId).mockImplementation((value: string) => value);
+      vi.mocked(isLikelyFile).mockReturnValue(true);
+      vi.mocked(isSong).mockImplementation((item) =>
+        item.KeySymbol === 'sjjm' ? '1' : false,
+      );
+      vi.mocked(globalThis.electronApi.pathToFileURL).mockImplementation(
+        (path: string) => `file://${path}`,
+      );
+      formatDateMock.mockReturnValue('20261215');
+
+      const mediaAt = (
+        BeginParagraphOrdinal: number,
+        KeySymbol?: string,
+      ): MultimediaItem => ({
+        BeginParagraphOrdinal,
+        Caption: '',
+        CategoryType: 8,
+        DocumentId: 7,
+        FilePath: `/pubs/mwb_E/${BeginParagraphOrdinal}`,
+        KeySymbol,
+        Label: 'Label',
+        MajorType: 1,
+        MimeType: KeySymbol ? 'video/mp4' : 'image/jpeg',
+        MultimediaId: BeginParagraphOrdinal,
+        TargetParagraphNumberLabel: 0,
+      });
+
+      const { dynamicMediaMapper } = await import('../jw-media');
+      const result = await dynamicMediaMapper(
+        [
+          mediaAt(3, 'sjjm'),
+          mediaAt(5),
+          mediaAt(18),
+          mediaAt(25),
+          mediaAt(30, 'sjjm'),
+          mediaAt(34),
+        ],
+        new Date('2026-12-15'),
+        'dynamic',
+        bibleReading,
+      );
+      vi.mocked(isSong).mockReset();
+
+      expect(errorCatcherMock).not.toHaveBeenCalled();
+      const pictures = result.filter((item) =>
+        ['5', '18', '25', '34'].includes(item.fileUrl?.split('/').pop() ?? ''),
+      );
+      expect(pictures.map((item) => item.originalSection)).toEqual(expected);
+    },
+  );
 
   describe('processMissingMediaInfo language resolution for sign-language congregations', () => {
     // A video embedded inside a nested extract publication (e.g. a lesson

@@ -2,14 +2,25 @@
 
 # Kaj je novega
 
-Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.md na GitHubu.
+Za celoten seznam sprememb med različicami si oglej našo datoteko CHANGELOG.md na GitHubu.
+
+## PRIHAJAJOČA RAZLIČICA
+
+### ✨ Nove funkcije
+
+- ✨ **OBS Studio in Zoom**: Nova nastavitev **Deli slike prek programa OBS Studio, videoposnetke pa prek Zooma** omogoča, da obe povezavi delujeta skupaj, kadar sta obe nastavljeni. Slike se v Zoomu prikazujejo prek programa OBS Studio, in sicer v prizoru za slike ali multimedijsko vsebino, medtem ko se videoposnetki in druga multimedijska vsebina delijo neposredno v Zoomu, OBS Studio pa ostane na prizoru kamere. Privzeto je izklopljena, najdeš pa jo v Nastavitvah, pod OBS Studio.
+- ✨ **Oddaljeni prikaz**: Z novo nastavitvijo **Dvignjene roke vedno prikaži kot seznam** so udeleženci Zooma, ki imajo dvignjeno roko, vedno na oštevilčenem seznamu ob časovniku, namesto velike rumene roke in vrstice z imeni, tudi brez osrednjega prikaza in brez slike ali videoposnetka. Privzeto je izklopljena, najdeš pa jo v Nastavitvah, pod Oddaljeni prikaz.
+- ✨ **Lokalna jezikovna različica**: Uporabi regionalno različico videoposnetka, kadar je na voljo na uradnem spletnem mestu, na primer kanadsko francoščino za francosko govorečo občino v Kanadi. M³ jo uporabi, če je enako dolga kot običajna različica, saj gre v tem primeru za isti videoposnetek z drugačnim zvokom. Če se dolžina razlikuje, gre za drug videoposnetek: M³ obdrži običajno različico in označi videoposnetek na seznamu multimedijske vsebine. Ta gumb odpre vzporedno primerjavo obeh različic s sličicami, zajetimi v istih trenutkih, da lahko izbereš želeno različico. Nova nastavitev **Lokalna jezikovna različica**, ki je na voljo pod jezikom multimedijske vsebine, izbere različico na podlagi časovnega pasu in regionalnih nastavitev računalnika, ne da bi preverjala njegovo lokacijo. Pri novih profilih je privzeto vklopljena. Pri obstoječih profilih ostane izklopljena, M³ pa predlaga njen vklop, kadar je za njihovo regijo na voljo ustrezna različica. Tudi brskalnik videoposnetkov označuje videoposnetke, ki so na voljo v lokalni jezikovni različici.
+- ✨ **Časovnik shodov**: Nova nastavitev **Skrajšaj preučevanje, ki se začne z zamudo** odšteva čas Občinskega preučevanja Biblije in Preučevanja Stražnega stolpa do trenutka, ko naj bi se po urniku končali, tako da se preučevanje, ki se začne z zamudo, skrajša, shod pa se lahko kljub temu konča pravočasno. Preučevanje nikoli ne dobi več časa, kot je načrtovano. Privzeto je izklopljena, najdeš pa jo v nastavitvah pod Časovnik shodov.
+- ✨ **Koraki za točke prek Zooma**: Za vsako točko, ki je predstavljena prek Zooma, na seznam multimedijske vsebine dodaj korak **Skrij multimedijski zaslon** in korak **Prikaži multimedijski zaslon**. Prvega klikni, ko se točka začne, da televizor prikaže Zoom, drugega pa, ko je točke konec. Ko te M³ pred shodom vpraša, ali bo kdo na Zoomu, te odgovor **Da** pripelje do izbire točk, kjer lahko hitro izbereš običajne točke ali vse naloge učencev, dodaš pa lahko tudi svoje točke. Pri točki shoda med tednom, ki je v istem delu kot druge točke, M³ vpraša, katera multimedijska vsebina spada k njej, in njena koraka postavi okoli te vsebine. Koraka javnega govora se postavita za njegovo uvodno pesem, okoli njegove multimedijske vsebine. Korake lahko povlečeš kamor koli, vendar korak **Prikaži multimedijski zaslon** posamezne točke vedno ostane za njenim korakom **Skrij multimedijski zaslon**, vsak korak pa pokaže, kaj bo klik nanj prikazal na televizorju: udeleženca na Zoomu, ki predstavlja točko, ali multimedijski zaslon. Točke so oštevilčene kot v delovnem zvezku. Točke lahko kateri koli dan spremeniš v meniju **Dodaj multimedijo** › **Koraki za točke prek Zooma**, celotno nastavitev za današnji shod pa lahko znova opraviš v meniju **Dodaj multimedijo** › **Nastavi Zoom za udeležence na daljavo**.
+- ✨ **Diagnostični paketi**: Ko gre kaj narobe, razvijalcem M³ pošlji diagnostični paket iz okna »O tej aplikaciji«: podatke o tvojem sistemu, dnevnik M³ za zadnjih 5 sej, njegove nastavitve in to, kar je počel. Izberi, kaj od tega boš poslal, in si najprej natančno oglej, kaj vsebuje posamezen del. M³ izpusti vse, kar bi lahko identificiralo tebe ali tvojo občino, na primer imena, opombe, gesla ter imena tvojih map in datotek, paket pa lahko vidijo samo razvijalci. Paket dobi kratko kodo: gumb **Prijavi težavo na GitHubu** odpre obrazec za prijavo napake, v katerem so ta koda, različica M³ in tvoj operacijski sistem že vneseni. Gumb **Prijavi težavo**, ki je prav tako v oknu »O tej aplikaciji«, enkrat na sejo predlaga, da najprej pošlješ paket.
 
 ## v26.12.3
 
 ### ✨ Nove funkcije
 
 - ✨ **Točen čas**: Če ura računalnika zaostaja ali prehiteva za 30 sekund do 15 minut, M³ zdaj upošteva točen čas, ki ga sam preveri na spletu, in te o tem obvesti. Po točnem času se ravnajo odštevanje do shoda, časovnik shodov, glasba v ozadju, Zoom avtomatizacije in oddaljeni prikaz. Ura računalnika se ne spremeni. Če je odstopanje večje, datum, čas ali časovni pas ni pravilno nastavljen: M³ te takrat o tem obvesti in kot doslej upošteva uro računalnika. Če želiš vedno uporabljati uro računalnika, v razdelku **Globalne nastavitve** izklopi možnost **Popravi čas, kadar ura tega računalnika ni točna**.
-- ✨ **Languages**: M³ is now available in Japanese, Romanian and Swahili.
+- ✨ **Jeziki**: M³ je zdaj na voljo v japonščini, romunščini in svahiliju.
 
 ## v26.12.1
 
@@ -24,7 +35,7 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 
 ### ✨ Nove funkcije
 
-- ✨ **Oddaljeni prikaz**: Oddaljeni časovnik je zdaj oddaljeni prikaz, z lastnim razdelkom v Nastavitvah. Poleg časovnika lahko prikazuje odštevanje do začetka shoda (glede na razpored shodov), imena udeležencev Zooma, ki so dvignili roko, in v različici beta slike in videoposnetke, ki jih prikazuje multimedijsko okno (naprava jih predvaja sama, brez zvoka in usklajeno z M³, pri videoposnetkih s preostalim časom), vsako s svojim stikalom. Zaslon naprave ostane vklopljen, razen če je v M³ izklopljena možnost **Zaslon naj ostane vklopljen**, prikaz pa je črn, ne glede na barve okna časovnika. Tablico ali telefon je treba zdaj najprej seznaniti, šele nato lahko kar koli vidi: skeniraj kodo QR, ki jo prikaže M³, ali odpri naslov in vnesi 6-mestno kodo, ki se spremeni vsako minuto in deluje le, dokler jo M³ prikazuje. Seznanjene naprave si M³ zapomni, lahko jih preimenuješ ali pozabiš, nov gumb oddaljenega prikaza v orodni vrstici pa pokaže, ali je katera povezana, in odpre njegovo pojavno okno s kodo QR, kodo in seznanjenimi napravami. Na dneve shodov M³ to pojavno okno odpre sam po korakih za Zoom in preverjanju pesmi, dokler se ne poveže seznanjena naprava. Profili, ki so uporabljali oddaljeni časovnik, ga obdržijo vklopljenega na istih vratih; njihovo tablico je treba seznaniti samo enkrat.
+- ✨ **Oddaljeni prikaz**: Oddaljeni časovnik je zdaj oddaljeni prikaz, z lastnim razdelkom v Nastavitvah. Poleg časovnika lahko prikazuje odštevanje do začetka shoda (glede na urnik shodov), imena udeležencev Zooma, ki so dvignili roko, in v različici beta slike in videoposnetke, ki jih prikazuje multimedijsko okno (naprava jih predvaja sama, brez zvoka in usklajeno z M³, pri videoposnetkih s preostalim časom), vsako s svojim stikalom. Zaslon naprave ostane vklopljen, razen če je v M³ izklopljena možnost **Zaslon naj ostane vklopljen**, prikaz pa je črn, ne glede na barve okna časovnika. Tablico ali telefon je treba zdaj najprej seznaniti, šele nato lahko kar koli vidi: skeniraj kodo QR, ki jo prikaže M³, ali odpri naslov in vnesi 6-mestno kodo, ki se spremeni vsako minuto in deluje le, dokler jo M³ prikazuje. Seznanjene naprave si M³ zapomni, lahko jih preimenuješ ali pozabiš, nov gumb oddaljenega prikaza v orodni vrstici pa pokaže, ali je katera povezana, in odpre njegovo pojavno okno s kodo QR, kodo in seznanjenimi napravami. Na dneve shodov M³ to pojavno okno odpre sam po korakih za Zoom in preverjanju pesmi, dokler se ne poveže seznanjena naprava. Profili, ki so uporabljali oddaljeni časovnik, ga obdržijo vklopljenega na istih vratih; njihovo tablico je treba seznaniti samo enkrat.
 
 ## v26.11.6
 
@@ -32,7 +43,7 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 
 - ✨ **Zoom na televizorju**: Pred vsakim shodom M³ zdaj vpraša, ali bo kdo katero od točk tistega dne predstavil prek Zooma (pri javnem shodu pa, ali bo govornik govoril prek Zooma). Če je tako, ti pomaga pripraviti okno Zooma na televizorju, tako da bodo vsi v dvorani udeleženca na Zoomu videli, ko bo na vrsti s svojo točko: za trenutek skrije multimedijski zaslon, da lahko preveriš, ali je okno Zooma na televizorju in zapolnjuje cel zaslon, pove, kako okno prikažeš čez cel zaslon, če ga še ne zapolnjuje, znova prikaže multimedijski zaslon čez okno Zooma, pokaže gumbe, s katerimi multimedijski zaslon skriješ in znova prikažeš, ko je treba pokazati okno Zooma, nato pa ti sporoči, ko je vse pripravljeno. Ko je vklopljen Upravitelj Zoom shoda, M³ drugo okno Zooma tudi sam premakne na televizor in ga prikaže čez cel zaslon. Če ne želiš več tega vprašanja, izberi **Ne sprašuj me več** ali pa izklopi **Pomoč pri nastavitvi Zooma za udeležence na daljavo** v Nastavitvah, pod Občinski shodi.
 - ✨ **Preverjanje pesmi pred shodom**: Na dan shoda M³ zdaj preveri pesmi tega dne, ko je multimedijska vsebina pripravljena, in znova ob vsaki spremembi, vse do začetka shoda. Če je kakšna pesem na shodu več kot enkrat, če za javni govor na shodu ob koncu tedna še ni pesmi ali če med obiskom okrajnega nadzornika pesem po njegovem govoru še ni dodana, to pokaže na zaslonu čez celo okno. Od tam **Pokaži mi** odpre pesem, **To je namerno** in **Ta teden ni javnega govora** poskrbita, da tisti dan ne vpraša več o tem, **Dodaj pesem** pa odpre izbiro pesmi za ta del shoda. Zaslon ostane, dokler ne odgovoriš, tudi če se shod začne. Po **Kasneje** še enkrat vpraša 5 minut pred shodom, če nekaj še vedno ni popravljeno. Če dodaš pesem, ki je že na shodu, zdaj najprej vpraša, opozorilo o pesmih, ki se pojavijo večkrat, pa je zdaj prikazano tudi za shod med tednom.
-- ✨ **Časovnik za nasvete**: Nova nastavitev **Ločeno meri čas za nasvete** meri minuto nasvetov po branju Svetega pisma in vsaki točki v delu Izurimo se v oznanjevanju kot samostojno točko in jo navede pod točko, ki ji sledi. Gumb **Naslednja točka** preide z učenčeve točke na nasvete in nato na naslednjo točko, tako da predsedujoči vidi, koliko minute je še ostalo, čas samega učenca pa se še vedno beleži za poročilo o časovnem poteku, kjer imajo nasveti svojo vrstico. Razpored shoda, načrtovani začetki točk in prikaz, ali je shod pred časovnim načrtom ali za njim, se ne spremenijo. Privzeto je izklopljena, najdeš pa jo v nastavitvah pod Časovnik shodov.
+- ✨ **Časovnik za nasvete**: Nova nastavitev **Ločeno meri čas za nasvete** meri minuto nasvetov po branju Svetega pisma in vsaki točki v delu Izurimo se v oznanjevanju kot samostojno točko in jo navede pod točko, ki ji sledi. Gumb **Naslednja točka** preide z učenčeve točke na nasvete in nato na naslednjo točko, tako da predsedujoči vidi, koliko minute je še ostalo, čas samega učenca pa se še vedno beleži za poročilo o časovnem poteku, kjer imajo nasveti svojo vrstico. Urnik shoda, načrtovani začetki točk in prikaz, ali je shod pred urnikom ali za njim, se ne spremenijo. Privzeto je izklopljena, najdeš pa jo v nastavitvah pod Časovnik shodov.
 
 ## v26.11.5
 
@@ -64,7 +75,7 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 ### ✨ Nove funkcije
 
 - ✨ **Oddaljeni časovnik**: Stran s časovnikom za tablico na govorniškem pultu ima izbirni osrednji prikaz, ki ga vklopiš v Nastavitvah. Čas prikazuje v velikem krogu napredka, ki v zadnji minuti postane rumen, nato pa rdeč s časom prekoračitve (+02:18), ob njem pa našteje udeležence Zooma, ki so dvignili roko, po vrstnem redu, kot so jo dvignili: prve štiri po imenu, ostale pa s štvilko. Vsaka nova roka za tri sekunde utripne »Roka dvignjena«, seznam pa se posodablja, ko se roke dvigujejo in spuščajo. Trenutni prikaz ostane privzeti.
-- ✨ **Upravljalnik Zoom shodov (beta, Windows)**: Dvignjene roke je zdaj mogoče samo spremljati, brez upravljanja udeležencev. Ko je vključena možnost »Samo obvesti me o dvignjenih rokah« (v nastavitvah pod pomočnikom za dvignjene roke), M³ še vedno zazna, kdo je dvignil roko, v svojih obvestilih in na prikazu časovnika za predsedujočega, vendar ne prikaže gumbov za vklop mikrofona udeležencu ali za spuščanje njegove roke; to mora narediti avdio/video operater v Zoomu. To je koristno tam, kjer Zoom ne prikazuje kontrolnikov za udeležence, ki jih potrebuje M³, ali kjer želi operater sam ohraniti nadzor.
+- ✨ **Upravitelj Zoom shoda (beta, Windows)**: Dvignjene roke je zdaj mogoče samo spremljati, brez upravljanja udeležencev. Ko je vključena možnost »Samo obvesti me o dvignjenih rokah« (v nastavitvah pod pomočnikom za dvignjene roke), M³ še vedno zazna, kdo je dvignil roko, v svojih obvestilih in na prikazu časovnika za predsedujočega, vendar ne prikaže gumbov za vklop mikrofona udeležencu ali za spuščanje njegove roke; to mora narediti avdio/video operater v Zoomu. To je koristno tam, kjer Zoom ne prikazuje kontrolnikov za udeležence, ki jih potrebuje M³, ali kjer želi operater sam ohraniti nadzor.
 
 ## v26.10.2
 
@@ -79,7 +90,7 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 
 - ✨ **Upravitelj Zoom shoda (beta, Windows)**: Nova funkcija, ki ob vsakem shodu upravlja Zoom namesto tebe. Lahko odpre občinski Zoom shod, ko se pred shodom začne predvajati glasba v ozadju. Ko se glasba tik pred začetkom shoda ustavi, se poveže z računalniškim zvokom, vklopi mikrofon, vklopi video gostitelja in utiša vse, ne da bi jim dovolil vklop mikrofona. Ko se glasba predvaja pred shodom ali po njem, naredi obratno: odstrani povezavo z računalniškim zvokom, izklopi video gostitelja in znova dovoli vklop mikrofonov (udeležence pozove, naj to storijo). Samodejno lahko deli multimedijsko okno v Zoomu, medtem ko je prikazana multimedijska vsebina, in poskrbi, da je vedno deljeno pravo okno — nikoli nič drugega na tvojem zaslonu. Nov gumb Zoom v orodni vrstici pokaže, ali je bilo okno Zoom shoda zaznano, in ti omogoča, da te korake izvedeš ročno. Pomočnik za nastavitev, ki se ponudi, ko vklopiš to možnost (začetni čarovnik za nastavitev ga v Windows zdaj ponudi namesto zaslonskega deljenja s tipkovno bližnjico) in je vedno na voljo prek gumba Zoom ali Nastavitev, preveri tvoj Zoom, se nauči imen njegovih gumbov za mikrofon in kamero v izbranem jeziku ter skupaj s tabo preizkusi vsak korak. Ko se M³ zažene, tudi preveri, ali vse, kar v Zoomu avtomatizira, deluje. Ob dnevih shodov po potrebi odpre shod v uri in četrt pred začetkom (če so drugi že povezani na shod, samo pogleda, brez pritiskanja gumbov). Če kaj ne deluje, te M³ o tem obvesti in začasno ustavi svoje Zoom avtomatizacije, dokler se ne znova zažene ali dokler nov preizkus ne uspe, da med shodom ne bi prišlo do napak. Ta preizkus je privzeto vklopljen in ga je mogoče izklopiti v Nastavitvah. Ko je posamezen korak uspešno izveden, se ustrezni opomniki na seznamih opravil pred in po shodu v hitrih dejanjih shoda odkljukajo kot opravljeni samodejno v Zoomu. Ker tega ni mogoče uporabljati skupaj z zaslonskim deljenjem prek tipkovne bližnjice, v Nastavitvah to jasno piše pri tisti od obeh možnosti, ki je trenutno nedostopna, in je navedeno, katero je treba izklopiti. Deluje ne glede na jezik Zooma in ne zahteva nameščanje nobenih dodatnih programov, samo Zoom.
 
-- ✨ **Časovnik shodov**: Prilagojene točke je zdaj mogoče dodati tudi na dneve shodov — za poročila Vodstvenega organa, posebne programe in vse drugo, kar ni na rednem razporedu. Vsaka se meri enako kot druge točke, njeno ime in trajanje pa je mogoče spremeniti v pojavnem oknu časovnika ali na seznamu točk.
+- ✨ **Časovnik shodov**: Prilagojene točke je zdaj mogoče dodati tudi na dneve shodov — za poročila Vodstvenega organa, posebne programe in vse drugo, kar ni na rednem urniku. Vsaka se meri enako kot druge točke, njeno ime in trajanje pa je mogoče spremeniti v pojavnem oknu časovnika ali na seznamu točk.
 
 - ✨ **Časovnik shodov**: Hitrejši dostop do časovnika. Ko se z miško ustaviš na gumbu časovnika v orodni vrstici, se prikaže točka, ki se trenutno meri, skupaj z gumbi Začni, Premor, Ustavi in Naslednja točka — brez odpiranja pojavnega okna (nastavitev, privzeto vklopljena). Nova nastavitev omogoča tudi, da sta celoten seznam točk in kontrole časovnika prikazana v panelu, pripetem na desni strani glavnega okna, vedno vidna.
 
@@ -89,7 +100,7 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 
 - ✨ **Časovnik shodov**: Zabeležene čase posameznega dne je mogoče izbrisati naenkrat — po potrditvi — iz pojavnega okna časovnika ali iz pripetega panela.
 
-- ✨ **Upravljalnik Zoom shodov (beta, Windows)**: Novi pomočnik za dvignjene roke. Med shodom M³ spremlja Zoomov seznam udeležencev in išče dvignjene roke. Ko nekdo dvigne roko, M³ operaterju pošlje obvestilo, s katerim lahko tega udeleženca z enim klikom povabi, naj si vklopi mikrofon, in ko konča, ga z drugim klikom znova utiša ter spusti njegovo roko; gumb za Zoom na orodni vrstici prikazuje dvignjene roke z enakimi gumbi. Vsako dejanje se izvede v vrstici tega udeleženca v Zoomu, po njegovem natančnem imenu, in M³ se nikogar ne dotakne, če imata dva udeleženca enako ime. Če je časovnik shoda omogočen, se na prikazu časovnika za predsedujočega pojavi velika roka z imenom udeleženca, ki jo je mogoče ročno vklopiti iz časovnika ali iz pojavnih oken Zooma. M³ se nauči, kako Zoom označuje dvignjene roke z enim samim gumbom (za trenutek dvigne in spusti tvojo roko), ki je na voljo tudi v nastavitvenem pomočniku.
+- ✨ **Upravitelj Zoom shoda (beta, Windows)**: Novi pomočnik za dvignjene roke. Med shodom M³ spremlja Zoomov seznam udeležencev in išče dvignjene roke. Ko nekdo dvigne roko, M³ operaterju pošlje obvestilo, s katerim lahko tega udeleženca z enim klikom povabi, naj si vklopi mikrofon, in ko konča, ga z drugim klikom znova utiša ter spusti njegovo roko; gumb za Zoom na orodni vrstici prikazuje dvignjene roke z enakimi gumbi. Vsako dejanje se izvede v vrstici tega udeleženca v Zoomu, po njegovem natančnem imenu, in M³ se nikogar ne dotakne, če imata dva udeleženca enako ime. Če je časovnik shodov omogočen, se na prikazu časovnika za predsedujočega pojavi velika roka z imenom udeleženca, ki jo je mogoče ročno vklopiti iz časovnika ali iz pojavnih oken Zooma. M³ se nauči, kako Zoom označuje dvignjene roke z enim samim gumbom (za trenutek dvigne in spusti tvojo roko), ki je na voljo tudi v nastavitvenem pomočniku.
 
 - ✨ **Časovnik shodov**: Nov, neobvezen oddaljeni časovnik. Ko je vklopljen, M³ streže kopijo prikaza časovnika kot spletno stran v lokalnem omrežju, tako da lahko tablica ali telefon na govorniškem pultu pokaže govorniku preostali čas, ne da bi bil prikazan na občinskem zaslonu ali deljen prek Zooma. Stran sledi časovniku v realnem času (točke, odštevanje pred shodom, ura, barve za prekoračitev, opozorilo glede dvignjene roke), vse kontrole pa ostanejo v M³. Naslovi za odpiranje so prikazani v pojavnem oknu časovnika, skupaj z gumbom za kopiranje.
 
@@ -170,7 +181,7 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 
 ### ✨ Nove funkcije
 
-- ✨ **Merilnik časa za shode**: Dodana je bila nova funkcija za merjenje časa na shodih. Ta možnost je neobvezna in jo lahko vklopiš v naprednih nastavitvah, če to želiš. Merilnik časa se lahko uporabi, da upravljalec multimedijske vsebine spremlja čas, porabljen za posamezne dele shoda, ali da se čas, porabljen za trenutni del shoda, prikaže na posebnem zaslonu, ki je viden le govorniku.
+- ✨ **Časovnik shodov**: Dodana je bila nova funkcija za merjenje časa na shodih. Ta možnost je neobvezna in jo lahko vklopiš v naprednih nastavitvah, če to želiš. Merilnik časa se lahko uporabi, da upravljalec multimedijske vsebine spremlja čas, porabljen za posamezne dele shoda, ali da se čas, porabljen za trenutni del shoda, prikaže na posebnem zaslonu, ki je viden le govorniku.
 
 ## v26.3.0
 
@@ -240,9 +251,9 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 
 ### ✨ Nove funkcije
 
-- ✨ **Čarovnik za nastavitev – korak za Zoom**: V čarovniku za nastavitev je bil dodan korak za povezovanje z Zoomom, kar omogoča lažjo začetno nastavitev.
-- ✨ **Izboljšave izbirnika zaslona**: V pojavnem oknu za prikaz se zdaj prikaže natančna vizualna predstavitev vseh zaslonov ter trenutna velikost in položaj glavnega okna. To olajša izbiro ustreznega zaslona za prikaz okna z multimedijsko vsebino.
-- ✨ **Prednostni zaslon za multimedijsko vsebino**: Aplikacija si bo zdaj zapomnila prednostni zaslon za prikaz okna z multimedijsko vsebino, če ga uporabnik določi.
+- ✨ **Čarovnik za nastavitev – korak za Zoom**: V čarovniku za nastavitev je bil dodan korak za povezavo z Zoomom, kar omogoča lažjo začetno nastavitev.
+- ✨ **Izboljšave izbirnika zaslona**: V pojavnem oknu za prikaz se zdaj prikaže natančna vizualna predstavitev vseh zaslonov ter trenutna velikost in položaj glavnega okna. To olajša izbiro ustreznega zaslona za prikaz multimedijskega okna.
+- ✨ **Prednostni zaslon za multimedijsko vsebino**: Aplikacija si bo zdaj zapomnila prednostni zaslon za prikaz multimedijskega okna, če ga uporabnik določi.
 
 ## v25.10.0
 
@@ -260,7 +271,7 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 - ✨ **Nastavitev formata prikaza datuma**: Dodana je bila uporabniška nastavitev za konfiguracijo formata prikaza datuma.
 - ✨ **Prehod med multimedijsko vsebino**: Namesto ostrega prehoda v črno se zdaj uporablja prelivanje za bolj prijeten vizualni učinek.
 - ✨ **Samodejno ustavljanje glasbe**: Optimizirano delovanje samodejnega ustavljanja glasbe v ozadju, da se obnaša enako, ne glede na to, ali je bila glasba samodejno zagnana ali ne.
-- ✨ \*\*Podpora za klike skozi neaktivna okna v macOS \*\*: Glavno okno aplikacije zdaj sprejema miškine klike tudi, ko ni aktivno, kar omogoča bolj tekoče upravljanje.
+- ✨ **Podpora za klike skozi neaktivna okna v macOS**: Glavno okno aplikacije zdaj sprejema miškine klike tudi, ko ni aktivno, kar omogoča bolj tekoče upravljanje.
 
 ## v25.9.0
 
@@ -281,9 +292,9 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 ### ✨ Nove funkcije
 
 - ✨ **Prilagojeni multimedijski razdelki**: Popoln sistem za ustvarjanje, urejanje in upravljanje razdelkov z možnostjo barvne prilagoditve in razvrščanja z vlečenjem.
-- ✨ **Medijski ločilniki**: Dodajte naslovljene ločilnike znotraj seznama multimedijske vsebine za boljšo organizacijo, z možnostjo pozicioniranja zgoraj ali spodaj.
-- ✨ **Način ponavljanja razdelka**: Omogočite neprekinjeno predvajanje znotraj določenih razdelkov za nemoteno predvajanje multimedije v zanki.
-- ✨ **Združevanje z Zoomom**: Samodejna uskladitev začetka in konca deljenja zaslona predvajanjem multimedije.
+- ✨ **Medijski ločilniki**: Dodaj naslovljene ločilnike znotraj seznama multimedijske vsebine za boljšo organizacijo, z možnostjo pozicioniranja zgoraj ali spodaj.
+- ✨ **Način ponavljanja razdelka**: Omogoči neprekinjeno predvajanje znotraj določenih razdelkov za nemoteno predvajanje multimedije v zanki.
+- ✨ **Povezava z Zoomom**: Samodejna uskladitev začetka in konca deljenja zaslona predvajanjem multimedije.
 
 ## v25.7.0
 
@@ -323,7 +334,7 @@ Za celoten seznam sprememb med različicami si oglejte našo datoteko CHANGELOG.
 ### ✨ Nove funkcije
 
 - 🎵 **Predvajanje glasbe v ozadju z videoposnetki**: Omogoči, da se glasba v ozadju predvaja tudi med ogledom videoposnetkov.
-- 🎥 **Signal od kamere za multimedijsko vsebino znakovnega jezika**: Dodaj možnost, da je za uporabnike znakovnega jezika v oknu multimedijske vsebine prikazan signal od kamere.
+- 🎥 **Signal od kamere za multimedijsko vsebino znakovnega jezika**: Dodaj možnost, da je za uporabnike znakovnega jezika v multimedijskem oknu prikazan signal od kamere.
 - 📅 **Samodejni datum spominske slovesnosti in ozadje**: Samodejno zaznavanje in nastavitev datuma spominske slovesnosti ter priprava slike za prikaz na zaslonu med spominsko slovenostjo.
 - 📜 **V aplikaciji prikaži opombe ob izdaji**: Prikaz opomb ob izdaji neposredno v aplikaciji, tako da lahko uporabniki po posodobitvi enostavno pregledajo spremembe.
 

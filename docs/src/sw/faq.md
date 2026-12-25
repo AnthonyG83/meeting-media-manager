@@ -35,7 +35,7 @@ M³ inaunga mkono Windows, macOS, na Linux:
 - **Media**: Pakua media kwa lugha yoyote kati ya mamia yanayopatikana kwenye tovuti rasmi ya Mashahidi wa Yehova
 - **Kiolesura cha Programu**: Tumia kiolesura cha M³ kwa lugha nyingi tofauti
 - **Mipangilio Huru**: Unaweza kutumia kiolesura kwa lugha moja huku ukipakua media kwa lugha nyingine
-- **Lugha za Akiba**: Weka lugha za akiba wakati media haipatikani kwa lugha kuu
+- **Lugha ya pili ya media**: Chagua lugha ya kutumia wakati media haipatikani katika lugha ya media
 - **Usaidizi wa Manukuu**: Pakua na uonyeshe manukuu kwa lugha mbalimbali
 
 ## Usanidi na Ufungaji {#installation-setup}
@@ -183,7 +183,7 @@ M³ haina kirekodi kilichojengwa ndani, lakini inaweza kusaidia kudhibiti kureko
 Ikiwa unaweka faili za mikutano kwenye programu ya uhifadhi wa wingu kama Dropbox, OneDrive, iCloud Drive au Google Drive, M³ inaweza kuziongeza kwenye mkutano unaofaa kiotomatiki:
 
 1. Chagua folda kwenye programu yako ya uhifadhi wa wingu, kwenye mwongozo wa usanidi au kwenye **Mipangilio** > **Miunganisho** > **Folda inayoshirikiwa**. Folda mpya inayotumika kwa hili tu ndiyo bora zaidi.
-2. M³ huunda folda ndani yake kwa kila mkutano ujao, iliyopewa jina la tarehe ya mkutano iliyoandikwa kama mwaka-mwezi-siku (kwa mfano, `2026-03-25`).
+2. M³ huunda folda ndani yake kwa kila mkutano ujao, iliyopewa jina la tarehe ya mkutano iliyoandikwa kama mwaka-mwezi-siku, ikifuatwa na siku ya juma (kwa mfano, `2026-03-25 Jumatano`).
 3. Weka picha, video, faili za sauti au orodha za kucheza za JW Library kwenye folda ya mkutano wakati wowote unapohitaji. Zinaongezwa kwenye orodha ya media ya mkutano huo, kwenye kila kompyuta inayotumia folda hiyo hiyo.
 4. Ili kuongeza faili za siku nyingine, unda folda kwa ajili yake, iliyopewa jina kwa njia hiyo hiyo.
 
@@ -235,7 +235,7 @@ Kagua matatizo haya yanayohusiana na OBS:
 
 **Hapana.** M³ haitumi sauti ya media kiotomatiki kwa Zoom au OBS Studio. Mtiririko wa video hufanya kazi kama kamera pepe isiyo na sauti, kama tu kamera ya wavuti. Ili sauti ya muziki/video ipatikane kwenye Zoom kiotomatiki, unahitaji kuhakikisha kuwa Zoom ‘inasikia’ sauti inayotoka kwenye kompyuta, kisha uwezeshe mpangilio wa **Sauti Asili** kwenye Zoom.
 
-**Maelezo Muhimu:**
+**Madokezo Muhimu:**
 
 - Lazima uwezeshe Sauti Asili **kila mara** kabla ya kuanza mkutano wa Zoom
 - Mpangilio huu hauhusiani na M³ - utakutana na tatizo hilo hilo la sauti unapotumia kichezaji kingine chochote cha media na usipotumia vipengele vya Zoom vya kushiriki skrini na sauti
@@ -262,7 +262,7 @@ Thibitisha mipangilio hii ya lugha:
 1. **Lugha ya Kiolesura**: Kagua mpangilio wako wa lugha ya onyesho
 2. **Lugha ya Media**: Thibitisha lugha yako ya kupakua media
 3. **Upatikanaji wa Lugha**: Hakikisha lugha ya media inapatikana kwenye tovuti rasmi ya Mashahidi wa Yehova
-4. **Lugha ya Akiba**: Jaribu kuweka lugha ya akiba
+4. **Lugha ya Pili ya Media**: Jaribu kuweka lugha ya pili ya media
 
 ### :wrench: M³ haifunguki baada ya sasisho. Nifanye nini? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Ili kuzuia hili, M³ kwenye Windows husakinisha sasisho lililopakuliwa mara ijay
 
 ### :radioactive: Niripoti tatizo vipi? {#how-do-i-report-an-issue}
 
-Tafadhali [wasilisha hoja](https://github.com/sircharlo/meeting-media-manager/issues) kwenye hazina rasmi ya GitHub. Jumuisha:
-
-- Maelezo ya kina ya tatizo
-- Hatua za kuiga tatizo
-- Mfumo wako wa uendeshaji na toleo la M³
-- Ujumbe wowote wa hitilafu, kumbukumbu na picha za skrini
+1. Bofya nembo ya M³ iliyo juu kushoto kwenye M³ ili kufungua dirisha la “Kuhusu programu hii”.
+2. Bofya **Tuma kifurushi cha utatuzi**. Kifurushi cha utatuzi huwaeleza wasanidi wa M³ kile ambacho M³ ilikuwa ikifanya, bila chochote kinachoweza kukutambulisha wewe au kutaniko lako. Unaweza kuona hasa kilichomo kabla hujakituma, na ni wasanidi tu wanaoweza kukiona. Kikishatumwa, M³ hukupa msimbo mfupi.
+3. Bofya **Ripoti tatizo kwenye GitHub**. Hii hufungua fomu ya kuripoti hitilafu kwenye GitHub, ambayo tayari ina toleo lako la M³, mfumo wako wa uendeshaji na msimbo. Ukiripoti tatizo baadaye, bofya **Ripoti tatizo** kwenye dirisha la “Kuhusu programu hii”, au [wasilisha hoja](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) na ubandike msimbo kwenye sehemu ya **Debug package code**.
+4. Eleza kilichotokea na jinsi ya kukifanya kitokee tena, na uongeze picha za skrini au ujumbe wa hitilafu ikiwa unazo.
 
 ### :new: Ninawezaje kuomba kipengele kipya au uboreshaji? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Tafadhali [fungua mjadala](https://github.com/sircharlo/meeting-media-manager/discussions) kwenye hazina rasmi ya GitHub. Eleza:
+Ikiwa unajua kile ambacho ungependa M³ ifanye, [omba kipengele](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) kwenye GitHub. Eleza tatizo ambalo kingetatua na jinsi ambavyo ungependa kifanye kazi.
 
-- Kipengele ungependa kukiona
-- Jinsi kitakavyonufaisha watumiaji
-- Mahitaji yoyote mahususi au mapendeleo
+Ikiwa una wazo ambalo ungependa kulijadili kwanza, [fungua mjadala wa wazo](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Hata wazo ambalo bado si kamili linafaa: wengine wanaweza kusaidia kuliboresha.
 
 ### :handshake: Ninawezaje kuchangia msimbo? {#how-can-i-contribute-some-code}
 

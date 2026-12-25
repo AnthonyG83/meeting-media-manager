@@ -1,10 +1,10 @@
 # Politique de confidentialité {#privacy-policy}
 
-Date d'entrée en vigueur : 15 décembre 2026
+Date d'entrée en vigueur : 22 décembre 2026
 
 Meeting Media Manager (M³) est une application gratuite à code source ouvert, créée par des bénévoles. Cette politique explique quelles données M³ traite et où elles vont. Elle s'applique à toutes les versions de M³ : les programmes d'installation et la version portable proposés sur ce site, ainsi que les versions du Microsoft Store et du Snap Store.
 
-**En bref :** M³ n'a ni comptes, ni publicités, ni traceurs publicitaires ou marketing. Vos paramètres et vos médias restent sur votre ordinateur. Pour repérer et corriger les problèmes, M³ envoie à ses développeurs des données de diagnostic : des rapports d'erreurs, ainsi que des informations sur chaque session et sur la rapidité de fonctionnement de M³. M³ en exclut ce qui pourrait vous identifier, vous ou votre assemblée, et votre adresse IP n'est pas conservée.
+**En bref :** M³ n'a ni comptes, ni publicités, ni traceurs publicitaires ou marketing. Vos paramètres et vos médias restent sur votre ordinateur. Pour repérer et corriger les problèmes, M³ envoie à ses développeurs des données de diagnostic : des rapports d'erreurs, ainsi que des informations sur chaque session et sur la rapidité de fonctionnement de M³. M³ fait tout son possible pour en exclure ce qui pourrait vous identifier, vous ou votre assemblée, et votre adresse IP n'est pas conservée.
 
 ## Ce qui reste sur votre ordinateur {#on-your-computer}
 
@@ -13,7 +13,8 @@ M³ conserve les éléments suivants dans son dossier de données, sur votre ord
 - les paramètres de chaque assemblée ou groupe, comme son nom, son horaire des réunions, sa langue et ses intégrations ;
 - les médias et les publications qu'il télécharge, et les médias que vous ajoutez ;
 - le mot de passe d'OBS Studio, si vous utilisez ce logiciel. M³ chiffre ce mot de passe à l'aide du stockage de mots de passe de votre système d'exploitation lorsque ce stockage est disponible ; lorsqu'il ne l'est pas, M³ le stocke en clair et vous le signale ;
-- les paramètres de votre intégration à Zoom, si vous l'utilisez.
+- les paramètres de votre intégration à Zoom, si vous l'utilisez ;
+- un journal de ce que M³ a fait au cours de ses 5 dernières sessions, pour les paquets de diagnostic (voir ci-dessous). M³ en exclut les noms de vos dossiers et fichiers, les adresses web qu'il n'utilise pas lui-même, ainsi que le nom de votre ordinateur et votre nom d'utilisateur.
 
 Les rapports d'erreurs contiennent certains de ces paramètres (voir ci-dessous), mais jamais ceux qui pourraient vous identifier, vous ou votre assemblée.
 
@@ -37,6 +38,8 @@ M³ envoie des données de diagnostic à [Sentry](https://sentry.io), le service
 
 **Informations de performances**, à chaque session : le temps que mettent les pages de M³ à s'ouvrir, et la durée de ses requêtes vers les serveurs ci-dessous, avec leurs adresses.
 
+**Paquets de diagnostic**, uniquement lorsque vous en envoyez un, à l'aide du bouton **Envoyer un paquet de diagnostic** de la fenêtre « À propos » de M³. Un paquet peut contenir des informations sur votre système, vos écrans et votre carte graphique, le journal des 5 dernières sessions de M³, ses paramètres et ce qu'il faisait ; vous choisissez lesquels de ces éléments envoyer, et M³ vous montre exactement ce que contient chacun d'eux avant l'envoi. En plus de ce qui est énuméré ci-dessous, M³ exclut d'un paquet les noms et les textes que vous avez saisis dans M³ : les noms des sections personnalisées, des séparateurs et des éléments des listes de contrôle, les titres des médias que vous ajoutez, vos notes, les noms des appareils associés, et les noms des scènes d'OBS Studio, qui deviennent « scene 1 », « scene 2 » et ainsi de suite. Un paquet reçoit un code court, que vous pouvez indiquer lorsque vous signalez un problème afin que les développeurs puissent le retrouver. Seuls les responsables de M³ peuvent le voir : il n'est jamais rendu public.
+
 ### Ce que M³ exclut {#left-out}
 
 Avant d'envoyer ses données de diagnostic, M³ en retire ce qui pourrait vous identifier, vous ou votre assemblée :
@@ -47,6 +50,8 @@ Avant d'envoyer ses données de diagnostic, M³ en retire ce qui pourrait vous i
 - les notes que vous ajoutez aux éléments multimédias ;
 - l'adresse indiquée dans le paramètre « Adresse du site web », lorsqu'il ne s'agit pas de l'adresse par défaut ;
 - votre nom d'utilisateur, dans les chemins de dossiers de ses rapports.
+
+Il y a une exception. Lorsqu'un problème survient avec Zoom, un rapport peut aussi indiquer ce que Zoom affichait à l'écran, comme ses fenêtres et les noms de ses boutons, afin que le problème puisse être compris. M³ fait tout son possible pour en exclure tout ce qui pourrait identifier quelqu'un : il exclut ce que Zoom présente sous forme de listes, comme les participants, les messages de la discussion et les fenêtres proposées pour le partage, et il masque les longs nombres, comme les identifiants de réunion, les codes secrets et les numéros de téléphone. Zoom peut aussi afficher un nom ailleurs, par exemple dans un avis indiquant que quelqu'un a levé la main : M³ ne peut donc pas garantir qu'aucun nom ne figure jamais dans cette partie d'un rapport.
 
 Ces données ne contiennent aucun nom, aucune adresse e-mail ni aucun compte, puisque M³ n'en a pas. M³ demande à Sentry de ne pas enregistrer votre adresse IP, et Sentry est configuré pour ne pas la conserver.
 

@@ -41,7 +41,7 @@ M³ ist eine umfassende Medienverwaltungslösung, mit der Sie alle Zusammenkunft
 - **Automatische Medien-Downloads**: Lädt automatisch alle Medien für anstehende Zusammenkünfte herunter
 - **Mehrsprachenunterstützung**: Laden Sie Medien in einer von Hunderten verfügbarer Sprachen herunter
 - **Intelligentes Caching**: Intelligentes Caching-System, das Medien organisiert und aktuell hält
-- **Medienorganisation**: Organisiert Medien automatisch nach Datum und Zusammenkunftsteil
+- **Medienorganisation**: Organisiert Medien automatisch nach Datum und Zusammenkunftsabschnitt
 
 ### Medienpräsentationsfunktionen {#about-presentation-features}
 
@@ -82,7 +82,7 @@ Für **hybride** oder **persönliche** Zusammenkünfte umfasst der integrierte M
 
 - **Geteilter Ordner**: Fügen Sie Zusammenkünften automatisch Medien aus einem Ordner hinzu, der über Dropbox, OneDrive, iCloud Drive oder Google Drive synchronisiert wird
 - **Medienexport**: Exportieren Sie Medien automatisch in Ordner, organisiert nach Datum
-- **Webseiten-Präsentation**: Präsentieren Sie die offizielle Website auf externen Monitoren
+- **Website-Präsentation**: Präsentieren Sie die offizielle Website auf externen Monitoren
 - **Zusammenkunfts-Timer**: Optionales Timer-Fenster zur Zeitmessung der Programmpunkte
 - **Hilfen zur Aufzeichnung von Zusammenkünften**: Steuern Sie die Aufnahme in OBS oder in einer externen Aufnahmeanwendung
 - **Tastenkürzel**: Anpassbare Tastenkürzel für viele Funktionen
@@ -98,7 +98,7 @@ Medien für Zusammenkünfte der Zeugen Jehovas können automatisch in jeder der 
 
 M³ selbst wurde von Freiwilligen in viele Sprachen übersetzt. Sie können die Sprache, die in der M³-Oberfläche angezeigt werden soll, unabhängig von der für Medien-Downloads verwendeten Sprache konfigurieren. Das bedeutet, dass Sie M³ in Ihrer bevorzugten Sprache verwenden können, während Sie Medien in jeder anderen unterstützten Sprache herunterladen.
 
-Details zu Ausweichsprachen und Untertiteln finden Sie in den [FAQ](faq#language-support).
+Details zur sekundären Mediensprache und zu Untertiteln finden Sie in den [FAQ](faq#language-support).
 
 ## Systemanforderungen {#system-requirements}
 

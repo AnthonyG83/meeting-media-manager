@@ -1,6 +1,6 @@
-import type { MultimediaItem, Publication } from 'src/types';
+import type { MultimediaItem, PathProbe, Publication } from 'src/types';
 
-import { fetchPubMediaLinks } from 'src/utils/api';
+import { fetchPubMediaLinks, fetchRaw } from 'src/utils/api';
 import { findBestResolution, isMediaLink } from 'src/utils/jw';
 import { findDb } from 'src/utils/sqlite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,6 +21,7 @@ const basenameMock = vi.fn(
 );
 const extnameMock = vi.fn(() => '.mp4');
 const isUsablePathMock = vi.fn(async () => true);
+const inspectPathMock = vi.fn<(path: string) => Promise<PathProbe>>();
 
 const currentStateStore = {
   currentCongregation: '',
@@ -219,6 +220,7 @@ describe('jw-media edge cases', () => {
     isInPastMock.mockReturnValue(false);
     pathExistsMock.mockResolvedValue(false);
     isUsablePathMock.mockResolvedValue(true);
+    inspectPathMock.mockReset().mockResolvedValue({ usable: true });
     formatDateMock.mockImplementation(
       (date: Date) => date.toISOString().split('T')[0] ?? '',
     );
@@ -242,6 +244,7 @@ describe('jw-media edge cases', () => {
         stat: statMock,
       },
       getZipEntries: vi.fn(),
+      inspectPath: inspectPathMock,
       isUsablePath: isUsablePathMock,
       join: joinMock,
       pathToFileURL: vi.fn((path: string) => `file://${path}`),
@@ -662,6 +665,165 @@ describe('jw-media edge cases', () => {
     });
   });
 
+  // MMM-V2-3QB: a folder that couldn't be written to once was remembered as
+  // unusable until M³ restarted, and the report didn't say why.
+  describe("a publication folder that can't be used", () => {
+    const FULL_DISK: PathProbe = {
+      code: 'ENOSPC',
+      message: "ENOSPC: no space left on device, mkdir '/dir/.cache-test'",
+      stage: 'write',
+      usable: false,
+    };
+
+    // A file that's already there, so nothing is left to download once the
+    // folder can be used.
+    const download = async () => {
+      pathExistsMock.mockResolvedValue(true);
+      statMock.mockResolvedValue({ size: 1000 });
+      const { downloadFileIfNeeded } = await import('../jw-media');
+      return downloadFileIfNeeded({
+        dir: '/dir',
+        size: 1000,
+        url: 'https://cdn/file.mp4',
+      });
+    };
+
+    it('is checked again on the next try', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      inspectPathMock.mockResolvedValueOnce(FULL_DISK);
+
+      await expect(download()).resolves.toMatchObject({ error: true });
+      vi.setSystemTime(Date.now() + 30_000);
+      await expect(download()).resolves.toEqual({
+        new: false,
+        path: '/dir/file.mp4',
+      });
+    });
+
+    // A refresh queues many files to the same folder: they don't each write a
+    // test file to it, or wait for a network drive that's gone to answer.
+    it('is not checked again for each file queued with the one that found it', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      inspectPathMock.mockResolvedValue(FULL_DISK);
+
+      await expect(download()).resolves.toMatchObject({ error: true });
+      vi.setSystemTime(Date.now() + 29_000);
+      await expect(download()).resolves.toMatchObject({ error: true });
+
+      expect(inspectPathMock).toHaveBeenCalledExactlyOnceWith('/dir');
+    });
+
+    it('is not checked again for each file once it can be used', async () => {
+      await download();
+      await download();
+
+      expect(inspectPathMock).toHaveBeenCalledExactlyOnceWith('/dir');
+    });
+
+    it("is reported with the folder's own error", async () => {
+      inspectPathMock.mockResolvedValueOnce(FULL_DISK);
+
+      await download();
+
+      expect(errorCatcherMock).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          code: 'ENOSPC',
+          message: "ENOSPC: no space left on device, mkdir '/dir/.cache-test'",
+        }),
+        {
+          contexts: {
+            fn: expect.objectContaining({
+              dir: '/dir',
+              failedProbeStage: 'write',
+              name: 'downloadFileIfNeeded',
+            }),
+          },
+        },
+      );
+    });
+  });
+
+  describe('a file whose size the website lists wrong', () => {
+    const url = 'https://cdn/file.mp4';
+
+    const serverSays = (size: number) =>
+      vi
+        .mocked(fetchRaw)
+        .mockResolvedValue(
+          new Response(null, { headers: { 'content-length': `${size}` } }),
+        );
+
+    const download = async () => {
+      vi.useFakeTimers();
+      downloadFileMock.mockResolvedValue({ key: 'dl', saveDir: '/dir' });
+      const { downloadFileIfNeeded } = await import('../jw-media');
+      const promise = downloadFileIfNeeded({ dir: '/dir', size: 1000, url });
+      await vi.advanceTimersByTimeAsync(0);
+      pathExistsMock.mockResolvedValue(true);
+      currentStateStore.downloadProgress.dl = { complete: true };
+      await vi.advanceTimersByTimeAsync(5000);
+      return promise;
+    };
+
+    it('uses the download when the server gives its size', async () => {
+      statMock.mockResolvedValue({ size: 990 });
+      serverSays(990);
+
+      await expect(download()).resolves.toEqual({
+        new: true,
+        path: '/dir/file.mp4',
+      });
+      expect(fetchRaw).toHaveBeenCalledWith(url, { method: 'HEAD' }, true);
+    });
+
+    it('still refuses a download that was cut short', async () => {
+      statMock.mockResolvedValue({ size: 400 });
+      serverSays(990);
+
+      await expect(download()).resolves.toEqual({
+        error: true,
+        path: '/dir/file.mp4',
+      });
+    });
+
+    it('does not ask the server about a file with the listed size', async () => {
+      statMock.mockResolvedValue({ size: 1000 });
+
+      await expect(download()).resolves.toMatchObject({ new: true });
+      expect(fetchRaw).not.toHaveBeenCalled();
+    });
+
+    it('does not download a complete file again', async () => {
+      pathExistsMock.mockResolvedValue(true);
+      statMock.mockResolvedValue({ size: 990 });
+      serverSays(990);
+      const { downloadFileIfNeeded } = await import('../jw-media');
+
+      await expect(
+        downloadFileIfNeeded({ dir: '/dir', size: 1000, url }),
+      ).resolves.toEqual({ new: false, path: '/dir/file.mp4' });
+      expect(downloadFileMock).not.toHaveBeenCalled();
+    });
+
+    it('plays background music from the file on disk', async () => {
+      pathExistsMock.mockResolvedValue(true);
+      statMock.mockResolvedValue({ size: 990 });
+      serverSays(990);
+      const { resolveBackgroundMusicPlaybackUrl } = await import('../jw-media');
+
+      await expect(
+        resolveBackgroundMusicPlaybackUrl({
+          filesize: 1000,
+          path: '/dir/file.mp4',
+          remoteUrl: url,
+          title: 'Song 1',
+          track: 1,
+        }),
+      ).resolves.toBe('file:///dir/file.mp4');
+      expect(downloadFileMock).not.toHaveBeenCalled();
+    });
+  });
+
   describe('Bible book list with a fallback language', () => {
     // X is the congregation's language and Y its fallback language. Book 10
     // is only recorded in Y, book 30 only in X, book 20 in neither, and every
@@ -789,6 +951,41 @@ describe('jw-media edge cases', () => {
       expect(books).toHaveLength(1);
       expect(books[0]?.pubName).toBe('Y book 10');
       expect(Object.keys(books[0]?.files ?? {})).toEqual(['Y']);
+    });
+
+    it("still fetches a meeting's other media when a Bible reading's list can't be read", async () => {
+      vi.mocked(fetchPubMediaLinks).mockImplementation(
+        async ({ booknum, langwritten, pub }) =>
+          (pub === 'nwt'
+            ? { booknum, files: { [langwritten]: { MP3: [null] } } }
+            : null) as unknown as Publication,
+      );
+      const { processMissingMediaInfo } = await import('../jw-media');
+
+      await processMissingMediaInfo({
+        allMedia: [
+          {
+            BookNumber: 1,
+            ChapterNumber: 1,
+            KeySymbol: 'nwt',
+            MimeType: 'audio/mpeg',
+          } as MultimediaItem,
+          {
+            KeySymbol: 'pk',
+            MimeType: 'video/mp4',
+            Track: 7,
+          } as MultimediaItem,
+        ],
+      });
+
+      expect(
+        vi
+          .mocked(fetchPubMediaLinks)
+          .mock.calls.some(
+            ([publication]) =>
+              publication.pub === 'pk' && publication.track === 7,
+          ),
+      ).toBe(true);
     });
   });
 });

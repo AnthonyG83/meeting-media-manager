@@ -53,6 +53,19 @@ export const FEATURE_NUDGES: FeatureNudge[] = [
     title: 'feature-nudge-schedule-sync-title',
   },
   {
+    acceptLabel: 'feature-nudge-show-me',
+    action: { setting: 'langVariant', type: 'settings' },
+    getBody: () => 'feature-nudge-language-variant-body',
+    icon: 'mmm-media-language',
+    id: 'language-variant',
+    // Only where this computer's region has its own variant of the language.
+    isEligible: ({ detectedLanguageVariant, settings }) =>
+      !!detectedLanguageVariant &&
+      settings.langVariant === 'none' &&
+      !settings.disableMediaFetching,
+    title: 'feature-nudge-language-variant-title',
+  },
+  {
     acceptLabel: 'feature-nudge-set-it-up',
     action: { event: 'openZoomSetupAssistant', type: 'event' },
     beta: true,
@@ -121,6 +134,20 @@ export const FEATURE_NUDGES: FeatureNudge[] = [
     isEligible: ({ settings }) =>
       settings.enableTimerDisplay && !settings.timerSeparateCounsel,
     title: 'feature-nudge-timer-counsel-title',
+  },
+  {
+    acceptLabel: 'feature-nudge-show-me',
+    action: { setting: 'timerShortenLateStudies', type: 'settings' },
+    beta: true,
+    getBody: () => 'feature-nudge-timer-late-studies-body',
+    icon: 'mmm-time',
+    id: 'timer-late-studies',
+    // Only for congregations already counting their meeting parts down.
+    isEligible: ({ settings }) =>
+      settings.enableTimerDisplay &&
+      settings.timerMode === 'countdown' &&
+      !settings.timerShortenLateStudies,
+    title: 'feature-nudge-timer-late-studies-title',
   },
   {
     acceptLabel: 'feature-nudge-show-me',

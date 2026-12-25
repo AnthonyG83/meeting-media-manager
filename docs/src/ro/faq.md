@@ -35,7 +35,7 @@ M³ acceptă Windows, macOS și Linux:
 - **Conținut media**: descarcă conținut media în oricare dintre sutele de limbi disponibile pe site-ul oficial al Martorilor lui Iehova
 - **Interfața aplicației**: folosește interfața M³ în multe limbi diferite
 - **Setări independente**: poți folosi interfața într-o limbă și descărca conținut media în alta
-- **Limbi de rezervă**: configurează limbi de rezervă pentru situațiile în care conținutul media nu este disponibil în limba principală
+- **Limbă secundară pentru conținutul media**: alege o limbă de folosit când conținutul media nu este disponibil în limba conținutului media
 - **Suport pentru subtitrări**: descarcă și afișează subtitrări în diverse limbi
 
 ## Instalare și configurare {#installation-setup}
@@ -78,7 +78,7 @@ Da! M³ îți permite să:
 Poți importa conținut media personalizat în mai multe moduri:
 
 - **Import de fișiere**: folosește butonul de import pentru a adăuga fișiere video, imagini sau audio
-- **Tragere și plasare**: trage fișierele direct în M³
+- **Trage și plasează**: trage fișierele direct în M³
 - **Monitorizarea dosarelor**: configurează un dosar urmărit pentru importuri automate
 - **Fișiere JWPUB și liste de redare**: importă publicații și liste de redare
 - **Conținut media pentru discursul public**: importă fișiere JWPUB S-34 sau S-34mp pentru conținutul media al discursului public
@@ -183,7 +183,7 @@ M³ nu include un înregistrator integrat, dar poate ajuta la controlarea înreg
 Dacă păstrezi fișiere pentru întruniri într-o aplicație de stocare în cloud precum Dropbox, OneDrive, iCloud Drive sau Google Drive, M³ le poate adăuga automat la întrunirea potrivită:
 
 1. Alege un dosar în aplicația ta de stocare în cloud, în asistentul de configurare sau în **Setări** > **Integrări** > **Dosar partajat**. Cel mai bine este să folosești un dosar nou, dedicat doar acestui scop.
-2. M³ creează în interiorul lui câte un dosar pentru fiecare întrunire viitoare, numit după data întrunirii în formatul an-lună-zi (de exemplu, `2026-03-25`).
+2. M³ creează în interiorul lui câte un dosar pentru fiecare întrunire viitoare, numit după data întrunirii în formatul an-lună-zi, urmată de ziua săptămânii (de exemplu, `2026-03-25 miercuri`).
 3. Pune fotografii, videoclipuri, fișiere audio sau liste de redare JW Library în dosarul unei întruniri oricând ai nevoie. Acestea sunt adăugate în lista elementelor media a acelei întruniri, pe fiecare computer care folosește același dosar.
 4. Pentru a adăuga fișiere pentru altă zi, creează un dosar pentru acea zi, numit la fel.
 
@@ -250,7 +250,7 @@ M³ redă conținut media cu sunet pe computerul tău, dar acest sunet nu este t
 
 Încearcă aceste optimizări de performanță:
 
-1. **Stochează în cache fișierele video ale cântărilor**: stochează din timp în cache toate fișierele video ale cântărilor din setări
+1. **Salvează în cache videoclipurile din cartea de cântări**: stochează din timp în cache toate fișierele video ale cântărilor din setări
 2. **Închide alte aplicații**: închide aplicațiile inutile
 3. **Verifică spațiul pe disc**: asigură-te că ai suficient spațiu liber pe disc
 4. **Reduce rezoluția**: scade setarea rezoluției maxime
@@ -262,7 +262,7 @@ Verifică aceste setări de limbă:
 1. **Limba interfeței**: verifică setarea limbii de afișare
 2. **Limba conținutului media**: verifică limba de descărcare a conținutului media
 3. **Disponibilitatea limbii**: asigură-te că limba conținutului media este disponibilă pe site-ul oficial al Martorilor lui Iehova
-4. **Limba de rezervă**: încearcă să setezi o limbă de rezervă
+4. **Limbă secundară pentru conținutul media**: încearcă să setezi o limbă secundară pentru conținutul media
 
 ### :wrench: M³ nu se mai deschide după o actualizare. Ce trebuie să fac? {#faq-update-interrupted}
 
@@ -281,20 +281,16 @@ Pentru a evita acest lucru, pe Windows M³ instalează o actualizare descărcat�
 
 ### :radioactive: Cum raportez o problemă? {#how-do-i-report-an-issue}
 
-Te rugăm să [raportezi o problemă](https://github.com/sircharlo/meeting-media-manager/issues) în depozitul oficial de pe GitHub. Include:
-
-- O descriere detaliată a problemei
-- Pașii pentru a reproduce problema
-- Sistemul tău de operare și versiunea M³
-- Orice mesaje de eroare, jurnale și capturi de ecran
+1. Fă clic pe sigla M³ din colțul din stânga sus al aplicației pentru a deschide fereastra Despre.
+2. Fă clic pe **Trimite un pachet de depanare**. Un pachet de depanare le arată dezvoltatorilor M³ ce făcea M³, fără nimic care te-ar putea identifica pe tine sau congregația ta. Poți vedea exact ce conține înainte de a-l trimite și doar dezvoltatorii îl pot vedea. După ce este trimis, M³ îți dă un cod scurt.
+3. Fă clic pe **Raportează problema pe GitHub**. Astfel se deschide formularul de raportare a erorilor pe GitHub, cu versiunea M³, sistemul tău de operare și codul deja completate. Dacă raportezi problema mai târziu, fă clic pe **Raportează o problemă** în fereastra Despre sau [deschide o problemă](https://github.com/sircharlo/meeting-media-manager/issues/new?template=bug_report.yml) și lipește codul în câmpul **Debug package code**.
+4. Descrie ce s-a întâmplat și cum poate fi reprodusă problema, apoi adaugă capturi de ecran sau mesaje de eroare, dacă ai.
 
 ### :new: Cum solicit o funcție sau o îmbunătățire nouă? {#how-can-i-request-a-new-feature-or-enhancement}
 
-Te rugăm să [deschizi o discuție](https://github.com/sircharlo/meeting-media-manager/discussions) în depozitul oficial de pe GitHub. Descrie:
+Dacă știi ce ai vrea să facă M³, [solicită o funcție](https://github.com/sircharlo/meeting-media-manager/issues/new?template=feature_request.yml) pe GitHub. Descrie problema pe care ar rezolva-o și cum ai vrea să funcționeze.
 
-- Funcția pe care ai vrea să o vezi
-- Cum ar beneficia utilizatorii
-- Orice cerințe sau preferințe specifice
+Dacă ai o idee pe care ai vrea să o discuți mai întâi, [deschide o discuție despre ideea ta](https://github.com/sircharlo/meeting-media-manager/discussions/new?category=ideas). Și o idee doar schițată este binevenită: alții te pot ajuta să-i dai formă.
 
 ### :handshake: Cum pot contribui cu cod? {#how-can-i-contribute-some-code}
 

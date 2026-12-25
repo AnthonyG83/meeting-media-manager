@@ -68,7 +68,7 @@ El nombre de tu congregación. Se usa para organizar y mostrar la información.
 
 **Predeterminado**: Vacío (debe establecerse durante la configuración)
 
-### Idioma de las reuniones {#meeting-language}
+### Idioma de los archivos multimedia {#meeting-language}
 
 <!-- **Setting**: `lang` -->
 
@@ -78,7 +78,7 @@ El idioma principal para descargar archivos multimedia. Debería coincidir con e
 
 **Predeterminado**: Inglés (E)
 
-### Idioma alternativo {#fallback-language}
+### Idioma secundario de los archivos multimedia {#fallback-language}
 
 <!-- **Setting**: `langFallback` -->
 
@@ -87,6 +87,20 @@ Un idioma secundario que se usa cuando los archivos multimedia no están disponi
 **Opciones**: Todos los idiomas disponibles en el sitio web oficial de los testigos de Jehová
 
 **Predeterminado**: Ninguno
+
+### Variante regional del idioma {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Algunos videos también están disponibles en una variante regional del idioma de los archivos multimedia, como el francés canadiense para el francés. Esta opción elige esa variante y solo se muestra cuando el idioma de los archivos multimedia tiene una.
+
+Cuando un video está disponible en la variante, M³ usa esa versión si tiene la misma duración que la habitual: entonces es el mismo video, con su propia banda sonora. Si las dos no tienen la misma duración, la versión de la variante puede ser una edición más antigua o más reciente del video, así que M³ conserva la habitual y marca el video en la lista de archivos multimedia con un botón naranja. Haz clic en él para comparar las dos versiones lado a lado, con imágenes tomadas de ambas en los mismos momentos, y elegir la que se va a usar. M³ recuerda esa elección para el video.
+
+Cuando la versión local es el mismo video (o se eligió a mano), M³ lo busca primero, luego en el idioma de los archivos multimedia y luego en el idioma secundario de los archivos multimedia. De lo contrario, M³ busca primero en el idioma de los archivos multimedia, luego en la variante y luego en el idioma secundario de los archivos multimedia.
+
+**Opciones**: Automático, una de las variantes del idioma de los archivos multimedia, o Ninguno. Automático elige la variante de la región de la computadora, según su zona horaria y su configuración regional. La ubicación de la computadora no se busca ni se envía a ninguna parte.
+
+**Predeterminado**: Automático para los perfiles nuevos, Ninguno para los perfiles creados antes de que existiera esta opción
 
 ### Día de la reunión de entre semana {#midweek-meeting-day}
 
@@ -185,9 +199,11 @@ Sincroniza manualmente el programa de reuniones actual y futuro con la informaci
 
 Quien presenta una parte desde Zoom se ve en el televisor a través de la ventana de Zoom, que normalmente está oculta detrás de la ventana de archivos multimedia: oculta la ventana de archivos multimedia para mostrarla. Antes de cada reunión, M³ pregunta si alguien presentará alguna de las partes del día desde Zoom (antes de la reunión del fin de semana, si el discursante participará por Zoom). Si es así, te ayuda a preparar la ventana de Zoom en el televisor: oculta un momento la ventana de archivos multimedia para que compruebes que la ventana de Zoom está en el televisor y ocupa toda la pantalla, te dice cómo ponerla en pantalla completa si no la ocupa (haz doble clic en el centro de la ventana de Zoom), vuelve a mostrar la ventana de archivos multimedia encima de la ventana de Zoom, te señala los botones que ocultan y muestran la ventana de archivos multimedia cuando llega el momento de mostrar la ventana de Zoom y, por último, te avisa cuando todo está listo.
 
-Cuando la opción **Meeting window view** de Zoom está en **Dual window**, Zoom muestra a los participantes en una segunda ventana que puede quedarse en el televisor. Con [Zoom Meeting Manager](#zoom-meeting-manager) activado, M³ también mueve esa ventana al televisor y la pone en pantalla completa por ti.
+Cuando la opción **Meeting window view** de Zoom está en **Dual window**, Zoom muestra a los participantes en una segunda ventana que puede quedarse en el televisor. Con el [Administrador de reuniones de Zoom](#zoom-meeting-manager) activado, M³ también mueve esa ventana al televisor y la pone en pantalla completa por ti.
 
 M³ hace la pregunta una vez por reunión, desde algo más de una hora antes de que empiece hasta que empieza, y solo mientras la ventana de archivos multimedia ocupa una pantalla para ella sola. Para desactivar la pregunta, elige **No volver a preguntar** y luego **Desactivar**.
+
+Después de responder **Sí**, M³ también pregunta qué partes se presentarán desde Zoom y añade un paso **Ocultar ventana de archivos multimedia** y un paso **Mostrar ventana de archivos multimedia** a la lista de archivos multimedia para cada una de ellas: consulta [Pasos de las partes por Zoom](/user-guide#zoom-part-steps). También puedes [probar la configuración de Zoom](/zoom-display-setup-demo) en tu navegador.
 
 **Predeterminado**: `true`
 
@@ -201,11 +217,11 @@ Activa esta opción si tienes una conexión de datos limitada para reducir el us
 
 **Predeterminado**: `false`
 
-### Presentación de archivos multimedia {#media-display-button}
+### Ventana de archivos multimedia {#media-display-button}
 
 <!-- **Setting**: `enableMediaDisplayButton` -->
 
-Activa la función de presentación de archivos multimedia. Esto es necesario para presentar archivos multimedia en un segundo monitor.
+Activa la función de la ventana de archivos multimedia. Esto es necesario para presentar archivos multimedia en un segundo monitor.
 
 **Predeterminado**: `false`
 
@@ -438,7 +454,7 @@ Estos ajustes están en la categoría **Integraciones**.
 
 M³ puede añadir archivos multimedia a tus reuniones desde una carpeta sincronizada con una aplicación de almacenamiento en la nube, como Dropbox, OneDrive, iCloud Drive o Google Drive. Esto resulta útil cuando otros preparan archivos multimedia para sus partes y los comparten contigo, o cuando M³ se usa en más de una computadora. Una carpeta en esta computadora o en tu red también sirve.
 
-M³ crea una carpeta dentro de la carpeta compartida para cada próxima reunión, nombrada con la fecha de la reunión escrita como año-mes-día (por ejemplo, `2026-03-25`). Pon fotos, videos, archivos de audio o listas de reproducción de JW Library en la carpeta de una reunión y se añadirán automáticamente a la lista de multimedia de esa reunión. Para añadir archivos para otro día, crea una carpeta para ese día, nombrada de la misma manera. Todo lo demás en la carpeta compartida se ignorará.
+M³ crea una carpeta dentro de la carpeta compartida para cada próxima reunión, nombrada con la fecha de la reunión escrita como año-mes-día, seguida del día de la semana (por ejemplo, `2026-03-25 Miércoles`). Pon fotos, videos, archivos de audio o listas de reproducción de JW Library en la carpeta de una reunión y se añadirán automáticamente a la lista de multimedia de esa reunión. Para añadir archivos para otro día, crea una carpeta para ese día, nombrada de la misma manera. Todo lo demás en la carpeta compartida se ignorará.
 
 :::tip Consejo
 
@@ -512,7 +528,7 @@ Elige cómo acceder al cronómetro desde la ventana principal:
 
 <!-- **Setting**: `timerSeparateCounsel` -->
 
-Cronometra como una parte independiente el minuto de consejos que sigue a la Lectura de la Biblia y a cada parte de Seamos mejores maestros. Aparece debajo de la parte a la que sigue, y **Siguiente parte** pasa de la parte del estudiante a los consejos y luego a la siguiente parte. Así, el presidente puede ver cuánto le queda del minuto, mientras que el tiempo del estudiante se sigue registrando para el informe de tiempos, donde los consejos tienen su propia línea.
+Cronometra como una parte independiente el minuto de consejos que sigue a la Lectura de la Biblia y a cada parte de Seamos mejores maestros. Aparece debajo de la parte a la que sigue, y **Siguiente parte** pasa de la asignación del estudiante a los consejos y luego a la siguiente parte. Así, el presidente puede ver cuánto le queda del minuto, mientras que el tiempo del estudiante se sigue registrando para el informe de tiempos, donde los consejos tienen su propia línea.
 
 Los consejos siempre duran un minuto. El programa de la reunión, las horas de inicio programadas y el indicador de adelanto o retraso siguen siendo los mismos que con esta opción desactivada.
 
@@ -528,13 +544,23 @@ El control remoto del cronómetro ahora es la [vista remota](#remote-view), con 
 
 Elige formatos de visualización analógicos o digitales para la hora y los cronómetros de cuenta regresiva. El indicador de advertencia de la cuenta regresiva puede cambiar el anillo analógico de cuenta regresiva hacia un color de advertencia durante el último minuto.
 
-El formato de cuenta regresiva **Reloj analógico con arco de tiempo** muestra el tiempo restante de una parte como un sector en la esfera de un reloj analógico, desde el minutero hasta el final previsto; así, con una sola mirada, ves tanto la hora como lo que queda. El tiempo extra se muestra como un segundo sector con el color de tiempo extra. También se aplica a la cuenta regresiva antes de la reunión y sirve en modo de conteo progresivo.
+El formato de cuenta regresiva **Reloj analógico con arco de tiempo** muestra el tiempo restante de una parte como un sector en la esfera de un reloj analógico, desde el minutero hasta el final previsto; así, con una sola mirada, ves tanto la hora como lo que queda. El tiempo extra se muestra como un segundo sector con el color de tiempo extra. También se aplica a la cuenta regresiva antes de la reunión y sirve en modo de cuenta progresiva.
 
 ### Cuenta regresiva de la reunión y estado del programa {#meeting-countdown-and-schedule-status}
 
 <!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
 
-Muestra una cuenta regresiva antes de las reuniones programadas y, si quieres, indica si la reunión va adelantada o atrasada con respecto al programa. La cuenta regresiva de la reunión aparece solo en la pantalla del cronómetro, no en la pantalla principal de archivos multimedia.
+Muestra una cuenta regresiva antes de las reuniones programadas y, si quieres, indica si la reunión va adelantada o atrasada con respecto al programa. La cuenta regresiva de la reunión aparece solo en la pantalla del cronómetro, no en la ventana de archivos multimedia principal.
+
+### Acortar un estudio que empieza tarde {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+En modo de cuenta regresiva, haz que la cuenta regresiva del Estudio bíblico de la congregación y del Estudio de La Atalaya llegue hasta su hora de finalización programada, para que un estudio que empieza tarde se acorte y, aun así, la reunión pueda terminar a tiempo. Por ejemplo, un estudio que empieza 5 minutos tarde dura 25 minutos en lugar de 30. Un estudio que empieza a tiempo o antes conserva todo su tiempo: nunca dura más de lo previsto. Las demás partes siempre conservan todo su tiempo.
+
+Sin esta opción, un estudio conserva todo su tiempo por muy tarde que empiece, a menos que cambies su hora de finalización en la ventana emergente del cronómetro. La hora de finalización que cambies ahí siempre se usa, esté esta opción activada o desactivada.
+
+**Predeterminado**: `false`
 
 ### Apariencia del cronómetro y tiempo excedido {#timer-appearance-and-overtime}
 
@@ -548,7 +574,7 @@ Para que los dígitos sean lo más grandes posible, elige **Llenar la ventana** 
 
 ### Vista remota {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Al activarse, M³ sirve en tu red local una pantalla de solo lectura para una tableta o un teléfono en el atril, para que el discursante vea el tiempo sin que aparezca en la pantalla de la congregación ni en lo que se comparte en Zoom. Todos los controles se quedan en M³, y solo los [dispositivos vinculados](#remote-view-pairing) pueden verla.
 
@@ -557,19 +583,20 @@ Cada cosa que muestra tiene su propio ajuste:
 - **Mostrar el cronómetro de la reunión**: la parte que se está cronometrando, el tiempo restante y el tiempo extra, durante la reunión. Solo se ofrece cuando el cronómetro de la reunión está activado.
 - **Mostrar la cuenta regresiva para la reunión**: antes de la reunión, una cuenta regresiva hasta su hora de inicio, según el horario de las reuniones. **Empezar la cuenta regresiva estos minutos antes** indica cuándo aparece.
 - **Mostrar las manos levantadas en Zoom**: los participantes de Zoom que tienen la mano levantada, en el orden en que la levantaron. Solo se ofrece cuando el ayudante para manos levantadas del Administrador de reuniones de Zoom está activado (Windows).
-- **Mostrar la ventana de multimedia** (beta): las imágenes y los videos que muestra la ventana de multimedia (consulta [Ventana de multimedia](#remote-view-media)).
+- **Mostrar siempre las manos levantadas en una lista**: muestra esas manos levantadas en la lista numerada junto al cronómetro, incluso sin la **Vista enfocada** ni una imagen o un video, en lugar de la mano amarilla grande y la línea de nombres. Está desactivada de forma predeterminada. Solo se ofrece cuando **Mostrar las manos levantadas en Zoom** está activada y la **Vista enfocada**, que siempre las muestra en una lista, está desactivada.
+- **Mostrar la ventana de archivos multimedia** (beta): las imágenes y los videos que muestra la ventana de archivos multimedia (consulta [Ventana de archivos multimedia](#remote-view-media)).
 
 Cuando no hay nada más que mostrar, la pantalla muestra la hora. Con **Mantener la pantalla encendida** (activado de forma predeterminada), la página mantiene encendida la pantalla del dispositivo mientras está abierta, para que una tableta en el atril no se bloquee ni se atenúe a mitad de una parte. Se configura aquí, en M³, no en el dispositivo. Cuando el navegador no lo permite en la dirección HTTP simple de la página, reproduce un vídeo silencioso para mantener la pantalla encendida.
 
 **Predeterminado**: `false`; al activarse, se muestran el cronómetro, la cuenta regresiva (desde 10 minutos antes) y las manos levantadas.
 
-### Ventana de multimedia (beta) {#remote-view-media}
+### Ventana de archivos multimedia (beta) {#remote-view-media}
 
 <!-- **Settings**: `remoteViewShowMedia` -->
 
-Muestra la imagen o el video que muestra la ventana de multimedia, para que el discursante vea lo mismo que la congregación, con el tiempo restante de un video. En el caso de una canción, muestra su título y el tiempo restante. El cronómetro pasa a una tarjeta al lado, con las manos levantadas debajo, y en un teléfono en vertical todo se apila. Cuando no se muestra nada más, el archivo multimedia ocupa toda la pantalla.
+Muestra la imagen o el video que muestra la ventana de archivos multimedia, para que el discursante vea lo mismo que la congregación, con el tiempo restante de un video. En el caso de una canción, muestra su título y el tiempo restante. El cronómetro pasa a una tarjeta al lado, con las manos levantadas debajo, y en un teléfono en vertical todo se apila. Cuando no se muestra nada más, el archivo multimedia ocupa toda la pantalla.
 
-El dispositivo reproduce el archivo por sí mismo, sin sonido, así que esta computadora no hace trabajo adicional: una imagen sigue a M³ cuando se amplía o se mueve, y un video empieza en cuanto se reproduce de verdad en la ventana de multimedia y luego sigue la posición y la velocidad de M³. El dispositivo se ajusta al reloj de M³ midiendo el retraso de la red, así que un video no va atrasado por el tiempo que tarda en llegar; una diferencia pequeña se compensa reproduciendo un poco más rápido o más lento, y una de más de medio segundo, con un salto. M³ solo avisa al dispositivo cuando algo cambia (reproducir, pausar, detener, velocidad, un salto a otro punto) y comprueba la posición del video cada 5 segundos. Un sitio web que se muestre en la ventana de multimedia no aparece en el dispositivo. Cada archivo solo está disponible para los dispositivos vinculados, en una dirección creada para él que deja de funcionar en cuanto deja de mostrarse. Un dispositivo que no puede reproducir el formato de un video muestra en su lugar el título y el tiempo restante.
+El dispositivo reproduce el archivo por sí mismo, sin sonido, así que esta computadora no hace trabajo adicional: una imagen sigue a M³ cuando se amplía o se mueve, y un video empieza en cuanto se reproduce de verdad en la ventana de archivos multimedia y luego sigue la posición y la velocidad de M³. El dispositivo se ajusta al reloj de M³ midiendo el retraso de la red, así que un video no va atrasado por el tiempo que tarda en llegar; una diferencia pequeña se compensa reproduciendo un poco más rápido o más lento, y una de más de medio segundo, con un salto. M³ solo avisa al dispositivo cuando algo cambia (reproducir, pausar, detener, velocidad, un salto a otro punto) y comprueba la posición del video cada 5 segundos. Un sitio web que se muestre en la ventana de archivos multimedia no aparece en el dispositivo. Cada archivo solo está disponible para los dispositivos vinculados, en una dirección creada para él que deja de funcionar en cuanto deja de mostrarse. Un dispositivo que no puede reproducir el formato de un video muestra en su lugar el título y el tiempo restante.
 
 **Predeterminado**: `false`.
 
@@ -638,9 +665,9 @@ Enfoca automáticamente la ventana de archivos multimedia después de iniciar la
 
 **Predeterminado**: `false`
 
-### Zoom Meeting Manager {#zoom-meeting-manager}
+### Administrador de reuniones de Zoom {#zoom-meeting-manager}
 
-Zoom Meeting Manager (beta, solo Windows) maneja por ti la aplicación de escritorio de Zoom alrededor de cada reunión. Su asistente de configuración, ofrecido al activarlo, te guía por cada automatización.
+El Administrador de reuniones de Zoom (beta, solo Windows) maneja por ti la aplicación de escritorio de Zoom alrededor de cada reunión. Su asistente de configuración, ofrecido al activarlo, te guía por cada automatización.
 
 #### Mientras M³ controla Zoom {#zoom-meeting-manager-overlay}
 
@@ -658,7 +685,7 @@ Durante una reunión, M³ revisa cada segundo la lista de participantes de Zoom 
 
 Si el [cronómetro de la reunión](#meeting-timer) está activado, también aparece una mano grande con el nombre del participante en la pantalla del cronómetro para el presidente, y el botón **Aviso de mano levantada** en las ventanas emergentes del cronómetro y de Zoom permite mostrarla manualmente. Esta función requiere la pantalla del cronómetro; las notificaciones y los botones funcionan sin ella.
 
-Zoom marca las manos levantadas en su propio idioma, así que M³ necesita primero aprender cómo: con la reunión abierta en Zoom, haz clic en **Aprender cómo marca Zoom las manos levantadas**. M³ levanta tu propia mano, lee cómo la marca Zoom en la lista de participantes y qué opción del menú la baja, y luego vuelve a bajarla. El asistente de configuración también ofrece este paso.
+Zoom marca las manos levantadas en su propio idioma, así que M³ necesita primero aprender cómo: con la reunión abierta en Zoom, haz clic en **Abrir el asistente de configuración** y luego, en su paso de manos levantadas, en **Levantar y bajar mi mano**. M³ levanta tu propia mano, lee cómo la marca Zoom en la lista de participantes y qué opción del menú la baja, y luego vuelve a bajarla.
 
 **Predeterminado**: `false`
 
@@ -668,14 +695,14 @@ Zoom marca las manos levantadas en su propio idioma, así que M³ necesita prime
 
 M³ puede colocar la ventana de la reunión de Zoom, y también su propia ventana principal, donde quieras en tus pantallas. El asistente de configuración te pregunta dónde en dos pasos, que el botón **Elegir la disposición** de aquí vuelve a abrir en cualquier momento:
 
-1. En un mapa de tus pantallas tal como están colocadas, elige la pantalla para la reunión de Zoom. La pantalla que ocupa la ventana de multimedia nunca aparece como opción. Si la pantalla de Zoom no es la de M³, elige si Zoom la tiene para él solo o la comparte con M³ (entonces M³ también se mueve allí).
+1. En un mapa de tus pantallas tal como están colocadas, elige la pantalla para la reunión de Zoom. La pantalla que ocupa la ventana de archivos multimedia nunca aparece como opción. Si la pantalla de Zoom no es la de M³, elige si Zoom la tiene para él solo o la comparte con M³ (entonces M³ también se mueve allí).
 2. En un dibujo de esa pantalla con su forma real, arrastra el divisor para repartirla entre M³ y Zoom. Se ajusta a las proporciones habituales (la mitad, un tercio, un cuarto, etc.); mantén pulsada la tecla `Alt` para arrastrarlo libremente. El divisor nunca deja una ventana por debajo de su tamaño mínimo: Zoom necesita más espacio mientras su lista de participantes está abierta. En una pantalla vertical, las dos ventanas se colocan una encima de la otra.
 
 En cuanto se abre la reunión, M³ abre la lista de participantes de Zoom si se lo pediste y luego coloca las dos ventanas. A partir de entonces, mantiene Zoom en su sitio: cuando Zoom mueve o cambia el tamaño de su ventana por sí solo, después de compartir pantalla o al abrirse o cerrarse su lista de participantes, M³ lo vuelve a poner en su sitio. Si mueves Zoom o cambias su tamaño tú mismo, M³ lo deja donde lo pusiste hasta la próxima reunión. Cada vez que M³ mueve Zoom por su cuenta, una notificación te lo indica, con dos botones por si eso estorba: **Dejar Zoom como está** lo detiene hasta que M³ se reinicie, y **Desactivar** desactiva la disposición de ventanas hasta que vuelvas a activarla aquí. Cuando se conectan o se desconectan pantallas, M³ vuelve a organizar las ventanas; si la pantalla de Zoom ya no está, Zoom comparte la pantalla de M³ y M³ te lo indica.
 
-Mientras Zoom comparte la ventana de multimedia, oculta su propia ventana de la reunión, incluida la lista de participantes. Con **Mostrar la lista de participantes al compartir** activada, M³ abre entonces la lista de participantes de Zoom en una ventana aparte, en el lugar de Zoom, para que sigas viendo quién levanta la mano para comentar. Si la cierras, se queda cerrada hasta la próxima vez que se comparta; Zoom la cierra por sí solo cuando se deja de compartir, y su ventana de la reunión vuelve a su sitio.
+Mientras Zoom comparte la ventana de archivos multimedia, oculta su propia ventana de la reunión, incluida la lista de participantes. Con **Mostrar la lista de participantes al compartir** activada, M³ abre entonces la lista de participantes de Zoom en una ventana aparte, en el lugar de Zoom, para que sigas viendo quién levanta la mano para comentar. Si la cierras, se queda cerrada hasta la próxima vez que se comparta; Zoom la cierra por sí solo cuando se deja de compartir, y su ventana de la reunión vuelve a su sitio.
 
-Cuando la opción **Meeting window view** de Zoom está en **Dual window** (**Use dual monitors** en versiones anteriores de Zoom), Zoom abre una segunda ventana (que muestra la pantalla compartida o al orador). M³ la pone en pantalla completa en la pantalla de la ventana de multimedia, detrás de la ventana de multimedia: oculta la ventana de multimedia para verla, por ejemplo, para ver a los participantes.
+Cuando la opción **Meeting window view** de Zoom está en **Dual window** (**Use dual monitors** en versiones anteriores de Zoom), Zoom abre una segunda ventana (que muestra la pantalla compartida o al orador). M³ la pone en pantalla completa en la pantalla de la ventana de archivos multimedia, detrás de la ventana de archivos multimedia: oculta la ventana de archivos multimedia para verla, por ejemplo, para ver a los participantes.
 
 Cuando **Ajustarlas con Windows** está activado, M³ ajusta las dos ventanas una al lado de la otra con la función de ajuste del propio Windows, como si las hubieras arrastrado a los bordes de la pantalla, así que al arrastrar el borde que las separa se cambia el tamaño de las dos. Para ello, M³ pone cada ventana en primer plano un momento.
 
@@ -995,7 +1022,7 @@ Desactiva por completo las descargas automáticas de archivos multimedia. Usa es
 
 ### Optimización del rendimiento {#performance-optimization}
 
-1. Guarda en caché los archivos de video del cancionero para un mejor rendimiento
+1. Guarda en caché los videos del cancionero para un mejor rendimiento
 2. Usa una resolución máxima adecuada para tus necesidades
 3. Configura el borrado automático de caché para administrar el espacio en disco
 4. Considera usar la opción de conexión de uso medido si tienes un ancho de banda limitado

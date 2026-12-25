@@ -88,6 +88,20 @@ Uma segunda língua a utilizar quando a multimédia não estiver disponível na 
 
 **Predefinição**: Nenhuma
 
+### Variante Local da Língua {#local-language-variant}
+
+<!-- **Setting**: `langVariant` -->
+
+Alguns vídeos também estão disponíveis numa variante regional da língua da multimédia, como o francês canadiano para o francês. Esta definição escolhe essa variante e só aparece quando a língua da multimédia tem uma.
+
+Quando um vídeo está disponível na variante, o M³ usa essa versão se tiver a mesma duração da habitual: é então o mesmo filme, com a sua própria banda sonora. Se as duas não tiverem a mesma duração, a versão da variante pode ser uma edição mais antiga ou mais recente do vídeo, por isso o M³ mantém a habitual e assinala o vídeo na lista de multimédia com um botão laranja. Clique nele para comparar ambas as versões lado a lado, com imagens retiradas de ambas nos mesmos momentos, e escolher a que usar. O M³ lembra-se dessa escolha para o vídeo.
+
+Quando a versão local é o mesmo filme (ou escolhida manualmente), o M³ procura-a primeiro, depois a língua da multimédia e depois a língua secundária da multimédia. Caso contrário, o M³ procura primeiro na língua da multimédia, depois na variante e depois na língua secundária da multimédia.
+
+**Opções**: Automático, uma das variantes da língua da multimédia ou Nenhum. Automático escolhe a variante da região do computador, a partir do fuso horário e das definições regionais. A localização do computador não é procurada nem enviada para nenhum lugar.
+
+**Predefinição**: Automático para novos perfis, Nenhum para perfis criados antes de esta definição existir
+
 ### Dia da Reunião de Semana {#midweek-meeting-day}
 
 <!-- **Setting**: `mwDay` -->
@@ -188,6 +202,8 @@ Quem apresenta uma parte a partir do Zoom é visto na televisão através da jan
 Com a opção **Meeting window view** do Zoom definida como **Dual window**, o Zoom mostra os participantes numa segunda janela que pode ficar na televisão. Com o [Gestor de Reuniões do Zoom](#zoom-meeting-manager) ativado, o M³ também move essa janela para a televisão e coloca-a em ecrã inteiro por si.
 
 O M³ pergunta uma vez por reunião, desde pouco mais de uma hora antes do início até a reunião começar, e só enquanto a janela de multimédia ocupar um ecrã só para si. Para desativar a pergunta, escolha **Não voltar a perguntar** e, depois, **Desativar**.
+
+Depois de responder **Sim**, o M³ também pergunta que partes vão ser apresentadas a partir do Zoom e adiciona um passo **Ocultar janela de multimédia** e um passo **Mostrar janela de multimédia** à lista de multimédia para cada uma delas: consulte [Passos das Partes no Zoom](/user-guide#zoom-part-steps). Também pode [experimentar a configuração do Zoom](/zoom-display-setup-demo) no seu navegador.
 
 **Predefinição**: `true`
 
@@ -406,7 +422,7 @@ Pasta com os vídeos dos cânticos em pinyin (por exemplo, `sjjm_s-Pi_CHS_066_r7
 
 **Predefinição**: Vazio
 
-### Exportar Multimédia {#settings-guide-media-export}
+### Exportação de Multimédia {#settings-guide-media-export}
 
 #### Ativar a Exportação Automática de Multimédia {#enable-media-auto-export}
 
@@ -438,7 +454,7 @@ Estas definições estão na categoria **Integrações**.
 
 O M³ pode adicionar multimédia às suas reuniões a partir de uma pasta mantida sincronizada por uma aplicação de armazenamento na nuvem, como o Dropbox, OneDrive, iCloud Drive ou Google Drive. Isto é útil quando outras pessoas preparam a multimédia para as suas partes e a partilham consigo, ou quando o M³ é utilizado em mais do que um computador. Também funciona com uma pasta neste computador ou na sua rede.
 
-O M³ cria dentro da pasta partilhada uma pasta para cada reunião futura, com a data da reunião como nome, no formato ano-mês-dia (por exemplo, `2026-03-25`). Coloque fotografias, vídeos, ficheiros de áudio ou listas de reprodução da JW Library na pasta de uma reunião, e serão adicionados automaticamente à lista de multimédia dessa reunião. Para adicionar ficheiros para outro dia, crie uma pasta para esse dia, com o nome no mesmo formato. Tudo o resto que estiver na pasta partilhada é ignorado.
+O M³ cria dentro da pasta partilhada uma pasta para cada reunião futura, com a data da reunião como nome, no formato ano-mês-dia, seguida do dia da semana (por exemplo, `2026-03-25 Quarta`). Coloque fotografias, vídeos, ficheiros de áudio ou listas de reprodução da JW Library na pasta de uma reunião, e serão adicionados automaticamente à lista de multimédia dessa reunião. Para adicionar ficheiros para outro dia, crie uma pasta para esse dia, com o nome no mesmo formato. Tudo o resto que estiver na pasta partilhada é ignorado.
 
 :::tip Dica
 
@@ -530,11 +546,21 @@ Escolha formatos de apresentação analógicos ou digitais para a hora atual e p
 
 O formato de contagem decrescente **Relógio analógico com arco de tempo** mostra o tempo restante de uma parte como um setor num mostrador de relógio analógico, do ponteiro dos minutos até ao fim previsto, para que, num relance, se veja tanto a hora atual como o tempo que falta. O tempo excedido aparece como um segundo setor, na cor de tempo excedido. Também se aplica à contagem decrescente antes da reunião e funciona no modo de contagem crescente.
 
-### Contagem Decrescente para a Reunião e Estado do Programa {#meeting-countdown-and-schedule-status}
+### Contagem Decrescente para a Reunião e Estado do Horário {#meeting-countdown-and-schedule-status}
 
 <!-- **Settings**: `timerEnableMeetingCountdown`, `timerMeetingCountdownMinutes`, `timerEnableMeetingAheadBehind` -->
 
-Mostrar uma contagem decrescente antes das reuniões programadas e, opcionalmente, indicar se a reunião está adiantada ou atrasada em relação ao programa. A contagem decrescente para a reunião aparece apenas na janela do temporizador, não na janela de multimédia principal.
+Mostrar uma contagem decrescente antes das reuniões programadas e, opcionalmente, indicar se a reunião está adiantada ou atrasada em relação ao horário. A contagem decrescente para a reunião aparece apenas na janela do temporizador, não na janela de multimédia principal.
+
+### Encurtar um Estudo que Comece com Atraso {#timer-shorten-late-studies}
+
+<!-- **Setting**: `timerShortenLateStudies` -->
+
+No modo de contagem decrescente, fazer a contagem do Estudo bíblico de congregação e do Estudo de A Sentinela até à hora prevista para o fim de cada um, para que um estudo que comece com atraso seja encurtado e a reunião possa mesmo assim terminar a horas. Por exemplo, um estudo que comece com 5 minutos de atraso fica com 25 minutos em vez de 30. Um estudo que comece à hora certa ou mais cedo mantém todo o seu tempo: nunca dura mais do que o previsto. As outras partes ficam sempre com todo o seu tempo.
+
+Sem esta definição, um estudo fica com todo o seu tempo, por mais atrasado que comece, a não ser que altere a respetiva hora de fim na janela pop-up do temporizador. Uma hora de fim alterada aí é sempre usada, com esta definição ativada ou desativada.
+
+**Predefinição**: `false`
 
 ### Aspeto do Temporizador e Tempo Excedido {#timer-appearance-and-overtime}
 
@@ -548,15 +574,16 @@ Para ter os algarismos o maior possível, defina **Tamanho do temporizador** com
 
 ### Vista Remota {#remote-view-enable}
 
-<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewKeepAwake` -->
+<!-- **Settings**: `remoteViewEnable`, `remoteViewShowTimer`, `remoteViewShowCountdown`, `remoteViewCountdownMinutes`, `remoteViewShowHands`, `remoteViewHandsAsList`, `remoteViewKeepAwake` -->
 
 Quando esta opção está ativada, o M³ disponibiliza um ecrã só de leitura na sua rede local para um tablet ou telemóvel na tribuna, para que o orador veja o tempo sem que este apareça no ecrã da congregação nem na partilha do Zoom. Todos os controlos continuam no M³, e só os [dispositivos emparelhados](#remote-view-pairing) o podem ver.
 
 O que mostra tem uma definição própria para cada parte:
 
 - **Mostrar o temporizador da reunião**: a parte que está a ser cronometrada, o tempo restante e o tempo excedido, durante a reunião. Só é proposto quando o temporizador da reunião está ativado.
-- **Mostrar a contagem decrescente para a reunião**: antes da reunião, uma contagem decrescente até à hora de início, de acordo com o programa da reunião. **Iniciar a contagem decrescente estes minutos antes** define quando aparece.
+- **Mostrar a contagem decrescente para a reunião**: antes da reunião, uma contagem decrescente até à hora de início, de acordo com o horário das reuniões. **Iniciar a contagem decrescente estes minutos antes** define quando aparece.
 - **Mostrar as mãos levantadas no Zoom**: os participantes do Zoom com a mão levantada, pela ordem em que a levantaram. Só é proposto quando o auxiliar de mãos levantadas do Gestor de Reuniões do Zoom está ativado (Windows).
+- **Mostrar sempre as mãos levantadas numa lista**: mostra essas mãos levantadas na lista numerada ao lado do temporizador, mesmo sem a **Disposição de foco** e sem uma imagem ou um vídeo, em vez da mão amarela grande e da linha de nomes. Está desativada por defeito. Só é proposta quando **Mostrar as mãos levantadas no Zoom** está ativada e a **Disposição de foco**, que as lista sempre, está desativada.
 - **Mostrar a janela de multimédia** (beta): as imagens e os vídeos que a janela de multimédia mostra (consulte [Janela de Multimédia](#remote-view-media)).
 
 Quando não há mais nada para mostrar, o ecrã mostra a hora atual. Com a opção **Manter o ecrã ligado** (ativada por predefinição), a página mantém o ecrã do dispositivo ligado enquanto está aberta, para que um tablet na tribuna não bloqueie nem escureça a meio de uma parte. Esta opção define-se aqui, no M³, e não no dispositivo. Quando o navegador não o permite no endereço HTTP simples da página, a página reproduz um vídeo sem som para manter o ecrã ligado.
@@ -658,7 +685,7 @@ Durante uma reunião, o M³ vigia a lista de participantes do Zoom a cada segund
 
 Se o [temporizador da reunião](#meeting-timer) estiver ativado, aparece também uma mão grande com o nome do participante na janela do temporizador, para o presidente, e um botão **Alerta de mão levantada** nas janelas pop-up do temporizador e do Zoom mostra-a manualmente. Esta parte precisa da janela do temporizador; as notificações e os botões funcionam sem ela.
 
-O Zoom assinala as mãos levantadas na sua própria língua, por isso o M³ tem primeiro de aprender como: com a reunião aberta no Zoom, clique em **Identificar como o Zoom assinala as mãos levantadas**. O M³ levanta a sua própria mão, lê como o Zoom a assinala na lista de participantes e qual a opção do menu que a baixa, e depois baixa-a novamente. O assistente de configuração também propõe este passo.
+O Zoom assinala as mãos levantadas na sua própria língua, por isso o M³ tem primeiro de aprender como: com a reunião aberta no Zoom, clique em **Abrir o assistente de configuração** e depois, no passo das mãos levantadas, em **Levantar e baixar a minha mão**. O M³ levanta a sua própria mão, lê como o Zoom a assinala na lista de participantes e qual a opção do menu que a baixa, e depois baixa-a novamente.
 
 **Predefinição**: `false`
 
@@ -951,13 +978,13 @@ Domínio base utilizado para descarregar as publicações e a multimédia.
 
 <!-- **Setting**: `graphicsMode` -->
 
-Escolher a forma como o M³ utiliza a GPU neste computador. Esta é uma definição para todo o computador, e não por perfil, e a sua alteração requer um reinício. É seguro alterá-la: escolher o modo que funciona melhor neste computador.
+Escolha a forma como o M³ utiliza a GPU neste computador. Esta é uma definição para todo o computador, e não por perfil, e a sua alteração requer um reinício. É seguro alterá-la: escolha o modo que funciona melhor neste computador.
 
 **Opções**:
 
-- **Aceleração total**: tudo é desenhado e descodificado pela GPU. O melhor desempenho; utilizar esta opção, a menos que surjam problemas gráficos.
+- **Aceleração total**: tudo é desenhado e descodificado pela GPU. O melhor desempenho; utilize esta opção, a menos que surjam problemas gráficos.
 - **Interface de software, vídeo por hardware**: a interface é desenhada pela CPU, enquanto a descodificação e a apresentação de vídeo permanecem na GPU. Mantém o vídeo fluido, mas o deslocamento e a movimentação de janelas podem ficar mais lentos. É a solução recomendada para falhas gráficas, cintilação ou ecrãs pretos.
-- **Tudo em software**: nenhuma utilização da GPU. A opção mais lenta para vídeo; utilizá-la apenas se os outros modos continuarem a mostrar problemas.
+- **Tudo em software**: nenhuma utilização da GPU. A opção mais lenta para vídeo; utilize-a apenas se os outros modos continuarem a mostrar problemas.
 
 **Predefinição**: Aceleração total
 
@@ -983,7 +1010,7 @@ Desativar completamente os downloads automáticos de multimédia. Utilize esta o
 
 1. Comece pelo assistente de configuração para configurar as definições básicas
 2. Ative "Ativar reprodução de multimédia" para aceder às funcionalidades de apresentação
-3. Configure corretamente o programa das reuniões
+3. Configure corretamente o horário das reuniões
 4. Configure a integração com o OBS se tiver reuniões híbridas
 
 ### Para Utilizadores Avançados {#advanced-users}
@@ -1002,7 +1029,7 @@ Desativar completamente os downloads automáticos de multimédia. Utilize esta o
 
 ### Resolução de Problemas {#settings-guide-troubleshooting}
 
-- Se a multimédia não estiver a ser descarregada, verifique as definições do programa das reuniões
+- Se a multimédia não estiver a ser descarregada, verifique as definições do horário das reuniões
 - Se a integração com o OBS não estiver a funcionar, verifique as definições da porta e da palavra-passe
 - Se o desempenho estiver lento, experimente ativar a cache extra ou reduzir a resolução
 - Se tiver problemas com as línguas, verifique as definições da língua da interface e da língua da multimédia

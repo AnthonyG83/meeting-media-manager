@@ -359,6 +359,8 @@ export const getMepsLanguagesByMediaItem = async (
 /**
  * Get BeginParagraphOrdinal and EndParagraphOrdinal from DocumentExtract for sjj items
  * This is used to fix unreliable ordinals in DocumentMultimedia for sjjm items
+ * The songbook is looked up by its English symbol: UndatedSymbol is in the
+ * workbook's language, e.g. 喜歌 in Japanese
  * @param db Database path
  * @param docId Document ID
  * @returns Array of ordinals sorted by SortPosition
@@ -387,7 +389,7 @@ export const getSjjExtractOrdinals = async (db: string, docId: number) => {
        INNER JOIN Extract ON DocumentExtract.ExtractId = Extract.ExtractId
        INNER JOIN RefPublication ON Extract.RefPublicationId = RefPublication.RefPublicationId
        WHERE DocumentExtract.DocumentId = ?
-       AND RefPublication.UndatedSymbol = 'sjj'
+       AND RefPublication.UniqueEnglishSymbol = 'sjj'
        ORDER BY DocumentExtract.SortPosition`,
       [docId],
     );
@@ -397,6 +399,32 @@ export const getSjjExtractOrdinals = async (db: string, docId: number) => {
     errorCatcher(error);
     return [];
   }
+};
+
+/**
+ * The paragraph of a workbook week's Bible reading, which closes the Treasures
+ * From God's Word section: the first one that refers to a study of the
+ * Teaching brochure (th). The database doesn't say where its sections start,
+ * and that moves by a paragraph or two from week to week.
+ * @param db The workbook's database
+ * @param docId The week's document
+ * @returns The paragraph's ordinal, or null when the week has no such reference
+ */
+export const getBibleReadingOrdinal = async (
+  db: string,
+  docId: number,
+): Promise<null | number> => {
+  const [row] = await executeQuery<{ BibleReading: null | number }>(
+    db,
+    `SELECT MIN(DocumentExtract.BeginParagraphOrdinal) AS BibleReading
+    FROM DocumentExtract
+      INNER JOIN Extract ON DocumentExtract.ExtractId = Extract.ExtractId
+      INNER JOIN RefPublication ON Extract.RefPublicationId = RefPublication.RefPublicationId
+    WHERE DocumentExtract.DocumentId = ?
+    AND RefPublication.UniqueEnglishSymbol = 'th'`,
+    [docId],
+  );
+  return row?.BibleReading ?? null;
 };
 
 const getDbMetadata = async (db: string) => {
@@ -668,11 +696,18 @@ const fixSjjmItems = async (
     }
   });
 
-  // 2. Fix items between sjjm items by incrementing ordinals
+  const wasMoved = (item: MultimediaItem) =>
+    (item.BeginParagraphOrdinal || 0) !==
+    originalOrdinals.get(item.MultimediaId);
+
+  // 2. Fix items between sjjm items by incrementing ordinals. Only next to an
+  // sjjm item that was moved: elsewhere the ordinals are right, and they're
+  // what puts the items in the right section, and in order with the extracts.
   for (let i = 0; i < sjjmItems.length - 1; i++) {
     const current = sjjmItems[i];
     const next = sjjmItems[i + 1];
     if (!current || !next) continue;
+    if (!wasMoved(current) && !wasMoved(next)) continue;
 
     const currentOrigP = originalOrdinals.get(current.MultimediaId) ?? 0;
     const nextOrigP = originalOrdinals.get(next.MultimediaId) ?? 0;
@@ -762,34 +797,42 @@ export const dedupeLinkedMultimedia = (
   );
 };
 
+export const readDocumentMultimediaItems = async (
+  source: MultimediaItemsFetcher,
+  includePrinted: boolean | undefined,
+) => {
+  if (!source.db) return [];
+
+  const { ParagraphColumnsExist, params, query } =
+    await buildDocumentMultimediaQuery(source.db, source, includePrinted);
+
+  const items = await executeQuery<MultimediaItem>(source.db, query, params);
+
+  await Promise.all(
+    items.map(async (item) => {
+      if (!item) return;
+      const videoMarkers = await getMediaVideoMarkers(
+        { db: source.db },
+        item.MultimediaId,
+      );
+      if (videoMarkers) item.VideoMarkers = videoMarkers;
+    }),
+  );
+
+  // Hack: Fix unreliable BeginParagraphOrdinal and EndParagraphOrdinal for sjjm items
+  // by mapping them from DocumentExtract (sjj) ordinals sequentially
+  await fixSjjmItems(items, source.db, source.docId, ParagraphColumnsExist);
+
+  return dedupeLinkedMultimedia(items);
+};
+
+/** Same as {@link readDocumentMultimediaItems}, with no items when it fails. */
 export const getDocumentMultimediaItems = async (
   source: MultimediaItemsFetcher,
   includePrinted: boolean | undefined,
 ) => {
   try {
-    if (!source.db) return [];
-
-    const { ParagraphColumnsExist, params, query } =
-      await buildDocumentMultimediaQuery(source.db, source, includePrinted);
-
-    const items = await executeQuery<MultimediaItem>(source.db, query, params);
-
-    await Promise.all(
-      items.map(async (item) => {
-        if (!item) return;
-        const videoMarkers = await getMediaVideoMarkers(
-          { db: source.db },
-          item.MultimediaId,
-        );
-        if (videoMarkers) item.VideoMarkers = videoMarkers;
-      }),
-    );
-
-    // Hack: Fix unreliable BeginParagraphOrdinal and EndParagraphOrdinal for sjjm items
-    // by mapping them from DocumentExtract (sjj) ordinals sequentially
-    await fixSjjmItems(items, source.db, source.docId, ParagraphColumnsExist);
-
-    return dedupeLinkedMultimedia(items);
+    return await readDocumentMultimediaItems(source, includePrinted);
   } catch (error) {
     errorCatcher(error);
     return [];
@@ -997,7 +1040,7 @@ const getExtractMultimedia = async (
   );
 
   const extractItems = (
-    await getDocumentMultimediaItems(requestParams, settings?.includePrinted)
+    await readDocumentMultimediaItems(requestParams, settings?.includePrinted)
   )
     .map((extractItem): MultimediaItem => ({
       ...extractItem,
@@ -1046,6 +1089,8 @@ export const getDocumentExtractItems = async (
   docId: number,
   meetingDate: string,
 ): Promise<{
+  /** Whether some of the document's references couldn't be read. */
+  incomplete: boolean;
   items: MultimediaItem[];
   mepsLanguagesByMediaItem: MepsLanguageByMediaItem[];
 }> => {
@@ -1083,17 +1128,34 @@ export const getDocumentExtractItems = async (
         currentStateStore.currentLangObject?.isSignLanguage,
       );
 
+    let incomplete = false;
     for (const extract of extracts) {
-      const { items, mepsLanguagesByMediaItem } = await getMultimedia(extract); // NOSONAR: sequential - may download and unzip the same JWPUB
-      allExtractItems.push(...items);
-      allMepsLanguagesByMediaItem.push(...mepsLanguagesByMediaItem);
+      try {
+        const { items, mepsLanguagesByMediaItem } =
+          await getMultimedia(extract); // NOSONAR: sequential - may download and unzip the same JWPUB
+        allExtractItems.push(...items);
+        allMepsLanguagesByMediaItem.push(...mepsLanguagesByMediaItem);
+      } catch (e: unknown) {
+        incomplete = true;
+        errorCatcher(e, {
+          contexts: {
+            fn: {
+              docId: extract.RefMepsDocumentId,
+              issue: extract.IssueTagNumber,
+              name: 'getDocumentExtractItems',
+              symbol: extract.UniqueEnglishSymbol,
+            },
+          },
+        });
+      }
     }
     return {
+      incomplete,
       items: allExtractItems,
       mepsLanguagesByMediaItem: allMepsLanguagesByMediaItem,
     };
   } catch (e: unknown) {
     errorCatcher(e);
-    return { items: [], mepsLanguagesByMediaItem: [] };
+    return { incomplete: true, items: [], mepsLanguagesByMediaItem: [] };
   }
 };

@@ -4,12 +4,23 @@
 
 Per l'elenco completo delle modifiche tra le versioni, consulta il file CHANGELOG.md su GitHub.
 
+## PROSSIMA VERSIONE
+
+### ✨ Nuove funzionalità
+
+- ✨ **OBS Studio e Zoom**: una nuova impostazione, **Condividi le immagini con OBS Studio e i video con Zoom**, permette alle due integrazioni di lavorare insieme quando sono configurate entrambe: le immagini vengono mostrate in Zoom tramite la scena delle immagini o multimediale di OBS Studio, mentre i video e gli altri media vengono condivisi direttamente in Zoom e OBS Studio resta sulla sua scena della videocamera. È disattivata per impostazione predefinita, nelle Impostazioni, sotto OBS Studio.
+- ✨ **Vista remota**: una nuova impostazione, **Mostra sempre le mani alzate in un elenco**, tiene in ogni momento i partecipanti Zoom che hanno la mano alzata nell'elenco numerato accanto al timer, al posto della grande mano gialla e della riga dei nomi, anche senza il Layout mirato e senza un'immagine o un video. È disattivata per impostazione predefinita, nelle Impostazioni, sotto Vista remota.
+- ✨ **Variante linguistica locale**: usa la versione regionale di un video quando il sito ufficiale ne ha una, come il francese canadese per una congregazione francese in Canada. M³ la usa quando è lunga come la versione abituale, perché allora è lo stesso film con la propria colonna sonora. Se la durata è diversa, è un film diverso: M³ tiene la versione abituale e segnala il video nell'elenco dei media. Quel pulsante apre un confronto affiancato delle due versioni, con immagini prese da entrambe negli stessi momenti, per scegliere quella da usare. La nuova impostazione **Variante linguistica locale**, sotto la lingua dei media, sceglie la variante in base al fuso orario e alle impostazioni regionali del computer, senza cercarne la posizione. È attiva per i nuovi profili. I profili esistenti la tengono disattivata, e M³ la suggerisce quando la loro regione ha una variante. Anche il browser dei video segnala i video disponibili nella variante locale.
+- ✨ **Timer dell'adunanza**: una nuova impostazione, **Accorcia uno studio che inizia in ritardo**, fa arrivare il conto alla rovescia dello Studio biblico di congregazione e dello Studio Torre di Guardia fino alla loro ora di fine prevista, così uno studio che inizia in ritardo viene accorciato e l'adunanza può comunque terminare in orario. Uno studio non riceve mai più tempo del previsto. È disattivata per impostazione predefinita, in Impostazioni, sotto Timer dell'adunanza.
+- ✨ **Passaggi delle parti da Zoom**: aggiungi un passaggio **Nascondi finestra multimediale** e un passaggio **Mostra finestra multimediale** all'elenco dei media per ogni parte presentata da Zoom. Fai clic sul primo quando inizia la parte, così la TV mostra Zoom, e sul secondo quando è finita. Quando prima di un'adunanza M³ chiede se qualcuno sarà su Zoom, rispondendo **Sì** si passa alla scelta delle parti, con selezioni rapide per le parti abituali e per tutte le parti degli studenti, e la possibilità di aggiungere parti proprie. Per una parte dell'adunanza infrasettimanale la cui sezione ha altre parti, M³ chiede quali media vanno con essa e mette i suoi passaggi intorno a essi. I passaggi del discorso pubblico vanno dopo il suo cantico iniziale, intorno ai suoi media. I passaggi possono essere trascinati ovunque, ma il passaggio **Mostra finestra multimediale** di una parte resta sempre dopo il suo passaggio **Nascondi finestra multimediale**, e ciascuno indica cosa mostra sulla TV il suo clic: chi presenta la parte in Zoom, o la finestra multimediale. Le parti sono numerate come nella Guida per l'adunanza. Cambia le parti in qualsiasi giorno da **Aggiungi media** › **Passaggi delle parti da Zoom**, oppure ripeti tutta la configurazione per l'adunanza di oggi da **Aggiungi media** › **Configura Zoom per i partecipanti da remoto**.
+- ✨ **Pacchetti diagnostici**: quando qualcosa va storto, invia agli sviluppatori di M³ un pacchetto diagnostico dalla finestra Informazioni: informazioni sul tuo sistema, il log delle ultime 5 sessioni di M³, le sue impostazioni e ciò che stava facendo. Scegli quali di queste parti inviare e guarda prima esattamente cosa contiene ciascuna. M³ esclude ciò che potrebbe identificare te o la tua congregazione, come nomi, note, password e i nomi delle tue cartelle e dei tuoi file, e solo gli sviluppatori possono vedere il pacchetto. Il pacchetto riceve un breve codice: **Segnala il problema su GitHub** apre il modulo di segnalazione dei bug con quel codice, la versione di M³ e il tuo sistema operativo già compilati. **Segnala un problema**, anch'esso nella finestra Informazioni, suggerisce di inviare prima un pacchetto, una volta per sessione.
+
 ## v26.12.3
 
 ### ✨ Nuove funzionalità
 
 - ✨ **Ora esatta**: Se l'orologio del computer è indietro o avanti da 30 secondi a 15 minuti, M³ ora si basa sull'ora esatta, che controlla da solo online, e ti avvisa. Il conto alla rovescia dell'adunanza, il timer dell'adunanza, la musica di sottofondo, le automazioni di Zoom e la vista remota seguono tutti l'ora esatta. L'orologio del computer non viene modificato. Se è sfasato di più, la data, l'ora o il fuso orario non è impostato correttamente: in tal caso M³ ti avvisa e si basa sull'orologio del computer, come prima. Per usare sempre l'orologio del computer, disattiva **Correggi l'ora quando l'orologio di questo computer è sbagliato** nelle **Preferenze globali**.
-- ✨ **Languages**: M³ is now available in Japanese, Romanian and Swahili.
+- ✨ **Lingue**: M³ è ora disponibile in giapponese, rumeno e swahili.
 
 ## v26.12.1
 
@@ -127,7 +138,7 @@ Per l'elenco completo delle modifiche tra le versioni, consulta il file CHANGELO
 
 ### ✨ Nuove funzionalità
 
-- ✨ **Recupero dei media mancanti**: gli elementi multimediali il cui file locale è andato perso (ad es. eliminato dalla cancellazione automatica della cache, o rimosso manualmente) mostrano ora un pulsante di riproduzione disabilitato, una didascalia «mancante» che indica il file da cercare e una nuova azione «Individua file» per ricollegare l'elemento a un file sul disco.
+- ✨ **Recupero dei media mancanti**: gli elementi multimediali il cui file locale è andato perso (ad es. eliminato dalla cancellazione automatica della cache, o rimosso manualmente) mostrano ora un pulsante di riproduzione disabilitato, una didascalia "mancante" che indica il file da cercare e una nuova azione "Individua file" per ricollegare l'elemento a un file sul disco.
 - ✨ **Avviso di compatibilità**: aggiunto un banner ignorabile che avvisa gli utenti con combinazioni di sistema operativo/architettura presto non più supportate (macOS 12 Monterey e Windows a 32 bit) di aggiornare prima che i futuri aggiornamenti dell'app richiedano un sistema più recente.
 
 ## v26.7.0
@@ -234,7 +245,7 @@ Per l'elenco completo delle modifiche tra le versioni, consulta il file CHANGELO
 - ✨ **Importazione manuale semplice delle pubblicazioni**: aggiunta la funzione per importare facilmente pubblicazioni da JW.org, come riviste, libri, programmi e inviti.
 - ✨ **Miglioramenti per la lingua dei segni**: aggiunta una conferma prima di riprodurre interi file per le lingue dei segni e il supporto per selezionare più clip, ad esempio quando più paragrafi devono essere letti consecutivamente.
 - ✨ **Navigazione delle clip**: aggiunta la visualizzazione della durata agli elementi dell'elenco delle clip e migliorata la navigazione delle clip.
-- 🛠️ **Visualizzazione dei media**: garantito che la visualizzazione dei media diventi visibile quando inizia la riproduzione, anche se era nascosta prima.
+- 🛠️ **Finestra multimediale**: garantito che la finestra multimediale diventi visibile quando inizia la riproduzione, anche se era nascosta prima.
 
 ## v25.10.1
 

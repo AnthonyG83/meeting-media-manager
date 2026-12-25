@@ -38,7 +38,7 @@ Interfața principală a M³ cuprinde mai multe zone importante:
 
 ### Înțelegerea vizualizării calendarului {#calendar-view}
 
-Apasă pe data din partea de sus a ferestrei pentru a deschide calendarul. Afișează fiecare săptămână pentru care M³ pregătește media, începând cu cea curentă:
+Fă clic pe data din partea de sus a ferestrei pentru a deschide calendarul. Afișează fiecare săptămână pentru care M³ pregătește media, începând cu cea curentă:
 
 - **Săptămâni** – Fiecare rând este o săptămână de luni până duminică, numită „Săptămâna aceasta”, „Săptămâna viitoare”, „Peste 2 săptămâni” și așa mai departe, cu datele ei
 - **Zilele întrunirilor** – Zilele de întrunire sunt colorate după starea lor: verde când media este pregătită, portocaliu când nu este încă pregătită și roșu dacă nu a putut fi obținută. Zilele cu media adăugată de tine sunt violet. O legendă de sub calendar explică culorile
@@ -52,15 +52,15 @@ M³ organizează automat media după tipul întrunirii și secțiune:
 - **Secțiuni ale întrunirii** – Media este grupată pe părți ale întrunirii (Discurs public, Comori din Cuvântul lui Dumnezeu etc.)
 - **Secțiuni personalizate** – Poți crea secțiuni personalizate pentru media suplimentară dacă nu este programată nicio întrunire în ziua respectivă
 - **Sortare manuală** – Trage elementele media în ordinea de care ai nevoie sau resetează ordinea când este necesar
-- **Anulare** – Activează **Anulează modificările aduse listei elementelor media** în setări pentru a anula ascunderea, ștergerea sau mutarea media, cu butonul **Anulare** pe care M³ îl afișează câteva secunde sau cu Ctrl+Z (Cmd+Z pe Mac)
+- **Anulează** – Activează **Anulează modificările listei elementelor media** în setări pentru a anula ascunderea, ștergerea sau mutarea media, cu butonul **Anulează** pe care M³ îl afișează câteva secunde sau cu Ctrl+Z (Cmd+Z pe Mac)
 - **Redare repetată** – Rulează în buclă un singur element media sau repetă fiecare element dintr-o secțiune până când redarea este oprită manual
 - **Note pentru operator** – Cu **Note pe elementele media** activat în Setări, adaugă o notă scurtă unui element media din meniul său, cum ar fi cuvântul pe care îl va spune vorbitorul când este momentul să îl arăți. Nota apare sub numele elementului, doar în M³: publicul nu o vede niciodată
 
 ### Media ascunsă și lipsă {#hidden-and-missing-media}
 
-Media poate fi ascunsă din lista întrunirii fără a șterge fișierele descărcate automat. Dacă media a fost ascunsă din greșeală, folosește **Afișează media ascunsă** pentru ziua selectată sau anulează imediat dacă este activat **Anulează modificările aduse listei elementelor media**.
+Media poate fi ascunsă din lista întrunirii fără a șterge fișierele descărcate automat. Dacă media a fost ascunsă din greșeală, folosește **Afișează conținutul media ascuns** pentru ziua selectată sau anulează imediat dacă este activat **Anulează modificările listei elementelor media**.
 
-Dacă M³ raportează media lipsă, verifică mai întâi dacă elementul este de așteptat să devină disponibil mai aproape de data întrunirii. Poți adăuga și manual elementul lipsă din meniul **Adaugă media** sau trăgându-l în lista elementelor media.
+Dacă M³ raportează media lipsă, verifică mai întâi dacă elementul este de așteptat să devină disponibil mai aproape de data întrunirii. Poți adăuga și manual elementul lipsă din meniul **Adaugă conținut media** sau trăgându-l în lista elementelor media.
 
 ## Prezentarea media {#media-presentation}
 
@@ -69,7 +69,7 @@ Dacă M³ raportează media lipsă, verifică mai întâi dacă elementul este d
 Pentru a prezenta media în timpul unei întruniri:
 
 1. Selectează data și elementul media pe care dorești să îl prezinți
-2. Apasă butonul de redare sau folosește scurtătura de tastatură
+2. Fă clic pe butonul de redare sau folosește scurtătura de tastatură
 3. Media va începe să se redea pe ecranul media
 4. Folosește controalele pentru a reda, a pune pe pauză sau a naviga prin media
 
@@ -78,7 +78,7 @@ Pentru a prezenta media în timpul unei întruniri:
 Playerul media oferă controale complete:
 
 - **Redare/Pauză** – Pornește sau pune pe pauză redarea media
-- **Oprire** – Oprește redarea
+- **Oprește** – Oprește redarea
 
 <!-- - **Previous/Next** - Navigate between media items
 - **Volume** - Adjust playback volume -->
@@ -95,8 +95,8 @@ Playerul media oferă controale complete:
 
 Setează ore de început și de sfârșit personalizate pentru videoclipuri și fișiere audio, astfel încât doar o parte din ele să se redea pe ecran. Acest lucru se face în vizualizarea Pregătește (vezi [Pregătește media înainte de a o afișa](#prepare-media)):
 
-1. Apasă pe durata din stânga sus a miniaturii elementului sau alege **Pregătește** din meniul său
-2. Setează începutul și sfârșitul: trage mânerele barei verzi, tastază orele sau mergi la cadrul dorit și apasă **Începe aici** sau **Sfârșește aici**
+1. Fă clic pe durata din stânga sus a miniaturii elementului sau alege **Pregătește** din meniul său
+2. Setează începutul și sfârșitul: trage mânerele barei verzi, tastază orele sau mergi la cadrul dorit și fă clic pe **Începe aici** sau **Sfârșește aici**
 3. Închide vizualizarea. Modificările se aplică pe măsură ce le faci: **Anulează modificările** readuce starea elementului de la deschiderea vizualizării, iar **Resetează** redă din nou întregul fișier
 
 Durata de pe miniatură arată apoi orele de început și de sfârșit.
@@ -106,15 +106,15 @@ Durata de pe miniatură arată apoi orele de început și de sfârșit.
 Pentru imagini:
 
 - **Mărire/Micșorare** – Ține apăsat Ctrl sau Shift și folosește rotița mouse-ului, apropie cu două degete pe touchpad sau folosește controalele de zoom de pe miniatură
-- **Deplasare** – După ce ai mărit, apasă și trage miniatura pentru a mișca imaginea (trage restul rândului pentru a reordona elementul)
+- **Deplasare** – După ce ai mărit, fă clic și trage miniatura pentru a mișca imaginea (trage restul rândului pentru a reordona elementul)
 - **Deplasare în linie dreaptă** – Pentru a mișca o imagine mărită exact lateral sau în sus și în jos, activează una sau ambele dintre aceste setări, la Interfață și scurtături:
-  - [**Ține apăsat Shift pentru a mișca imaginile mărite în linie dreaptă**](/settings-guide#enable-image-pan-axis-lock): ține apăsat Shift în timp ce tragi miniatura, iar imaginea se mișcă doar în direcția în care o tragi cel mai mult
-  - [**Afișează săgeți pe imaginile mărite**](/settings-guide#show-image-pan-buttons): săgețile apar în dreapta sus a miniaturii când arăți spre ea. Apasă una pentru a te mișca puțin în acea direcție sau ține-o apăsată pentru a continua deplasarea
-- **Resetează zoomul** – Apasă pentru a reveni la zoomul inițial
+  - [**Ține apăsat Shift pentru a muta imaginile mărite în linie dreaptă**](/settings-guide#enable-image-pan-axis-lock): ține apăsat Shift în timp ce tragi miniatura, iar imaginea se mișcă doar în direcția în care o tragi cel mai mult
+  - [**Afișează săgeți pe imaginile mărite**](/settings-guide#show-image-pan-buttons): săgețile apar în dreapta sus a miniaturii când arăți spre ea. Fă clic pe una pentru a te mișca puțin în acea direcție sau ține-o apăsată pentru a continua deplasarea
+- **Resetează zoomul** – Fă clic pentru a reveni la zoomul inițial
 
 #### Pregătește media înainte de a o afișa {#prepare-media}
 
-Un videoclip, un fișier audio sau o imagine poate fi pregătit în fereastra principală înainte ca cineva să îl vadă. Alege **Pregătește** din meniul său (butonul său **…** sau clic dreapta pe el) sau apasă pe durata de pe miniatură. Vizualizarea care se deschide este marcată **Nu este live**, cu un cadru verde întrerupt: nimic din ea nu ajunge pe ecranul media, iar videoclipurile se redau acolo fără sunet.
+Un videoclip, un fișier audio sau o imagine poate fi pregătit în fereastra principală înainte ca cineva să îl vadă. Alege **Pregătește** din meniul său (butonul său **…** sau clic dreapta pe el) sau fă clic pe durata de pe miniatură. Vizualizarea care se deschide este marcată **Nu este live**, cu un cadru verde întrerupt: nimic din ea nu ajunge pe ecranul media, iar videoclipurile se redau acolo fără sunet.
 
 Pentru videoclipuri și fișiere audio:
 
@@ -148,20 +148,20 @@ Configurează scurtături de tastatură personalizate pentru acces rapid. Rețin
 - **Fereastra media** – Deschide/închide fereastra media
 - **Media anterioară/următoare** – Navighează între elementele media
 - **Pauză/Continuă** – Controlează redarea media
-- **Oprește media** – Oprește redarea media
+- **Oprește conținutul media** – Oprește redarea media
 - **Comutare muzică** – Controlează muzica de fundal
 
 **Notă (\*):** Scurtătură globală – disponibilă chiar când aplicația nu este activă
 
 ## Instrumente de afișare {#display-tools}
 
-### Fereastra de afișare media {#media-display-window}
+### Fereastra media {#media-display-window}
 
-Fereastra de afișare media este fereastra destinată publicului. Poate fi plasată pe un ecran extern sau folosită într-o configurare cu fereastră, în funcție de echipamentul tău.
+Fereastra media este fereastra destinată publicului. Poate fi plasată pe un ecran extern sau folosită într-o configurare cu fereastră, în funcție de echipamentul tău.
 
 Folosește fereastra pop-up de afișare pentru a:
 
-- Afișa sau ascunde afișajul media
+- Afișa sau ascunde ecranul media
 - Alege ecranul sau tipul de fereastră
 - Selecta un fundal personalizat temporar în locul textului anului
 - Folosi o cameră disponibilă ca fundal. Acest lucru este folosit în principal în congregațiile cu limbajul semnelor.
@@ -180,7 +180,7 @@ Fereastra pop-up a cronometrului de pe insula de acțiuni listează părțile î
 
 Dacă numărul de părți nu a fost stabilit încă atunci când se începe o parte a unei întruniri din timpul săptămânii, M³ îl cere mai întâi, o dată pentru fiecare întrunire. Partea este cronometrată din momentul în care a fost începută, chiar dacă M³ întreabă.
 
-Cu [**Cronometrează separat sfatul**](/settings-guide#timer-separate-counsel) activat, minutul de sfătuire de după Citirea Bibliei și după fiecare parte din Să fim mai eficienți în predicare este listat sub partea respectivă și cronometrat separat, astfel încât președintele întrunirii să poată vedea cât mai rămâne din el.
+Cu [**Cronometrează sfaturile separat**](/settings-guide#timer-separate-counsel) activat, minutul de sfaturi de după Citirea Bibliei și după fiecare parte din Să fim mai eficienți în predicare este listat sub partea respectivă și cronometrat separat, astfel încât președintele întrunirii să poată vedea cât mai rămâne din el.
 
 **Părți personalizate** pot fi adăugate în orice zi, pentru actualizări de la Corpul de Guvernare, programe speciale sau orice altceva care nu face parte din programul obișnuit. În zilele fără întrunire, cronometrul începe cu o parte personalizată pentru fiecare secțiune de media personalizată.
 
@@ -188,11 +188,11 @@ Numărul de părți, duratele modificate, părțile personalizate și cronometr�
 
 #### Alertă mână ridicată {#user-guide-timer-hand-alert}
 
-Un buton **Alertă mână ridicată** din fereastra pop-up a cronometrului afișează o mână mare pe afișajul cronometrului, pentru a atrage atenția președintelui întrunirii, de exemplu când cineva de pe Zoom are mâna ridicată. Cu [ajutorul pentru mâinile ridicate al managerului întrunirilor Zoom](/settings-guide#zoom-meeting-manager-hand-alert), M³ îl afișează automat ori de câte ori cineva își ridică mâna în Zoom, împreună cu numele persoanei, și îți permite să îi activezi microfonul, apoi să îl dezactivezi și să îi cobori mâna, cu câte un clic.
+Un buton **Alertă mână ridicată** din fereastra pop-up a cronometrului afișează o mână mare pe ecranul cronometrului, pentru a atrage atenția președintelui întrunirii, de exemplu când cineva de pe Zoom are mâna ridicată. Cu [ajutorul pentru mâinile ridicate al managerului întrunirilor Zoom](/settings-guide#zoom-meeting-manager-hand-alert), M³ îl afișează automat ori de câte ori cineva își ridică mâna în Zoom, împreună cu numele persoanei, și îți permite să îi activezi microfonul, apoi să îl dezactivezi și să îi cobori mâna, cu câte un clic.
 
 #### Cronometrul pe o tabletă {#user-guide-timer-remote}
 
-Opțiunea [vizualizare de la distanță](/settings-guide#remote-view) arată cronometrul, numărătoarea inversă până la întrunire, mâinile ridicate din Zoom și, în beta, imaginile și videoclipurile pe care le afișează fereastra media pe o tabletă sau un telefon de la pupitru, astfel încât vorbitorul să vadă în privat timpul rămas, în timp ce toate controalele rămân în M³. Împerechează dispozitivul o dată scanând codul QR afișat de M³ sau tastându-i codul: butonul de vizualizare de la distanță de pe insula de acțiuni deschide fereastra sa pop-up, iar M³ o deschide singur înainte de întruniri până când se conectează un dispozitiv împerecheat. Aranjamentul său focalizat afișează ora într-un inel de progres, cu numele participanților Zoom care au ridicat mâna listate lângă el. Pagina menține de asemenea ecranul tabletei aprins cât timp este deschisă, astfel încât acesta să nu se blocheze în timpul părții.
+Opțiunea [vizualizare de la distanță](/settings-guide#remote-view) arată cronometrul, numărătoarea inversă până la întrunire, mâinile ridicate din Zoom și, în beta, imaginile și videoclipurile pe care le afișează fereastra media pe o tabletă sau un telefon de la pupitru, astfel încât vorbitorul să vadă în privat timpul rămas, în timp ce toate controalele rămân în M³. Împerechează dispozitivul o dată scanând codul QR afișat de M³ sau tastându-i codul: butonul de vizualizare de la distanță de pe insula de acțiuni deschide fereastra sa pop-up, iar M³ o deschide singur înainte de întruniri până când se conectează un dispozitiv împerecheat. Aranjamentul său focalizat afișează ora într-un inel de progres, cu numele participanților Zoom care au ridicat mâna listate lângă el; o setare poate păstra tot timpul aceste nume în listă. Pagina menține de asemenea ecranul tabletei aprins cât timp este deschisă, astfel încât acesta să nu se blocheze în timpul părții.
 
 #### Acces rapid {#user-guide-timer-quick-access}
 
@@ -218,6 +218,16 @@ M³ se poate integra cu Zoom pentru partajarea automată a ecranului:
 2. **Configurează scurtătura** – Setează scurtătura de tastatură pentru partajarea ecranului configurată în Zoom. Asigură-te că bifa „global” este selectată în Zoom.
 3. **Control automat** – M³ va comuta automat partajarea ecranului în Zoom, după cum este necesar
 4. **Control manual** – Poți controla în continuare manual partajarea ecranului folosind Zoom, dacă este necesar
+
+### Pașii pentru părțile de pe Zoom {#zoom-part-steps}
+
+Cine prezintă o parte de pe Zoom este văzut pe televizor prin fereastra Zoom, în spatele ecranului media. Pentru fiecare parte prezentată de pe Zoom, M³ poate adăuga doi pași în lista elementelor media: **Ascunde ecranul media**, pe care faci clic când începe partea, ca televizorul să afișeze Zoom, și **Afișează ecranul media**, pe care faci clic după ce partea s-a încheiat. După ce faci clic pe primul, al doilea este marcat cu **Următorul**. Pentru a vedea cum funcționează, [încearcă configurarea Zoom](/zoom-display-setup-demo) în browser.
+
+- **Înainte de întrunire** – Când M³ întreabă dacă cineva va fi pe Zoom, răspunde **Da**, apoi alege părțile. **Selectează toate părțile obișnuite** și **Toate părțile elevilor** aleg mai multe părți deodată, iar **Adaugă altă parte** adaugă o parte personalizată, cum ar fi un interviu. Înainte de întrunirea de la sfârșitul săptămânii, discursul public este deja ales. Părțile sunt numerotate ca în caietul pentru întrunire: de la 1 la 3 pentru părțile secțiunii **Comori din Cuvântul lui Dumnezeu** și de la 4 pentru părțile elevilor. **Studiul Bibliei în congregație** și părțile secțiunii **Viața de creștin** sunt numerotate după ce numărul de părți al săptămânii este stabilit în cronometrul întrunirii.
+- **Ce elemente media aparțin unei părți** – La întrunirea din timpul săptămânii, o secțiune are mai multe părți, așa că M³ întreabă ce elemente media ale secțiunii aparțin fiecărei părți alese și îi pune pașii în jurul lor. Alege **Niciunul dintre acestea** pentru a pune pașii la sfârșitul elementelor media ale secțiunii. M³ nu întreabă acest lucru pentru discursul public, Studiul Turnului de veghe sau discursurile supraveghetorului de circumscripție, care au propria secțiune, nici pentru Studiul Bibliei în congregație, ale cărui elemente media le cunoaște.
+- **Unde sunt puși** – Pașii discursului public sunt puși după cântarea de deschidere, în jurul elementelor media ale discursului. Trage un pas sau folosește-i săgețile pentru a-l muta oriunde: pasul **Afișează ecranul media** al unei părți rămâne întotdeauna după pasul ei **Ascunde ecranul media**.
+- **Reluarea configurării** – Pentru a relua configurarea pentru întrunirea de azi, de exemplu când se dovedește că vorbitorul va fi pe Zoom, alege **Adaugă conținut media** › **Configurează Zoom pentru participanții de la distanță** sau **Mai multe opțiuni** › **Configurează Zoom pentru participanții de la distanță** în fereastra managerului întrunirilor Zoom. Începe cu părțile.
+- **În orice zi** – Pentru a schimba părțile întrunirii din ziua selectată, alege **Adaugă conținut media** › **Pașii pentru părțile de pe Zoom**. Debifarea unei părți îi elimină cei doi pași; o parte bifată își primește pașii la sfârșitul secțiunii sale. Coșul de gunoi de pe un pas elimină și ambii pași ai părții sale.
 
 ## Integrarea cu OBS Studio {#user-guide-obs-integration}
 
@@ -248,7 +258,7 @@ M³ comută automat scenele OBS în timpul prezentărilor:
 Activează această opțiune pentru a amâna partajarea imaginilor către OBS până când este declanșată manual:
 
 1. Activează „Nu partaja automat imaginile” în setările OBS
-2. Imaginile vor fi partajate doar când apeși butonul **Afișează imaginea pentru participanții Zoom** de pe imaginea afișată. Acest lucru este util pentru a arăta mai întâi imaginile publicului prezent în persoană.
+2. Imaginile vor fi partajate doar când faci clic pe butonul **Afișează imaginea pentru participanții la Zoom** de pe imaginea afișată. Acest lucru este util pentru a arăta mai întâi imaginile publicului prezent în persoană.
 
 #### Comportamentul la schimbarea scenelor {#user-guide-scene-switching}
 
@@ -271,7 +281,7 @@ Când folosești M³ cu OBS Studio pentru întrunirile hibride (în persoană + 
 4. **Bifează „Disable echo cancellation”** (prima casetă de bifat)
 5. **Bifează „Disable noise suppression”** (a doua casetă de bifat)
 6. **Debifează „Disable high-fidelity music mode”** (a treia casetă de bifat)
-7. **Înainte de a începe fiecare întrunire**, apasă butonul „Original Audio” din controalele întrunirii
+7. **Înainte de a începe fiecare întrunire**, fă clic pe butonul „Original Audio” din controalele întrunirii
 
 **Alternativă: Share Computer Sound**
 Dacă Original Audio nu funcționează bine în configurația ta:
@@ -331,7 +341,7 @@ Adaugă propriile fișiere media în M³:
 
 Importă înregistrări audio ale versetelor din Biblie:
 
-1. Apasă butonul „Biblia audio”
+1. Fă clic pe butonul „Biblia audio”
 2. Selectează cartea și capitolul din Biblie
 3. Alege versete sau pasaje de versete specifice
 4. Descarcă fișierele audio
@@ -349,11 +359,11 @@ Adaugă media dintr-un dosar menținut sincronizat de o aplicație de stocare î
 
 1. **Activează-l** – Răspunde „Da” când asistentul de configurare întreabă despre aplicațiile de stocare în cloud sau mergi la **Setări** > **Integrări** > **Dosar partajat** și activează **Adaugă media dintr-un dosar partajat**
 2. **Alege dosarul** – Alege un dosar din aplicația ta de stocare în cloud, ideal unul nou folosit doar pentru aceasta
-3. **Dosare cu data** – M³ creează în interiorul lui un dosar pentru fiecare întrunire viitoare, numit cu data întrunirii scrisă ca an-lună-zi (de exemplu, `2026-03-25`)
+3. **Dosare cu data** – M³ creează în interiorul lui un dosar pentru fiecare întrunire viitoare, numit cu data întrunirii scrisă ca an-lună-zi, urmată de ziua săptămânii (de exemplu, `2026-03-25 miercuri`)
 4. **Adaugă fișiere** – Pune fotografii, videoclipuri, fișiere audio sau liste de redare JW Library în dosarul unei întruniri și acestea vor fi adăugate automat în lista elementelor media a întrunirii respective. Pentru altă zi, creează un dosar numit la fel
 5. **Dosarele trecute** – Când se încheie o săptămână, M³ șterge dosarele săptămânii respective și fișierele lor, pentru toți cei care folosesc dosarul partajat. Dezactivează **Șterge dosarele întrunirilor trecute** pentru a le păstra
 
-### Exportul media {#user-guide-media-export}
+### Exportul conținutului media {#user-guide-media-export}
 
 Exportă automat media în dosare organizate:
 
@@ -368,7 +378,7 @@ Exportă automat media în dosare organizate:
 
 Partajează site-ul oficial pe ecrane externe:
 
-1. **Deschide modul site web** – Apasă butonul de prezentare a site-ului web
+1. **Deschide modul site web** – Fă clic pe butonul de prezentare a site-ului web
 2. **Ecran extern** – Site-ul web se deschide într-o fereastră nouă
 3. **Navigare** – Folosește controalele browserului pentru a naviga
 
@@ -435,7 +445,7 @@ Configurează scurtături de tastatură personalizate pentru o utilizare eficien
 
 #### Probleme de performanță {#user-guide-performance-issues}
 
-- Pune în cache fișierele video ale cărții de cântece
+- Salvează în cache videoclipurile din cartea de cântări
 - Reduce rezoluția maximă
 - Șterge fișierele vechi din cache
 - Verifică spațiul disponibil pe disc
@@ -445,7 +455,7 @@ Configurează scurtături de tastatură personalizate pentru o utilizare eficien
 
 - Verifică setarea limbii pentru media
 - Asigură-te că limba este disponibilă pe JW.org
-- Încearcă o limbă de rezervă
+- Încearcă o limbă secundară pentru conținutul media
 - Verifică setarea limbii interfeței
 
 #### PIN uitat pentru setări {#user-guide-forgotten-settings-pin}

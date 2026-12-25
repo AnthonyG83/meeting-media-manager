@@ -374,6 +374,64 @@ describe('isUsablePath', () => {
     );
   });
 
+  it('says why a folder is unusable, and checks it again the next time', async () => {
+    const error = Object.assign(
+      new Error("EACCES: permission denied, mkdir '/tmp/cache/.cache-test'"),
+      { code: 'EACCES' },
+    );
+    mkdirMock.mockRejectedValueOnce(error);
+
+    const { inspectPath } = await import('../fs');
+
+    await expect(inspectPath('/tmp/cache')).resolves.toEqual({
+      code: 'EACCES',
+      message: "EACCES: permission denied, mkdir '/tmp/cache/.cache-test'",
+      stage: 'write',
+      usable: false,
+    });
+    await expect(inspectPath('/tmp/cache')).resolves.toEqual({ usable: true });
+  });
+
+  it('reports a folder that keeps failing the same way once, checking it each time', async () => {
+    const error = Object.assign(
+      new Error("EROFS: read-only file system, mkdir '/media/usb/.cache-test'"),
+      { code: 'EROFS' },
+    );
+    mkdirMock.mockRejectedValue(error);
+
+    const { inspectPath } = await import('../fs');
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await expect(inspectPath('/media/usb')).resolves.toMatchObject({
+        code: 'EROFS',
+        usable: false,
+      });
+    }
+
+    expect(mkdirMock).toHaveBeenCalledTimes(3);
+    expect(addElectronBreadcrumbMock).toHaveBeenCalledTimes(3);
+    expect(captureElectronErrorMock).toHaveBeenCalledOnce();
+
+    // Another folder, or another failure, is still reported.
+    await inspectPath('/media/other');
+    mkdirMock.mockRejectedValue(
+      Object.assign(new Error('EIO'), { code: 'EIO' }),
+    );
+    await inspectPath('/media/usb');
+    expect(captureElectronErrorMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('calls no folder at all unusable', async () => {
+    const { inspectPath, isUsablePath } = await import('../fs');
+
+    await expect(inspectPath('')).resolves.toEqual({
+      message: 'No folder given',
+      usable: false,
+    });
+    await expect(isUsablePath()).resolves.toBe(false);
+    expect(mkdirMock).not.toHaveBeenCalled();
+  });
+
   it('also probes an existing file for real readability on macOS', async () => {
     setPlatform('darwin');
     readdirMock.mockResolvedValue([makeDirent('cached.jwpub')]);
@@ -1220,7 +1278,30 @@ describe('watchFolder', () => {
     expect(ignored(datedFolder(-30), folderStats)).toBe(true);
     expect(ignored(datedFolder(-6), folderStats)).toBe(false);
     expect(ignored(datedFolder(7), folderStats)).toBe(false);
+    expect(ignored(`${datedFolder(-30)} Sunday`, folderStats)).toBe(true);
+    expect(ignored(`${datedFolder(7)} Sunday`, folderStats)).toBe(false);
+    expect(ignored(`${datedFolder(7)}1`, folderStats)).toBe(true);
     expect(ignored('/tmp/media/Not a date', folderStats)).toBe(true);
+  });
+
+  it('reports a change in a folder named with its weekday under its date alone', async () => {
+    const handlers = mockWatcherRegistration();
+    const { watchFolder } = await import('../fs');
+    watchFolder('/tmp/media');
+
+    handlers.get('all')?.('addDir', '/tmp/media/2026-12-27 Sunday', {
+      isDirectory: () => true,
+    });
+
+    // Sent to the main window, whatever it is in this test
+    expect(sendToWindowMock.mock.lastCall?.slice(1)).toEqual([
+      'watchFolderUpdate',
+      {
+        changedPath: '/tmp/media/2026-12-27 Sunday',
+        day: '2026-12-27',
+        event: 'addDir',
+      },
+    ]);
   });
 
   it('treats folders from before the last 7 days as long past', async () => {
@@ -1231,6 +1312,8 @@ describe('watchFolder', () => {
     expect(isLongPastDayFolder('2026-10-05', now)).toBe(false);
     expect(isLongPastDayFolder('2026-10-12', now)).toBe(false);
     expect(isLongPastDayFolder('2026-12-01', now)).toBe(false);
+    expect(isLongPastDayFolder('2026-10-04 Sunday', now)).toBe(true);
+    expect(isLongPastDayFolder('2026-10-05 Monday', now)).toBe(false);
   });
 
   it('still reports unexpected watch errors', async () => {
