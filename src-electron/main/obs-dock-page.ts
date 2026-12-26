@@ -15,11 +15,6 @@ export const DOCK_HTML = `<!doctype html>
   <div class="chip chip--live"><small id="liveTitle"></small><b id="live"></b></div>
   <div id="nextChip" class="chip" hidden><small id="nextTitle"></small><b id="next"></b></div>
 </div>
-<div id="tools" class="tools" hidden>
-  <button id="recording" type="button"></button>
-  <button id="streaming" type="button"></button>
-  <div id="meter" class="meter"><small id="volume"></small><div class="track" id="track" role="meter" aria-valuemin="-60" aria-valuemax="0"><i id="cover"></i></div></div>
-</div>
 <nav id="tabs" class="tabs" hidden></nav>
 <main id="main">
   <div id="notice" class="notice"><b id="noticeTitle">M³</b><p id="noticeText"></p><div id="noticeActions" class="actions"></div></div>
@@ -30,6 +25,11 @@ export const DOCK_HTML = `<!doctype html>
   <button id="next-shot" type="button"></button>
   <button id="edit" type="button"></button>
 </footer>
+<div id="tools" class="tools" hidden>
+  <button id="recording" type="button"></button>
+  <button id="streaming" type="button"></button>
+  <div id="meter" class="meter"><small id="volume"></small><div class="track" id="track" role="meter" aria-valuemin="-60" aria-valuemax="0"><i id="cover"></i></div></div>
+</div>
 <button id="list" type="button" hidden></button>
 <div id="modal" class="modal" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -54,7 +54,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .chip small{display:block;color:var(--soft);font-size:11px}
 .chip b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip--live small{color:#ff8f92}
-.tools{display:flex;gap:6px;padding:6px 6px 0;flex:none}
+.tools{display:flex;gap:6px;padding:0 6px 6px;flex:none}
+footer[hidden]+.tools{padding-top:6px;border-top:1px solid var(--line)}
 .tools button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:4px 8px;min-width:62px;min-height:34px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tools button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 .tools button small{display:block;font-size:11px;font-weight:400;line-height:1.2}
@@ -120,13 +121,15 @@ footer button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-sp
 #next-shot{flex:3;background:var(--blue);border-color:var(--blue);color:#08132b;font-weight:600;text-align:start;min-height:40px;padding:3px 10px}
 #next-shot small{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis}
 #list{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:40px;padding:0;font-size:18px}
-.snug{display:grid;grid-template:"status tools" auto "tabs tabs" auto "main main" minmax(0,1fr) "footer footer" auto/minmax(0,1fr) auto;column-gap:4px;padding:4px 4px 0}
+.snug{display:grid;grid-template:"status" auto "tabs" auto "main" minmax(0,1fr) "footer" auto "tools" auto/minmax(0,1fr);padding:4px 4px 0}
 .snug .status{grid-area:status;padding:0;gap:4px}
-.snug .chip{padding:3px 7px}
-.snug .tools{grid-area:tools;padding:0;gap:4px}
+.snug .chip{padding:2px 7px;display:flex;align-items:baseline;gap:6px}
+.snug .chip small{flex:none}
+.snug .chip b{min-width:0}
+.snug .tools{grid-area:tools;padding:0 0 4px;gap:4px}
+.snug footer[hidden]+.tools{padding-top:4px}
 .snug .tools button{min-width:52px;padding:2px 6px}
-.snug .meter{flex:0 0 70px;min-width:0;padding:3px 7px}
-.snug.media .meter{display:none}
+.snug .meter{padding:3px 7px}
 .snug .tabs{grid-area:tabs;padding:4px 0 0}
 .snug .tabs button{flex:1;padding:2px 8px}
 .snug main{grid-area:main}
@@ -140,7 +143,7 @@ footer button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-sp
 .compact{display:grid;grid-template:"status footer tools tabs" auto "main main main main" minmax(0,1fr)/minmax(0,auto) minmax(0,1fr) auto auto;column-gap:5px;padding:4px}
 .compact .status{grid-area:status;padding:0;max-width:300px}
 .compact .chip{padding:2px 8px;min-width:80px}
-.compact .tools{grid-area:tools;padding:0;gap:4px}
+.compact .tools,.compact footer[hidden]+.tools{grid-area:tools;padding:0;gap:4px;border:0}
 .compact .tools button{min-width:54px;padding:2px 7px}
 .compact .meter{flex:0 0 76px;min-width:0;padding:2px 8px}
 .compact .tabs{grid-area:tabs;padding:0;align-items:center;flex-wrap:nowrap}
@@ -190,7 +193,7 @@ export const DOCK_JS = `
   var WIDE_PX = 560;
   // Shorter than this, what's live, the next shot and the tabs share one row.
   var COMPACT_PX = 260;
-  // Shorter than this, what's live and the outputs share a row.
+  // Shorter than this, everything is closer together.
   var SNUG_PX = 500;
   // Shorter still, or without the width for that: only the row, and a button
   // that opens the list in its place.
