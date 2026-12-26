@@ -120,6 +120,23 @@ footer button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-sp
 #next-shot{flex:3;background:var(--blue);border-color:var(--blue);color:#08132b;font-weight:600;text-align:start;min-height:40px;padding:3px 10px}
 #next-shot small{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis}
 #list{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:40px;padding:0;font-size:18px}
+.snug{display:grid;grid-template:"status tools" auto "tabs tabs" auto "main main" minmax(0,1fr) "footer footer" auto/minmax(0,1fr) auto;column-gap:4px;padding:4px 4px 0}
+.snug .status{grid-area:status;padding:0;gap:4px}
+.snug .chip{padding:3px 7px}
+.snug .tools{grid-area:tools;padding:0;gap:4px}
+.snug .tools button{min-width:52px;padding:2px 6px}
+.snug .meter{flex:0 0 70px;min-width:0;padding:3px 7px}
+.snug.media .meter{display:none}
+.snug .tabs{grid-area:tabs;padding:4px 0 0}
+.snug .tabs button{flex:1;padding:2px 8px}
+.snug main{grid-area:main}
+.snug .plan,.snug .palette{padding:4px 0}
+.snug footer{grid-area:footer;padding:4px 0}
+.snug footer button{padding:2px 9px}
+.snug #next-shot{min-height:38px;line-height:1.25}
+.snug .part{padding:3px 6px}
+.snug .scene{min-height:28px;padding:2px 6px}
+.snug .add{width:28px;min-height:28px}
 .compact{display:grid;grid-template:"status footer tools tabs" auto "main main main main" minmax(0,1fr)/minmax(0,auto) minmax(0,1fr) auto auto;column-gap:5px;padding:4px}
 .compact .status{grid-area:status;padding:0;max-width:300px}
 .compact .chip{padding:2px 8px;min-width:80px}
@@ -138,6 +155,11 @@ footer button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-sp
 .compact .notice p{margin:0;flex:0 1 auto}
 .compact .actions button{padding:4px 10px}
 .compact .modal{padding:4px}
+.row .notice{flex-wrap:nowrap;height:100%;padding:0 4px}
+.row .notice b{line-height:1.2}
+.row .notice p{min-width:0;max-height:2.5em;overflow:hidden;font-size:12px;line-height:1.25}
+.row .actions{flex:none;flex-wrap:nowrap}
+.row.slim .notice p{display:none}
 .mini #list{grid-area:list}
 .mini #edit{display:none}
 .mini.bar{grid-template:"status footer tools list" minmax(0,1fr)/minmax(0,auto) minmax(0,1fr) auto auto}
@@ -168,6 +190,8 @@ export const DOCK_JS = `
   var WIDE_PX = 560;
   // Shorter than this, what's live, the next shot and the tabs share one row.
   var COMPACT_PX = 260;
+  // Shorter than this, what's live and the outputs share a row.
+  var SNUG_PX = 500;
   // Shorter still, or without the width for that: only the row, and a button
   // that opens the list in its place.
   var MINI_PX = 130;
@@ -339,6 +363,7 @@ export const DOCK_JS = `
     $('notice').hidden = false;
     $('noticeTitle').textContent = title;
     $('noticeText').textContent = text;
+    $('notice').title = text;
     fill($('noticeActions'), actions || []);
   }
 
@@ -597,6 +622,7 @@ export const DOCK_JS = `
     $('liveTitle').textContent = '● ' + text.live;
     $('live').textContent = state.live || '—';
     $('nextChip').hidden = !state.next;
+    root.classList.toggle('media', !!state.next);
     $('nextTitle').textContent = text.next;
     $('next').textContent = state.next ? state.next.label : '';
     renderTools();
@@ -810,7 +836,9 @@ export const DOCK_JS = `
     mini = compact && (height < MINI_PX || width < COMPACT_WIDTH_PX);
     $('main').classList.toggle('wide', width >= WIDE_PX);
     root.classList.toggle('compact', compact);
+    root.classList.toggle('snug', !compact && height < SNUG_PX);
     root.classList.toggle('mini', mini);
+    root.classList.toggle('row', height < MINI_PX);
     root.classList.toggle('slim', width < SLIM_PX);
     root.classList.toggle('narrow', width < NARROW_PX);
     if (was === [compact, mini].join()) return;
