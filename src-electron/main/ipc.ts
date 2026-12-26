@@ -9,6 +9,7 @@ import type {
   ExternalWebsite,
   ExtractNestedZipEntryOptions,
   FileDialogFilter,
+  JwconfConfig,
   JwSiteParams,
   MediaAccessStatus,
   NavigateWebsiteAction,
@@ -82,12 +83,14 @@ import {
   watchFolder,
 } from 'src-electron/main/fs';
 import { convertHeic } from 'src-electron/main/heic';
+import { setJwconf } from 'src-electron/main/jwconf';
 import { setStartupTaskEnabled } from 'src-electron/main/msix';
 import {
   setObsDockCommandListener,
   startObsDock,
   stopObsDock,
   updateObsDock,
+  updateObsDockLevel,
 } from 'src-electron/main/obs-dock';
 import { openFolder } from 'src-electron/main/open-folder';
 import { exportHtmlToPdf } from 'src-electron/main/pdf';
@@ -95,6 +98,7 @@ import {
   cancelPlaybackConversion,
   convertForPlayback,
 } from 'src-electron/main/playback-conversion';
+import { relaunchAfterQuit } from 'src-electron/main/relaunch';
 import { extractFromRemoteJwpub } from 'src-electron/main/remote-jwpub';
 import {
   closeRemoteViewPairing,
@@ -492,12 +496,20 @@ handleIpcInvoke('startObsDock', async (_e, port: unknown, token: unknown) =>
   startObsDock(port, token),
 );
 
+handleIpcSend('setJwconf', (_e, config: JwconfConfig | null) => {
+  setJwconf(config);
+});
+
 handleIpcSend('stopObsDock', () => {
   stopObsDock();
 });
 
 handleIpcSend('updateObsDock', (_e, state: unknown) => {
   updateObsDock(state);
+});
+
+handleIpcSend('updateObsDockLevel', (_e, level: unknown) => {
+  updateObsDockLevel(level);
 });
 
 // What's picked in the OBS dock goes to the main window, which switches scenes.
@@ -917,6 +929,6 @@ handleIpcSend('quitAndInstall', () => {
 
 handleIpcSend('relaunchApp', () => {
   toggleAuthorizedClose(true);
-  app.relaunch();
+  relaunchAfterQuit();
   app.quit();
 });

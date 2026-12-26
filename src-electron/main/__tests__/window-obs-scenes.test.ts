@@ -193,6 +193,18 @@ describe('keeping the scene window reachable', () => {
     expect(win.webContents.reload).toHaveBeenCalled();
   });
 
+  it('closes instead of reloading forever when its page keeps crashing', async () => {
+    const { setObsScenesWindow } = await load();
+    setObsScenesWindow('shown', true);
+
+    for (let i = 0; i < 4; i++) {
+      win.webContents.emit('render-process-gone', {}, { reason: 'crashed' });
+    }
+
+    expect(win.webContents.reload).toHaveBeenCalledTimes(3);
+    expect(win.close).toHaveBeenCalledOnce();
+  });
+
   it('moves back onto the primary screen once its screen is gone', async () => {
     const { keepObsScenesWindowOnScreen, setObsScenesWindow } = await load();
     setObsScenesWindow('shown', true);

@@ -1,13 +1,19 @@
-import type { ObsDockState, ObsSceneWindowCommand } from 'src/types';
+import type {
+  JwconfDockState,
+  ObsDockState,
+  ObsSceneWindowCommand,
+} from 'src/types';
 
 import { getHttpServer } from 'app/test/vitest/mocks/http';
 import { http, passthrough } from 'msw';
 import { createServer, request as httpRequest } from 'node:http';
 import {
   parseObsDockCommand,
+  setJwconfDockListener,
   setObsDockCommandListener,
   startObsDock,
   stopObsDock,
+  updateJwconfDock,
   updateObsDock,
 } from 'src-electron/main/obs-dock';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -64,6 +70,13 @@ describe('parseObsDockCommand', () => {
         type: 'set-part-transition',
       }),
     ).toEqual({ part: 'gems', scene: '', type: 'set-part-transition' });
+    expect(
+      parseObsDockCommand({
+        active: false,
+        output: 'streaming',
+        type: 'set-output',
+      }),
+    ).toEqual({ active: false, output: 'streaming', type: 'set-output' });
   });
 
   it.each([
@@ -78,6 +91,8 @@ describe('parseObsDockCommand', () => {
     { count: 1.5, section: 'ayfm', type: 'set-part-count' },
     { count: 2, section: 'tgw', type: 'set-part-count' },
     { type: 'set-chairman' },
+    { active: true, output: 'virtualcam', type: 'set-output' },
+    { output: 'recording', type: 'set-output' },
     { type: 'set-transition' },
     { type: 'toggle-recording' },
   ])('refuses %j', (value) => {
@@ -155,6 +170,35 @@ describe('OBS dock server', () => {
       req.end();
     });
     expect(text).toContain('data: {"live":"One"}\n\n');
+  });
+
+  it('serves the JWConf dock, and says when OBS shows it', async () => {
+    const shown = vi.fn();
+    setJwconfDockListener(shown);
+    updateJwconfDock({ status: 'connecting' } as JwconfDockState);
+    expect((await raw(port, `/${TOKEN}/jwconf`)).body).toContain('jwconf.js');
+    expect((await raw(port, `/${TOKEN}/jwconf.js`)).status).toBe(200);
+    expect((await raw(port, `/${TOKEN}/jwconf.css`)).status).toBe(200);
+    expect((await raw(port, '/wrong/jwconf')).status).toBe(404);
+    expect(shown).not.toHaveBeenCalled();
+    await new Promise<void>((resolve, reject) => {
+      const req = httpRequest(
+        { host: '127.0.0.1', path: `/${TOKEN}/jwconf-events`, port },
+        (res) => {
+          res.on('data', (chunk) => {
+            if (!String(chunk).includes('connecting')) return;
+            expect(shown).toHaveBeenLastCalledWith(true);
+            req.destroy();
+            resolve();
+          });
+        },
+      );
+      req.on('error', reject);
+      req.end();
+    });
+    await vi.waitFor(() => expect(shown).toHaveBeenLastCalledWith(false));
+    updateJwconfDock(null);
+    setJwconfDockListener(undefined);
   });
 
   it('says when the port is in use or an option is not valid', async () => {

@@ -1,5 +1,51 @@
+/** The loudest audio source in OBS now, for the dock's volume meter. */
+/** The JWConf account, and what the JWConf dock says. */
+export interface JwconfConfig {
+  password: string;
+  texts: JwconfTexts;
+  user: string;
+}
+/** What the JWConf dock shows. */
+export interface JwconfDockState {
+  /** How many are attending, on all connections together. */
+  count: number;
+  status: JwconfStatus;
+  texts: JwconfTexts;
+  viewers: JwconfViewer[];
+}
+
+export type JwconfStatus =
+  'badAccount' | 'connected' | 'connecting' | 'noAccount' | 'offline';
+
+export type JwconfTexts = Record<
+  | 'attending'
+  | 'callers'
+  | 'empty'
+  | 'waiting'
+  | Exclude<JwconfStatus, 'connected'>
+  | keyof JwconfViewer,
+  string
+>;
+
+/** A connection to the meeting. */
+export interface JwconfViewer {
+  /** How many are attending there. */
+  count: number;
+  device: string;
+  name: string;
+  /** Since when, as JWConf writes it. */
+  start: string;
+}
+
 export type ObsConnectionState =
   'connected' | 'connecting' | 'disconnected' | 'notConnected';
+
+export interface ObsDockLevel {
+  /** From -60 to 0. */
+  db: number;
+  name: string;
+}
+
 /** One part of the meeting in the OBS dock's shot plan. */
 export interface ObsDockPart {
   /**
@@ -28,6 +74,8 @@ export interface ObsDockPart {
 export type ObsDockState = Omit<ObsSceneWindowState, 'question'> & {
   /** The selected meeting's chairman, '' for none. */
   chairman: string;
+  /** Whether OBS records and streams. */
+  outputs: Record<ObsOutput, ObsOutputState>;
   /** The selected meeting's parts, none on a day without a meeting. */
   parts: ObsDockPart[];
   question: null | { scene: string; text: string; use: string };
@@ -48,10 +96,20 @@ export interface ObsDockStatus {
 /** The transition M³ uses to show or hide media (obsMediaTransitions). */
 export type ObsMediaTransition = 'cut' | 'fade';
 
+export type ObsOutput = 'recording' | 'streaming';
+
+export interface ObsOutputState {
+  /** Starting or stopping. */
+  busy: boolean;
+  /** When it started, null while it's off. */
+  startedAt: null | number;
+}
+
 export type ObsSceneType = 'camera' | 'media';
 
 /** A request from the scene window or the OBS dock, for the main window. */
 export type ObsSceneWindowCommand =
+  | { active: boolean; output: ObsOutput; type: 'set-output' }
   | { count: number; section: 'ayfm' | 'lac'; type: 'set-part-count' }
   | { part: string; scene: null | string; type: 'set-part-transition' }
   | { part: string; scenes: string[]; type: 'set-part' }

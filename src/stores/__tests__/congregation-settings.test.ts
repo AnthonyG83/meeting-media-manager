@@ -124,6 +124,24 @@ describe('serializeCongregationSettings / deserializeCongregationSettings', () =
     expect(deserialized.congregations.abc?.obsPassword).toBe('hunter2');
   });
 
+  it('encrypts jwconfPassword too', () => {
+    vi.spyOn(globalThis.electronApi, 'encryptSecretSync').mockImplementation(
+      (value) => `enc:${value}`,
+    );
+    const saved = serializeCongregationSettings({
+      announcements: {},
+      congregations: {
+        abc: { ...defaultSettings, jwconfPassword: 'callers' },
+      },
+      dateReminderSnoozes: {},
+      featureNudges: {},
+      quickStartTourSeen: {},
+      setupUnfinished: {},
+    });
+    expect(saved).toContain('"jwconfPassword":"enc:callers"');
+    expect(saved).toContain('"obsPassword":null');
+  });
+
   it('leaves an empty obsPassword untouched through a round trip', () => {
     const encryptSecretSync = vi.spyOn(
       globalThis.electronApi,

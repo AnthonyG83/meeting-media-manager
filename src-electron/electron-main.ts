@@ -39,6 +39,7 @@ import {
 } from 'src-electron/main/elevation-required';
 import { cleanupFfmpegConversions } from 'src-electron/main/ffmpeg';
 import { cleanupHeicWorker } from 'src-electron/main/heic';
+import { relaunchAfterQuit } from 'src-electron/main/relaunch';
 import {
   pruneStaleFallbackEntries,
   pruneStaleTempFiles,
@@ -681,7 +682,7 @@ if (gotTheLock) {
         'electron',
         'warn',
       );
-      app.relaunch();
+      relaunchAfterQuit();
       app.exit(0);
       return true;
     }

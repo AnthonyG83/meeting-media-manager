@@ -24,6 +24,8 @@ const OBS_SCENE_SETTINGS = [
 // often a common word ("Camera"), which get another name instead.
 const PRIVATE_SETTINGS = [
   'congregationName',
+  'jwconfPassword',
+  'jwconfUser',
   'obsPassword',
   'settingsPin',
   'zoomMeetingManagerMeetingId',

@@ -49,6 +49,8 @@ import type {
 } from 'upath';
 
 import type {
+  JwconfConfig,
+  ObsDockLevel,
   ObsDockState,
   ObsDockStatus,
   ObsSceneWindowCommand,
@@ -618,6 +620,8 @@ export interface ElectronApi {
   setExecutable: (path: string) => Promise<boolean>;
   setGraphicsMode: (mode: GraphicsMode) => void;
   /** Shows, hides (collapsed) or closes M³'s OBS scene window. */
+  /** Turns the JWConf dock on for an account, or off with null. */
+  setJwconf: (config: JwconfConfig | null) => void;
   setObsSceneWindow: (mode: ObsSceneWindowMode, alwaysOnTop: boolean) => void;
   setPathProbeNotificationPaths: (paths: string[]) => void;
   showFileOnWindows: (filePath: string) => Promise<void>;
@@ -642,6 +646,8 @@ export interface ElectronApi {
   ) => Promise<UnzipResult[]>;
   /** Sends the OBS dock what to show. */
   updateObsDock: (state: ObsDockState) => void;
+  /** Sends the OBS dock how loud OBS's sound is, null when unknown. */
+  updateObsDockLevel: (level: null | ObsDockLevel) => void;
   watchFolder: (path: string) => Promise<void>;
   /** Runs one complete Zoom action through the Zoom helper. */
   zoomCommand: (command: ZoomCommand) => Promise<ZoomCommandResult>;
@@ -855,6 +861,7 @@ export type ElectronIpcSendKey =
   | 'resumeAllDownloads'
   | 'setClockCorrection'
   | 'setElectronUrlVariables'
+  | 'setJwconf'
   | 'setObsSceneWindow'
   | 'setPathProbeNotificationPaths'
   | 'stopObsDock'
@@ -867,6 +874,7 @@ export type ElectronIpcSendKey =
   | 'unregisterAllShortcuts'
   | 'unregisterShortcut'
   | 'updateObsDock'
+  | 'updateObsDockLevel'
   | 'websiteWindowClosed'
   | 'zoomWebsiteWindow';
 

@@ -87,14 +87,15 @@ describe('session log', () => {
     appendSessionLog('main window', 'not a list');
     appendSessionLog('main window', [
       { level: 'shout', message: 'unknown level', time: 1 },
-      { level: 'log', message: 42, time: 1 },
+      // Too long to be part of the log's own times.
+      { level: 'log', message: 987654321, time: 1 },
       { level: 'log', message: 'kept', prefix: '<script>', time: 1 },
     ]);
 
     const text = await readSessionLogs(1_000_000);
 
     expect(text).not.toContain('unknown level');
-    expect(text).not.toContain('42');
+    expect(text).not.toContain('987654321');
     expect(text).toContain('[main window] kept');
     expect(text).not.toContain('<script>');
   });

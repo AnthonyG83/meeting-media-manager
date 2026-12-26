@@ -300,6 +300,12 @@ export default defineConfig((ctx) => {
           // eslint-disable-next-line no-template-curly-in-string
           artifactName: APP_NAME + '-${version}-portable.${ext}',
           splashImage: getIconPath('splash'),
+          // Unpack to a new folder at every start. By default, every start of
+          // the same build uses one folder in %TEMP% and empties it first, so
+          // opening M³ again while it ran deleted most files of the running
+          // copy. electron-builder's docs say `false` does this, but its code
+          // only does it for `true`.
+          unpackDirName: true,
           useZip: true,
         },
         productName: PRODUCT_NAME,

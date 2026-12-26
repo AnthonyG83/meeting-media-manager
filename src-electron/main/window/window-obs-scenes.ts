@@ -21,6 +21,11 @@ const DEFAULT_SIZE = { height: 540, width: 360 };
 const MIN_VISIBLE_PX = 48;
 const TITLE_BAR_PX = 36;
 
+// Like the media window: a page that keeps crashing isn't reloaded forever.
+const RELOADS_BEFORE_GIVING_UP = 3;
+const RELOAD_WINDOW_MS = 60_000;
+let recentReloads: number[] = [];
+
 export const obsScenesWindowInfo: {
   /** Set while M³ closes it itself (main window closing, setting off). */
   allowClose: boolean;
@@ -137,8 +142,19 @@ const createObsScenesWindow = () => {
   // A crashed page reloads, and asks the main window for its contents again.
   win.webContents.on('render-process-gone', (_e, details) => {
     if (details.reason === 'clean-exit' || quitStatus.isAppQuitting) return;
-    log('Scene window page gone, reloading', 'obs', 'warn', details);
-    if (isUsable(win)) win.webContents.reload();
+    log('Scene window page gone', 'obs', 'warn', details);
+    if (!isUsable(win)) return;
+    const now = Date.now();
+    recentReloads = [
+      ...recentReloads.filter((time) => now - time < RELOAD_WINDOW_MS),
+      now,
+    ];
+    if (recentReloads.length > RELOADS_BEFORE_GIVING_UP) {
+      log('Scene window keeps crashing, closing it', 'obs', 'error');
+      closeObsScenesWindow();
+      return;
+    }
+    win.webContents.reload();
   });
 
   screen.on('display-removed', keepObsScenesWindowOnScreen);

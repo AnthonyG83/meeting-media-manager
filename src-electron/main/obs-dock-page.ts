@@ -25,6 +25,12 @@ export const DOCK_HTML = `<!doctype html>
   <button id="next-shot" type="button"></button>
   <button id="edit" type="button"></button>
 </footer>
+<div id="tools" class="tools" hidden>
+  <button id="recording" type="button"></button>
+  <button id="streaming" type="button"></button>
+  <div id="meter" class="meter"><small id="volume"></small><div class="track" id="track" role="meter" aria-valuemin="-60" aria-valuemax="0"><i id="cover"></i></div></div>
+</div>
+<button id="list" type="button" hidden></button>
 <div id="modal" class="modal" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="head"><b id="modalTitle"></b><button id="modalClose" type="button">×</button></div>
@@ -48,6 +54,16 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .chip small{display:block;color:var(--soft);font-size:11px}
 .chip b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip--live small{color:#ff8f92}
+.tools{display:flex;gap:6px;padding:0 6px 6px;flex:none}
+footer[hidden]+.tools{padding-top:6px;border-top:1px solid var(--line)}
+.tools button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:4px 8px;min-width:62px;min-height:34px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tools button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.tools button small{display:block;font-size:11px;font-weight:400;line-height:1.2}
+.tools button:disabled{opacity:.6;cursor:default}
+.meter{flex:1;min-width:70px;background:var(--panel);border-radius:6px;padding:4px 8px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.meter small{color:var(--soft);font-size:11px;line-height:1.2}
+.track{position:relative;height:8px;border-radius:2px;overflow:hidden;background:linear-gradient(90deg,#3fae5a 0 66.7%,#e8c13d 66.7% 85%,#e5484d 85%)}
+.track i{position:absolute;inset:0 0 0 auto;width:100%;background:#14161c;transition:width .12s linear}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 6px 0;flex:none}
 .tabs button{border:1px solid var(--line);background:none;border-radius:6px;padding:4px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#14161c;border-color:var(--ink);font-weight:600}
@@ -99,10 +115,72 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .actions button,footer button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 10px}
 .actions button:first-child{background:var(--blue);border-color:var(--blue);color:#08132b;font-weight:600}
+.actions button.stop:first-child{background:var(--red);border-color:var(--red);color:#fff}
 footer{flex:none;display:flex;gap:6px;padding:6px;border-top:1px solid var(--line)}
 footer button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #next-shot{flex:3;background:var(--blue);border-color:var(--blue);color:#08132b;font-weight:600;text-align:start;min-height:40px;padding:3px 10px}
-#next-shot small{display:block;font-weight:400}
+#next-shot small{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+#list{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:40px;padding:0;font-size:18px}
+.snug{display:grid;grid-template:"status" auto "tabs" auto "main" minmax(0,1fr) "footer" auto "tools" auto/minmax(0,1fr);padding:4px 4px 0}
+.snug .status{grid-area:status;padding:0;gap:4px}
+.snug .chip{padding:2px 7px;display:flex;align-items:baseline;gap:6px}
+.snug .chip small{flex:none}
+.snug .chip b{min-width:0}
+.snug .tools{grid-area:tools;padding:0 0 4px;gap:4px}
+.snug footer[hidden]+.tools{padding-top:4px}
+.snug .tools button{min-width:52px;padding:2px 6px}
+.snug .meter{padding:3px 7px}
+.snug .tabs{grid-area:tabs;padding:4px 0 0}
+.snug .tabs button{flex:1;padding:2px 8px}
+.snug main{grid-area:main}
+.snug .plan,.snug .palette{padding:4px 0}
+.snug footer{grid-area:footer;padding:4px 0}
+.snug footer button{padding:2px 9px}
+.snug #next-shot{min-height:38px;line-height:1.25}
+.snug .part{padding:3px 6px}
+.snug .scene{min-height:28px;padding:2px 6px}
+.snug .add{width:28px;min-height:28px}
+.compact{display:grid;grid-template:"status footer tools tabs" auto "main main main main" minmax(0,1fr)/minmax(0,auto) minmax(0,1fr) auto auto;column-gap:5px;padding:4px}
+.compact .status{grid-area:status;padding:0;max-width:300px}
+.compact .chip{padding:2px 8px;min-width:80px}
+.compact .tools,.compact footer[hidden]+.tools{grid-area:tools;padding:0;gap:4px;border:0}
+.compact .tools button{min-width:54px;padding:2px 7px}
+.compact .meter{flex:0 0 76px;min-width:0;padding:2px 8px}
+.compact .tabs{grid-area:tabs;padding:0;align-items:center;flex-wrap:nowrap}
+.compact .tabs button{padding:3px 8px}
+.compact main{grid-area:main}
+.compact .plan,.compact .palette{padding:4px 0 0}
+.compact footer{grid-area:footer;padding:0;border:0}
+.compact footer button{padding:1px 10px}
+.compact #next-shot{min-height:38px;line-height:1.25}
+.compact #edit{flex:0 1 auto}
+.compact .notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:4px;overflow-y:auto;text-align:start}
+.compact .notice p{margin:0;flex:0 1 auto}
+.compact .actions button{padding:4px 10px}
+.compact .modal{padding:4px}
+.row .notice{flex-wrap:nowrap;height:100%;padding:0 4px}
+.row .notice b{line-height:1.2}
+.row .notice p{min-width:0;max-height:2.5em;overflow:hidden;font-size:12px;line-height:1.25}
+.row .actions{flex:none;flex-wrap:nowrap}
+.row.slim .notice p{display:none}
+.mini #list{grid-area:list}
+.mini #edit{display:none}
+.mini.bar{grid-template:"status footer tools list" minmax(0,1fr)/minmax(0,auto) minmax(0,1fr) auto auto}
+.mini.bar .status,.mini.bar footer{align-items:stretch}
+.mini.bar .chip{display:flex;flex-direction:column;justify-content:center}
+.mini.bar main,.mini.bar .tabs{display:none}
+.mini.open{grid-template:"tabs main list" minmax(0,1fr)/auto minmax(0,1fr) auto}
+.mini.open .status,.mini.open .tools,.mini.open footer{display:none}
+.mini.open .tabs{flex-direction:column;align-items:stretch;justify-content:center}
+.mini.open .plan,.mini.open .palette{padding:0}
+.mini .modal{padding:0}
+.mini .box{max-width:none;height:100%;flex-direction:row-reverse}
+.mini .head{padding:4px;align-items:stretch}
+.mini .head b{display:none}
+.mini .head button{height:auto;width:40px}
+.mini .box .grid{flex:1;padding:4px;align-content:start}
+.slim.compact .meter,.slim.mini.bar .chip--live{display:none}
+.narrow.compact .tools button{min-width:0;padding:2px 5px}
 `;
 
 export const DOCK_JS = `
@@ -113,18 +191,36 @@ export const DOCK_JS = `
   var EDGE_PX = 36;
   var EDGE_WAIT_MS = 350;
   var WIDE_PX = 560;
+  // Shorter than this, what's live, the next shot and the tabs share one row.
+  var COMPACT_PX = 260;
+  // Shorter than this, everything is closer together.
+  var SNUG_PX = 500;
+  // Shorter still, or without the width for that: only the row, and a button
+  // that opens the list in its place.
+  var MINI_PX = 130;
+  var COMPACT_WIDTH_PX = 520;
+  var SLIM_PX = 440;
+  var NARROW_PX = 300;
+  // A question about the recording or the stream left alone goes away.
+  var CONFIRM_MS = 10000;
   var root = $('main').parentElement;
   var state = null;
   var online = false;
   var song = null;
   var tab = 'meeting';
   var arranging = false;
+  var compact = false;
+  var mini = false;
+  var listOpen = false;
   // Where the meeting is in the plan: the key of the shot last picked in it.
   var here = '';
   var hereBefore = '';
   // What the scene picked in the modal is for, while it's open.
   var adding = null;
   var opener = '';
+  // The output to start or stop, once confirmed.
+  var confirming = null;
+  var confirmTimer = 0;
   var drag = null;
   var justDragged = false;
 
@@ -250,6 +346,7 @@ export const DOCK_JS = `
   function go(key, scene) {
     hereBefore = here;
     here = key;
+    listOpen = false;
     send({ scene: scene, type: 'pick' });
     render();
     var el = document.querySelector('.scene.here');
@@ -269,6 +366,7 @@ export const DOCK_JS = `
     $('notice').hidden = false;
     $('noticeTitle').textContent = title;
     $('noticeText').textContent = text;
+    $('notice').title = text;
     fill($('noticeActions'), actions || []);
   }
 
@@ -433,6 +531,47 @@ export const DOCK_JS = `
     fill($('plan'), [list]);
   }
 
+  function ask(output) {
+    clearTimeout(confirmTimer);
+    confirming = output && { active: state.outputs[output].startedAt === null, output: output };
+    if (output) confirmTimer = setTimeout(function () { ask(null); }, CONFIRM_MS);
+    render();
+  }
+
+  function clock(startedAt) {
+    var seconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var hours = Math.floor(seconds / 3600);
+    return (hours ? hours + ':' : '') + pad(Math.floor(seconds / 60) % 60) + ':' + pad(seconds % 60);
+  }
+
+  function renderTools() {
+    if (!state || $('tools').hidden) return;
+    ['recording', 'streaming'].forEach(function (output) {
+      var info = state.outputs[output];
+      var el = $(output);
+      var on = info.startedAt !== null;
+      var label = state.text[output + (on ? 'Stop' : 'Start')];
+      el.disabled = info.busy;
+      el.classList.toggle('on', on);
+      el.title = label;
+      el.setAttribute('aria-label', label);
+      fill(el, [
+        make('small', '', state.text[output]),
+        document.createTextNode(info.busy ? '…' : on ? clock(info.startedAt) : '●')
+      ]);
+    });
+    $('volume').textContent = state.text.volume;
+    $('track').setAttribute('aria-label', state.text.volume);
+  }
+
+  function showLevel(level) {
+    var db = level ? level.db : -60;
+    $('cover').style.width = -db / 0.6 + '%';
+    $('track').setAttribute('aria-valuenow', db);
+    $('meter').title = level ? level.name + ': ' + db + ' dB' : '';
+  }
+
   function renderTabs() {
     var tabs = [['meeting', state.text.meeting], ['all', state.text.all]];
     fill($('tabs'), tabs.map(function (item) {
@@ -446,7 +585,9 @@ export const DOCK_JS = `
     if (drag && drag.ghost) return;
     var text = state ? state.text : null;
     var ready = online && !!state && state.connection === 'connected';
-    var asking = ready && !!state.question;
+    // It changed meanwhile, in OBS or by itself.
+    if (!ready || (confirming && (state.outputs[confirming.output].startedAt === null) !== confirming.active)) confirming = null;
+    var asking = ready && (!!state.question || !!confirming);
     var planned = ready && state.parts.length > 0;
     if (!planned) arranging = false;
     if (!planned || asking || (adding && adding.part && !partOf(adding.part))) adding = null;
@@ -454,11 +595,22 @@ export const DOCK_JS = `
     var meeting = tab === 'meeting' || arranging;
     root.classList.toggle('arranging', arranging);
     $('status').hidden = !ready;
+    $('tools').hidden = !ready || (mini && asking);
     $('tabs').hidden = !ready || asking || arranging;
     $('palette').hidden = !ready || asking || meeting;
     $('plan').hidden = !planned || asking || !meeting;
-    $('footer').hidden = !planned || asking || !meeting;
     $('notice').hidden = true;
+    // In the smallest size: the row, or the list (or a question) in its place.
+    var bar = mini && planned && !asking && !listOpen;
+    $('footer').hidden = !planned || asking || (!meeting && !compact);
+    root.classList.toggle('bar', bar);
+    root.classList.toggle('open', mini && !bar);
+    $('list').hidden = !mini || !planned || asking;
+    if (planned) {
+      $('list').textContent = bar ? '☰' : '×';
+      $('list').title = bar ? text.meeting : text.close;
+      $('list').setAttribute('aria-label', $('list').title);
+    }
     if (!online || !state) {
       notice('M³', text ? text.offline : '…');
       return;
@@ -473,8 +625,21 @@ export const DOCK_JS = `
     $('liveTitle').textContent = '● ' + text.live;
     $('live').textContent = state.live || '—';
     $('nextChip').hidden = !state.next;
+    root.classList.toggle('media', !!state.next);
     $('nextTitle').textContent = text.next;
     $('next').textContent = state.next ? state.next.label : '';
+    renderTools();
+    if (confirming) {
+      var label = text[confirming.output + (confirming.active ? 'Start' : 'Stop')];
+      notice(label, text.confirm, [
+        button(label, function () {
+          send({ active: confirming.active, output: confirming.output, type: 'set-output' });
+          ask(null);
+        }, confirming.active ? '' : 'stop'),
+        button(text.cancel, function () { ask(null); })
+      ]);
+      return;
+    }
     if (asking) {
       notice(text.questionTitle, state.question.text, [
         button(text.keepStage, function () {
@@ -487,7 +652,11 @@ export const DOCK_JS = `
     }
     renderTabs();
     fill($('grid'), state.scenes.map(function (item) {
-      return sceneButton(item.id, function () { send({ scene: item.id, type: 'pick' }); });
+      return sceneButton(item.id, function () {
+        send({ scene: item.id, type: 'pick' });
+        listOpen = false;
+        render();
+      });
     }));
     $('modalClose').title = text.close;
     $('modalClose').setAttribute('aria-label', text.close);
@@ -645,15 +814,42 @@ export const DOCK_JS = `
   $('modal').addEventListener('click', function (event) {
     if (event.target === $('modal')) closeModal();
   });
+  $('recording').addEventListener('click', function () { ask('recording'); });
+  $('streaming').addEventListener('click', function () { ask('streaming'); });
+  setInterval(renderTools, 1000);
   $('edit').addEventListener('click', function () { arranging = !arranging; render(); });
   $('next-shot').addEventListener('click', function () {
     var step = nextStep();
     if (step) go(step.key, step.scene);
   });
 
+  $('list').addEventListener('click', function () {
+    listOpen = !listOpen;
+    render();
+    var el = listOpen && document.querySelector('#plan .scene.here');
+    if (el) el.closest('.part,.trans').scrollIntoView({ block: 'nearest' });
+  });
+
   new ResizeObserver(function () {
-    $('main').classList.toggle('wide', $('main').clientWidth >= WIDE_PX);
-  }).observe($('main'));
+    var width = root.clientWidth;
+    var height = root.clientHeight;
+    var was = [compact, mini].join();
+    var wasMini = mini;
+    compact = height < COMPACT_PX;
+    mini = compact && (height < MINI_PX || width < COMPACT_WIDTH_PX);
+    $('main').classList.toggle('wide', width >= WIDE_PX);
+    root.classList.toggle('compact', compact);
+    root.classList.toggle('snug', !compact && height < SNUG_PX);
+    root.classList.toggle('mini', mini);
+    root.classList.toggle('row', height < MINI_PX);
+    root.classList.toggle('slim', width < SLIM_PX);
+    root.classList.toggle('narrow', width < NARROW_PX);
+    if (was === [compact, mini].join()) return;
+    // No room to arrange anything there.
+    if (mini) arranging = false;
+    if (mini !== wasMini) listOpen = false;
+    render();
+  }).observe(root);
 
   function connect() {
     var source = new EventSource('events');
@@ -663,8 +859,10 @@ export const DOCK_JS = `
       followSong();
       render();
     };
+    source.addEventListener('level', function (event) { showLevel(JSON.parse(event.data)); });
     source.onerror = function () {
       online = false;
+      showLevel(null);
       render();
       // A stream refused outright isn't tried again by the browser itself.
       source.close();

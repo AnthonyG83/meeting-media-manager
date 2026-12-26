@@ -326,6 +326,9 @@ export interface SettingsValues {
   folderToWatch: string;
   hideMediaLogo: boolean;
   includePrinted: boolean;
+  jwconfDock: boolean;
+  jwconfPassword: null | string;
+  jwconfUser: null | string;
   lang: JwLangCode;
   langFallback: JwLangCode | null;
   langSubtitles: JwLangCode | null;

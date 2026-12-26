@@ -236,6 +236,7 @@ const electronApi: ElectronApi = {
   setExecutable: (p) => invoke('setExecutable', p),
   setGraphicsMode: (mode) =>
     invokeWithoutResult('setGraphicsMode', 'set-graphics-mode', mode),
+  setJwconf: (config) => send('setJwconf', config),
   setObsSceneWindow: (m, t) => send('setObsSceneWindow', m, t),
   setPathProbeNotificationPaths: (paths) =>
     send('setPathProbeNotificationPaths', paths),
@@ -254,6 +255,7 @@ const electronApi: ElectronApi = {
   unwatchFolders: () => invoke('unwatchFolders'),
   unzip: (i, o, op) => invoke('unzip', i, o, op),
   updateObsDock: (state) => send('updateObsDock', state),
+  updateObsDockLevel: (level) => send('updateObsDockLevel', level),
   watchFolder: (p) => invoke('watchFolder', p),
   zoomCommand: (c) => invoke('zoomCommand', c),
   zoomTestParticipants: (r) => invoke('zoomTestParticipants', r),
