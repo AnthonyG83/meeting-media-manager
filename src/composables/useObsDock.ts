@@ -7,6 +7,7 @@ import type {
 
 import { watchImmediate } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
+import { useObsOutputs } from 'src/composables/useObsOutputs';
 import useTimer from 'src/composables/useTimer';
 import { isMwMeetingDay, isWeMeetingDay } from 'src/helpers/date';
 import { errorCatcher } from 'src/helpers/error-catcher';
@@ -62,6 +63,11 @@ export function useObsDock({ onCommand, state }: Options) {
   const { obsDockToken, obsShotPlans } = storeToRefs(useAppSettingsStore());
 
   const port = computed(() => getObsDockPort(currentSettings.value));
+
+  const { outputs, setOutput } = useObsOutputs(
+    computed(() => port.value !== null),
+    (level) => globalThis.electronApi.updateObsDockLevel(level),
+  );
 
   const plan = computed<ObsShotPlan>(
     () => obsShotPlans.value[currentCongregation.value] ?? newShotPlan(),
@@ -175,6 +181,7 @@ export function useObsDock({ onCommand, state }: Options) {
     return {
       ...state.value,
       chairman: chairman.value,
+      outputs: { ...outputs },
       parts: parts.value.map((item) => ({
         after: getAfter(item),
         chairman: getChairmanBetween(item),
@@ -190,7 +197,7 @@ export function useObsDock({ onCommand, state }: Options) {
         text: t('obs-skip-stage-for-prayer-explain', { scene: question.scene }),
         use: t('obs-use-scene', { scene: question.scene }),
       },
-      // The recording controls stay in M3.
+      // The scene window's: the dock has its own, with the stream.
       recording: null,
       sections: {
         ayfm: {
@@ -210,11 +217,13 @@ export function useObsDock({ onCommand, state }: Options) {
         all: t('obs-dock-all'),
         arrange: t('obs-dock-arrange'),
         automatic: t('obs-dock-automatic'),
+        cancel: t('cancel'),
         chairman:
           meeting.value === 'we'
             ? t('obs-dock-chairman-weekend')
             : t('obs-dock-chairman-midweek'),
         close: t('close'),
+        confirm: t('obs-dock-confirm'),
         done: t('obs-dock-done'),
         howTo: t('obs-dock-arrange-explain'),
         keepStage: t('obs-keep-stage'),
@@ -229,9 +238,16 @@ export function useObsDock({ onCommand, state }: Options) {
         offline: t('obs-dock-offline'),
         questionTitle: t('obs-skip-stage-for-prayer'),
         reconnect: t('obs-reconnect'),
+        recording: t('obs-dock-record'),
+        recordingStart: t('start-recording'),
+        recordingStop: t('stop-recording'),
         remove: t('obs-dock-remove-shot'),
         removePart: t('obs-dock-remove-part'),
+        streaming: t('obs-dock-stream'),
+        streamingStart: t('obs-dock-start-streaming'),
+        streamingStop: t('obs-dock-stop-streaming'),
         transition: t('obs-dock-transition'),
+        volume: t('obs-dock-volume'),
       },
       transition: transition.value,
     };
@@ -327,7 +343,11 @@ export function useObsDock({ onCommand, state }: Options) {
   };
 
   const removeListener = globalThis.electronApi.onObsDockCommand((command) => {
-    if (!arrange(command)) onCommand(command);
+    if (command.type === 'set-output') {
+      void setOutput(command.output, command.active);
+    } else if (!arrange(command)) {
+      onCommand(command);
+    }
   });
   onBeforeUnmount(() => {
     removeListener();

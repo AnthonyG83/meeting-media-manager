@@ -25,7 +25,12 @@ const { callMock, errorCatcherMock, fakeObsWebSocket } = vi.hoisted(() => {
   return {
     callMock: call,
     errorCatcherMock: vi.fn(),
-    fakeObsWebSocket: { call, off: vi.fn(), on: vi.fn() },
+    fakeObsWebSocket: {
+      call,
+      off: vi.fn(),
+      on: vi.fn(),
+      reidentify: vi.fn(async () => ({})),
+    },
   };
 });
 

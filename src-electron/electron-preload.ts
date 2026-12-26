@@ -254,6 +254,7 @@ const electronApi: ElectronApi = {
   unwatchFolders: () => invoke('unwatchFolders'),
   unzip: (i, o, op) => invoke('unzip', i, o, op),
   updateObsDock: (state) => send('updateObsDock', state),
+  updateObsDockLevel: (level) => send('updateObsDockLevel', level),
   watchFolder: (p) => invoke('watchFolder', p),
   zoomCommand: (c) => invoke('zoomCommand', c),
   zoomTestParticipants: (r) => invoke('zoomTestParticipants', r),

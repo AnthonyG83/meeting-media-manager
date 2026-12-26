@@ -49,6 +49,7 @@ import type {
 } from 'upath';
 
 import type {
+  ObsDockLevel,
   ObsDockState,
   ObsDockStatus,
   ObsSceneWindowCommand,
@@ -642,6 +643,8 @@ export interface ElectronApi {
   ) => Promise<UnzipResult[]>;
   /** Sends the OBS dock what to show. */
   updateObsDock: (state: ObsDockState) => void;
+  /** Sends the OBS dock how loud OBS's sound is, null when unknown. */
+  updateObsDockLevel: (level: null | ObsDockLevel) => void;
   watchFolder: (path: string) => Promise<void>;
   /** Runs one complete Zoom action through the Zoom helper. */
   zoomCommand: (command: ZoomCommand) => Promise<ZoomCommandResult>;
@@ -867,6 +870,7 @@ export type ElectronIpcSendKey =
   | 'unregisterAllShortcuts'
   | 'unregisterShortcut'
   | 'updateObsDock'
+  | 'updateObsDockLevel'
   | 'websiteWindowClosed'
   | 'zoomWebsiteWindow';
 

@@ -88,6 +88,7 @@ import {
   startObsDock,
   stopObsDock,
   updateObsDock,
+  updateObsDockLevel,
 } from 'src-electron/main/obs-dock';
 import { openFolder } from 'src-electron/main/open-folder';
 import { exportHtmlToPdf } from 'src-electron/main/pdf';
@@ -499,6 +500,10 @@ handleIpcSend('stopObsDock', () => {
 
 handleIpcSend('updateObsDock', (_e, state: unknown) => {
   updateObsDock(state);
+});
+
+handleIpcSend('updateObsDockLevel', (_e, level: unknown) => {
+  updateObsDockLevel(level);
 });
 
 // What's picked in the OBS dock goes to the main window, which switches scenes.

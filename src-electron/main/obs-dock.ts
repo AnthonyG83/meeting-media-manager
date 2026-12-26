@@ -65,10 +65,8 @@ export const parseObsDockCommand = (
   value: unknown,
 ): null | ObsSceneWindowCommand => {
   if (!value || typeof value !== 'object') return null;
-  const { count, part, scene, scenes, section, type } = value as Record<
-    string,
-    unknown
-  >;
+  const { active, count, output, part, scene, scenes, section, type } =
+    value as Record<string, unknown>;
   switch (type) {
     case 'keep-stage':
     case 'reconnect':
@@ -79,6 +77,11 @@ export const parseObsDockCommand = (
     case 'set-chairman':
     case 'set-transition':
       return scene === '' || isText(scene) ? { scene, type } : null;
+    case 'set-output':
+      return typeof active === 'boolean' &&
+        (output === 'recording' || output === 'streaming')
+        ? { active, output, type }
+        : null;
     case 'set-part':
       return isText(part) &&
         Array.isArray(scenes) &&
@@ -234,6 +237,15 @@ export const updateObsDock = (state: unknown) => {
   if (!state || typeof state !== 'object') return;
   latestState = state as ObsDockState;
   for (const client of clients) sendState(client, latestState);
+};
+
+/**
+ * Sends the dock how loud OBS's sound is. Not kept: a new one follows soon.
+ * @param level The loudest source, from the renderer
+ */
+export const updateObsDockLevel = (level: unknown) => {
+  const message = `event: level\ndata: ${JSON.stringify(level ?? null)}\n\n`;
+  for (const client of clients) client.write(message);
 };
 
 export const stopObsDock = () => {

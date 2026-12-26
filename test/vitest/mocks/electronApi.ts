@@ -360,6 +360,7 @@ export const electronApi: ElectronApi = {
     throw new Error('Function not implemented.');
   },
   updateObsDock: () => void 0,
+  updateObsDockLevel: () => void 0,
   watchFolder: async function (path) {
     throw new Error('Function not implemented.');
   },

@@ -64,6 +64,13 @@ describe('parseObsDockCommand', () => {
         type: 'set-part-transition',
       }),
     ).toEqual({ part: 'gems', scene: '', type: 'set-part-transition' });
+    expect(
+      parseObsDockCommand({
+        active: false,
+        output: 'streaming',
+        type: 'set-output',
+      }),
+    ).toEqual({ active: false, output: 'streaming', type: 'set-output' });
   });
 
   it.each([
@@ -78,6 +85,8 @@ describe('parseObsDockCommand', () => {
     { count: 1.5, section: 'ayfm', type: 'set-part-count' },
     { count: 2, section: 'tgw', type: 'set-part-count' },
     { type: 'set-chairman' },
+    { active: true, output: 'virtualcam', type: 'set-output' },
+    { output: 'recording', type: 'set-output' },
     { type: 'set-transition' },
     { type: 'toggle-recording' },
   ])('refuses %j', (value) => {

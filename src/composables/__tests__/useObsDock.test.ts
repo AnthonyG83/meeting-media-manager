@@ -25,6 +25,11 @@ vi.mock('src/helpers/workbook-parts', () => ({
   getWorkbookParts: getWorkbookPartsMock,
 }));
 
+const setOutputMock = vi.hoisted(() => vi.fn());
+vi.mock('src/composables/useObsOutputs', () => ({
+  useObsOutputs: () => ({ outputs: {}, setOutput: setOutputMock }),
+}));
+
 installQuasarPlugin();
 installPinia({ stubActions: false });
 enableAutoUnmount(afterEach);
@@ -288,6 +293,13 @@ describe('useObsDock', () => {
       },
       other,
     });
+    expect(onCommand).not.toHaveBeenCalled();
+  });
+
+  it('starts and stops the recording and the stream itself', () => {
+    mountDock();
+    send({ active: true, output: 'streaming', type: 'set-output' });
+    expect(setOutputMock).toHaveBeenCalledExactlyOnceWith('streaming', true);
     expect(onCommand).not.toHaveBeenCalled();
   });
 
