@@ -1,4 +1,5 @@
 import type {
+  JwconfConfig,
   ObsDockState,
   ObsSceneWindowCommand,
   ObsSceneWindowState,
@@ -351,6 +352,7 @@ export function useObsDock({ onCommand, state }: Options) {
   });
   onBeforeUnmount(() => {
     removeListener();
+    if (jwconf.value) globalThis.electronApi.setJwconf(null);
     if (port.value !== null) globalThis.electronApi.stopObsDock();
   });
 
@@ -358,6 +360,35 @@ export function useObsDock({ onCommand, state }: Options) {
     if (newPort !== null) void start(newPort);
     else if (oldPort) globalThis.electronApi.stopObsDock();
   });
+
+  // The JWConf dock, on the same server.
+  const jwconf = computed<JwconfConfig | null>(() => {
+    if (port.value === null || !currentSettings.value?.jwconfDock) return null;
+    return {
+      password: currentSettings.value.jwconfPassword ?? '',
+      texts: {
+        attending: t('jwconf-dock-attending'),
+        badAccount: t('jwconf-dock-bad-account'),
+        callers: t('jwconf-dock-callers'),
+        connecting: t('jwconf-dock-connecting'),
+        count: t('jwconf-dock-count'),
+        device: t('jwconf-dock-device'),
+        empty: t('jwconf-dock-empty'),
+        name: t('jwconf-dock-name'),
+        noAccount: t('jwconf-dock-no-account'),
+        offline: t('jwconf-dock-offline'),
+        start: t('jwconf-dock-start'),
+        waiting: t('jwconf-dock-waiting'),
+      },
+      user: currentSettings.value.jwconfUser?.trim() ?? '',
+    };
+  });
+  watchImmediate(
+    () => JSON.stringify(jwconf.value),
+    (_new, old) => {
+      if (jwconf.value || old) globalThis.electronApi.setJwconf(jwconf.value);
+    },
+  );
 
   watchImmediate(
     [dockState, port],

@@ -403,7 +403,8 @@
                       </q-item-label>
                       <q-item-label
                         v-if="
-                          settingId === 'obsPassword' &&
+                          (settingId === 'obsPassword' ||
+                            settingId === 'jwconfPassword') &&
                           !isSecretEncryptionAvailable
                         "
                         caption
@@ -457,6 +458,11 @@
                   <ObsDockAddress
                     v-if="settingId === 'obsDockPort'"
                     class="q-px-md q-pb-sm"
+                  />
+                  <ObsDockAddress
+                    v-if="settingId === 'jwconfPassword'"
+                    class="q-px-md q-pb-sm"
+                    jwconf
                   />
                 </template>
               </div>

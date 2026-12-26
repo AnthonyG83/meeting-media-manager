@@ -9,6 +9,7 @@ import type {
   ExternalWebsite,
   ExtractNestedZipEntryOptions,
   FileDialogFilter,
+  JwconfConfig,
   JwSiteParams,
   MediaAccessStatus,
   NavigateWebsiteAction,
@@ -82,6 +83,7 @@ import {
   watchFolder,
 } from 'src-electron/main/fs';
 import { convertHeic } from 'src-electron/main/heic';
+import { setJwconf } from 'src-electron/main/jwconf';
 import { setStartupTaskEnabled } from 'src-electron/main/msix';
 import {
   setObsDockCommandListener,
@@ -493,6 +495,10 @@ handleIpcSend('moveTimerWindow', async (_e, displayNr, fullscreen) => {
 handleIpcInvoke('startObsDock', async (_e, port: unknown, token: unknown) =>
   startObsDock(port, token),
 );
+
+handleIpcSend('setJwconf', (_e, config: JwconfConfig | null) => {
+  setJwconf(config);
+});
 
 handleIpcSend('stopObsDock', () => {
   stopObsDock();

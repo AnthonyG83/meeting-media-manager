@@ -236,6 +236,7 @@ const electronApi: ElectronApi = {
   setExecutable: (p) => invoke('setExecutable', p),
   setGraphicsMode: (mode) =>
     invokeWithoutResult('setGraphicsMode', 'set-graphics-mode', mode),
+  setJwconf: (config) => send('setJwconf', config),
   setObsSceneWindow: (m, t) => send('setObsSceneWindow', m, t),
   setPathProbeNotificationPaths: (paths) =>
     send('setPathProbeNotificationPaths', paths),

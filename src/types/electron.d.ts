@@ -49,6 +49,7 @@ import type {
 } from 'upath';
 
 import type {
+  JwconfConfig,
   ObsDockLevel,
   ObsDockState,
   ObsDockStatus,
@@ -619,6 +620,8 @@ export interface ElectronApi {
   setExecutable: (path: string) => Promise<boolean>;
   setGraphicsMode: (mode: GraphicsMode) => void;
   /** Shows, hides (collapsed) or closes M³'s OBS scene window. */
+  /** Turns the JWConf dock on for an account, or off with null. */
+  setJwconf: (config: JwconfConfig | null) => void;
   setObsSceneWindow: (mode: ObsSceneWindowMode, alwaysOnTop: boolean) => void;
   setPathProbeNotificationPaths: (paths: string[]) => void;
   showFileOnWindows: (filePath: string) => Promise<void>;
@@ -858,6 +861,7 @@ export type ElectronIpcSendKey =
   | 'resumeAllDownloads'
   | 'setClockCorrection'
   | 'setElectronUrlVariables'
+  | 'setJwconf'
   | 'setObsSceneWindow'
   | 'setPathProbeNotificationPaths'
   | 'stopObsDock'

@@ -36,12 +36,15 @@ interface Store {
   setupUnfinished: Partial<Record<string, boolean>>;
 }
 
+/** The passwords in a profile, never written to disk as plain text. */
+const PASSWORD_SETTINGS = ['jwconfPassword', 'obsPassword'] as const;
+
 /**
- * Runs every congregation's `obsPassword` through `transform` (encrypting on
- * save, decrypting on load), so the OBS websocket password is never written
- * to disk as plain text. Returns a new object; does not mutate `state`.
+ * Runs every congregation's passwords (`obsPassword`, for the OBS websocket,
+ * and `jwconfPassword`) through `transform` (encrypting on save, decrypting
+ * on load), so they're never written to disk as plain text. Returns a new object; does not mutate `state`.
  * @param state The store state to transform
- * @param transform The function to apply to each non-empty obsPassword
+ * @param transform The function to apply to each non-empty password
  */
 export const transformObsPasswords = (
   state: Store,
@@ -51,9 +54,15 @@ export const transformObsPasswords = (
   congregations: Object.fromEntries(
     Object.entries(state.congregations).map(([id, congregation]) => [
       id,
-      congregation?.obsPassword
-        ? { ...congregation, obsPassword: transform(congregation.obsPassword) }
-        : congregation,
+      congregation && {
+        ...congregation,
+        ...Object.fromEntries(
+          PASSWORD_SETTINGS.flatMap((key) => {
+            const password = congregation[key];
+            return password ? [[key, transform(password)]] : [];
+          }),
+        ),
+      },
     ]),
   ),
 });
@@ -103,11 +112,14 @@ export const missingSettingsBackfillOverrides: Partial<SettingsValues> = {
 const UNREADABLE_PROFILES_KEY = 'congregation-settings-unreadable';
 
 /**
- * Empties the OBS passwords in the text of the saved profiles, also one cut
+ * Empties the OBS and JWConf passwords in the text of the saved profiles, also one cut
  * off at the end of the text.
  */
 const withoutObsPasswords = (data: string) =>
-  data.replaceAll(/"obsPassword":"(?:[^"\\]|\\.)*\\?"?/gs, '"obsPassword":""');
+  data.replaceAll(
+    /"(jwconfPassword|obsPassword)":"(?:[^"\\]|\\.)*\\?"?/gs,
+    '"$1":""',
+  );
 
 /**
  * Keeps a copy of saved profiles that can't be read, and reports them. The
@@ -200,14 +212,17 @@ export const useCongregationSettingsStore = defineStore(
         // congregation still shares the same plaintext password, keep the
         // entry for it - otherwise deleting one of them would force a
         // redundant blocking encryptSecretSync on the survivor's next save.
-        const congregation = this.congregations[id];
-        if (congregation?.obsPassword) {
-          const stillUsed = Object.entries(this.congregations).some(
-            ([otherId, other]) =>
-              otherId !== String(id) &&
-              other?.obsPassword === congregation.obsPassword,
-          );
-          if (!stillUsed) removeObsPasswordFromCache(congregation.obsPassword);
+        const passwordsOf = (congId: string) =>
+          PASSWORD_SETTINGS.map((key) => this.congregations[congId]?.[key]);
+        const stillUsed = new Set(
+          Object.keys(this.congregations)
+            .filter((otherId) => otherId !== String(id))
+            .flatMap(passwordsOf),
+        );
+        for (const password of passwordsOf(String(id))) {
+          if (password && !stillUsed.has(password)) {
+            removeObsPasswordFromCache(password);
+          }
         }
 
         delete this.congregations[id];

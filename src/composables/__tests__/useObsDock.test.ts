@@ -1,5 +1,6 @@
 import type { WorkbookParts } from 'src/helpers/workbook-parts';
 import type {
+  JwconfConfig,
   ObsDockState,
   ObsSceneWindowCommand,
   ObsSceneWindowState,
@@ -53,6 +54,7 @@ const windowState: ObsSceneWindowState = {
 };
 
 describe('useObsDock', () => {
+  const setJwconf = vi.fn<(config: JwconfConfig | null) => void>();
   const start = vi.fn(async () => ({ running: true }));
   const stop = vi.fn();
   const update = vi.fn<(state: ObsDockState) => void>();
@@ -93,6 +95,7 @@ describe('useObsDock', () => {
         send = callback;
         return () => undefined;
       },
+      setJwconf,
       startObsDock: start,
       stopObsDock: stop,
       updateObsDock: update,
@@ -111,6 +114,29 @@ describe('useObsDock', () => {
     useAppSettingsStore().obsDockToken = '';
     useAppSettingsStore().obsShotPlans = {};
     selectDay(2);
+  });
+
+  it('turns the JWConf dock on for its account, and off', async () => {
+    const wrapper = mountDock();
+    await flushPromises();
+    expect(setJwconf).not.toHaveBeenCalled();
+    const hall = useCongregationSettingsStore().congregations['hall'];
+    if (!hall) throw new Error('No profile');
+    Object.assign(hall, {
+      jwconfDock: true,
+      jwconfPassword: 'secret',
+      jwconfUser: ' hall ',
+    });
+    await flushPromises();
+    expect(setJwconf).toHaveBeenLastCalledWith(
+      expect.objectContaining({ password: 'secret', user: 'hall' }),
+    );
+    hall.obsDock = false;
+    await flushPromises();
+    expect(setJwconf).toHaveBeenLastCalledWith(null);
+    expect(setJwconf).toHaveBeenCalledTimes(2);
+    wrapper.unmount();
+    expect(setJwconf).toHaveBeenCalledTimes(2);
   });
 
   it('serves the dock while it is on, at an address that stays the same', async () => {

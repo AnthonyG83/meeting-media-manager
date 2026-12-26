@@ -15,6 +15,8 @@ const REDACTED = '[redacted]';
 // Congregation settings that identify a congregation, or are secrets.
 const REDACTED_SETTINGS = [
   'congregationName',
+  'jwconfPassword',
+  'jwconfUser',
   'obsPassword',
   'settingsPin',
   'zoomMeetingManagerMeetingId',

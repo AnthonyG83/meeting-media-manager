@@ -1,7 +1,7 @@
 <template>
   <div v-if="url">
     <div class="text-caption text-dark-grey q-mb-xs">
-      {{ t('obs-dock-how-to') }}
+      {{ t(jwconf ? 'jwconf-dock-how-to' : 'obs-dock-how-to') }}
     </div>
     <div class="row items-center no-wrap q-gutter-x-sm">
       <code class="col ellipsis">{{ url }}</code>
@@ -33,15 +33,21 @@ import { useI18n } from 'vue-i18n';
 
 // What to paste into OBS Studio's Custom Browser Docks.
 
+const { jwconf } = defineProps<{
+  /** The JWConf dock's address, not the scene dock's. */
+  jwconf?: boolean;
+}>();
+
 const { t } = useI18n();
 const { currentSettings } = storeToRefs(useCurrentStateStore());
 const { obsDockToken } = storeToRefs(useAppSettingsStore());
 
 const url = computed(() => {
   const port = getObsDockPort(currentSettings.value);
-  return port && obsDockToken.value
-    ? getObsDockUrl(port, obsDockToken.value)
-    : '';
+  if (!port || !obsDockToken.value) return '';
+  if (jwconf && !currentSettings.value?.jwconfDock) return '';
+  const address = getObsDockUrl(port, obsDockToken.value);
+  return jwconf ? `${address}jwconf` : address;
 });
 
 const copyUrl = async () => {

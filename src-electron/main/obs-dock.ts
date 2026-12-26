@@ -1,4 +1,5 @@
 import type {
+  JwconfDockState,
   ObsDockState,
   ObsDockStatus,
   ObsSceneWindowCommand,
@@ -11,6 +12,11 @@ import {
   type Server,
   type ServerResponse,
 } from 'node:http';
+import {
+  JWCONF_CSS,
+  JWCONF_HTML,
+  JWCONF_JS,
+} from 'src-electron/main/jwconf-page';
 import { DOCK_CSS, DOCK_HTML, DOCK_JS } from 'src-electron/main/obs-dock-page';
 import { captureElectronError } from 'src-electron/main/utils';
 import { log } from 'src/shared/vanilla';
@@ -40,6 +46,11 @@ let keepaliveTimer: ReturnType<typeof setInterval> | undefined;
 let onCommand: ((command: ObsSceneWindowCommand) => void) | undefined;
 const clients = new Set<ServerResponse>();
 
+// The JWConf dock, served by the same server (see jwconf.ts).
+let latestJwconf: JwconfDockState | null = null;
+let onJwconfShown: ((shown: boolean) => void) | undefined;
+const jwconfClients = new Set<ServerResponse>();
+
 const HEADERS = {
   'Cache-Control': 'no-store',
   'Content-Security-Policy':
@@ -51,6 +62,11 @@ const HEADERS = {
 /** Where M3 gets what's picked in the dock. */
 export const setObsDockCommandListener = (listener: typeof onCommand) => {
   onCommand = listener;
+};
+
+/** Where M3 hears whether OBS shows the JWConf dock. */
+export const setJwconfDockListener = (listener: typeof onJwconfShown) => {
+  onJwconfShown = listener;
 };
 
 const isText = (value: unknown): value is string =>
@@ -144,7 +160,10 @@ const isServerToken = (token: string) => {
 const isAllowedHost = (host: string | undefined) =>
   host === `${HOST}:${serverPort}` || host === `localhost:${serverPort}`;
 
-const sendState = (client: ServerResponse, state: ObsDockState) => {
+const sendState = (
+  client: ServerResponse,
+  state: JwconfDockState | ObsDockState,
+) => {
   client.write(`data: ${JSON.stringify(state)}\n\n`);
 };
 
@@ -163,13 +182,28 @@ const handleCommand = async (req: IncomingMessage, res: ServerResponse) => {
   end(res, 204);
 };
 
-const handleEvents = (res: ServerResponse) => {
+const openEvents = (res: ServerResponse) => {
   res.writeHead(200, {
     ...HEADERS,
     Connection: 'keep-alive',
     'Content-Type': 'text/event-stream',
   });
   res.write(': connected\n\n');
+};
+
+const handleJwconfEvents = (res: ServerResponse) => {
+  openEvents(res);
+  jwconfClients.add(res);
+  if (latestJwconf) sendState(res, latestJwconf);
+  onJwconfShown?.(true);
+  res.on('close', () => {
+    jwconfClients.delete(res);
+    if (!jwconfClients.size) onJwconfShown?.(false);
+  });
+};
+
+const handleEvents = (res: ServerResponse) => {
+  openEvents(res);
   clients.add(res);
   if (latestState) sendState(res, latestState);
   res.on('close', () => {
@@ -220,13 +254,27 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     case 'events':
       handleEvents(res);
       return;
+    case 'jwconf':
+      sendFile('text/html', JWCONF_HTML);
+      return;
+    case 'jwconf-events':
+      handleJwconfEvents(res);
+      return;
+    case 'jwconf.css':
+      sendFile('text/css', JWCONF_CSS);
+      return;
+    case 'jwconf.js':
+      sendFile('text/javascript', JWCONF_JS);
+      return;
     default:
       end(res, 404);
   }
 };
 
 const pingClients = () => {
-  for (const client of clients) client.write(': ping\n\n');
+  for (const client of [...clients, ...jwconfClients]) {
+    client.write(': ping\n\n');
+  }
 };
 
 /**
@@ -248,11 +296,22 @@ export const updateObsDockLevel = (level: unknown) => {
   for (const client of clients) client.write(message);
 };
 
+/**
+ * Sends the JWConf dock who's connected.
+ * @param state What to show, null when the dock is off
+ */
+export const updateJwconfDock = (state: JwconfDockState | null) => {
+  latestJwconf = state;
+  if (!state) return;
+  for (const client of jwconfClients) sendState(client, state);
+};
+
 export const stopObsDock = () => {
   clearInterval(keepaliveTimer);
   keepaliveTimer = undefined;
-  for (const client of clients) client.end();
+  for (const client of [...clients, ...jwconfClients]) client.end();
   clients.clear();
+  jwconfClients.clear();
   if (server) {
     server.close();
     log('[obsDock] Stopped', 'obs', 'log');

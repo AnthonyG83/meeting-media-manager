@@ -327,6 +327,7 @@ export const electronApi: ElectronApi = {
   setGraphicsMode: function (mode) {
     throw new Error('Function not implemented.');
   },
+  setJwconf: () => void 0,
   setObsSceneWindow: () => void 0,
   setPathProbeNotificationPaths: function (paths) {
     throw new Error('Function not implemented.');

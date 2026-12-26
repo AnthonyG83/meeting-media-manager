@@ -1,6 +1,45 @@
+/** The loudest audio source in OBS now, for the dock's volume meter. */
+/** The JWConf account, and what the JWConf dock says. */
+export interface JwconfConfig {
+  password: string;
+  texts: JwconfTexts;
+  user: string;
+}
+/** What the JWConf dock shows. */
+export interface JwconfDockState {
+  /** How many are attending, on all connections together. */
+  count: number;
+  status: JwconfStatus;
+  texts: JwconfTexts;
+  viewers: JwconfViewer[];
+}
+
+export type JwconfStatus =
+  'badAccount' | 'connected' | 'connecting' | 'noAccount' | 'offline';
+
+export type JwconfTexts = Record<
+  | 'attending'
+  | 'callers'
+  | 'empty'
+  | 'waiting'
+  | Exclude<JwconfStatus, 'connected'>
+  | keyof JwconfViewer,
+  string
+>;
+
+/** A connection to the meeting. */
+export interface JwconfViewer {
+  /** How many are attending there. */
+  count: number;
+  device: string;
+  name: string;
+  /** Since when, as JWConf writes it. */
+  start: string;
+}
+
 export type ObsConnectionState =
   'connected' | 'connecting' | 'disconnected' | 'notConnected';
-/** The loudest audio source in OBS now, for the dock's volume meter. */
+
 export interface ObsDockLevel {
   /** From -60 to 0. */
   db: number;
