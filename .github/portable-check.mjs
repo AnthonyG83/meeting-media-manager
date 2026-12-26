@@ -90,23 +90,36 @@ report(`started: ${main ? 'main window there' : 'NO main window'}`);
 
 console.log('\n--- opening the program a second time while it runs');
 start();
-for (let i = 0; i < 6; i++) { await sleep(5000); report(`${(i + 1) * 5} s after the second start`); }
+await sleep(15000); report('15 s after the second start');
 main = await waitForMain(5);
 if (main) console.log('settings page:', await openSettings(main));
 
-console.log('\n--- all closed, then restarted from within M3');
-try { execSync('taskkill /F /T /IM "Meeting Media Manager.exe"', { stdio: 'ignore' }); } catch { /* none */ }
-await sleep(8000);
-start();
-main = await waitForMain(120);
-await sleep(4000);
-report('started again');
+
+const PINIA = "document.querySelector('#q-app').__vue_app__.config.globalProperties.$pinia";
+console.log('\n--- dock switched on');
 if (main) {
-  console.log('relaunch', await evaluate(main, 'window.electronApi.relaunchApp(); 1'));
-  for (let i = 0; i < 5; i++) { await sleep(5000); report(`${(i + 1) * 5} s after the restart`); }
-  main = await waitForMain(10);
+  console.log('dock', await evaluate(main, `(() => { const s = ${PINIA}._s.get('current-state').currentSettings; s.obsEnable = true; s.obsPort = '4455'; s.obsPassword = 'x'; s.obsDock = true; return [s.obsDock, s.obsDockPort]; })()`));
+  await sleep(6000);
+  try { const r = await fetch('http://127.0.0.1:8788/'); console.log('dock server answers', r.status); } catch (e) { console.log('dock server: no answer', e.cause?.code); }
+  report('dock on');
+}
+for (const n of [1, 2]) {
+  const gpu = processes().find((p) => /type=gpu/.test(p.CommandLine ?? ''));
+  console.log(`\n--- graphics process ended by force, time ${n}: ${gpu ? 'done' : 'there is none'}`);
+  if (gpu) try { execSync(`taskkill /F /PID ${gpu.ProcessId}`, { stdio: 'ignore' }); } catch { /* gone */ }
+  await sleep(8000);
+  report(`8 s after that`);
+}
+await sleep(15000);
+report('15 s later');
+main = await waitForMain(20);
+console.log(main ? `settings page: ${await openSettings(main)}` : 'NO main window');
+if (main) {
+  console.log('\n--- restarted from within M3', await evaluate(main, 'window.electronApi.relaunchApp(); 1'));
+  await sleep(25000);
+  report('25 s after the restart');
+  main = await waitForMain(20);
   console.log(main ? `settings page: ${await openSettings(main)}` : 'NO main window after the restart');
 }
-await sleep(2000);
 logs();
 process.exit(0);
