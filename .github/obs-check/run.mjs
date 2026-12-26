@@ -31,12 +31,8 @@ const run = async (target, expression) => {
 };
 const until = async (seconds, fn) => { for (let i = 0; i < seconds; i++) { const v = await fn(); if (v) return v; await sleep(1000); } return undefined; };
 
-// The placeholder for StageCam.
-createServer((_, res) => res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<body style="margin:0;background:#1d1f26;color:#c3c8d8;font:16px Segoe UI;display:grid;place-items:center;height:100vh"><p>Placeholder for StageCam</p>')).listen(8900, '127.0.0.1');
-
-for (const url of ['https://report.khconf.com/video_obs.php', 'https://admin.jwconf.com/video_obs.php']) {
-  try { const r = await fetch(url, { signal: AbortSignal.timeout(15000) }); const t = await r.text(); console.log('JWConf page', url, r.status, r.url, '| title', /<title>([^<]*)/i.exec(t)?.[1]?.trim(), '| password box', /type=["']?password/i.test(t), '| x-frame', r.headers.get('x-frame-options')); } catch (e) { console.log('JWConf page', url, e.message, e.cause?.code); }
-}
+// The placeholders for StageCam and JWConf.
+createServer((req, res) => res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<body style="margin:0;background:#1d1f26;color:#c3c8d8;font:16px Segoe UI;display:grid;place-items:center;height:100vh"><p>Placeholder for ' + (req.url === '/jwconf' ? 'JWConf' : 'StageCam') + '</p>')).listen(8900, '127.0.0.1');
 
 // M3, with its sample congregation.
 spawn(exe, ['--remote-debugging-port=9333'], { detached: true, env: { ...process.env, M3_DEMO_MODE: '1' }, stdio: 'ignore' }).unref();
@@ -58,7 +54,7 @@ const conf = join(obsDir, 'config', 'obs-studio');
 mkdirSync(join(conf, 'plugin_config', 'obs-websocket'), { recursive: true });
 writeFileSync(join(obsDir, 'portable_mode.txt'), '');
 writeFileSync(join(conf, 'plugin_config', 'obs-websocket', 'config.json'), JSON.stringify({ alerts_enabled: false, auth_required: true, first_load: false, server_enabled: true, server_password: PASSWORD, server_port: 4455 }));
-const docks = [['M³', dockUrl], ['StageCam', 'http://127.0.0.1:8900/'], ['JWConf', 'https://report.khconf.com/video_obs.php']].map(([title, url], i) => ({ title, url, uuid: `0000000000000000000000000000000${i}` }));
+const docks = [['M³', dockUrl], ['StageCam', 'http://127.0.0.1:8900/'], ['JWConf', 'http://127.0.0.1:8900/jwconf']].map(([title, url], i) => ({ title, url, uuid: `0000000000000000000000000000000${i}` }));
 writeFileSync(join(conf, 'user.ini'), `[General]\nFirstRun=true\nBrowserHWAccel=false\nEnableAutoUpdates=false\n\n[BasicWindow]\nExtraBrowserDocks=${JSON.stringify(docks)}\nDockState=${JSON.parse(readFileSync(join(here, 'docks.json'), 'utf8')).beside}\nPreviewEnabled=true\n`);
 const obsExe = join(obsDir, 'bin', '64bit', 'obs64.exe');
 spawn(obsExe, ['--portable', '--multi', '--disable-updater', '--disable-shutdown-check', '--disable-missing-files-check', '--remote-debugging-port=9222'], { cwd: join(obsDir, 'bin', '64bit'), detached: true, stdio: 'ignore' }).unref();
@@ -109,7 +105,9 @@ for (const [part, scenes] of Object.entries({ 'ayfm-1': ['Table'], 'bible-readin
 await sleep(1500);
 win('-do', 'list');
 win('-do', 'move', '-name', '^OBS ', '-x', '-7', '-y', '0', '-w', '1934', '-h', '547');
-win('-do', 'move', '-name', '^Meeting Media Manager', '-x', '0', '-y', '540', '-w', '1920', '-h', '500');
+win('-do', 'hide', '-name', '^Media Player');
+win('-do', 'hide', '-name', 'hosted-compute-agent');
+win('-do', 'move', '-name', '^Meeting media - M', '-x', '0', '-y', '540', '-w', '1920', '-h', '500');
 await sleep(2500); await shot('1-obs-and-m3');
 
 const dock = await until(10, async () => (await targets(9222)).find((t) => t.url.startsWith(dockUrl)));
@@ -140,6 +138,11 @@ if (dock) {
   await press('[data-part] .add'); await shot('5-add-a-shot'); await press('#modalClose');
 }
 win('-do', 'list');
+// The screenshots, in the log.
+for (const f of readdirSync(out).filter((name) => name.endsWith('.png'))) {
+  const text = readFileSync(join(out, f)).toString('base64');
+  for (let at = 0; at < text.length; at += 20000) console.log(`IMG|${f}|${text.slice(at, at + 20000)}`);
+}
 const logs = join(conf, 'logs');
 if (existsSync(logs)) for (const f of readdirSync(logs)) console.log(readFileSync(join(logs, f), 'utf8').split('\n').filter((l) => /adapter|browser|error|fail|warn/i.test(l) && !/secret|password/i.test(l)).slice(0, 30).join('\n').replaceAll(token, '<secret>'));
 process.exit(0);
