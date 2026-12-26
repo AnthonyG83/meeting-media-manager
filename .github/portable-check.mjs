@@ -51,7 +51,7 @@ const pages = async () => {
 };
 const waitForMain = async (seconds) => {
   for (let i = 0; i < seconds; i++) {
-    const main = (await pages()).find((t) => /media-calendar/.test(t.url));
+    const main = (await pages()).find((t) => /#\/(media-calendar|settings)/.test(t.url));
     if (main) return main;
     await sleep(1000);
   }

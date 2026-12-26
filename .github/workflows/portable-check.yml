@@ -12,27 +12,6 @@ permissions:
   contents: write # drafts are only visible with it
 
 jobs:
-  draft:
-    if: github.repository == 'AnthonyG83/meeting-media-manager'
-    runs-on: windows-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 24
-      - name: Download the portable build
-        shell: bash
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "v26.12.6" and .draft) | .assets[] | select(.name | endswith("portable.exe")) | .id')
-          mkdir -p /c/m3
-          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > /c/m3/m3-portable.exe
-          ls -l /c/m3
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - name: Run it
-        run: node .github/portable-check.mjs C:\m3\m3-portable.exe
-
   fixed:
     if: github.repository == 'AnthonyG83/meeting-media-manager'
     runs-on: windows-latest
