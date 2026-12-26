@@ -25,6 +25,7 @@ export const DOCK_HTML = `<!doctype html>
   <button id="next-shot" type="button"></button>
   <button id="edit" type="button"></button>
 </footer>
+<button id="list" type="button" hidden></button>
 <div id="modal" class="modal" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="head"><b id="modalTitle"></b><button id="modalClose" type="button">×</button></div>
@@ -103,6 +104,39 @@ footer{flex:none;display:flex;gap:6px;padding:6px;border-top:1px solid var(--lin
 footer button{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #next-shot{flex:3;background:var(--blue);border-color:var(--blue);color:#08132b;font-weight:600;text-align:start;min-height:40px;padding:3px 10px}
 #next-shot small{display:block;font-weight:400}
+#list{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:40px;padding:0;font-size:18px}
+.compact{display:grid;grid-template:"status footer tabs" auto "main main main" minmax(0,1fr)/minmax(0,auto) minmax(0,1fr) auto;column-gap:5px;padding:4px}
+.compact .status{grid-area:status;padding:0;max-width:300px}
+.compact .chip{padding:2px 8px;min-width:80px}
+.compact .tabs{grid-area:tabs;padding:0;align-items:center;flex-wrap:nowrap}
+.compact .tabs button{padding:3px 8px}
+.compact main{grid-area:main}
+.compact .plan,.compact .palette{padding:4px 0 0}
+.compact footer{grid-area:footer;padding:0;border:0}
+.compact footer button{padding:1px 10px}
+.compact #next-shot{min-height:38px;line-height:1.25}
+.compact #edit{flex:0 1 auto}
+.compact .notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:4px;overflow-y:auto;text-align:start}
+.compact .notice p{margin:0;flex:0 1 auto}
+.compact .actions button{padding:4px 10px}
+.compact .modal{padding:4px}
+.mini #list{grid-area:list}
+.mini #edit{display:none}
+.mini.bar{grid-template:"status footer list" minmax(0,1fr)/minmax(0,auto) minmax(0,1fr) auto}
+.mini.bar .status,.mini.bar footer{align-items:stretch}
+.mini.bar .chip{display:flex;flex-direction:column;justify-content:center}
+.mini.bar main,.mini.bar .tabs{display:none}
+.mini.open{grid-template:"tabs main list" minmax(0,1fr)/auto minmax(0,1fr) auto}
+.mini.open .status,.mini.open footer{display:none}
+.mini.open .tabs{flex-direction:column;align-items:stretch;justify-content:center}
+.mini.open .plan,.mini.open .palette{padding:0}
+.mini .modal{padding:0}
+.mini .box{max-width:none;height:100%;flex-direction:row-reverse}
+.mini .head{padding:4px;align-items:stretch}
+.mini .head b{display:none}
+.mini .head button{height:auto;width:40px}
+.mini .box .grid{flex:1;padding:4px;align-content:start}
+.narrow.mini.bar .chip--live{display:none}
 `;
 
 export const DOCK_JS = `
@@ -113,12 +147,22 @@ export const DOCK_JS = `
   var EDGE_PX = 36;
   var EDGE_WAIT_MS = 350;
   var WIDE_PX = 560;
+  // Shorter than this, what's live, the next shot and the tabs share one row.
+  var COMPACT_PX = 260;
+  // Shorter still, or without the width for that: only the row, and a button
+  // that opens the list in its place.
+  var MINI_PX = 130;
+  var COMPACT_WIDTH_PX = 520;
+  var NARROW_PX = 300;
   var root = $('main').parentElement;
   var state = null;
   var online = false;
   var song = null;
   var tab = 'meeting';
   var arranging = false;
+  var compact = false;
+  var mini = false;
+  var listOpen = false;
   // Where the meeting is in the plan: the key of the shot last picked in it.
   var here = '';
   var hereBefore = '';
@@ -250,6 +294,7 @@ export const DOCK_JS = `
   function go(key, scene) {
     hereBefore = here;
     here = key;
+    listOpen = false;
     send({ scene: scene, type: 'pick' });
     render();
     var el = document.querySelector('.scene.here');
@@ -457,8 +502,18 @@ export const DOCK_JS = `
     $('tabs').hidden = !ready || asking || arranging;
     $('palette').hidden = !ready || asking || meeting;
     $('plan').hidden = !planned || asking || !meeting;
-    $('footer').hidden = !planned || asking || !meeting;
     $('notice').hidden = true;
+    // In the smallest size: the row, or the list (or a question) in its place.
+    var bar = mini && planned && !asking && !listOpen;
+    $('footer').hidden = !planned || asking || (!meeting && !compact);
+    root.classList.toggle('bar', bar);
+    root.classList.toggle('open', mini && !bar);
+    $('list').hidden = !mini || !planned || asking;
+    if (planned) {
+      $('list').textContent = bar ? '☰' : '×';
+      $('list').title = bar ? text.meeting : text.close;
+      $('list').setAttribute('aria-label', $('list').title);
+    }
     if (!online || !state) {
       notice('M³', text ? text.offline : '…');
       return;
@@ -487,7 +542,11 @@ export const DOCK_JS = `
     }
     renderTabs();
     fill($('grid'), state.scenes.map(function (item) {
-      return sceneButton(item.id, function () { send({ scene: item.id, type: 'pick' }); });
+      return sceneButton(item.id, function () {
+        send({ scene: item.id, type: 'pick' });
+        listOpen = false;
+        render();
+      });
     }));
     $('modalClose').title = text.close;
     $('modalClose').setAttribute('aria-label', text.close);
@@ -651,9 +710,30 @@ export const DOCK_JS = `
     if (step) go(step.key, step.scene);
   });
 
+  $('list').addEventListener('click', function () {
+    listOpen = !listOpen;
+    render();
+    var el = listOpen && document.querySelector('#plan .scene.here');
+    if (el) el.closest('.part,.trans').scrollIntoView({ block: 'nearest' });
+  });
+
   new ResizeObserver(function () {
-    $('main').classList.toggle('wide', $('main').clientWidth >= WIDE_PX);
-  }).observe($('main'));
+    var width = root.clientWidth;
+    var height = root.clientHeight;
+    var was = [compact, mini].join();
+    var wasMini = mini;
+    compact = height < COMPACT_PX;
+    mini = compact && (height < MINI_PX || width < COMPACT_WIDTH_PX);
+    $('main').classList.toggle('wide', width >= WIDE_PX);
+    root.classList.toggle('compact', compact);
+    root.classList.toggle('mini', mini);
+    root.classList.toggle('narrow', width < NARROW_PX);
+    if (was === [compact, mini].join()) return;
+    // No room to arrange anything there.
+    if (mini) arranging = false;
+    if (mini !== wasMini) listOpen = false;
+    render();
+  }).observe(root);
 
   function connect() {
     var source = new EventSource('events');
