@@ -14,6 +14,8 @@ For translations of the most important changes, see the [`./release-notes/`](./r
 ### 🐞 Bug Fixes
 
 - 🐞 **Zoom Meeting Manager**: M³ could miss the raised hand of a Zoom participant with a number in brackets in their name, such as "Smith family (3)", and the hands of everyone listed between two such participants. It took those names for headings of Zoom's participants list, like "Waiting room (2)".
+- 🐞 **Portable Version (Windows)**: Opening M³ a second time while it was running deleted most of the running copy's program files, which could cause errors and crashes until it was closed. Each start now has its own files.
+- 🐞 **Portable Version (Windows)**: When M³ restarted itself, such as after repeated graphics crashes or a change of graphics setting, it closed and didn't come back.
 
 ## v26.12.5
 

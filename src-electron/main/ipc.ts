@@ -95,6 +95,7 @@ import {
   cancelPlaybackConversion,
   convertForPlayback,
 } from 'src-electron/main/playback-conversion';
+import { relaunchAfterQuit } from 'src-electron/main/relaunch';
 import { extractFromRemoteJwpub } from 'src-electron/main/remote-jwpub';
 import {
   closeRemoteViewPairing,
@@ -917,6 +918,6 @@ handleIpcSend('quitAndInstall', () => {
 
 handleIpcSend('relaunchApp', () => {
   toggleAuthorizedClose(true);
-  app.relaunch();
+  relaunchAfterQuit();
   app.quit();
 });
