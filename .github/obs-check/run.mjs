@@ -108,8 +108,11 @@ win('-do', 'move', '-name', '^OBS ', '-x', '-7', '-y', '0', '-w', '1934', '-h', 
 win('-do', 'hide', '-name', '^Media Player');
 win('-do', 'hide', '-name', 'hosted-compute-agent');
 win('-do', 'move', '-name', '^Meeting media - M', '-x', '0', '-y', '540', '-w', '1920', '-h', '500');
-await sleep(2500); await shot('1-obs-and-m3');
 
+// OBS keeps its own error page if M3 wasn't ready when it loaded the dock: as "Reload" in its menu.
+const failed = (await targets(9222)).find((t) => t.url.startsWith('data:'));
+if (failed) { console.log('dock had not loaded, reloading it'); await cdp(failed, 'Page.navigate', { url: dockUrl }); }
+await sleep(3000); await shot('1-obs-and-m3');
 const dock = await until(10, async () => (await targets(9222)).find((t) => t.url.startsWith(dockUrl)));
 ok('M3 dock open inside OBS', !!dock, (await targets(9222)).map((t) => t.url.replace(token, '<secret>')).join(' '));
 const program = async () => (await call('GetCurrentProgramScene')).responseData.currentProgramSceneName;
@@ -124,8 +127,13 @@ if (dock) {
   };
   const wanted = await run(dock, "document.querySelector('#next-shot').lastChild.textContent");
   await press('#next-shot'); ok('Next switches the scene', (await program()) === wanted, `${wanted} / ${await program()}`);
-  await press('#next-shot'); await press('#next-shot'); console.log('after two more', await program());
-  await press('[data-part] .shots .scene:not(.live)'); console.log('after clicking a shot', await program());
+  for (let i = 0; i < 6; i++) {
+    const next = await run(dock, "document.querySelector('#next-shot').lastChild.textContent");
+    await press('#next-shot'); await sleep(700);
+    ok('Next again', (await program()) === next, `${next} / ${await program()} / asks: ${await run(dock, "document.querySelector('#notice')?.textContent ?? ''")}`);
+  }
+  await run(dock, "[...document.querySelectorAll('[data-part=\"treasures\"] .shots .scene')].find((b) => /Lectern/.test(b.textContent))?.setAttribute('id', 'lectern'); document.querySelector('#lectern')?.scrollIntoView({ block: 'center' }); 1");
+  await press('#lectern'); await sleep(700); ok('a click on a shot switches the scene', (await program()) === 'Lectern', await program());
   ok('volume level', /-\d+ dB/.test(await run(dock, "document.querySelector('#meter').title")), await run(dock, "document.querySelector('#meter').title"));
   await press('#recording'); await shot('2-record-asks');
   await press('#noticeActions button'); await sleep(2500);
