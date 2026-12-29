@@ -9,8 +9,14 @@ import messages, { enabled, localeOptions } from './../locales/index.ts';
 import { fetchLatestVersion } from './api.ts';
 import { AUTHOR, GH_ISSUES, GH_REPO_URL } from './constants.ts';
 import { camelToKebabCase } from './general.ts';
+import { getPageTitle, getUntranslatedPages, hasPage } from './pages.ts';
 
 export type MessageSchema = typeof enBase;
+
+export interface ThemeConfig extends DefaultTheme.Config {
+  /** The pages the site's own components link to in English for now. */
+  untranslatedPages: string[];
+}
 
 interface ButtonTranslations {
   buttonAriaLabel?: string;
@@ -72,6 +78,9 @@ const mapLocale = (
         'meta',
         {
           content: camelToKebabCase(l.value),
+          // VitePress keeps only the last of the tags with the same
+          // property, unless each has an ID.
+          id: `og-locale-${camelToKebabCase(l.value)}`,
           property: 'og:locale:alternate',
         },
       ]),
@@ -153,18 +162,39 @@ export const mapSearch = (): {
   };
 };
 
-const link = (locale: string, url: string) => {
-  if (locale === 'en') {
-    return `/${url}`;
-  }
-  return `/${locale}/${url}`;
+// A page not translated yet is linked to in English.
+export const link = (locale: string, page: string) =>
+  locale === 'en' || !hasPage(locale, page) ? `/${page}` : `/${locale}/${page}`;
+
+const pageItem = (locale: string, page: string) => ({
+  link: link(locale, page),
+  text: getPageTitle(locale, page),
+});
+
+/**
+ * Where the language menu leads: the same page in that language, or its home
+ * page while the page isn't translated. VitePress sends this function to the
+ * browser as text, so it can't use anything from outside itself.
+ */
+export const routeToLocale: DefaultTheme.I18nRouting = (
+  { site },
+  route,
+  locale,
+) => {
+  const file = route.data.relativePath.split('/').at(-1) ?? '';
+  const page = file.replace(/(^index)?\.md$/, '');
+  const { untranslatedPages = [] } = (site.value.locales[locale]?.themeConfig ??
+    {}) as Partial<ThemeConfig>;
+  const home = locale === 'root' ? '/' : `/${locale}/`;
+  if (!page || untranslatedPages.includes(page)) return home;
+  return `${home}${page}${route.hash}`;
 };
 
 export const mapThemeConfig = (
   locale: string,
   msg: MessageSchema,
   version: string,
-): DefaultTheme.Config => ({
+): ThemeConfig => ({
   darkModeSwitchLabel: msg.darkModeSwitchLabel,
   darkModeSwitchTitle: msg.darkModeSwitchTitle,
   docFooter: { next: msg.docFooterNext, prev: msg.docFooterPrev },
@@ -179,6 +209,7 @@ export const mapThemeConfig = (
       `<a href="${GH_REPO_URL}/blob/master/LICENSE.md">AGPL-3.0 License</a>`,
     ),
   },
+  i18nRouting: routeToLocale,
   langMenuLabel: msg.langMenuLabel,
   lastUpdated: {
     formatOptions: { dateStyle: 'long', forceLocale: true },
@@ -186,9 +217,8 @@ export const mapThemeConfig = (
   },
   lightModeSwitchTitle: msg.lightModeSwitchTitle,
   nav: [
-    { link: link(locale, 'about'), text: msg.about },
-    // { link: link(locale, 'user-guide'), text: msg.userGuide },
-    // { link: link(locale, 'settings-guide'), text: msg.settingsGuide },
+    { link: link(locale, 'download'), text: msg.download },
+    pageItem(locale, 'fix-a-problem'),
     { link: link(locale, 'faq'), text: msg.faq },
     {
       items: [
@@ -207,18 +237,44 @@ export const mapThemeConfig = (
     quote: msg.notFoundQuote,
     title: msg.notFoundTitle,
   },
-  outline: { label: msg.outline, level: 'deep' },
+  outline: { label: msg.outline, level: [2, 3] },
   returnToTopLabel: msg.returnToTopLabel,
   sidebar: [
-    { link: link(locale, 'download'), text: msg.download },
     {
-      link: link(locale, 'user-guide'),
-      text: msg.userGuide,
+      items: [
+        { link: link(locale, 'download'), text: msg.download },
+        pageItem(locale, 'set-up'),
+        pageItem(locale, 'run-a-meeting'),
+        pageItem(locale, 'add-media'),
+      ],
+      text: msg.homeGetStarted,
     },
-    { link: link(locale, 'settings-guide'), text: msg.settingsGuide },
-    // { link: link(locale, 'faq'), text: msg.faq },
+    {
+      items: [
+        pageItem(locale, 'zoom-obs'),
+        pageItem(locale, 'everyone-on-zoom'),
+        pageItem(locale, 'zoom-display-setup-demo'),
+        pageItem(locale, 'timer'),
+      ],
+      text: msg.sidebarConnect,
+    },
+    {
+      items: [
+        pageItem(locale, 'fix-a-problem'),
+        { link: link(locale, 'settings-guide'), text: msg.settingsGuide },
+      ],
+      text: msg.sidebarHelp,
+    },
+    {
+      items: [
+        { link: link(locale, 'faq'), text: msg.faq },
+        pageItem(locale, 'privacy'),
+      ],
+      text: msg.sidebarAbout,
+    },
   ],
   sidebarMenuLabel: msg.sidebarMenuLabel,
   siteTitle: msg.title,
   skipToContentLabel: msg.skipToContentLabel,
+  untranslatedPages: getUntranslatedPages(locale),
 });

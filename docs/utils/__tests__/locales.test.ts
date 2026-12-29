@@ -97,8 +97,30 @@ describe('Locales', () => {
   it('should not have unused keys', async () => {
     const files = await Promise.all([
       readFile(resolve(__dirname, '../locales.ts'), 'utf-8'),
+      readFile(resolve(__dirname, '../settings-reference.ts'), 'utf-8'),
       readFile(resolve(__dirname, '../../.vitepress/config.mts'), 'utf-8'),
-      readFile(resolve(__dirname, '../../src/en/download.md'), 'utf-8'),
+      readFile(
+        resolve(
+          __dirname,
+          '../../.vitepress/theme/components/DownloadPicker.vue',
+        ),
+        'utf-8',
+      ),
+      readFile(
+        resolve(__dirname, '../../.vitepress/theme/components/AppPicture.vue'),
+        'utf-8',
+      ),
+      readFile(
+        resolve(__dirname, '../../.vitepress/theme/components/HomePage.vue'),
+        'utf-8',
+      ),
+      readFile(
+        resolve(
+          __dirname,
+          '../../.vitepress/theme/components/ZoomFilesGuide.vue',
+        ),
+        'utf-8',
+      ),
       // The interactive demos (docs/demos) and the theme's component for them.
       readFile(
         resolve(

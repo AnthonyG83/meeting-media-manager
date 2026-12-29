@@ -1,6 +1,6 @@
 # Pravilnik o zasebnosti {#privacy-policy}
 
-Datum začetka veljavnosti: 22. december 2026
+Datum začetka veljavnosti: 26. december 2026
 
 Meeting Media Manager (M³) je brezplačna odprtokodna aplikacija, ki so jo izdelali prostovoljci. Ta pravilnik pojasnjuje, katere podatke M³ obdeluje in kam gredo. Velja za vse različice M³: namestitvene programe in prenosno različico s tega spletnega mesta ter različici v trgovinah Microsoft Store in Snap Store.
 
@@ -62,16 +62,17 @@ Vzdrževalci M³ te podatke uporabljajo samo za iskanje in odpravljanje težav. 
 Za svoje delovanje se M³ povezuje s spodaj navedenimi strežniki. Kot pri vsakem spletnem mestu, ki ga obiščeš, lahko ti strežniki vidijo naslov IP tvojega računalnika.
 
 - **Uradno spletno mesto Jehovovih prič** in njegovi strežniki za prenos, za prenašanje multimedijske vsebine za shode in publikacij ter podatkov o njih. Za to, kar to spletno mesto prejme, velja njegov lastni pravilnik o zasebnosti.
-- **GitHub**, kjer je M³ objavljen, za preverjanje in prenos posodobitev M³ ter za prikaz novosti v njem. Različici iz trgovin Microsoft Store in Snap Store namesto tega posodobitve prejemata iz svoje trgovine.
+- **GitHub**, kjer je M³ objavljen, za preverjanje in prenos posodobitev M³, za prikaz novosti v programu in obvestil njegovih razvijalcev ter za pridobitev datuma spominske slovesnosti. Različici iz trgovin Microsoft Store in Snap Store namesto tega posodobitve prejemata iz svoje trgovine.
 - **jsDelivr**, za prenos pisav, ki jih potrebujejo nekateri jeziki, in komponente, ki jo M³ uporablja za branje datotek PDF.
 - **Apple, Cloudflare, icanhazip.com in ipify.org**, za preverjanje, ali je tvoj računalnik povezan z internetom.
 - **Cloudflare ali Apple, če Cloudflare ni dosegljiv**, za pridobitev točnega časa, če ura tvojega računalnika ni točna. To lahko izklopiš v nastavitvah M³.
+- **ip-api.com**, samo kadar prenos ne uspe, za ugotavljanje, v kateri državi je tvoj računalnik. To M³ pomaga ločiti pričakovano težavo od napake.
 - **Sentry**, za pošiljanje zgoraj opisanih diagnostičnih podatkov.
 
 Če jih uporabljaš, M³ deluje tudi z naslednjimi, na tvojem računalniku ali v tvojem lokalnem omrežju:
 
 - **Zoom:** M³ upravlja aplikacijo Zoom na tvojem računalniku. Sam ne pošilja ničesar na Zoomove strežnike.
-- **OBS Studio:** M³ se poveže s programom OBS Studio na tvojem računalniku ali v lokalnem omrežju.
+- **OBS Studio:** M³ se poveže s programom OBS Studio na tvojem računalniku.
 - **Oddaljeni prikaz:** M³ v tvojem lokalnem omrežju poganja majhen spletni strežnik, da lahko naprava, ki si jo seznanil z njim (tablica ali telefon), prikazuje časovnik shodov, odštevanje do začetka shoda, dvignjene roke v Zoomu in, če to vklopiš, sliko ali videoposnetek, ki ga prikazuje multimedijsko okno (samo to datoteko, samo seznanjenim napravam in samo, dokler je prikazana). Seznanjene naprave si zapomni samo tvoj računalnik.
 
 Ko uradno spletno mesto Jehovovih prič prikažeš v oknu spletnega mesta v M³, deluje enako kot v spletnem brskalniku.

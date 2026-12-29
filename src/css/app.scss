@@ -157,6 +157,88 @@ body.body--dark .feature-nudge__content {
   border: 2px solid $accent-200;
 }
 
+// The items of a meeting part, one band under its title: see MediaList.vue.
+.media-part {
+  background: color-mix(in srgb, var(--part-color) 9%, transparent);
+  // Keeps a group's own margins in the band, which they'd cut in two.
+  display: flow-root;
+  margin: 0 8px;
+
+  &--first {
+    border-start-end-radius: 8px;
+    border-start-start-radius: 8px;
+    margin-top: 8px;
+  }
+
+  &--last {
+    border-end-end-radius: 8px;
+    border-end-start-radius: 8px;
+    margin-bottom: 8px;
+  }
+}
+
+.body--dark .media-part {
+  background: color-mix(in srgb, var(--part-color) 16%, transparent);
+}
+
+// Apart from the items' own titles under it: a strip of its own, and the
+// section's color, darker or lighter for the text to stay readable.
+.media-part-heading {
+  background: color-mix(in srgb, var(--part-color) 16%, transparent);
+  border-start-end-radius: 8px;
+  border-start-start-radius: 8px;
+  margin-bottom: 4px;
+  padding: 6px 16px;
+}
+
+.media-part-label {
+  color: color-mix(in srgb, var(--part-color) 65%, black);
+}
+
+.body--dark {
+  .media-part-heading {
+    background: color-mix(in srgb, var(--part-color) 40%, transparent);
+  }
+
+  .media-part-label {
+    color: color-mix(in srgb, var(--part-color) 40%, white);
+  }
+}
+
+// What the TV shows Zoom for now, instead of the media display: the part's
+// header (or its section's), and the bar above the action island.
+.zoom-on-tv,
+.media-part-heading.zoom-on-tv,
+.body--dark .media-part-heading.zoom-on-tv {
+  background: $notice-warning;
+  color: #fff;
+}
+
+// Around a section that is the live part, such as the public talk.
+body .q-list.media-section.media-section--on-tv {
+  box-shadow: 0 0 0 3px $notice-warning;
+}
+
+// A part listed without media: its header only.
+.media-part-heading--alone {
+  border-radius: 8px;
+  margin: 8px;
+}
+
+// Around the live part's media, one band of several items.
+.media-part--on-tv {
+  box-shadow:
+    -3px 0 0 $notice-warning,
+    3px 0 0 $notice-warning;
+
+  &.media-part--last {
+    box-shadow:
+      -3px 0 0 $notice-warning,
+      3px 0 0 $notice-warning,
+      0 3px 0 $notice-warning;
+  }
+}
+
 span.eloc {
   font-weight: 300;
 }
@@ -482,7 +564,7 @@ $notice-solids: (
   }
 
   &.wt:before {
-    background: $apply;
+    background: var(--wt-color, #{$apply});
   }
 
   &.circuit-overseer:before,
@@ -524,8 +606,19 @@ $notice-solids: (
   color: $living;
 }
 
+// The Watchtower Study takes its article's own color: see MediaList.vue.
 .text-wt {
-  color: $apply;
+  color: var(--wt-color, #{$apply});
+}
+
+// Whatever that color is, the section's title and buttons stay readable:
+// like .media-part-label.
+.media-section .text-wt {
+  color: color-mix(in srgb, var(--wt-color) 65%, black);
+}
+
+.body--dark .media-section .text-wt {
+  color: color-mix(in srgb, var(--wt-color) 40%, white);
 }
 
 .text-white-transparent {
@@ -652,7 +745,7 @@ $notice-solids: (
 }
 
 .bg-wt {
-  background: $apply;
+  background: var(--wt-color, #{$apply});
 }
 
 .bg-circuit-overseer,
@@ -796,6 +889,17 @@ a {
 #actionIsland,
 .action-island-container {
   z-index: 4000;
+}
+
+// What's behind stays within reach beside the buttons, below the wider bar
+// that says Zoom is on the TV.
+.action-island-container {
+  pointer-events: none;
+
+  .action-island,
+  .zoom-on-tv-bar {
+    pointer-events: auto;
+  }
 }
 
 .action-popup {

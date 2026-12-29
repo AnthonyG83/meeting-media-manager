@@ -1,4 +1,8 @@
-import type { ZoomCommand, ZoomCommandResult } from 'src/types';
+import type {
+  ZoomCommand,
+  ZoomCommandResult,
+  ZoomParticipantRowSeen,
+} from 'src/types';
 import type {
   MediaPlayingState,
   MediaPlayingStateAction,
@@ -68,6 +72,12 @@ const AT_REST = {
 
 const mediaPlaying = reactive({ ...AT_REST });
 
+vi.mock('stores/app-settings', () => ({
+  useAppSettingsStore: () => ({
+    screenPreferences: { preferWindowed: false },
+  }),
+}));
+
 vi.mock('stores/current-state', () => ({
   useCurrentStateStore: () => ({ currentSettings, mediaPlaying }),
 }));
@@ -111,8 +121,10 @@ vi.mock('stores/zoom-state', () => ({
   useZoomStateStore: () => zoomState,
 }));
 
+const { platformIs } = vi.hoisted(() => ({ platformIs: { mac: false } }));
 vi.mock('quasar', () => ({
   Dialog: { create: vi.fn(() => ({ onOk: vi.fn() })) },
+  Platform: { is: platformIs },
 }));
 
 vi.mock('src/helpers/error-catcher', () => ({ errorCatcher: vi.fn() }));
@@ -862,6 +874,23 @@ describe('Zoom automations and the startup check', () => {
     expect(notifyMock).not.toHaveBeenCalled();
   });
 
+  // A profile set up on Windows, brought over to a Mac.
+  it('run on macOS too', async () => {
+    const { automateZoomMeetingSettings, automateZoomPostMeetingSettings } =
+      await import('../zoom');
+    currentSettings.zoomMeetingManagerAutomateMeetingAudioSettings = true;
+    currentSettings.zoomMeetingManagerAutomatePostMeetingAudioSettings = true;
+    platformIs.mac = true;
+    try {
+      await automateZoomMeetingSettings();
+      expect(commandTypes()).toContain('join-audio');
+      await automateZoomPostMeetingSettings();
+      expect(commandTypes()).toContain('leave-audio');
+    } finally {
+      platformIs.mac = false;
+    }
+  });
+
   it('wait for a check in progress, which uses Zoom too', async () => {
     const { automateZoomMeetingSettings, runWhileHoldingZoomAutomations } =
       await import('../zoom');
@@ -1122,8 +1151,11 @@ describe('Zoom setup assistant', () => {
 
   it('sends the names learned so far with every action and keeps what the helper learns', async () => {
     Object.assign(currentSettings, {
+      zoomAskToUnmuteTitle: 'Ask to unmute',
       zoomJoinAudioTitle: null,
+      zoomLowerHandTitle: null,
       zoomMuteAllTitle: null,
+      zoomParticipantMuteTitle: null,
       zoomParticipantsButtonTitle: 'Participants',
       zoomParticipantsPanelTitle: null,
       zoomStopShareTitle: null,
@@ -1132,7 +1164,9 @@ describe('Zoom setup assistant', () => {
       diagnosis: { meeting: true },
       learned: {
         joinAudio: 'Join audio',
+        lowerHand: 'Lower hand',
         muteAll: 'Mute all',
+        participantMute: 'Mute',
         participantsPanel: 'Participants',
       },
       ok: true,
@@ -1143,10 +1177,13 @@ describe('Zoom setup assistant', () => {
 
     expect(zoomCommandMock).toHaveBeenCalledWith({
       titles: {
+        askToUnmute: 'Ask to unmute',
         joinAudio: null,
+        lowerHand: null,
         micOff: 'Unmute',
         micOn: 'Mute',
         muteAll: null,
+        participantMute: null,
         participants: 'Participants',
         participantsPanel: null,
         stopShare: null,
@@ -1155,7 +1192,9 @@ describe('Zoom setup assistant', () => {
     });
     expect(currentSettings).toMatchObject({
       zoomJoinAudioTitle: 'Join audio',
+      zoomLowerHandTitle: 'Lower hand',
       zoomMuteAllTitle: 'Mute all',
+      zoomParticipantMuteTitle: 'Mute',
       zoomParticipantsButtonTitle: 'Participants',
       zoomParticipantsPanelTitle: 'Participants',
     });
@@ -1347,6 +1386,54 @@ describe('Zoom setup assistant', () => {
         otherTitle: '"Unmute"',
       }),
     );
+  });
+
+  it("leaves what a participant's row showed when its buttons couldn't be told apart, escaped", async () => {
+    // #11760: Unmute pressed nothing, and the report didn't say what the
+    // row's buttons were. The helper masks the person's name.
+    const participantRow: ZoomParticipantRowSeen = {
+      buttons: [
+        { kind: 'button', name: 'Spusti roko\u00a0[participant]' },
+        { kind: 'split', name: 'Več' },
+      ],
+      handRaised: true,
+      hovered: false,
+      lookedFor: {
+        askToUnmute: '',
+        lowerHand: '',
+        micOff: 'Vklopi zvok',
+        micOn: 'Izklopi zvok',
+      },
+    };
+    zoomCommandMock.mockResolvedValue({
+      error: 'participant-mic-button-not-found',
+      ok: false,
+      snapshot: { participantRow, zoomVersion: '7.3.0' },
+    });
+    const { describeSnapshotTitles, unmuteZoomParticipant } =
+      await import('../zoom');
+
+    await unmuteZoomParticipant('Ann');
+
+    await vi.waitFor(() =>
+      expect(sentryMocks.addBreadcrumb).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            error: 'participant-mic-button-not-found',
+            participantRow,
+            participantRowTitles: [
+              '"Spusti roko\\u00a0[participant]"',
+              '"Več"',
+            ],
+          }),
+          message: 'Zoom action failed: set-participant-mic',
+        }),
+      ),
+    );
+    // The startup check's report gets the same names.
+    expect(describeSnapshotTitles({ participantRow })).toEqual({
+      participantRowTitles: ['"Spusti roko\\u00a0[participant]"', '"Več"'],
+    });
   });
 
   it('keeps which state of a camera button it looked for, escaped', async () => {

@@ -8,125 +8,27 @@ title: Downloads
 
 Gebruik de onderstaande links om de nieuwste versie van Meeting Media Manager voor je besturingssysteem te downloaden. Deze links verwijzen altijd naar de nieuwste stabiele versie.
 
-<script setup lang="ts">
-import { data as downloads } from '../../data/version.data.mts'
-import { computed, onMounted, ref } from 'vue'
-import { useData } from 'vitepress'
-import messages from '../../locales/index.ts'
-import { kebabToCamelCase } from '../../utils/general.ts'
+<DownloadPicker />
 
-const { lang } = useData()
-const msg = computed(() => {
-  const key = kebabToCamelCase(lang.value)
-  // @ts-expect-error dynamic index from locales
-  return messages[key] || messages.en
-})
+## M³ installeren {#install}
 
-const daysAgoText = computed(() => {
-  if (!downloads.publishedAt) return ''
-  const released = new Date(downloads.publishedAt).getTime()
-  const now = Date.now()
-  const days = Math.floor((now - released) / (1000 * 60 * 60 * 24))
-  if (Number.isNaN(days) || days < 0) return ''
-  return days === 0
-    ? msg.value.releasedToday
-    : days === 1
-      ? msg.value.released1DayAgo
-      : msg.value.releasedXDaysAgo.replace('{days}', days.toString())
-})
+- **Windows**: Open het gedownloade bestand en volg de stappen. Als M³ op deze computer vanuit meerdere accounts wordt gebruikt, kies dan voor installatie voor alle gebruikers.
+- **Windows portable**: Zet het bestand in een eigen map en open het. De instellingen blijven in die map staan, dus het werkt ook vanaf een USB-stick.
+- **macOS**: Open het gedownloade bestand en sleep M³ naar je map **Programma's**.
+- **Linux**: Sta in de eigenschappen van het bestand toe dat het als programma wordt uitgevoerd en open het daarna.
 
-type Rec = { href: string; label: string }
-const recommended = ref<Rec | null>(null)
+## M³ bijwerken {#update}
 
-// Firefox names the processor in its user agent ("Linux aarch64"), but
-// Chromium browsers say "Linux x86_64" on every Linux computer, and tell
-// only through their client hints.
-async function isArm64Linux(ua: string, platform: string) {
-  if (/aarch64|arm64/i.test(ua) || /aarch64|arm64/i.test(platform)) return true
-  const uaData = (navigator as Navigator & {
-    userAgentData?: {
-      getHighEntropyValues: (hints: string[]) => Promise<{ architecture?: string; bitness?: string }>
-    }
-  }).userAgentData
-  if (!uaData) return false
-  try {
-    const { architecture, bitness } = await uaData.getHighEntropyValues(['architecture', 'bitness'])
-    return architecture === 'arm' && bitness === '64'
-  } catch {
-    return false
-  }
-}
+M³ zoekt zelf naar updates. De versies uit de Microsoft Store en de Snap Store worden door hun store bijgewerkt.
 
-onMounted(async () => {
-  const ua = navigator.userAgent || ''
-  const platform = navigator.platform || ''
-  const isMobile = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(ua)
-  if (isMobile) {
-    recommended.value = null
-    return
-  }
+Als M³ na een update niet meer opent, [lees dan hoe je het herstelt](/fix-a-problem#update). Verwijder het niet eerst: daarmee verwijder je ook de instellingen.
 
-  const isWindows = /Windows/i.test(ua) || /Win/i.test(platform)
-  const isMac = /Mac OS X|Macintosh|MacIntel/i.test(ua) || /Mac/i.test(platform)
-  const isLinux = /Linux/i.test(ua) && !isAndroid(ua)
+## Systeemvereisten {#requirements}
 
-  const isIa32 = /\b(ia32|x86)\b/i.test(ua)
+- **Windows**: Windows 10 of hoger, 64-bits
+- **macOS**: macOS 13 (Ventura) of hoger
+- **Linux**: de meeste recente distributies
+- **Geheugen**: 4 GB, 8 GB aanbevolen
+- **Vrije schijfruimte**: 6 GB, 15 GB aanbevolen
 
-  function isAndroid(s: string) { return /Android/i.test(s) }
-
-  if (isWindows) {
-    // 32-bit Windows can only run the last version that supports it
-    const href = isIa32 ? downloads.win32 : downloads.win64
-    const label = isIa32
-      ? `${msg.value.windows32Bit} (${downloads.legacyVersion})`
-      : msg.value.windows64Bit
-    recommended.value = { href, label }
-    return
-  }
-
-  if (isMac) {
-    recommended.value = { href: downloads.macUniversal, label: msg.value.macUniversal }
-    return
-  }
-
-  if (isLinux) {
-    recommended.value = { href: downloads.linux, label: msg.value.linux }
-    if (downloads.linuxArm64 && (await isArm64Linux(ua, platform))) {
-      recommended.value = {
-        href: downloads.linuxArm64,
-        label: msg.value.linuxArm64 || messages.en?.linuxArm64,
-      }
-    }
-    return
-  }
-
-  recommended.value = null
-})
-</script>
-
-## Nieuwste release
-
-- **Versie**: {{ downloads.version }} <span v-if="daysAgoText">({{ daysAgoText }})</span>
-
-<div v-if="recommended" style="margin: 1rem 0; padding: 1rem; border: 1px solid var(--vp-c-brand-1); border-radius: 8px; background: var(--vp-c-brand-soft);"><strong>{{ msg.recommendedFor }} {{ recommended.label }}</strong>
-  <div style="margin-top: .5rem;"><a :href="recommended.href" style="display:inline-block; padding:.5rem 1rem; border-radius:6px; background: var(--vp-c-brand-1); color: white; text-decoration:none;">{{ msg.download }}</a>
-  </div>
-  <div style="margin-top:.5rem; font-size: .9em; opacity:.8;">Als dit niet overeenkomt met je systeem, kies dan een van de onderstaande opties.</div>
-</div>
-
-## Windows
-
-- **Windows 64-bits (.exe)**: <a :href="downloads.win64">Downloaden</a>
-- **Windows 32-bits (.exe)**, laatste versie voor 32-bits Windows ({{ downloads.legacyVersion }}): <a :href="downloads.win32">Downloaden</a>
-- **Windows Portable (.exe)**: <a :href="downloads.winPortable">Downloaden</a>
-
-## macOS
-
-- **macOS (Universeel) (.dmg)**: <a :href="downloads.macUniversal">Downloaden</a>
-- **macOS 12 (Monterey) (.dmg)**, laatste versie voor macOS 12 ({{ downloads.legacyVersion }}): <a :href="downloads.macLegacy">Downloaden</a>
-
-## Linux
-
-- **x86_64 (AppImage)**: <a :href="downloads.linux">Downloaden</a>
-
-<ul v-if="downloads.linuxArm64" style="margin-top: -8px;"><li><strong>arm64 (AppImage)</strong>: <a :href="downloads.linuxArm64">Downloaden</a></li></ul>
+Oudere computers kunnen nog steeds de laatste versie voor Windows 32-bits of macOS 12 gebruiken, die hierboven staat.

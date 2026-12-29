@@ -4,7 +4,19 @@
 
 Per l'elenco completo delle modifiche tra le versioni, consulta il file CHANGELOG.md su GitHub.
 
-## PROSSIMA VERSIONE
+## v26.12.6
+
+### ✨ Nuove funzionalità
+
+- ✨ **Zoom Meeting Manager**: apri l'adunanza, condividi i media, attiva o disattiva il microfono e la videocamera, silenzia tutti e gestisci le mani alzate in Zoom anche su macOS, in qualunque lingua sia Zoom, con l'aiuto dell'assistente di configurazione. La disposizione delle finestre resta solo su Windows. _(beta)_
+- ✨ **Timer dell'adunanza**: le parti dell'adunanza infrasettimanale vengono prese dalla guida della settimana, con i loro titoli, il loro numero e le loro durate, invece di chiedere quante parti ha ogni sezione. Le durate e i numeri di parti modificati a mano vengono mantenuti.
+- ✨ **Elenco dei media**: i media dell'adunanza infrasettimanale sono raggruppati sotto il titolo e la durata della parte della guida a cui si riferiscono. Ogni parte, compreso lo Studio biblico di congregazione, ha il colore della sua sezione, e i media usati in più parti compaiono sotto ognuna di esse.
+- ✨ **Elenco dei media**: le immagini dello Studio Torre di Guardia sono raggruppate sotto i paragrafi a cui si riferiscono, come le parti dell'adunanza infrasettimanale. Le immagini che non si riferiscono a nessun paragrafo, come quelle di un riquadro, sono sotto **Riquadri e altri media**.
+- ✨ **Elenco dei media**: lo Studio Torre di Guardia prende il colore dell'articolo della settimana, come nella rivista.
+- ✨ **Parti da Zoom**: una parte presentata da Zoom si mostra sulla TV con un solo pulsante accanto al suo titolo nell'elenco dei media, **Mostra Zoom sulla TV**, e con lo stesso pulsante si torna alla finestra multimediale. Sostituisce i passaggi **Nascondi finestra multimediale** e **Mostra finestra multimediale**. Una volta configurato Zoom in M³, ogni parte ha il pulsante, anche senza media; per il discorso pubblico e lo Studio Torre di Guardia si trova accanto al titolo della sezione.
+- ✨ **Parti da Zoom**: mentre la TV mostra Zoom, una barra arancione in fondo alla finestra indica la parte e da quanto tempo è in corso, con un pulsante per tornare alla finestra multimediale.
+
+## v26.12.5
 
 ### ✨ Nuove funzionalità
 

@@ -1,0 +1,113 @@
+<template>
+  <!-- The parts of the selected day's meeting presented from Zoom, any day
+       (the Zoom display setup asks on the day itself): the button of each
+       part ticked stands out in the media list (see zoom-parts.ts). -->
+  <BaseDialog v-model="dialogValue" :dialog-id="dialogId" persistent>
+    <q-card class="round-card zoom-parts-dialog">
+      <q-card-section
+        class="row items-center no-wrap text-bigger text-semibold text-primary"
+      >
+        <div class="icon-chip q-mr-sm">
+          <q-icon name="mmm-video-meeting" size="xs" />
+        </div>
+        {{ t('zoom-parts') }}
+      </q-card-section>
+
+      <q-card-section class="q-pt-none">
+        <p class="q-mb-none">{{ t('zoom-parts-dialog-explain') }}</p>
+        <ZoomPartPicker
+          v-if="meeting"
+          v-model="parts"
+          :day="selectedDateObject ?? undefined"
+          :options="partOptions"
+        />
+      </q-card-section>
+
+      <q-card-actions align="right">
+        <q-btn flat :label="t('cancel')" @click="dialogValue = false" />
+        <q-btn color="primary" :label="t('save')" @click="save" />
+      </q-card-actions>
+    </q-card>
+  </BaseDialog>
+</template>
+
+<script setup lang="ts">
+import type { ZoomPartChoice } from 'src/types';
+
+import { whenever } from '@vueuse/core';
+import BaseDialog from 'components/dialog/BaseDialog.vue';
+import ZoomPartPicker from 'components/dialog/ZoomPartPicker.vue';
+import { storeToRefs } from 'pinia';
+import { isCoWeek } from 'src/helpers/date';
+import {
+  getDayMeeting,
+  getInitialZoomParts,
+  getZoomPartOptions,
+} from 'src/helpers/zoom-parts';
+import { log } from 'src/shared/vanilla';
+import { useCurrentStateStore } from 'stores/current-state';
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const props = defineProps<{
+  dialogId: string;
+  modelValue: boolean;
+}>();
+
+const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
+
+const { t } = useI18n();
+const { selectedDateObject } = storeToRefs(useCurrentStateStore());
+
+const dialogValue = computed({
+  get: () => props.modelValue,
+  set: (value) => emit('update:modelValue', value),
+});
+
+/** The selected day's meeting, if it's a meeting day. */
+const meeting = computed(() => getDayMeeting(selectedDateObject.value));
+
+const partOptions = computed(() =>
+  meeting.value
+    ? getZoomPartOptions(meeting.value, {
+        coWeek: isCoWeek(selectedDateObject.value?.date),
+        day: selectedDateObject.value ?? undefined,
+      })
+    : [],
+);
+
+const parts = ref<ZoomPartChoice[]>([]);
+
+const save = () => {
+  const day = selectedDateObject.value;
+  if (day) {
+    day.zoomParts = parts.value;
+    log('Zoom parts changed', 'mediaList', 'log', {
+      parts: parts.value.map(({ part }) => part),
+    });
+  }
+  dialogValue.value = false;
+};
+
+// Each time it opens, it starts from the day's parts.
+whenever(
+  () => props.modelValue,
+  () => {
+    parts.value = meeting.value
+      ? getInitialZoomParts(
+          selectedDateObject.value ?? undefined,
+          meeting.value,
+          partOptions.value,
+        )
+      : [];
+  },
+  { immediate: true },
+);
+</script>
+
+<style lang="scss" scoped>
+.zoom-parts-dialog {
+  max-width: 980px;
+  width: 92vw;
+}
+</style>

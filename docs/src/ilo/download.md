@@ -8,125 +8,27 @@ title: Dagiti Download
 
 Usarem dagiti link iti baba tapno i-download ti kabaruan a bersion ti Meeting Media Manager para iti operating system-mo. Kanayon nga agturong dagitoy a link iti kabaruan a stable a bersion.
 
-<script setup lang="ts">
-import { data as downloads } from '../../data/version.data.mts'
-import { computed, onMounted, ref } from 'vue'
-import { useData } from 'vitepress'
-import messages from '../../locales/index.ts'
-import { kebabToCamelCase } from '../../utils/general.ts'
+<DownloadPicker />
 
-const { lang } = useData()
-const msg = computed(() => {
-  const key = kebabToCamelCase(lang.value)
-  // @ts-expect-error dynamic index from locales
-  return messages[key] || messages.en
-})
+## I-install {#install}
 
-const daysAgoText = computed(() => {
-  if (!downloads.publishedAt) return ''
-  const released = new Date(downloads.publishedAt).getTime()
-  const now = Date.now()
-  const days = Math.floor((now - released) / (1000 * 60 * 60 * 24))
-  if (Number.isNaN(days) || days < 0) return ''
-  return days === 0
-    ? msg.value.releasedToday
-    : days === 1
-      ? msg.value.released1DayAgo
-      : msg.value.releasedXDaysAgo.replace('{days}', days.toString())
-})
+- **Windows**: Lukatam ti file nga in-download-mo ken surotem dagiti addang. No maus-usar ti M³ iti sumagmamano nga account iti daytoy a kompiuter, piliem nga i-install para kadagiti amin nga agus-usar.
+- **Windows portable**: Ikabilmo ti file iti bukodna a folder ken lukatam. Adda dagiti setting-na iti dayta a folder, isu a mabalin met nga agandar manipud iti USB drive.
+- **macOS**: Lukatam ti file nga in-download-mo, sa i-drag ti M³ iti folder nga **Applications**.
+- **Linux**: Palubosam ti file nga agandar kas programa, kadagiti property-na, sa lukatam.
 
-type Rec = { href: string; label: string }
-const recommended = ref<Rec | null>(null)
+## I-update {#update}
 
-// Firefox names the processor in its user agent ("Linux aarch64"), but
-// Chromium browsers say "Linux x86_64" on every Linux computer, and tell
-// only through their client hints.
-async function isArm64Linux(ua: string, platform: string) {
-  if (/aarch64|arm64/i.test(ua) || /aarch64|arm64/i.test(platform)) return true
-  const uaData = (navigator as Navigator & {
-    userAgentData?: {
-      getHighEntropyValues: (hints: string[]) => Promise<{ architecture?: string; bitness?: string }>
-    }
-  }).userAgentData
-  if (!uaData) return false
-  try {
-    const { architecture, bitness } = await uaData.getHighEntropyValues(['architecture', 'bitness'])
-    return architecture === 'arm' && bitness === '64'
-  } catch {
-    return false
-  }
-}
+Ti M³ a mismo ti agsapsapul kadagiti update. Dagiti bersion manipud iti Microsoft Store ken Snap Store ket i-update ti store-da.
 
-onMounted(async () => {
-  const ua = navigator.userAgent || ''
-  const platform = navigator.platform || ''
-  const isMobile = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(ua)
-  if (isMobile) {
-    recommended.value = null
-    return
-  }
+No saan a maluktan ti M³ kalpasan ti update, [kastoy ti panangtarimaan](/fix-a-problem#update). Saanmo nga i-uninstall nga umuna: maikkat met dagiti setting-na.
 
-  const isWindows = /Windows/i.test(ua) || /Win/i.test(platform)
-  const isMac = /Mac OS X|Macintosh|MacIntel/i.test(ua) || /Mac/i.test(platform)
-  const isLinux = /Linux/i.test(ua) && !isAndroid(ua)
+## Dagiti kasapulan {#requirements}
 
-  const isIa32 = /\b(ia32|x86)\b/i.test(ua)
+- **Windows**: Windows 10 wenno nabarbaro, 64-bit
+- **macOS**: macOS 13 (Ventura) wenno nabarbaro
+- **Linux**: kaaduan kadagiti kabbaro a distribution
+- **Memory**: 4 GB, 8 GB ti mairekomenda
+- **Bakante nga espasio iti disk**: 6 GB, 15 GB ti mairekomenda
 
-  function isAndroid(s: string) { return /Android/i.test(s) }
-
-  if (isWindows) {
-    // 32-bit Windows can only run the last version that supports it
-    const href = isIa32 ? downloads.win32 : downloads.win64
-    const label = isIa32
-      ? `${msg.value.windows32Bit} (${downloads.legacyVersion})`
-      : msg.value.windows64Bit
-    recommended.value = { href, label }
-    return
-  }
-
-  if (isMac) {
-    recommended.value = { href: downloads.macUniversal, label: msg.value.macUniversal }
-    return
-  }
-
-  if (isLinux) {
-    recommended.value = { href: downloads.linux, label: msg.value.linux }
-    if (downloads.linuxArm64 && (await isArm64Linux(ua, platform))) {
-      recommended.value = {
-        href: downloads.linuxArm64,
-        label: msg.value.linuxArm64 || messages.en?.linuxArm64,
-      }
-    }
-    return
-  }
-
-  recommended.value = null
-})
-</script>
-
-## Kabaruan a bersion
-
-- **Bersion**: {{ downloads.version }} <span v-if="daysAgoText">({{ daysAgoText }})</span>
-
-<div v-if="recommended" style="margin: 1rem 0; padding: 1rem; border: 1px solid var(--vp-c-brand-1); border-radius: 8px; background: var(--vp-c-brand-soft);"><strong>{{ msg.recommendedFor }} {{ recommended.label }}</strong>
-  <div style="margin-top: .5rem;"><a :href="recommended.href" style="display:inline-block; padding:.5rem 1rem; border-radius:6px; background: var(--vp-c-brand-1); color: white; text-decoration:none;">{{ msg.download }}</a>
-  </div>
-  <div style="margin-top:.5rem; font-size: .9em; opacity:.8;">No saan a maitutop daytoy iti sistemam, agpili kadagiti opsion iti baba.</div>
-</div>
-
-## Windows
-
-- **Windows 64-bit (.exe)**: <a :href="downloads.win64">I-download</a>
-- **Windows 32-bit (.exe)**, maudi a bersion para iti 32-bit a Windows ({{ downloads.legacyVersion }}): <a :href="downloads.win32">I-download</a>
-- **Windows Portable (.exe)**: <a :href="downloads.winPortable">I-download</a>
-
-## macOS
-
-- **macOS (Universal) (.dmg)**: <a :href="downloads.macUniversal">I-download</a>
-- **macOS 12 (Monterey) (.dmg)**, maudi a bersion para iti macOS 12 ({{ downloads.legacyVersion }}): <a :href="downloads.macLegacy">I-download</a>
-
-## Linux
-
-- **x86_64 (AppImage)**: <a :href="downloads.linux">I-download</a>
-
-<ul v-if="downloads.linuxArm64" style="margin-top: -8px;"><li><strong>arm64 (AppImage)</strong>: <a :href="downloads.linuxArm64">I-download</a></li></ul>
+Mabalin pay laeng nga usaren dagiti daan a kompiuter ti maudi a bersion a naaramid para iti 32-bit a Windows wenno macOS 12, nga adda iti listaan iti ngato.

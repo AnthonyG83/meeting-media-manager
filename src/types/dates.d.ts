@@ -1,4 +1,5 @@
-import type { MediaItem, MediaSection } from './media';
+import type { MediaItem, MediaSection, MediaSectionIdentifier } from './media';
+import type { MeetingProgram } from './meeting-program';
 import type {
   CustomTimerPart,
   MeetingPart,
@@ -25,6 +26,8 @@ export interface DateInfo {
    */
   keptMediaNotes?: KeptMediaNote[];
   mediaSections: MediaSectionWithConfig[];
+  /** What the meeting's publication says of its program, once read. */
+  program?: MeetingProgram;
   /**
    * The song check's problems the user said were fine for this day ("It's on
    * purpose"), by songProblemKey (src/helpers/meeting-song-check.ts).
@@ -39,6 +42,8 @@ export interface DateInfo {
   timerParts?: CustomTimerPart[];
   /** When each part was actually started and stopped with the meeting timer. */
   timerPartTimings?: Partial<Record<MeetingPart, MeetingPartTimings>>;
+  /** The parts the user picked as presented from Zoom (see zoom-parts.ts). */
+  zoomParts?: ZoomPartChoice[];
 }
 
 /** A media item's note, kept while M³ rebuilds the item (see DateInfo). */
@@ -84,3 +89,15 @@ export interface SpecialWeek {
 
 /** A week whose meetings differ from the usual schedule. */
 export type SpecialWeekKind = 'co' | 'memorial';
+
+/** A meeting part the user picked as presented from Zoom. */
+export interface ZoomPartChoice {
+  /**
+   * The part, as the meeting timer names it ('treasures', 'ayfm-2',
+   * 'public-talk'…), or a part the user added, with its `partName`.
+   */
+  part: string;
+  /** The name the user gave a part of their own. */
+  partName?: string;
+  section: MediaSectionIdentifier;
+}

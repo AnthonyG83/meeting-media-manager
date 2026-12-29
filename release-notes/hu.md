@@ -4,7 +4,19 @@
 
 A verziók közötti változások teljes listáját megtalálja a GitHubon található CHANGELOG.md fájlban.
 
-## KÖVETKEZŐ VERZIÓ
+## v26.12.6
+
+### ✨ Új funkciók
+
+- ✨ **Zoom-értekezletkezelő**: Nyissa meg az értekezletet, ossza meg a médiát, kapcsolja a mikrofont és a kamerát, némítson el mindenkit, és kezelje a felemelt kezeket a Zoomban macOS-en is, bármilyen nyelvű a Zoom, a beállítási segéd segítségével. Az ablakelrendezés továbbra is csak Windowson érhető el. _(béta)_
+- ✨ **Összejöveteli időzítő**: A hét közbeni összejövetel programrészei a heti munkafüzetből származnak, a címükkel, a számukkal és a hosszukkal együtt, így nem kell megadni, hány programrész van az egyes szakaszokban. A programrészek kézzel módosított hossza és száma megmarad.
+- ✨ **Médialista**: A hét közbeni összejövetel médiaelemei annak a munkafüzetbeli programrésznek a címe és hossza alatt vannak csoportosítva, amelyikhez tartoznak. Minden programrész, a gyülekezeti bibliatanulmányozás is, a saját szakaszának a színét kapja, a több programrészhez is használt médiaelemek pedig mindegyik alatt szerepelnek.
+- ✨ **Médialista**: Az Őrtorony-tanulmányozás képei azok alatt a bekezdések alatt vannak csoportosítva, amelyekhez tartoznak, ahogyan a hét közbeni összejövetel programrészei is. Azok a képek, amelyek egyik bekezdéshez sem tartoznak, például egy kiemelt rész képei, a **Kiemelt részek és egyéb média** alatt találhatók.
+- ✨ **Médialista**: Az Őrtorony-tanulmányozás a heti cikk színét kapja, ahogyan a folyóiratban.
+- ✨ **Programrészek a Zoomról**: A Zoomon keresztül tartott programrész egyetlen gombbal megjeleníthető a tévén, amely a címe mellett van a médialistában (**Zoom megjelenítése a tévén**), és ugyanezzel a gombbal hozható vissza a médiamegjelenítés. Ez váltja fel a **Médiamegjelenítés elrejtése** és a **Médiamegjelenítés megjelenítése** lépést. Ha a Zoom be van állítva az M³-ban, minden programrésznél ott van a gomb, médiaelemek nélkül is, a nyilvános előadásnál és az Őrtorony-tanulmányozásnál pedig a szakasz címe mellett található.
+- ✨ **Programrészek a Zoomról**: Amíg a tévén a Zoom látható, az ablak alján egy narancssárga sáv mutatja a programrészt és azt, hogy mióta látható, egy gombbal, amely visszahozza a médiamegjelenítést.
+
+## v26.12.5
 
 ### ✨ Új funkciók
 

@@ -4,7 +4,19 @@
 
 Para ver la lista completa de cambios entre versiones, consulta nuestro archivo CHANGELOG.md en GitHub.
 
-## PRÓXIMA VERSIÓN
+## v26.12.6
+
+### ✨ Nuevas funciones
+
+- ✨ **Administrador de reuniones de Zoom**: Abre la reunión, comparte archivos multimedia, activa o desactiva el micrófono y la cámara, silencia a todos y atiende las manos levantadas en Zoom también en macOS, sin importar el idioma de Zoom, con la ayuda del asistente de configuración. La disposición de ventanas sigue estando solo en Windows. _(beta)_
+- ✨ **Cronómetro de la reunión**: Las partes de la reunión de entre semana se toman de la guía de actividades de la semana, con sus títulos, su número y sus duraciones, en vez de preguntar cuántas partes tiene cada sección. Se conservan las duraciones y los números de partes que se hayan cambiado a mano.
+- ✨ **Lista de archivos multimedia**: Los archivos multimedia de la reunión de entre semana se agrupan bajo el título y la duración de la parte de la guía de actividades a la que corresponden. Cada parte, incluido el Estudio bíblico de la congregación, tiene el color de su sección, y los archivos multimedia que se usan en varias partes aparecen en cada una de ellas.
+- ✨ **Lista de archivos multimedia**: Las imágenes del Estudio de La Atalaya se agrupan bajo los párrafos a los que corresponden, igual que las partes de la reunión de entre semana. Las imágenes que no corresponden a ningún párrafo, como las de un recuadro, aparecen en **Recuadros y otros archivos multimedia**.
+- ✨ **Lista de archivos multimedia**: El Estudio de La Atalaya toma el color del artículo de la semana, como en la revista.
+- ✨ **Partes desde Zoom**: Muestra en el televisor una parte presentada desde Zoom con un solo botón junto a su título en la lista de archivos multimedia, **Mostrar Zoom en el televisor**, y vuelve a la ventana de archivos multimedia con el mismo botón. Reemplaza los pasos **Ocultar ventana de archivos multimedia** y **Mostrar ventana de archivos multimedia**. Una vez configurado Zoom en M³, todas las partes tienen el botón, aunque no tengan archivos multimedia; en el discurso público y el Estudio de La Atalaya aparece junto al título de su sección.
+- ✨ **Partes desde Zoom**: Mientras el televisor muestra Zoom, una barra naranja en la parte inferior de la ventana indica la parte y cuánto tiempo lleva, con un botón para volver a la ventana de archivos multimedia.
+
+## v26.12.5
 
 ### ✨ Nuevas funciones
 

@@ -28,7 +28,6 @@ import {
   findMediaSection,
   getOrCreateMediaSection,
 } from 'src/helpers/media-sections';
-import { keepZoomStepsInOrder } from 'src/helpers/zoom-part-steps';
 import {
   extractCssUrls,
   findIconUrlInCss,
@@ -245,9 +244,9 @@ export function deduplicateById<T extends { uniqueId: string }>(
  * Replaces existing media items across all sections in the target day with matching items
  * from the newMediaItems, if the existing item is a placeholder (has no fileUrl) or if the
  * incoming item's own content has changed (see hasDynamicMediaContentChanged) - preserving
- * the existing item's `hidden`/`sortOrderOriginal` state in the latter case, since those are
- * user customizations rather than JW.org-sourced content. The operator's note on the item
- * is kept in both cases.
+ * the existing item's `hidden` state in the latter case, since that's a user customization
+ * rather than JW.org-sourced content. The operator's note on the item is kept in both cases,
+ * and its place in the publication (`sortOrderOriginal`) is always the fetched one.
  * If there is no match at all, the item from the source array will be added to
  * the appropriate section, with the note kept for it if the day's media was refreshed
  * (see keepMediaItemNotes).
@@ -395,7 +394,6 @@ export function replaceMissingMediaByPubMediaId(
       });
     }
   });
-  keepZoomStepsInOrder(targetDay.mediaSections);
 
   removeRepeatedDynamicMedia(targetDay);
 }
@@ -413,6 +411,7 @@ function addOrDeduplicateByUniqueId(
   item: MediaItem,
 ) {
   const fileUrlIndex = items.findIndex((t) => t.uniqueId === item.uniqueId);
+  updatePlaces(items[fileUrlIndex], item);
   if (fileUrlIndex === -1) {
     // Add to the correct section if no match found
     restoreKeptMediaNotes(day, item);
@@ -494,8 +493,8 @@ async function discoverFromSiteCss(
  * per-fetch noise. This is intentionally conservative: it only compares
  * fields the app already treats as content identity elsewhere, rather than a
  * full field-by-field diff, so it can't misfire on user customizations like
- * `hidden`/`sortOrderOriginal`. A video that now comes in its other version,
- * or has one, has changed too.
+ * `hidden`. A video that now comes in its other version, or has one, has
+ * changed too.
  * @param existing The already-stored media item
  * @param incoming The newly-fetched media item matched to it by pubMediaId
  */
@@ -603,6 +602,7 @@ function updateMatchedDynamicItem(
 ) {
   const existing = items[index];
   if (!existing) return;
+  updatePlaces(existing, item);
 
   // Replace unconditionally if it's still a placeholder (fileUrl is the
   // same as pubMediaId) and has no children.
@@ -611,12 +611,29 @@ function updateMatchedDynamicItem(
   } else if (hasDynamicMediaContentChanged(existing, item)) {
     // Already resolved (e.g. downloaded), but JW.org's own data for
     // this pubMediaId has genuinely changed - adopt the new content
-    // while keeping the user's hidden/sort-order state and note.
+    // while keeping the user's hidden state and note.
     items[index] = withNoteOf(existing, {
       ...item,
       hidden: existing.hidden,
-      sortOrderOriginal: existing.sortOrderOriginal,
     });
+  }
+}
+
+/**
+ * Where the media comes in its publication, and where else it's cited, for its
+ * meeting part and its repeats in the others. A day saved by an earlier version
+ * can have another paragraph, next to the right one: that of no part.
+ */
+function updatePlaces(existing: MediaItem | undefined, item: MediaItem) {
+  if (!existing) return;
+  if (item.citedAt) existing.citedAt = item.citedAt;
+  else delete existing.citedAt;
+  if (typeof item.sortOrderOriginal === 'number') {
+    existing.sortOrderOriginal = item.sortOrderOriginal;
+  }
+  for (const child of existing.children ?? []) {
+    const fetched = item.children?.find((c) => c.uniqueId === child.uniqueId);
+    if (fetched) updatePlaces(child, fetched);
   }
 }
 

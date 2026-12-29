@@ -63,6 +63,16 @@ const jwStore = {
   urlVariables: {},
 };
 
+const { applyPendingMovesMock, removeUnusedMovedFoldersMock } = vi.hoisted(
+  () => ({
+    applyPendingMovesMock: vi.fn(async () => undefined),
+    removeUnusedMovedFoldersMock: vi.fn(async () => undefined),
+  }),
+);
+vi.mock('../meeting-folders', () => ({
+  applyPendingMeetingFolderMoves: applyPendingMovesMock,
+  removeUnusedMovedMeetingFolders: removeUnusedMovedFoldersMock,
+}));
 vi.mock('boot/globals', () => ({
   queues: {},
 }));
@@ -1606,6 +1616,10 @@ describe('jw-media helpers', () => {
     expect(ensureDirMock).toHaveBeenCalledExactlyOnceWith(
       '/watch/2026-12-31 jeudi',
     );
+    // A meeting whose date changed keeps its folder: moved before new ones
+    // are made, and what's left unused is deleted after.
+    expect(applyPendingMovesMock).toHaveBeenCalledBefore(ensureDirMock);
+    expect(removeUnusedMovedFoldersMock).toHaveBeenCalledAfter(ensureDirMock);
   });
 
   it('keeps the folder a meeting already has, whatever follows its date', async () => {
@@ -1913,7 +1927,7 @@ describe('jw-media helpers', () => {
     expect(result.find((m) => m.pubMediaId === 'wcg')?.cbs).toBe(false);
   });
 
-  it('lists the pictures of a reference cited by two parts only once', async () => {
+  it('lists the pictures of a reference cited by two parts once, with where else they are cited', async () => {
     currentStateStore.currentSettings = {};
 
     const { isCoWeek, isMwMeetingDay, isWeMeetingDay } =
@@ -1980,6 +1994,11 @@ describe('jw-media helpers', () => {
     expect(group?.children?.map((child) => child.uniqueId)).toEqual([
       '20270108-file:///pubs/lmd_E/cnt_1.jpg',
       '20270108-file:///pubs/lmd_E/cnt_2.jpg',
+    ]);
+    // For the second part to list them too, once the parts are known.
+    expect(group?.children?.map((child) => child.citedAt)).toEqual([
+      [{ caption: 'lmd appendix A', paragraph: 23 }],
+      [{ caption: 'lmd appendix A', paragraph: 23 }],
     ]);
   });
 

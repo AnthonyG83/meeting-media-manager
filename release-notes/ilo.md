@@ -4,7 +4,19 @@
 
 Para iti kompleto a listaan dagiti nabaliwan iti nagbaetan dagiti bersion, kitaem ti CHANGELOG.md a file-mi iti GitHub.
 
-## SUMARUNO A BERSION
+## v26.12.6
+
+### ✨ Dagiti Baro a Feature
+
+- ✨ **Zoom Meeting Manager**: Luktam ti gimong, i-share-mo ti media, i-on wenno i-off-mo ti mikropono ken kamera, i-mute-mo ti amin, ken sungbatam dagiti nakangato nga ima iti Zoom uray iti macOS, aniaman ti lengguahe ti Zoom, babaen ti tulong ti setup assistant. Iti Windows latta laeng ti layout dagiti window. _(beta)_
+- ✨ **Timer ti Gimong**: Maala dagiti paset ti gimong iti tengnga ti lawas manipud iti workbook iti gimong para iti dayta a lawas, agraman dagiti paulo, bilang, ken kabayagda, imbes a saludsoden no mano ti paset ti tunggal seksion. Agtalinaed ti kabayag ken bilang dagiti paset a manual a nabaliwan.
+- ✨ **Listaan ti Media**: Nagrupo dagiti media ti gimong iti tengnga ti lawas iti sidong ti paulo ken kabayag ti paset ti workbook a pakainaiganda. Ti tunggal paset, agraman ti Panagadal ti Kongregasion iti Biblia, ket addaan iti kolor ti seksionna, ket dagiti media nga us-usaren ti sumagmamano a paset ket nailista iti sidong ti tunggal maysa kadagitoy.
+- ✨ **Listaan ti Media**: Nagrupo dagiti ladawan ti Panagadal iti Pagwanawanan iti sidong dagiti parapo a pakainaiganda, kas kadagiti paset ti gimong iti tengnga ti lawas. Dagiti ladawan a saan a nainaig iti aniaman a parapo, kas kadagiti adda iti kahon, ket adda iti sidong ti paulo a **Dagiti kahon ken dadduma pay a media**.
+- ✨ **Listaan ti Media**: Usaren ti Panagadal iti Pagwanawanan ti kolor ti artikulo para iti dayta a lawas, kas iti magasin.
+- ✨ **Dagiti Paset Babaen ti Zoom**: Ipakitam iti TV ti maysa a paset a maaramid babaen ti Zoom babaen ti maymaysa a button iti abay ti paulona iti listaan ti media, **Ipakita ti Zoom iti TV**, sa isublim ti iskrin ti media babaen ti isu met laeng a button. Sukatanna dagiti addang nga **Ilemmeng ti iskrin ti media** ken **Ipakita ti iskrin ti media**. No naka-set up ti Zoom iti M³, adda daytoy a button ti tunggal paset, uray awan ti media, ket para iti palawag publiko ken iti Panagadal iti Pagwanawanan, adda dayta iti abay ti paulo ti seksion.
+- ✨ **Dagiti Paset Babaen ti Zoom**: Bayat nga ipakpakita ti TV ti Zoom, ipakita ti orange a bar iti baba ti window ti paset, no kasano kabayagen, ken ti button a mangisubli iti iskrin ti media.
+
+## v26.12.5
 
 ### ✨ Dagiti Baro a Feature
 

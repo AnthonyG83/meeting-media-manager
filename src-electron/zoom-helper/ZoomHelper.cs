@@ -46,6 +46,17 @@ namespace M3.ZoomHelper
     public class ZoomActionError : Exception
     {
         public ZoomActionError(string message) : base(message) { }
+
+        /// <summary>A failure that also says what the action found in Zoom
+        /// (see Seen).</summary>
+        public ZoomActionError(string message, Dictionary<string, object> seen) : base(message)
+        {
+            Seen = seen;
+        }
+
+        /// <summary>What the action found in Zoom, for M3's reports: added to
+        /// the failure's snapshot (see Snapshot), key by key.</summary>
+        public Dictionary<string, object> Seen { get; private set; }
     }
 
     /// <summary>An element with the properties this helper reads, fetched in
@@ -1858,19 +1869,31 @@ namespace M3.ZoomHelper
         /// window (in Zoom's single window, its default), with the share
         /// toolbar's microphone button instead: going for the meeting window
         /// then would bring it back over what's shared (see
-        /// RequireMeetingWindow's mini view).</summary>
+        /// RequireMeetingWindow's mini view). If the share has stopped by the
+        /// time its toolbar is read, the meeting window comes back a moment
+        /// later (see HiddenShareRecheckMs), and its button is used after all
+        /// (MMM-V2-3QK).</summary>
         public static Dictionary<string, object> SetMic(bool on, string onTitle, string offTitle)
         {
             if (FindMeetingWindow() == null && IsSharing())
             {
-                // Not joined to computer audio, the share toolbar shows "Join
-                // audio" in place of the microphone button: nothing to mute or
-                // unmute, as the meeting window's path says below (MMM-V2-3PQ).
-                var buttons = ShareToolbarButtons();
-                var names = new List<string>();
-                foreach (var button in buttons) names.Add(button.Name);
-                if (ShareToolbarShowsJoinAudio(names)) throw new ZoomActionError("audio-not-joined");
-                return SetButtonState(() => ShareToolbarMicButton(onTitle, offTitle), "share-toolbar-mic", on, onTitle, offTitle, true);
+                List<El> buttons = null;
+                try { buttons = ShareToolbarButtons(); }
+                catch (ZoomActionError error)
+                {
+                    if (error.Message != "not-sharing") throw;
+                }
+                if (buttons != null)
+                {
+                    // Not joined to computer audio, the share toolbar shows "Join
+                    // audio" in place of the microphone button: nothing to mute or
+                    // unmute, as the meeting window's path says below (MMM-V2-3PQ).
+                    var names = new List<string>();
+                    foreach (var button in buttons) names.Add(button.Name);
+                    if (ShareToolbarShowsJoinAudio(names)) throw new ZoomActionError("audio-not-joined");
+                    return SetButtonState(() => ShareToolbarMicButton(onTitle, offTitle), "share-toolbar-mic", on, onTitle, offTitle, true);
+                }
+                WaitUntil(() => FindMeetingWindow() != null, WaitTimeoutMs);
             }
             var window = RequireMeetingWindow();
             if (!AudioJoined(window)) throw new ZoomActionError("audio-not-joined");
@@ -2631,8 +2654,9 @@ namespace M3.ZoomHelper
         /// the host's own Mute/Unmute button names (learned by the setup
         /// assistant), the "Lower hand" and "Ask to unmute" names (learned
         /// from the first rows M3 acts on). Only a button nobody could name
-        /// falls back to Zoom's layout, [Lower hand, only while the hand is up]
-        /// [microphone] [video, when any] [More, a split button], which also
+        /// falls back to Zoom's layout, [Profile, on some computers] [Lower
+        /// hand, only while the hand is up] [microphone] [video, when any]
+        /// [More], which also
         /// teaches the names; a stale learned name is then replaced rather
         /// than refused. A row that fits neither is left alone.</summary>
         sealed class RowLayout
@@ -2652,19 +2676,81 @@ namespace M3.ZoomHelper
             return null;
         }
 
-        static RowLayout ReadRowLayout(List<El> buttons, string micOnTitle, string micOffTitle, string lowerHandTitle, string askToUnmuteTitle, bool handRaised)
+        /// <summary>Which of a row's buttons, given their control types left to
+        /// right, aren't "More". That one is the split button, or the last one
+        /// should Zoom show no split button (never seen so far, but counted
+        /// among the others it would make a row look unknown).</summary>
+        public static int[] PlainRowButtons(int[] types)
         {
+            var hasSplit = Array.IndexOf(types, Uia.SplitButtonType) >= 0;
+            var plain = new List<int>();
+            for (var i = 0; i < types.Length; i++)
+            {
+                var isMore = hasSplit ? types[i] == Uia.SplitButtonType : i == types.Length - 1;
+                if (!isMore) plain.Add(i);
+            }
+            return plain.ToArray();
+        }
+
+        static bool Mentions(El button, string name)
+        {
+            return button.Name.IndexOf(name, StringComparison.Ordinal) >= 0;
+        }
+
+        // A shorter name may well be part of a button's own title ("Hand" in
+        // "Lower Hand"), so finding it there doesn't prove a Profile button.
+        const int TellingNameLength = 5;
+
+        /// <summary>Whether a row's buttons, "More" left out, start with the one
+        /// some computers on Zoom 7.3 add, "[participant's name] Profile"
+        /// (issue #11760). It's known in any language by the person's name in
+        /// it, or, when that name is too short to tell, by the place of the
+        /// buttons after it. Null when neither tells: taken for "Lower hand" or
+        /// the microphone, the wrong button would be pressed and its name
+        /// learned. `mic` is the one found by the host's own Mute/Unmute
+        /// names: unlike the names learned from rows, those can't have come
+        /// from a Profile button.</summary>
+        static bool? StartsWithProfile(List<El> plain, string name, El mic, El lowerHand, bool handRaised)
+        {
+            if (plain.Count == 0 || plain[0] == mic || !Mentions(plain[0], name)) return false;
+            // "Lower hand" comes first, but for a Profile button.
+            if (plain.IndexOf(lowerHand) > 0) return true;
+            var othersMention = plain.FindIndex(1, button => Mentions(button, name)) > 0;
+            if (!othersMention && name.Length >= TellingNameLength && plain[0].Name.Length > name.Length) return true;
+            var micPlace = handRaised ? 1 : 0;
+            if (mic != null) return plain.IndexOf(mic) > micPlace;
+            // More than [Lower hand, hand up] [microphone] [video].
+            if (!othersMention && plain.Count > micPlace + 2) return true;
+            return null;
+        }
+
+        static RowLayout ReadRowLayout(List<El> buttons, string name, string micOnTitle, string micOffTitle, string lowerHandTitle, string askToUnmuteTitle, bool handRaised)
+        {
+            var types = new List<int>();
+            foreach (var button in buttons) types.Add(button.ControlType);
             var plain = new List<El>();
-            foreach (var button in buttons)
-                if (button.ControlType != Uia.SplitButtonType) plain.Add(button); // "More" is the split button
+            foreach (var index in PlainRowButtons(types.ToArray())) plain.Add(buttons[index]);
             var layout = new RowLayout();
 
             // By name.
-            layout.LowerHand = ByName(plain, lowerHandTitle);
             layout.Mic = ByName(plain, micOnTitle);
             if (layout.Mic != null) layout.Unmuted = true;
             if (layout.Mic == null) layout.Mic = ByName(plain, micOffTitle);
-            if (layout.Mic == null) layout.Mic = ByName(plain, askToUnmuteTitle);
+            var profile = StartsWithProfile(plain, name, layout.Mic, ByName(plain, lowerHandTitle), handRaised);
+            if (profile == null) return null;
+            // Left out before the learned names are looked for: an earlier M3
+            // may have learned this very button's as "Lower hand".
+            if (profile == true) plain.RemoveAt(0);
+            layout.LowerHand = ByName(plain, lowerHandTitle);
+            if (layout.Mic == null)
+            {
+                var ask = ByName(plain, askToUnmuteTitle);
+                // Nor is "Lower hand" the microphone, though an earlier M3 may
+                // have learned it as such, having taken Profile for it: it's
+                // the first of three buttons while the hand is up.
+                var isLowerHand = ask == layout.LowerHand || (handRaised && plain.Count == 3 && ask == plain[0]);
+                if (!isLowerHand) layout.Mic = ask;
+            }
 
             // By place, for what no name could tell.
             if (handRaised && layout.LowerHand == null)
@@ -2689,6 +2775,58 @@ namespace M3.ZoomHelper
             }
             if (layout.LowerHand == layout.Mic) return null;
             return layout;
+        }
+
+        // What stands for the participant's own name in a report.
+        const string ParticipantNameMask = "[participant]";
+
+        /// <summary>A participant row's control name for M3's reports: Zoom
+        /// may name a row's buttons after the person, so their name is masked
+        /// wherever it appears (in any case), and so are long numbers (see
+        /// MaskNumbers).</summary>
+        public static string MaskParticipantName(string text, string name)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(name)) return MaskNumbers(text);
+            return MaskNumbers(Regex.Replace(text, Regex.Escape(name), ParticipantNameMask, RegexOptions.IgnoreCase));
+        }
+
+        /// <summary>What a participant's row showed when its buttons couldn't
+        /// be told apart (see ReadRowLayout), for the failure's report: its
+        /// buttons left to right, by name (the person's own masked, see
+        /// MaskParticipantName) and kind ("split" for "More"), none when it
+        /// showed none; whether their hand was up; whether the row had to be
+        /// hovered for real; and the names the buttons were looked for by.
+        /// Under "participantRow" (see ZoomActionError.Seen).</summary>
+        static Dictionary<string, object> RowSeen(List<El> buttons, string name, bool handRaised, bool hovered, string micOnTitle, string micOffTitle, string lowerHandTitle, string askToUnmuteTitle)
+        {
+            var seen = new List<object>();
+            if (buttons != null)
+            {
+                foreach (var button in buttons)
+                {
+                    seen.Add(new Dictionary<string, object>
+                    {
+                        { "kind", button.ControlType == Uia.SplitButtonType ? "split" : "button" },
+                        { "name", MaskParticipantName(button.Name, name) },
+                    });
+                }
+            }
+            var row = new Dictionary<string, object>
+            {
+                { "buttons", seen },
+                { "handRaised", handRaised },
+                { "hovered", hovered },
+                {
+                    "lookedFor", new Dictionary<string, object>
+                    {
+                        { "askToUnmute", askToUnmuteTitle },
+                        { "lowerHand", lowerHandTitle },
+                        { "micOff", micOffTitle },
+                        { "micOn", micOnTitle },
+                    }
+                },
+            };
+            return new Dictionary<string, object> { { "participantRow", row } };
         }
 
         static List<string> MenuItemNames(El menu)
@@ -3287,10 +3425,12 @@ namespace M3.ZoomHelper
             string learnedAskToUnmuteTitle = null;
             var found = false;
             bool hovered;
+            List<El> seenButtons = null;
             var handRaised = HasWord(row.Details, phrase);
             var pressed = WithRowButtons(window, row, name, buttons =>
             {
-                var layout = ReadRowLayout(buttons, muteTitle, unmuteTitle, lowerTitle, askTitle, handRaised);
+                seenButtons = buttons;
+                var layout = ReadRowLayout(buttons, name, muteTitle, unmuteTitle, lowerTitle, askTitle, handRaised);
                 if (layout == null) return false;
                 found = true;
                 buttonTitle = FirstSegment(layout.Mic.Name);
@@ -3300,7 +3440,11 @@ namespace M3.ZoomHelper
                 Press(layout.Mic);
                 return true;
             }, false, out hovered);
-            if (!found) throw new ZoomActionError("participant-mic-button-not-found");
+            if (!found)
+            {
+                throw new ZoomActionError("participant-mic-button-not-found",
+                    RowSeen(seenButtons, name, handRaised, hovered, muteTitle, unmuteTitle, lowerTitle, askTitle));
+            }
             // Muting changes the row at once; asking someone to unmute only
             // sends them a request, so the row may well stay as it was.
             var changed = pressed && WaitUntil(() =>
@@ -3329,6 +3473,9 @@ namespace M3.ZoomHelper
             if (string.IsNullOrEmpty(name)) throw new ZoomActionError("participant-name-missing");
             if (string.IsNullOrEmpty(phrase)) throw new ZoomActionError("hand-phrase-not-learned");
             var lowerTitle = FirstSegment(lowerHandTitle ?? "");
+            var muteTitle = FirstSegment(micOnTitle ?? "");
+            var unmuteTitle = FirstSegment(micOffTitle ?? "");
+            var askTitle = FirstSegment(askToUnmuteTitle ?? "");
             var window = RequireParticipantsWindow();
             OpenParticipantsPanel(window);
             var row = UniqueMeetingRow(window, name);
@@ -3336,15 +3483,21 @@ namespace M3.ZoomHelper
             if (!HasWord(row.Details, phrase)) return Changed(false);
             string learnedLowerHandTitle = null;
             bool hovered;
+            List<El> seenButtons = null;
             var pressed = WithRowButtons(window, row, name, buttons =>
             {
-                var layout = ReadRowLayout(buttons, FirstSegment(micOnTitle ?? ""), FirstSegment(micOffTitle ?? ""), lowerTitle, FirstSegment(askToUnmuteTitle ?? ""), true);
+                seenButtons = buttons;
+                var layout = ReadRowLayout(buttons, name, muteTitle, unmuteTitle, lowerTitle, askTitle, true);
                 if (layout == null || layout.LowerHand == null) return false;
                 learnedLowerHandTitle = layout.LowerHandTitle;
                 Press(layout.LowerHand);
                 return true;
             }, false, out hovered);
-            if (!pressed) throw new ZoomActionError("lower-hand-item-not-found");
+            if (!pressed)
+            {
+                throw new ZoomActionError("lower-hand-item-not-found",
+                    RowSeen(seenButtons, name, true, hovered, muteTitle, unmuteTitle, lowerTitle, askTitle));
+            }
             var lowered = WaitUntil(() =>
             {
                 Row latest = null;
@@ -5355,7 +5508,10 @@ namespace M3.ZoomHelper
                     if (error.Message != "unknown-command" && error.Message != "invalid-request")
                     {
                         reply["elapsedMs"] = watch.ElapsedMilliseconds;
-                        reply["snapshot"] = Helper.Snapshot(windowsBefore);
+                        var snapshot = Helper.Snapshot(windowsBefore);
+                        if (error.Seen != null)
+                            foreach (var entry in error.Seen) snapshot[entry.Key] = entry.Value;
+                        reply["snapshot"] = snapshot;
                     }
                 }
                 catch (ArgumentException)

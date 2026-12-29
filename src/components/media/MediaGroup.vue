@@ -62,9 +62,7 @@
           .join(',')
       "
       v-model="isExpanded"
-      :disable="
-        element.children.map((m) => m.fileUrl).includes(mediaPlaying.url)
-      "
+      :disable="isChildPlaying"
       :header-class="[
         // The whole header is the drag handle, like a media item's row: the
         // drag icon below is only a hint, shown per the showMediaDragHandle
@@ -276,6 +274,17 @@ const isExpanded = computed({
   },
 });
 
+// The header can't be used while one of the group's items is playing (see the
+// template): open the group then, or the item couldn't be seen or controlled
+// if it was started from elsewhere.
+const isChildPlaying = computed(
+  () =>
+    !!mediaPlaying.value.url &&
+    !!props.element.children?.some(
+      (child) => child.uniqueId === mediaPlaying.value.uniqueId,
+    ),
+);
+
 // A drag zone fully independent of the outer section list (own dragHandle
 // selector, own unique group name - see useMediaDragAndDrop's options doc)
 // so dragging a child only ever reorders within this group.
@@ -305,6 +314,14 @@ watch(
     emit('update:children-order', sortableChildren.value);
   },
   { flush: 'post' },
+);
+
+watch(
+  isChildPlaying,
+  (playing) => {
+    if (playing && !props.expanded) emit('update:expanded', true);
+  },
+  { immediate: true },
 );
 
 watch(contextMenu, (open) => {

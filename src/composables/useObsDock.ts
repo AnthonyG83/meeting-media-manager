@@ -15,6 +15,7 @@ import {
   MAX_AYFM_PARTS,
   MAX_LAC_PARTS,
 } from 'src/helpers/meeting-parts';
+import { getDayPartCounts } from 'src/helpers/meeting-program';
 import { createTemporaryNotification } from 'src/helpers/notifications';
 import {
   getShotPlanParts,
@@ -25,10 +26,7 @@ import {
   getWorkbookParts,
   type WorkbookParts,
 } from 'src/helpers/workbook-parts';
-import {
-  formatZoomPartName,
-  getZoomPartNumber,
-} from 'src/helpers/zoom-part-steps';
+import { formatZoomPartName, getZoomPartNumber } from 'src/helpers/zoom-parts';
 import { getMeetingSong } from 'src/utils/media';
 import { getObsDockPort, newObsDockToken } from 'src/utils/obs-dock';
 import { useAppSettingsStore } from 'stores/app-settings';
@@ -93,10 +91,10 @@ export function useObsDock({ onCommand, state }: Options) {
   );
 
   // The day's number of parts: as set in the meeting timer or the dock, else
-  // as in the workbook.
+  // as in the workbook (the timer's own reading of it first, so both agree).
   const counts = computed(
     () =>
-      selectedDateObject.value?.timerPartCounts ??
+      getDayPartCounts(selectedDateObject.value) ??
       workbook.value?.counts ??
       defaultPartCounts,
   );
@@ -117,7 +115,14 @@ export function useObsDock({ onCommand, state }: Options) {
     const name = workbook.value?.titles[part];
     const number = getZoomPartNumber(part, counts.value);
     if (name && number) return t('zoom-part-numbered', { name, number });
-    return formatZoomPartName(t, { part }, counts.value);
+    return formatZoomPartName(
+      t,
+      { part },
+      {
+        program: selectedDateObject.value?.program,
+        timerPartCounts: counts.value,
+      },
+    );
   };
 
   // The part of the plan a media item is, if it's one of the meeting's songs.

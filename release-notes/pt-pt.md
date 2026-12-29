@@ -4,7 +4,19 @@
 
 Para a lista completa de alterações entre versões, consulte o ficheiro CHANGELOG.md no GitHub.
 
-## PRÓXIMA VERSÃO
+## v26.12.6
+
+### ✨ Novas Funcionalidades
+
+- ✨ **Gestor de Reuniões do Zoom**: Abra a reunião, partilhe multimédia, ligue e desligue o microfone e a câmara, silencie todos e responda às mãos levantadas no Zoom também no macOS, seja qual for o idioma do Zoom, com a ajuda do assistente de configuração. A disposição das janelas continua a existir apenas no Windows. _(beta)_
+- ✨ **Temporizador da Reunião**: As partes da reunião de semana vêm do manual de atividades da semana, com os respetivos títulos, número e durações, em vez de perguntar quantas partes tem cada secção. As durações e os números de partes alterados à mão são mantidos.
+- ✨ **Lista de Multimédia**: Os itens multimédia da reunião de semana são agrupados sob o título e a duração da parte do manual de atividades a que pertencem. Cada parte, incluindo o Estudo bíblico de congregação, tem a cor da sua secção, e os itens multimédia que são usados em várias partes aparecem em cada uma delas.
+- ✨ **Lista de Multimédia**: As imagens do Estudo de A Sentinela são agrupadas sob os parágrafos a que pertencem, tal como as partes da reunião de semana. As imagens que não pertencem a nenhum parágrafo, como as de um quadro, ficam em **Quadros e outros itens multimédia**.
+- ✨ **Lista de Multimédia**: O Estudo de A Sentinela usa a cor do artigo da semana, tal como na revista.
+- ✨ **Partes a partir do Zoom**: Uma parte apresentada a partir do Zoom é mostrada na televisão com um só botão ao lado do respetivo título na lista de multimédia, **Mostrar Zoom na televisão**, e o mesmo botão traz de volta a janela de multimédia. Substitui os passos **Ocultar janela de multimédia** e **Mostrar janela de multimédia**. Depois de configurar o Zoom no M³, todas as partes têm o botão, mesmo sem multimédia; no discurso público e no Estudo de A Sentinela, fica ao lado do título da secção.
+- ✨ **Partes a partir do Zoom**: Enquanto a televisão mostra o Zoom, uma barra laranja ao fundo da janela indica a parte e há quanto tempo está a ser mostrada, com um botão para trazer de volta a janela de multimédia.
+
+## v26.12.5
 
 ### ✨ Novas Funcionalidades
 

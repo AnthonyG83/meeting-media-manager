@@ -15,7 +15,7 @@ import { storeToRefs } from 'pinia';
 import { createTemporaryNotification } from 'src/helpers/notifications';
 import { log } from 'src/shared/vanilla';
 import { fetchJson } from 'src/utils/api';
-import { isCalendarDate, isInPast } from 'src/utils/date';
+import { getLocalDate, isCalendarDate, isInPast } from 'src/utils/date';
 import { useCurrentStateStore } from 'stores/current-state';
 import { useJwStore } from 'stores/jw';
 
@@ -183,8 +183,11 @@ export const applyScheduleToSettings = (
  * name not set/not matched, no online meeting found, or a thrown error) -
  * these aren't distinguished further since the user-facing message is the
  * same actionable "check your connection and congregation name" either way.
+ * `planned` means the lookup was skipped because a schedule change is already
+ * set: nothing is wrong then.
  */
-type MeetingScheduleSyncOutcome = 'unavailable' | 'unchanged' | 'updated';
+type MeetingScheduleSyncOutcome =
+  'planned' | 'unavailable' | 'unchanged' | 'updated';
 
 const runMeetingScheduleSync = async (
   force: boolean,
@@ -196,6 +199,15 @@ const runMeetingScheduleSync = async (
 
     if (!canSyncMeetingSchedule(settings, online.value, force)) {
       return 'unavailable';
+    }
+
+    if (settings.meetingScheduleChangeDate) {
+      log(
+        '🔄 [syncMeetingSchedule] Skipping lookup as a future change is already scheduled.',
+        'congregationSchedule',
+        'log',
+      );
+      return 'planned';
     }
 
     const suggestions = await fetchCongregationSuggestions(
@@ -250,6 +262,11 @@ export const syncMeetingScheduleManually = async (): Promise<void> => {
 
   if (outcome === 'updated') return; // already notified by handleScheduleSyncChanges
 
+  if (outcome === 'planned') {
+    notifyScheduleChangePlanned();
+    return;
+  }
+
   createTemporaryNotification({
     deferWhileDialogOpen: true,
     message: i18n.global.t(
@@ -262,6 +279,30 @@ export const syncMeetingScheduleManually = async (): Promise<void> => {
   });
 };
 
+const notifyScheduleChangePlanned = () => {
+  const { currentSettings } = useCurrentStateStore();
+  if (!currentSettings?.meetingScheduleChangeDate) return;
+
+  const { t } = i18n.global;
+  const date = getLocalDate(
+    currentSettings.meetingScheduleChangeDate,
+    {
+      days: t('days-long').split('_'),
+      daysShort: t('days-short').split('_'),
+      months: t('months-long').split('_'),
+      monthsShort: t('months-short').split('_'),
+    },
+    currentSettings.localDateFormat,
+  );
+
+  createTemporaryNotification({
+    deferWhileDialogOpen: true,
+    message: t('meeting-schedule-change-already-set', { date }),
+    timeout: 10_000,
+    type: 'info',
+  });
+};
+
 const canSyncMeetingSchedule = (
   currentSettings: null | SettingsValues | undefined,
   online: boolean,
@@ -270,20 +311,10 @@ const canSyncMeetingSchedule = (
   if (!currentSettings || !online) return false;
   if (!force && !currentSettings.enableAutomaticMeetingScheduleUpdates)
     return false;
-  if (
-    currentSettings.congregationNameModified ||
-    !currentSettings.congregationName
-  )
-    return false;
-
-  if (!currentSettings.meetingScheduleChangeDate) return true;
-
-  log(
-    '🔄 [syncMeetingSchedule] Skipping lookup as a future change is already scheduled.',
-    'congregationSchedule',
-    'log',
+  return (
+    !currentSettings.congregationNameModified &&
+    !!currentSettings.congregationName
   );
-  return false;
 };
 
 const findOnlineCongregationMeeting = (
@@ -328,23 +359,48 @@ const handleScheduleSyncChanges = async (changes: {
 const getOnlineMeetingTime = (time: unknown) =>
   String(time).slice(0, 5) as `${number}:${number}`;
 
+const toOnlineSchedule = (meeting: {
+  midweekMeetingDay: number;
+  midweekMeetingTime: string;
+  weekendMeetingDay: number;
+  weekendMeetingTime: string;
+}): Schedule => ({
+  midweek: {
+    time: getOnlineMeetingTime(meeting.midweekMeetingTime),
+    weekday: getOnlineMeetingWeekday(meeting.midweekMeetingDay),
+  },
+  weekend: {
+    time: getOnlineMeetingTime(meeting.weekendMeetingTime),
+    weekday: getOnlineMeetingWeekday(meeting.weekendMeetingDay),
+  },
+});
+
+/**
+ * The schedule from the change's date on. A day or time the site doesn't give
+ * for it stays as it is now.
+ */
+const getOnlineFutureSchedule = (meeting: CongregationMeeting) =>
+  toOnlineSchedule({
+    midweekMeetingDay:
+      meeting.futureMidweekMeetingDay ?? meeting.midweekMeetingDay,
+    midweekMeetingTime:
+      meeting.futureMidweekMeetingTime ?? meeting.midweekMeetingTime,
+    weekendMeetingDay:
+      meeting.futureWeekendMeetingDay ?? meeting.weekendMeetingDay,
+    weekendMeetingTime:
+      meeting.futureWeekendMeetingTime ?? meeting.weekendMeetingTime,
+  });
+
 export const normalizeOnlineMeetingSchedule = (
   selectedMeeting: CongregationMeeting,
 ) =>
   normalizeSchedule({
     changeStamp: null,
-    current: {
-      midweek: {
-        time: getOnlineMeetingTime(selectedMeeting.midweekMeetingTime),
-        weekday: getOnlineMeetingWeekday(selectedMeeting.midweekMeetingDay),
-      },
-      weekend: {
-        time: getOnlineMeetingTime(selectedMeeting.weekendMeetingTime),
-        weekday: getOnlineMeetingWeekday(selectedMeeting.weekendMeetingDay),
-      },
-    },
-    future: null,
-    futureDate: null,
+    current: toOnlineSchedule(selectedMeeting),
+    future: selectedMeeting.futureMeetingTimesStartDate
+      ? getOnlineFutureSchedule(selectedMeeting)
+      : null,
+    futureDate: selectedMeeting.futureMeetingTimesStartDate ?? null,
   });
 
 const notifyScheduleSyncChanges = (changes: {

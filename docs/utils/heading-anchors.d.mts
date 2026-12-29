@@ -6,7 +6,17 @@ export declare function getTrailingHeadingAnchors(line: string): {
   start: number;
 };
 
+export declare function hasSameOutline(
+  enHeadings: { level: number }[],
+  localeHeadings: { level: number }[],
+): boolean;
+
 export declare function replaceHeadingAnchor(
   line: string,
   anchor: string,
+): string;
+
+export declare function setHeadingAnchor(
+  line: string,
+  anchor: null | string | undefined,
 ): string;

@@ -180,6 +180,13 @@ export interface SettingsItem {
   list?: SettingsItemListKey;
   max?: number;
   min?: number;
+  /**
+   * Settings this one only works with, but that live elsewhere in Settings.
+   * Unlike `depends`, which hides the setting, it's shown greyed out while one
+   * of these isn't in effect, with a note that names it and links to it, so
+   * the feature can be found from here.
+   */
+  needs?: (keyof SettingsValues)[];
   options?: SettingsItemOption[];
   order?: number;
   platforms?: string[];
@@ -498,6 +505,7 @@ export interface SettingsValues {
   zoomMicOffTitle: null | string;
   zoomMicOnTitle: null | string;
   zoomMuteAllTitle: null | string;
+  zoomParticipantMuteTitle: null | string;
   zoomParticipantsButtonTitle: null | string;
   zoomParticipantsPanelTitle: null | string;
   zoomReactButtonTitle: null | string;

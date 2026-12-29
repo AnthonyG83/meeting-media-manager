@@ -4,7 +4,19 @@
 
 Za celoten seznam sprememb med različicami si oglej našo datoteko CHANGELOG.md na GitHubu.
 
-## PRIHAJAJOČA RAZLIČICA
+## v26.12.6
+
+### ✨ Nove funkcije
+
+- ✨ **Upravitelj Zoom shodov**: Zdaj lahko tudi v sistemu macOS s pomočjo čarovnika za nastavitev odpreš shod, deliš multimedijsko vsebino, vklapljaš in izklapljaš mikrofon ter kamero, utišaš vse udeležence in upravljaš dvignjene roke v Zoomu ne glede na jezik Zoomovega vmesnika. Samodejno razporejanje oken je še vedno na voljo samo v sistemu Windows. _(beta)_
+- ✨ **Časovnik shodov**: Točke shoda med tednom se zdaj samodejno pridobijo iz delovnega zvezka za tekoči teden, skupaj z njihovimi naslovi, številom in trajanjem. Tako ni več treba ročno določati števila točk v posameznem razdelku. Ročno spremenjeno trajanje in število točk se ohranita.
+- ✨ **Seznam multimedijske vsebine**: Multimedijska vsebina za shod med tednom je zdaj razvrščena glede na točke iz delovnega zvezka, pri čemer sta prikazana naslov in trajanje posamezne točke. Vsaka točka, tudi Občinsko preučevanje Biblije, ima barvo svojega razdelka, vsebina, ki jo uporablja več točk, pa je navedena pod vsako od njih.
+- ✨ **Seznam multimedijske vsebine**: Slike za Preučevanje Stražnega stolpa so razvrščene pod odstavke, h katerim spadajo, tako kot točke shoda med tednom. Slike, ki ne spadajo k nobenemu odstavku, na primer slike iz okvirja, so pod naslovom **Okvirji in druga multimedijska vsebina**.
+- ✨ **Seznam multimedijske vsebine**: Razdelek za Preučevanje Stražnega stolpa je zdaj obarvan enako kot članek za tekoči teden v reviji.
+- ✨ **Točke prek Zooma**: Točko, predstavljeno prek Zooma, na televizorju prikažeš z enim samim gumbom poleg njenega naslova na seznamu multimedijske vsebine, **Prikaži Zoom na televizorju**, z istim gumbom pa nato spet prikažeš multimedijski zaslon. Ta gumb nadomešča koraka **Skrij multimedijski zaslon** in **Prikaži multimedijski zaslon**. Ko je Zoom nastavljen v M³, ima gumb vsaka točka, tudi brez multimedijske vsebine, pri javnem govoru in Preučevanju Stražnega stolpa pa je poleg naslova razdelka.
+- ✨ **Točke prek Zooma**: Medtem ko televizor prikazuje Zoom, oranžna vrstica na dnu okna pove, katera točka je na vrsti in koliko časa že traja, z gumbom v njej pa spet prikažeš multimedijski zaslon.
+
+## v26.12.5
 
 ### ✨ Nove funkcije
 

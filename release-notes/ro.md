@@ -4,7 +4,19 @@
 
 Pentru lista completă a modificărilor dintre versiuni, vezi fișierul nostru CHANGELOG.md pe GitHub.
 
-## VERSIUNE VIITOARE
+## v26.12.6
+
+### ✨ Funcții noi
+
+- ✨ **Managerul întrunirilor Zoom**: deschide întrunirea, partajează conținut media, pornește sau oprește microfonul și camera, dezactivează microfoanele tuturor și răspunde la mâinile ridicate din Zoom și pe macOS, indiferent de limba în care este Zoom, cu ajutorul asistentului de configurare. Aranjamentul ferestrelor rămâne disponibil doar pe Windows. _(beta)_
+- ✨ **Cronometrul întrunirii**: părțile întrunirii din timpul săptămânii sunt luate din caietul pentru întrunire al săptămânii, cu titlurile, numărul și duratele lor, în loc să se întrebe câte părți are fiecare secțiune. Duratele și numărul părților modificate manual se păstrează.
+- ✨ **Lista elementelor media**: elementele media ale întrunirii din timpul săptămânii sunt grupate sub titlul și durata părții din caiet căreia îi corespund. Fiecare parte, inclusiv Studiul Bibliei în congregație, are culoarea secțiunii ei, iar elementele folosite în mai multe părți apar la fiecare dintre ele.
+- ✨ **Lista elementelor media**: imaginile de la Studiul Turnului de veghe sunt grupate sub paragrafele cărora le corespund, la fel ca părțile întrunirii din timpul săptămânii. Imaginile care nu corespund niciunui paragraf, cum ar fi cele dintr-un chenar, apar sub **Chenare și alte elemente media**.
+- ✨ **Lista elementelor media**: Studiul Turnului de veghe are culoarea articolului săptămânii, ca în revistă.
+- ✨ **Părți de pe Zoom**: o parte prezentată de pe Zoom se afișează pe televizor cu un singur buton aflat lângă titlul ei în lista elementelor media, **Afișează Zoom pe televizor**, iar același buton readuce ecranul media. Acesta înlocuiește pașii **Ascunde ecranul media** și **Afișează ecranul media**. După ce Zoom este configurat în M³, fiecare parte are butonul, chiar și fără elemente media, iar la discursul public și la Studiul Turnului de veghe el se află lângă titlul secțiunii.
+- ✨ **Părți de pe Zoom**: cât timp televizorul afișează Zoom, o bară portocalie din partea de jos a ferestrei arată partea și de cât timp este afișată, cu un buton care readuce ecranul media.
+
+## v26.12.5
 
 ### ✨ Funcții noi
 

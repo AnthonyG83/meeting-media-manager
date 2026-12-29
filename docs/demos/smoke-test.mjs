@@ -3,16 +3,12 @@
 // so a change to the app that breaks them fails CI (see build.yml and
 // docs-ci.yml). Run `yarn docs:demos:build` first, then
 // `yarn docs:demos:smoke`.
-//
-// The browser: the installed Chrome (GitHub's runners have it), or Edge,
-// or Playwright's own Chromium if it was installed; M3_SMOKE_BROWSER picks
-// a channel ("chrome", "msedge", "chromium").
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
 import { preview } from 'vite';
 
+import { launchBrowser } from './_harness/browser.mjs';
 import { DEMO_MESSAGES } from './_harness/protocol.ts';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -20,6 +16,8 @@ const BUILT = here('../src/public/demos/zoom-display-setup/index.html');
 // English, and one language with another script.
 const LANGUAGES = ['en', 'ja'];
 const STEP_TIMEOUT_MS = 15_000;
+// The sample meeting's parts (see zoom-display-setup/program.ts).
+const MIDWEEK_PARTS = 9;
 
 if (!existsSync(BUILT)) {
   console.error('The demos are not built: run `yarn docs:demos:build` first.');
@@ -79,23 +77,6 @@ async function expectTv(page, visible, step) {
 /** A sample file's data, without the name in its #fragment. */
 function fileData(url) {
   return url?.split('#')[0] ?? '';
-}
-
-async function launchBrowser() {
-  const channels = process.env.M3_SMOKE_BROWSER
-    ? [process.env.M3_SMOKE_BROWSER]
-    : ['chrome', 'msedge', 'chromium'];
-  const failures = [];
-  for (const channel of channels) {
-    try {
-      return await chromium.launch({ channel, headless: true });
-    } catch (error) {
-      failures.push(`${channel}: ${error.message.split('\n')[0]}`);
-    }
-  }
-  throw new Error(
-    `No browser to run the smoke test in:\n${failures.join('\n')}`,
-  );
 }
 
 /** The docs' strings (the sample media's titles), as the demo has them. */
@@ -197,15 +178,6 @@ async function runZoomDisplaySetup(browser, baseUrl, lang) {
     await button(t('continue')).click();
   });
 
-  await step("the part's media", async () => {
-    await page.getByText(t('zoom-part-media-title')).waitFor();
-    await page
-      .locator('.zoom-display-setup__media button.zoom-part-toggle')
-      .first()
-      .click();
-    await button(t('continue')).click();
-  });
-
   await step('the TV', async () => {
     await button(t('zoom-display-setup-hide-media')).click();
     await page.getByText(t('zoom-display-setup-check-title')).waitFor();
@@ -216,28 +188,42 @@ async function runZoomDisplaySetup(browser, baseUrl, lang) {
   await step('the last screen', async () => {
     await page.getByText(t('zoom-display-setup-done-title')).waitFor();
     await expectTv(page, true, 'once the setup is done');
+    await button(t('zoom-display-setup-show-me')).click();
+  });
+
+  await step("the tour of the part's button", async () => {
+    // Pointed at, and clicked through as the tour says.
+    await page.locator('.wizard-spotlight').waitFor();
+    const label = (action) => t('zoom-step-label', { action: t(action), part });
+    await button(label('zoom-on-tv-show')).click();
+    await expectTv(page, false, "after the tour's first step");
+    await page.getByText(t('zoom-part-tour-end-title')).waitFor();
+    await button(label('show-media-display')).click();
+    await expectTv(page, true, 'after the tour');
+    await page.locator('.wizard-spotlight').waitFor({ state: 'detached' });
     await button(t('close')).click();
   });
 
-  await step("the part's steps in the media list", async () => {
-    const steps = page.locator('.media-zoom-step');
-    await steps.first().waitFor();
-    const labels = await steps.evaluateAll((items) =>
-      items.map((item) => item.getAttribute('aria-label')),
-    );
-    const expected = [
-      t('zoom-step-label', { action: t('hide-media-display'), part }),
-      t('zoom-step-label', { action: t('show-media-display'), part }),
-    ];
-    if (JSON.stringify(labels) !== JSON.stringify(expected)) {
+  await step("the part's button in the media list", async () => {
+    // Every part has one, those without media too.
+    const buttons = page.locator('.zoom-part-button');
+    await buttons.first().waitFor();
+    if ((await buttons.count()) !== MIDWEEK_PARTS) {
       throw new Error(
-        `expected the steps ${JSON.stringify(expected)}, found ${JSON.stringify(labels)}`,
+        `expected ${MIDWEEK_PARTS} parts, found ${await buttons.count()}`,
       );
     }
-    await steps.first().click();
-    await expectTv(page, false, 'after clicking the Hide step');
-    await steps.nth(1).click();
-    await expectTv(page, true, 'after clicking the Show step');
+    const label = (action) => t('zoom-step-label', { action: t(action), part });
+    await button(label('zoom-on-tv-show')).click();
+    await expectTv(page, false, 'after showing Zoom for the part');
+    await page.getByText(t('zoom-on-tv'), { exact: true }).waitFor();
+    await button(label('show-media-display')).click();
+    await expectTv(page, true, 'after showing the media display again');
+    await button(label('zoom-on-tv-show-again')).click();
+    await expectTv(page, false, 'after showing Zoom again');
+    // From the bar at the bottom.
+    await button(t('show-media-display')).click();
+    await expectTv(page, true, 'after the button in the bar');
   });
 
   // A media list item, by its title (a docs string).

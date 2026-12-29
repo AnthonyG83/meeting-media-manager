@@ -263,3 +263,33 @@ describe('MediaGroup, hidden', () => {
     expect(group()).toBeNull();
   });
 });
+
+describe('MediaGroup, in a meeting part', () => {
+  it('opens when one of its items starts playing', async () => {
+    const wrapper = mount(MediaGroup, {
+      props: {
+        element: {
+          ...mockElement,
+          children: mockElement.children.map((child) => ({
+            ...child,
+            fileUrl: 'file:///C:/media/a.jpg',
+          })),
+        },
+        expanded: false,
+      },
+    });
+    expect(wrapper.emitted('update:expanded')).toBeUndefined();
+
+    // The same picture, playing from another part: not this group's.
+    Object.assign(useCurrentStateStore().mediaPlaying, {
+      uniqueId: 'child-1@ayfm-2',
+      url: 'file:///C:/media/a.jpg',
+    });
+    await nextTick();
+    expect(wrapper.emitted('update:expanded')).toBeUndefined();
+
+    useCurrentStateStore().mediaPlaying.uniqueId = 'child-1';
+    await nextTick();
+    expect(wrapper.emitted('update:expanded')).toEqual([[true]]);
+  });
+});

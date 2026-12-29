@@ -4,7 +4,19 @@
 
 Täielik nimekiri versioonide vahelistest muudatustest on esitatud failis CHANGELOG.md GitHubis.
 
-## TULEVANE VERSIOON
+## v26.12.6
+
+### ✨ Uued funktsioonid
+
+- ✨ **Zoomi koosolekuhaldur**: Ava koosolek, jaga meediat, lülita mikrofoni ja kaamerat, vaigista kõik ja reageeri tõstetud kätele Zoomis ka macOS-is, ükskõik mis keeles Zoom on, seadistusabilise abiga. Akende paigutus jääb ainult Windowsi. _(beeta)_
+- ✨ **Koosoleku taimer**: Nädalasisese koosoleku osad võetakse nädala töövihikust koos nende pealkirjade, arvu ja kestustega, selle asemel et küsida, mitu osa igas jaotises on. Käsitsi muudetud kestused ja osade arv jäävad alles.
+- ✨ **Meedialoend**: Nädalasisese koosoleku meedia on rühmitatud selle töövihiku osa pealkirja ja kestuse alla, mille juurde see kuulub. Igal osal, ka koguduse piibliuurimisel, on oma jaotise värv, ja mitme osa juurde kuuluv meedia on näha neist igaühe all.
+- ✨ **Meedialoend**: Vahitorni-uurimise pildid on rühmitatud nende lõikude alla, mille juurde need kuuluvad, nagu nädalasisese koosoleku osadki. Pildid, mis ei kuulu ühegi lõigu juurde, näiteks kasti pildid, on pealkirja **Kastid ja muu meedia** all.
+- ✨ **Meedialoend**: Vahitorni-uurimine on nädala artikli värvi, nagu ajakirjas.
+- ✨ **Osad Zoomist**: Zoomi kaudu esitatavat osa saab teleris näidata ühe nupuga, mis on meedialoendis selle pealkirja kõrval, **Näita Zoomi teleris**, ja sama nupp toob meediaakna tagasi. See asendab sammud **Peida meediaaken** ja **Näita meediaakent**. Kui Zoom on M³-s seadistatud, on see nupp igal osal, ka ilma meediata; avaliku kõne ja Vahitorni-uurimise puhul on see jaotise pealkirja kõrval.
+- ✨ **Osad Zoomist**: Kui teler näitab Zoomi, on akna allservas oranž riba, millel on osa nimi, selle kestus seni ja nupp, mis toob meediaakna tagasi.
+
+## v26.12.5
 
 ### ✨ Uued funktsioonid
 

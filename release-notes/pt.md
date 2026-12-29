@@ -4,7 +4,19 @@
 
 Para obter a lista completa das mudanças entre versões, consulte nosso arquivo CHANGELOG.md no GitHub.
 
-## PRÓXIMA VERSÃO
+## v26.12.6
+
+### ✨ Novos Recursos
+
+- ✨ **Gerenciador de Reuniões do Zoom**: Abra a reunião, compartilhe mídia, ligue e desligue o microfone e a câmera, desative o áudio de todos e responda às mãos levantadas no Zoom também no macOS, em qualquer idioma que o Zoom esteja, com a ajuda do assistente de configuração. O layout das janelas continua disponível só no Windows. _(beta)_
+- ✨ **Temporizador da reunião**: As partes da reunião do meio de semana vêm da apostila da semana, com seus títulos, sua quantidade e suas durações, em vez de perguntar quantas partes cada seção tem. As durações e as quantidades de partes mudadas à mão são mantidas.
+- ✨ **Lista de mídias**: As mídias da reunião do meio de semana são agrupadas sob o título e a duração da parte da apostila a que pertencem. Cada parte, incluindo o Estudo bíblico de congregação, tem a cor da sua seção, e as mídias usadas em várias partes aparecem em cada uma delas.
+- ✨ **Lista de mídias**: As imagens do Estudo de A Sentinela são agrupadas sob os parágrafos a que pertencem, como as partes da reunião do meio de semana. As imagens que não pertencem a nenhum parágrafo, como as de um quadro, ficam em **Quadros e outras mídias**.
+- ✨ **Lista de mídias**: O Estudo de A Sentinela usa a cor do artigo da semana, como na revista.
+- ✨ **Partes pelo Zoom**: Uma parte apresentada pelo Zoom aparece na TV com um só botão ao lado do título dela na lista de mídias, **Mostrar Zoom na TV**, e o mesmo botão traz a janela de mídia de volta. Ele substitui as etapas **Ocultar janela de mídia** e **Mostrar janela de mídia**. Depois que o Zoom é configurado no M³, todas as partes têm o botão, mesmo sem mídias; no discurso público e no Estudo de A Sentinela, ele fica ao lado do título da seção.
+- ✨ **Partes pelo Zoom**: Enquanto a TV mostra o Zoom, uma barra laranja na parte de baixo da janela indica a parte e há quanto tempo ela está na TV, com um botão para trazer a janela de mídia de volta.
+
+## v26.12.5
 
 ### ✨ Novos Recursos
 

@@ -4,7 +4,19 @@
 
 Voor de volledige lijst van wijzigingen tussen versies, zie ons CHANGELOG.md bestand op GitHub.
 
-## AANKOMENDE VERSIE
+## v26.12.6
+
+### ✨ Nieuwe functies
+
+- ✨ **Zoom-vergaderbeheerder**: Open de vergadering, deel media, zet de microfoon en de camera aan of uit, demp iedereen en reageer op opgestoken handen in Zoom, nu ook op macOS, in welke taal Zoom ook staat, met hulp van de configuratieassistent. De vensterindeling blijft alleen op Windows beschikbaar. _(bèta)_
+- ✨ **Vergadertimer**: De onderdelen van de doordeweekse vergadering komen uit het werkboek van de week, met hun titels, aantal en tijden, in plaats van dat er wordt gevraagd hoeveel onderdelen elke sectie heeft. Tijden en aantallen onderdelen die met de hand zijn aangepast, blijven behouden.
+- ✨ **Medialijst**: De media van de doordeweekse vergadering staan gegroepeerd onder de titel en de tijd van het onderdeel uit het werkboek waar ze bij horen. Elk onderdeel, ook de Gemeentebijbelstudie, heeft de kleur van zijn sectie, en media die bij meerdere onderdelen horen, staan onder elk daarvan.
+- ✨ **Medialijst**: De afbeeldingen van de Wachttoren-studie staan gegroepeerd onder de paragrafen waar ze bij horen, net als de onderdelen van de doordeweekse vergadering. Afbeeldingen die bij geen enkele paragraaf horen, zoals die van een kader, staan onder **Kaders en andere media**.
+- ✨ **Medialijst**: De Wachttoren-studie krijgt de kleur van het artikel van de week, net als in het tijdschrift.
+- ✨ **Onderdelen via Zoom**: Een onderdeel dat via Zoom wordt verzorgd, toon je op de tv met één knop naast de titel in de medialijst, **Zoom op tv tonen**, en met dezelfde knop haal je het mediavenster terug. Die knop vervangt de stappen **Mediavenster verbergen** en **Mediavenster tonen**. Zodra Zoom in M³ is ingesteld, heeft elk onderdeel de knop, ook zonder media; bij de openbare lezing en de Wachttoren-studie staat hij naast de titel van de sectie.
+- ✨ **Onderdelen via Zoom**: Terwijl de tv Zoom toont, laat een oranje balk onder in het venster zien welk onderdeel bezig is en hoelang al, met een knop om het mediavenster terug te halen.
+
+## v26.12.5
 
 ### ✨ Nieuwe functies
 

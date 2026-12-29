@@ -4,7 +4,19 @@
 
 Kwa orodha kamili ya mabadiliko kati ya matoleo, angalia faili letu la CHANGELOG.md kwenye GitHub.
 
-## TOLEO LIJALO
+## v26.12.6
+
+### ✨ Vipengele Vipya
+
+- ✨ **Kidhibiti cha Mikutano cha Zoom**: Fungua mkutano, shiriki media, washa au zima maikrofoni na kamera, nyamazisha kila mtu na ushughulikie mikono iliyoinuliwa kwenye Zoom katika macOS pia, katika lugha yoyote ambayo Zoom inatumia, kwa msaada wa msaidizi wa usanidi. Mpangilio wa madirisha unabaki kwenye Windows tu. _(beta)_
+- ✨ **Kipima Muda cha Mkutano**: Sehemu za mkutano wa katikati ya juma huchukuliwa kutoka katika daftari la mkutano la juma hilo, pamoja na vichwa, idadi na muda wake, badala ya kuuliza kila sehemu kuu ina sehemu ngapi. Muda na idadi ya sehemu zilizobadilishwa kwa mkono huhifadhiwa.
+- ✨ **Orodha ya Media**: Media za mkutano wa katikati ya juma hupangwa chini ya kichwa na muda wa sehemu ya daftari la mkutano inayohusika. Kila sehemu, kutia ndani Funzo la Biblia la Kutaniko, huwa na rangi ya sehemu kuu yake, na media zinazotumiwa na sehemu kadhaa huorodheshwa chini ya kila moja.
+- ✨ **Orodha ya Media**: Picha za Funzo la Mnara wa Mlinzi hupangwa chini ya aya zinazohusika, kama sehemu za mkutano wa katikati ya juma. Picha ambazo hazihusiani na aya yoyote, kama vile za sanduku, huwa chini ya **Masanduku na media nyingine**.
+- ✨ **Orodha ya Media**: Funzo la Mnara wa Mlinzi hutumia rangi ya makala ya juma hilo, kama ilivyo katika gazeti.
+- ✨ **Sehemu Kutoka Zoom**: Onyesha kwenye TV sehemu inayowasilishwa kutoka Zoom kwa kitufe kimoja kilicho kando ya kichwa chake kwenye orodha ya media, **Onyesha Zoom kwenye TV**, kisha urudishe skrini ya media kwa kitufe hichohicho. Kitufe hicho huchukua mahali pa hatua za **Ficha skrini ya media** na **Onyesha skrini ya media**. Zoom ikiisha kusanidiwa katika M³, kila sehemu huwa na kitufe hicho, hata isipokuwa na media; kwa hotuba ya watu wote na Funzo la Mnara wa Mlinzi, huwa kando ya kichwa cha sehemu kuu.
+- ✨ **Sehemu Kutoka Zoom**: TV inapoonyesha Zoom, upau wa rangi ya chungwa chini ya dirisha huonyesha sehemu hiyo na muda ambao imeonyeshwa, pamoja na kitufe cha kurudisha skrini ya media.
+
+## v26.12.5
 
 ### ✨ Vipengele Vipya
 
