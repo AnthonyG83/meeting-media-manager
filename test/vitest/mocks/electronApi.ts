@@ -111,6 +111,7 @@ export const electronApi: ElectronApi = {
     requested: 'full',
   }),
   getInstalledZoomVersion: async () => null,
+  getKeyPressPermission: async () => null,
   getLocales: async () => [],
   getLocalPathFromFileObject: function (fileObject) {
     throw new Error('Function not implemented.');
@@ -266,6 +267,7 @@ export const electronApi: ElectronApi = {
   openFolderDialog: function () {
     throw new Error('Function not implemented.');
   },
+  openKeyPressPermissionSettings: () => undefined,
   openRemoteViewPairing: async () => ({ open: false, urls: [] }),
   openWebsiteWindow: function (lang) {
     throw new Error('Function not implemented.');

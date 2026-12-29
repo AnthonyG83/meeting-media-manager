@@ -11,9 +11,66 @@ For translations of the most important changes, see the [`./release-notes/`](./r
 - ✨ **OBS Studio**: A new setting, **Show scenes in a window of their own**, puts M³'s scene buttons and recording controls in a small window to place next to OBS Studio, such as between M³ and OBS Studio on a split screen. It shows what's live and which scene comes up when the media ends, and says plainly when OBS Studio isn't connected, with a button to reconnect. Its collapse button tucks it into the action island, and the OBS Studio button there brings it back. It remembers where it was put and stays on top of other windows unless that's turned off. It's off by default, under OBS Studio in Settings. Picking another scene there during the meeting's first or last song asks first, as in the main window, when M³ is set to go back to the stage for the prayer.
 - ✨ **OBS Studio**: A new setting, **Show scenes in a dock inside OBS Studio**, puts M³'s scene buttons in OBS Studio itself, so they take no space around M³. Paste the address shown in Settings into OBS Studio's **Docks** › **Custom Browser Docks** once. The dock lists the parts of the selected meeting: add the scenes for each part with its **+** button, and with **Arrange**, move or remove them. A transition scene goes at every change of parts (except after the opening prayer, where the stage scene goes straight to the chairman), and the chairman's scene, one for the midweek and one for the weekend meeting, follows it to introduce the next part. The chairman also introduces every song and has the introduction and concluding comments, and M³ goes to the stage scene by itself after the first and last song, and back to the chairman after the middle one. The midweek parts have their real titles, read from the week's meeting workbook. The plan is kept from week to week. During the meeting, click a shot, or **Next** to go through them in order. Every scene change goes through M³, so waiting for the media to end and going back to the stage for the prayer work as usual. It's off by default, under OBS Studio in Settings.
 
+### 🛠️ Improvements and Tweaks
+
+- 🛠️ **Documentation Website**: Show, step by step, how to have M³ prepare a meeting's media as video files, pictures included, and play them directly from Zoom when everyone is on Zoom.
+
 ### 🐞 Bug Fixes
 
 - 🐞 **Zoom Meeting Manager**: M³ could miss the raised hand of a Zoom participant with a number in brackets in their name, such as "Smith family (3)", and the hands of everyone listed between two such participants. It took those names for headings of Zoom's participants list, like "Waiting room (2)".
+
+## v26.12.6
+
+### ✨ New Features
+
+- ✨ **Zoom Meeting Manager**: Open the meeting, share media, switch the microphone and camera, mute everyone and act on raised hands in Zoom on macOS too, in whichever language Zoom is, with the setup assistant's help. Window layout stays on Windows only. _(beta)_
+- ✨ **Meeting Timer**: Take the midweek meeting's parts from the week's workbook, with their titles, their number and their lengths, instead of asking how many parts each section has. Lengths and numbers of parts changed by hand are kept.
+- ✨ **Media List**: Group the midweek meeting's media under the title and length of the workbook part it goes with. Each part, the Congregation Bible Study included, has its section's color, and media that several parts use is listed under each of them.
+- ✨ **Media List**: Group the Watchtower Study's pictures under the paragraphs they go with, like the midweek meeting's parts. Pictures that go with no paragraph, such as those of a box, are under **Boxes and other media**.
+- ✨ **Media List**: Give the Watchtower Study the color of the week's article, as in the magazine.
+- ✨ **Parts From Zoom**: Show a part presented from Zoom on the TV with one button beside its title in the media list, **Show Zoom on TV**, then bring the media display back with the same button. It replaces the **Hide media display** and **Show media display** steps. Once Zoom is set up in M³, every part has the button, even without media, and the public talk and the Watchtower Study have it beside their section's title.
+- ✨ **Parts From Zoom**: While the TV shows Zoom, show an orange bar at the bottom of the window with the part, how long it has been on, and a button to bring the media display back.
+
+### 🛠️ Improvements and Tweaks
+
+- 🛠️ **Parts From Zoom**: Pick the parts presented from Zoom by their titles and lengths in the week's workbook, without having to say which media go with each. Parts already picked are kept.
+- 🛠️ **Parts From Zoom**: Point at the first picked part's own button in the media list when **Show me** is chosen at the end of the Zoom display setup, then bring everything back as it was after the practice.
+- 🛠️ **Media List**: Show the title of the week's study article in bold, in a color that stays readable in the light and dark themes.
+- 🛠️ **Media List**: Keep each group of media open or closed as it was left, for each day, until M³ is closed, and open a group when one of its items starts playing.
+- 🛠️ **Remote View**: Show **Show raised hands from Zoom** and **Always show raised hands as a list** greyed out until the Zoom Meeting Manager's raised-hand helper is on, with a link to the setting to turn on first, instead of hiding them, so the remote view's raised hands can be found from its own settings.
+- 🛠️ **Feature Suggestions**: Call the Zoom Meeting Manager's setting by its name, **Raised-hand helper**, in the "Did you know?" suggestion about raised hands on the remote view.
+- 🛠️ **Documentation Website**: Give the documentation M³'s own look, with its colors, font and icons, a home page that starts from what you need to do, a menu that lists every page, and pictures of the app in the reader's language and theme.
+- 🛠️ **Documentation Website**: Suggest the right download for the visitor's computer first, list the Microsoft Store and Snap Store versions with the others, and say how to install and update M³ and what it needs.
+- 🛠️ **Documentation Website**: Add short pages for each thing to do: set up M³ at your hall, run a meeting, add and prepare media, connect Zoom or OBS Studio, use the timer and a tablet, and fix a problem.
+- 🛠️ **Documentation Website**: Replace the long user guide and the About page with these pages, shorten the FAQ, and keep every earlier link leading to the right section, in the reader's language.
+- 🛠️ **Documentation Website**: Describe every setting in the settings guide exactly as M³ does, in the reader's language, with its default, its choices and what it needs.
+- 🛠️ **Documentation Website**: Keep readers in their own language when they follow a link from one page of the documentation to another, instead of sending them to the English page.
+- 🛠️ **Zoom Meeting Manager**: When M³ can't tell the buttons apart on a participant's row in Zoom's participants list, to unmute them, mute them or lower their hand, keep the buttons it saw there, without the participant's name, in M³'s log and error reports, so a debug package shows what Zoom showed.
+- 🛠️ **Zoom Integration**: On macOS, say when the system may be blocking the shortcuts M³ presses in other programs, such as Zoom's sharing shortcut, with where to allow it and a button to System Settings, instead of having nothing happen.
+- 🛠️ **Shared Folder**: Move a meeting's folder in the shared folder, with everything in it, when the meeting's date changes, whether from a schedule change or a circuit overseer's visit, instead of leaving it under the old date and making another.
+
+### 🐞 Bug Fixes
+
+- 🐞 **Meeting Timer**: Keep the timer window in **Full screen** when M³ restarts, or when a screen is disconnected and connected again, if that's what was chosen, instead of going back to **Windowed**.
+- 🐞 **Meeting Timer**: Show how far each part was over or under its time to the second in the meeting timing report, as the timer does, instead of rounding to the minute and calling a part that was up to 29 seconds over **On time**.
+- 🐞 **Parts From Zoom**: Guard against the media display hiding again after the next song or the next part's media, when it wasn't shown again at the end of a part presented from Zoom.
+- 🐞 **Media Fetching**: Guard against a meeting being shown as failed when its media was fetched but something added to it afterwards, such as a title, wasn't.
+- 🐞 **Media List**: Show every paragraph number of a picture used for several paragraphs of the study, such as "5, 8, 12", instead of only the last one or none.
+- 🐞 **Media Display**: Show the Chinese publication titles in **Exclude videos from these publications during the Congregation Bible Study** as plain text, instead of with the HTML code of their pinyin, and find them when their title is typed.
+- 🐞 **Media Fetching**: Keep showing a publication's picture when the file M³ made from it is locked for a moment by another program, such as an antivirus, or can't be written again.
+- 🐞 **Media Display**: Keep the media window in the list of windows Zoom can share on macOS when it's full screen.
+- 🐞 **Media Import**: Guard against an unclear message when an added zip file is damaged or only partly downloaded: name the file, and say to copy or download it again.
+- 🐞 **Media Display**: Keep the media window **Windowed** when M³ restarts, or when a screen is connected or disconnected, if that's what was chosen, instead of making it full screen on the other screen.
+- 🐞 **Profiles**: Keep each profile's media in its own cache folder when switching between profiles, instead of carrying on with the previous profile's custom cache folder in one that has none, and guard against an error when switching while media is being fetched.
+- 🐞 **Meeting Schedule**: Pick up a congregation's upcoming schedule change from the official website again, and set it in the profile with its date, so it doesn't have to be entered by hand on each computer.
+- 🐞 **Meeting Schedule**: When checking for schedule updates while a schedule change is already set, say so with its date, instead of asking to check the internet connection and the congregation name.
+- 🐞 **Pinyin Songs**: Guard against saving the usual version of a song in the pinyin song folder, under the pinyin song's name, when an added pinyin song's file is missing.
+- 🐞 **Zoom Meeting Manager**: Keep muting and unmuting your microphone in Zoom when a screen share ends at that very moment, instead of showing an error.
+- 🐞 **Zoom Meeting Manager**: Keep muting, unmuting and lowering the hands of participants on computers where Zoom adds a **Profile** button to their row in its participants list.
+- 🐞 **Pinyin Songs**: Keep the pinyin toggle on when M³ is closed with it on and started again, instead of showing it as off while the pinyin songs are still in use. Keep it in step with each profile's media when switching profiles.
+- 🐞 **Remote View**: Guard against Windows refusing to let other devices open the remote view through its firewall, on some computers, by asking it a second way.
+- 🐞 **Privacy**: Keep the congregation's name, the computer's user name and the names of the user's files out of M³'s log, debug packages, error reports and performance information in two places they could still appear: the address used to look up the congregation's schedule, and the IDs of media items.
+- 🐞 **Media List**: Keep each picture under its own meeting part when the meeting's media was saved by an earlier version of M³, instead of leaving it above the first part's title.
 
 ## v26.12.5
 

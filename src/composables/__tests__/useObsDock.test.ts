@@ -168,6 +168,45 @@ describe('useObsDock', () => {
     expect(lastState()?.parts).toEqual([]);
   });
 
+  it("numbers and names the parts as the meeting timer's workbook does", async () => {
+    const day = useJwStore().lookupPeriod.hall?.[0];
+    if (!day) throw new Error('No day');
+    const midweek = (
+      [
+        ['treasures', 10],
+        ['gems', 10],
+        ['bible-reading', 4],
+        ['ayfm-1', 5],
+        ['ayfm-2', 5],
+        ['lac-1', 15],
+        ['cbs', 30],
+      ] as const
+    ).map(([id, minutes], index) => ({
+      begin: index,
+      end: index,
+      minutes,
+      part: id,
+      title: `${index + 1}. Title of ${id}`,
+    }));
+    day.program = { lang: 'E', meeting: 'mw', parts: midweek };
+    mountDock();
+    await flushPromises();
+    expect(lastState()?.parts.map(({ label }) => label)).toEqual([
+      'Opening song and prayer',
+      'Introduction',
+      '1. Title of treasures',
+      '2. Title of gems',
+      '3. Title of bible-reading',
+      '4. Title of ayfm-1',
+      '5. Title of ayfm-2',
+      'Song',
+      '6. Title of lac-1',
+      '7. Title of cbs',
+      'Concluding comments',
+      'Closing song and prayer',
+    ]);
+  });
+
   it('has a transition at every change of parts but after the opening prayer', async () => {
     mountDock();
     await flushPromises();

@@ -25,11 +25,30 @@ availability, or work on tests' setup or the release flow.
 - `yarn test:zoom-hand`, `yarn test:zoom-live`, `yarn test:zoom-share` run the
   live Zoom tests in `test/zoom-live/` (need local `.env.zoom-test` and a real
   Zoom install; not part of `test:unit`).
+- `yarn test:external-apis` asks the external APIs M³ depends on, for real, and
+  compares their answers with what M³ reads (`test/external-apis/checks.ts`).
+  `external-apis.yml` runs it weekly and keeps an `external-api` issue up to
+  date. When M³ starts to read another API or another field, add it there.
 - `yarn depcheck` checks for unused/missing dependencies.
 - `yarn format` runs Prettier over everything; check with
   `yarn prettier --check <files>`.
 - `yarn docs:dev` / `yarn docs:build` / `yarn docs:preview` / `yarn docs:lint`
   / `yarn docs:test` work on the docs site.
+- `yarn docs:check-links` (part of `docs:build`) checks the built site's links:
+  pages, anchors, and that a page's text stays in its language. Link to
+  another docs page as `/page#anchor`: the build adds the language.
+- `yarn docs:demos:screenshots` (part of `docs:build` and `docs:dev`) takes the
+  docs' pictures of the app from `docs/demos`, in every language and both
+  themes (`<AppScreenshot name="…">`). They aren't committed.
+- The docs' look is `docs/.vitepress/theme/`; its components' text, the home
+  page's included, is in `docs/locales/en.json`, not in the Markdown.
+- To name a button or another text of the app in a docs page, write its
+  `src/i18n/en.json` key as `` `app:extra-media` ``: readers get the label M³
+  shows, in their language, and the build fails if the key is gone.
+- The settings guide has no text of its own to update: the build writes it from
+  `src/constants/settings.ts` and the app's i18n
+  (`docs/utils/settings-reference.ts`). A setting drawn by hand in
+  `SettingsPage.vue` must be added to `HAND_DRAWN` there.
 - `yarn screenshot:refresh` re-runs Playwright screenshots (demo mode).
 - `yarn fix:i18n` / `yarn fix:docs` normalize locale JSON and docs markdown
   respectively. `fix:i18n` also runs in self-healing (write) mode at the start

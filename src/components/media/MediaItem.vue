@@ -299,7 +299,7 @@
                 class="media-tag__value"
                 :class="TAG_VALUE_CLASSES[tagVariant]"
                 :style="[
-                  { fontSize: tagValueFontSize },
+                  tagValueStyle,
                   tagVariant === 'paragraph' ? paragraphValueStyle : {},
                 ]"
               >
@@ -1516,6 +1516,7 @@ import {
   stopZoomSharingAfterMedia,
   triggerZoomScreenShare,
 } from 'src/helpers/zoom';
+import { updateZoomPartForMedia } from 'src/helpers/zoom-on-tv';
 import {
   isExpectedNetworkPathAccessError,
   isInaccessiblePathError,
@@ -1527,6 +1528,7 @@ import {
   getFileNameMaskFromPubMediaId,
   isAudio,
   isImage,
+  isPinyinSong,
   isVideo,
 } from 'src/utils/media';
 import { isMediaSplitBetweenObsAndZoom } from 'src/utils/media-sharing';
@@ -1540,7 +1542,15 @@ import {
   useMediaConversionStore,
 } from 'stores/media-conversion';
 import { useObsStateStore } from 'stores/obs-state';
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
+import {
+  computed,
+  type CSSProperties,
+  nextTick,
+  onMounted,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import VueZoomable from 'vue-zoomable';
 
@@ -1718,6 +1728,8 @@ const props = defineProps<{
   isDragging?: boolean;
   media: MediaItem;
   mediaFilterTerms?: string[];
+  /** The heading over the item already gives its paragraph. */
+  paragraphInHeading?: boolean;
   selected?: boolean;
   selectedMediaItems?: string[];
 }>();
@@ -2029,7 +2041,8 @@ const TAG_VALUE_CLASSES: Partial<Record<TagVariant, string>> = {
 const paragraphSectionColor = computed(() =>
   getSectionAccentColor(
     props.media.originalSection,
-    selectedDateObject.value?.mediaSections,
+    selectedDateObject.value,
+    $q.dark.isActive,
   ),
 );
 
@@ -2084,6 +2097,9 @@ const sourceTooltipText = computed(() => {
 // source tag is already showing, so a watched/additional item with no real
 // tag doesn't get a second, redundant badge next to the thumbnail.
 const showContentTag = computed(() => {
+  if (props.paragraphInHeading && props.media.tag?.type === 'paragraph') {
+    return false;
+  }
   if (props.media.tag?.type) return true;
   if (isDemoMode.value || showSourceTag.value) return false;
   return sourceTagFetchOk.value;
@@ -2147,10 +2163,12 @@ const showTagValue = computed(
 // Song/paragraph numbers are usually 1-2 digits, but paragraph ranges
 // ("88-93") or translated footnote labels can run longer than the fixed-width
 // tag comfortably fits at full size, so shrink the text instead of clipping it.
-const tagValueFontSize = computed(() => {
+const tagValueStyle = computed((): CSSProperties => {
   const length = tagValueText.value?.length ?? 0;
-  if (length <= 3) return '13px';
-  return '10.5px';
+  if (length <= 3) return { fontSize: '13px' };
+  if (length <= 7) return { fontSize: '10.5px' };
+  // A list of paragraphs ("6, 9-10, 13-14") takes two lines.
+  return { fontSize: '8.5px', textAlign: 'center', whiteSpace: 'normal' };
 });
 
 const startTitleEdit = () => {
@@ -2339,6 +2357,9 @@ const redownloadMissingThumbnailIfNeeded = async () => {
 const attemptAdditionalMediaRedownload = async () => {
   if (redownloadInFlight) return;
   if (props.media.source !== 'additional' || !props.media.streamUrl) return;
+  // Its streamUrl is the usual version of the song, which would be saved in
+  // the user's own folder as if it were the one with pinyin.
+  if (isPinyinSong(props.media.fileUrl)) return;
   if (Date.now() - lastRedownloadAttemptAt < REDOWNLOAD_MIN_INTERVAL_MS) return;
 
   const filePath = fileUrlToPath(props.media.fileUrl);
@@ -2495,9 +2516,10 @@ const setMediaPlaying = async (
     currentSettings.value?.zoomMeetingManagerEnable &&
     currentSettings.value?.zoomMeetingManagerAutomateMediaSharing;
 
+  const zoomPartIsOver = updateZoomPartForMedia(media.uniqueId);
   if (!mediaPlaying.value.url) {
     // Start one-shot workflows when media starts playing and no media was playing before
-    triggerMediaWindowAutoHide(true);
+    triggerMediaWindowAutoHide(true, zoomPartIsOver);
     if (!splittingMedia && !shouldStartZoomManagerSharing) {
       triggerZoomScreenShare(true);
     }
@@ -2558,8 +2580,9 @@ const playSlideshowVideo = async () => {
   const pair = slideshowVideoPair.value;
   if (!pair) return;
 
+  const zoomPartIsOver = updateZoomPartForMedia(pair.videoMedia.uniqueId);
   if (!mediaPlaying.value.url) {
-    triggerMediaWindowAutoHide(true);
+    triggerMediaWindowAutoHide(true, zoomPartIsOver);
     if (!isMediaSplitBetweenObsAndZoom(currentSettings.value)) {
       triggerZoomScreenShare(true);
     }

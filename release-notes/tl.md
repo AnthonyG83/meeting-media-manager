@@ -4,7 +4,19 @@
 
 Para makita ang buong listahan ng mga pagbabago sa pagitan ng mga bersiyon, tingnan ang CHANGELOG.md file namin sa GitHub.
 
-## SUSUNOD NA BERSYON
+## v26.12.6
+
+### ✨ Mga Bagong Feature
+
+- ✨ **Zoom Meeting Manager**: Buksan ang meeting, i-share ang media, i-on o i-off ang mikropono at camera, i-mute ang lahat, at tugunan ang mga nakataas na kamay sa Zoom sa macOS din, anuman ang wika ng Zoom, sa tulong ng setup assistant. Sa Windows pa rin lang available ang layout ng window. _(beta)_
+- ✨ **Timer ng Pulong**: Kinukuha ang mga bahagi ng pulong sa gitnang sanlinggo mula sa workbook para sa linggong iyon, kasama ang mga pamagat, bilang, at haba ng mga ito, sa halip na itanong kung ilan ang bahagi sa bawat seksiyon. Pinananatili ang haba at bilang ng mga bahagi na manu-manong binago.
+- ✨ **Listahan ng Media**: Nakagrupo ang media ng pulong sa gitnang sanlinggo sa ilalim ng pamagat at haba ng bahagi sa workbook kung saan ito kabilang. Ang bawat bahagi, pati na ang Pag-aaral ng Kongregasyon sa Bibliya, ay may kulay ng seksiyon nito, at ang media na ginagamit sa ilang bahagi ay nakalista sa ilalim ng bawat isa sa mga ito.
+- ✨ **Listahan ng Media**: Nakagrupo ang mga larawan ng Pag-aaral sa Bantayan sa ilalim ng mga parapo kung saan kabilang ang mga ito, gaya ng mga bahagi ng pulong sa gitnang sanlinggo. Ang mga larawang hindi kabilang sa anumang parapo, gaya ng nasa isang kahon, ay nasa ilalim ng **Mga kahon at iba pang media**.
+- ✨ **Listahan ng Media**: Ginagamit ng Pag-aaral sa Bantayan ang kulay ng artikulo para sa linggong iyon, gaya ng nasa magasin.
+- ✨ **Mga Bahagi Mula sa Zoom**: Ipakita sa TV ang isang bahaging ginagampanan mula sa Zoom gamit ang iisang button sa tabi ng pamagat nito sa listahan ng media, **Ipakita ang Zoom sa TV**, at saka ibalik ang media display gamit ang button ding iyon. Pinapalitan nito ang mga hakbang na **Itago ang media display** at **Ipakita ang media display**. Kapag naka-set up na ang Zoom sa M³, may ganitong button ang bawat bahagi, kahit walang media, at nasa tabi ito ng pamagat ng seksiyon para sa pahayag pangmadla at sa Pag-aaral sa Bantayan.
+- ✨ **Mga Bahagi Mula sa Zoom**: Habang ipinapakita ng TV ang Zoom, makikita sa orange na bar sa ibaba ng window ang bahagi, kung gaano na ito katagal, at ang isang button para ibalik ang media display.
+
+## v26.12.5
 
 ### ✨ Mga Bagong Feature
 

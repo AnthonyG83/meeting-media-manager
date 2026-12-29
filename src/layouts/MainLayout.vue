@@ -51,6 +51,7 @@
         'left: calc(50% + ' + (miniState ? '28' : '150') + 'px) !important'
       "
     >
+      <ZoomOnTvBar />
       <ActionIsland />
     </q-footer>
 
@@ -138,6 +139,7 @@ import AnnouncementBanner from 'components/ui/AnnouncementBanner.vue';
 import NavDrawer from 'components/ui/NavDrawer.vue';
 import PageView from 'components/ui/PageView.vue';
 import ZoomDisplaySetupTour from 'components/ui/ZoomDisplaySetupTour.vue';
+import ZoomOnTvBar from 'components/ui/ZoomOnTvBar.vue';
 import { storeToRefs } from 'pinia';
 import { useMeta, useQuasar } from 'quasar';
 import { useClockCorrection } from 'src/composables/useClockCorrection';
@@ -152,6 +154,7 @@ import {
   GRAPHICS_MODE_MIGRATION,
   GRAPHICS_SETTINGS_ROUTE,
 } from 'src/constants/graphics';
+import { ZOOM_HELPER_PLATFORMS } from 'src/constants/zoom';
 import {
   cleanCache,
   cleanPersistedStores,
@@ -200,6 +203,10 @@ import {
 import { toggleMediaWindowVisibility } from 'src/helpers/mediaPlayback';
 import { triggerMediaWindowAutoHide } from 'src/helpers/mediaWindowAutoHide';
 import {
+  getMeetingFolderPlan,
+  moveMeetingFolders,
+} from 'src/helpers/meeting-folders';
+import {
   syncMemorialDate,
   updateMemorialDates,
 } from 'src/helpers/memorial-date';
@@ -234,7 +241,6 @@ import {
   scheduleNextZoomStep,
   scheduleZoomAutomations,
 } from 'src/helpers/zoom-meeting-day';
-import { keepZoomStepsInOrder } from 'src/helpers/zoom-part-steps';
 import {
   runZoomStartupCheck,
   watchZoomChanges,
@@ -798,7 +804,6 @@ function sortMediaItems(sections: MediaSectionWithConfig[]) {
       return aOrder - bOrder || SORTER.compare(a.title, b.title);
     });
   }
-  keepZoomStepsInOrder(sections);
 }
 
 const updateWatchFolderRef = async ({
@@ -2057,6 +2062,12 @@ watch(
   },
 );
 
+// A meeting's folder in the shared folder follows its date, whatever moved it:
+// the schedule, a coming change to it or a circuit overseer's visit.
+watch(getMeetingFolderPlan, (newPlan, oldPlan) => {
+  void moveMeetingFolders(oldPlan, newPlan);
+});
+
 watch(
   () => [currentCongregation.value, currentSettings.value?.coWeek],
   (
@@ -2142,10 +2153,11 @@ watchImmediate(
 );
 
 // A profile loaded with the Zoom Meeting Manager on but never set up opens
-// the setup assistant (see openZoomSetupIfNotDone), on Windows, where Zoom
-// is operated; not over the first-run setup, which offers it itself.
+// the setup assistant (see openZoomSetupIfNotDone), on Windows and macOS,
+// where Zoom is operated; not over the first-run setup, which offers it itself.
 watchImmediate(currentCongregation, (congregationId) => {
-  if (!congregationId || getRendererPlatform() !== 'win32') return;
+  if (!congregationId) return;
+  if (!ZOOM_HELPER_PLATFORMS.has(getRendererPlatform())) return;
   if (router.currentRoute.value.path === '/setup-wizard') return;
   openZoomSetupIfNotDone(congregationId);
 });

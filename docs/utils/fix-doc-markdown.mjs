@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { removeCjkSentenceSpaces } from './cjk-sentence-spaces.mjs';
 import {
   getTrailingHeadingAnchors,
+  hasSameOutline,
   replaceHeadingAnchor,
+  setHeadingAnchor,
 } from './heading-anchors.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -164,43 +166,27 @@ async function fixMarkdownAnchors(locale, markdownFile, totals) {
   const localeContent = await readFile(localePath, 'utf-8');
   const enHeadings = parseHeadings(enContent);
   const localeHeadings = parseHeadings(localeContent);
-  const enAnchorIndexes = new Map(
-    enHeadings
-      .map((heading, index) => [heading.anchor, index])
-      .filter(([anchor]) => anchor),
-  );
   let lines = localeContent.split('\n');
-  const state = {
-    cursor: 0,
-    usedAnchors: new Set(),
-  };
   let changed = false;
 
-  if (enHeadings.length !== localeHeadings.length) {
-    reportHeadingCountMismatch(localePath, localeHeadings, enHeadings, totals);
+  // A page whose English headings changed since it was translated: which of
+  // them each of its headings translates can't be told by their order. It gets
+  // its anchors with its new translation, and until then docs:check-links
+  // finds any link they'd break.
+  const sameOutline = hasSameOutline(enHeadings, localeHeadings);
+  if (!sameOutline) {
+    reportOutlineMismatch(localePath, localeHeadings, enHeadings, totals);
   }
 
-  for (const localeHeading of localeHeadings) {
-    const expectedAnchor = getExpectedAnchor(
-      localeHeading,
-      enHeadings,
-      enAnchorIndexes,
-      state,
-    );
-    if (!expectedAnchor) continue;
-
-    const updatedLine = replaceHeadingAnchor(
-      localeHeading.line,
-      expectedAnchor,
-    );
-
-    if (
-      localeHeading.anchor === expectedAnchor &&
-      localeHeading.anchorCount === 1 &&
-      localeHeading.line === updatedLine
-    ) {
-      continue;
-    }
+  for (const [index, localeHeading] of (sameOutline
+    ? localeHeadings
+    : []
+  ).entries()) {
+    // Heading by heading, also when the English one has no anchor: counting
+    // anchors only gave each heading the next one's.
+    const expectedAnchor = enHeadings[index].anchor;
+    const updatedLine = setHeadingAnchor(localeHeading.line, expectedAnchor);
+    if (localeHeading.line === updatedLine) continue;
 
     totals.anchorChanges += 1;
     changed = true;
@@ -238,39 +224,6 @@ function getAnchorDescription(heading) {
   return heading.anchorCount === 1
     ? `{#${heading.anchor}}`
     : `${heading.anchorCount} anchors ending with {#${heading.anchor}}`;
-}
-
-function getExpectedAnchor(localeHeading, enHeadings, enAnchorIndexes, state) {
-  if (localeHeading.anchor) {
-    const matchingIndex = enAnchorIndexes.get(localeHeading.anchor);
-    const alreadyUsed = state.usedAnchors.has(localeHeading.anchor);
-
-    if (
-      matchingIndex !== undefined &&
-      matchingIndex >= state.cursor &&
-      !alreadyUsed
-    ) {
-      state.cursor = matchingIndex + 1;
-      state.usedAnchors.add(localeHeading.anchor);
-      return localeHeading.anchor;
-    }
-  }
-
-  while (
-    state.cursor < enHeadings.length &&
-    (!enHeadings[state.cursor].anchor ||
-      state.usedAnchors.has(enHeadings[state.cursor].anchor))
-  ) {
-    state.cursor += 1;
-  }
-
-  const expectedAnchor = enHeadings[state.cursor]?.anchor;
-  if (expectedAnchor) {
-    state.cursor += 1;
-    state.usedAnchors.add(expectedAnchor);
-  }
-
-  return expectedAnchor ?? null;
 }
 
 function getHeadingAnchors(line) {
@@ -329,7 +282,7 @@ function logAnchorReplacement(
   lines,
 ) {
   const before = getAnchorDescription(localeHeading);
-  const after = `{#${expectedAnchor}}`;
+  const after = expectedAnchor ? `{#${expectedAnchor}}` : '(none)';
   console.log(
     `[anchor] ${getRelativePath(localePath)}:${localeHeading.index + 1}: ${before} -> ${after}`,
   );
@@ -427,15 +380,10 @@ function parseHeadings(content) {
   return headings;
 }
 
-function reportHeadingCountMismatch(
-  localePath,
-  localeHeadings,
-  enHeadings,
-  totals,
-) {
+function reportOutlineMismatch(localePath, localeHeadings, enHeadings, totals) {
   totals.anchorWarnings += 1;
   console.warn(
-    `[anchor] ${getRelativePath(localePath)}: heading count differs from English (${localeHeadings.length} vs ${enHeadings.length})`,
+    `[anchor] ${getRelativePath(localePath)}: left as is, its headings aren't those of the English page (${localeHeadings.length} vs ${enHeadings.length})`,
   );
 }
 

@@ -82,6 +82,10 @@ import {
   watchFolder,
 } from 'src-electron/main/fs';
 import { convertHeic } from 'src-electron/main/heic';
+import {
+  getKeyPressPermission,
+  openKeyPressPermissionSettings,
+} from 'src-electron/main/key-press-permission';
 import { setStartupTaskEnabled } from 'src-electron/main/msix';
 import {
   setObsDockCommandListener,
@@ -173,6 +177,7 @@ import {
   focusMediaWindow,
   mediaWindowInfo,
   moveMediaWindow,
+  setMediaWindowPrefersWindowed,
 } from 'src-electron/main/window/window-media';
 import { setObsScenesWindow } from 'src-electron/main/window/window-obs-scenes';
 import {
@@ -302,7 +307,14 @@ handleIpcSendSync('getSentryTagsSync', () => getSentryTags());
 
 handleIpcSend(
   'toggleMediaWindow',
-  async (_e, show: boolean, enableFadeTransitions = false) => {
+  async (
+    _e,
+    show: boolean,
+    enableFadeTransitions = false,
+    prefersWindowed = false,
+  ) => {
+    setMediaWindowPrefersWindowed(prefersWindowed === true);
+
     const win = mediaWindowInfo.mediaWindow;
     if (!win) return;
 
@@ -716,6 +728,11 @@ handleIpcInvoke('getScreenAccessStatus', (): MediaAccessStatus =>
   PLATFORM === 'linux'
     ? 'granted'
     : systemPreferences.getMediaAccessStatus('screen'),
+);
+
+handleIpcInvoke('getKeyPressPermission', () => getKeyPressPermission());
+handleIpcSend('openKeyPressPermissionSettings', () =>
+  openKeyPressPermissionSettings(),
 );
 
 handleIpcInvoke('getAllScreens', () => getAllScreens());

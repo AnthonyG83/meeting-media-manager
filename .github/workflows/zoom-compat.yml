@@ -13,6 +13,9 @@ name: Zoom compatibility check
 # the newest release of each of the latest minor versions (7.3, 7.2, 7.1...,
 # ZOOM_MINOR_VERSIONS in all), as congregations don't all update Zoom at
 # once. So does a run started by hand with "all minors". Neither opens issues.
+# Mergify's merge queue opens a pull request of its own for each batch it
+# tests: those are skipped, as the merge doesn't wait for this check, and each
+# would take the one test meeting for every version again.
 #
 # Secrets, all from the dedicated test account (never a real congregation
 # meeting): ZOOM_TEST_MEETING_ID, ZOOM_TEST_PASSCODE and ZOOM_TEST_HOST_KEY,
@@ -45,7 +48,11 @@ on:
         description: Leave empty (a second attempt sets it)
         type: string
         default: ''
-  # The check itself, and the M³ code its tests drive.
+  # The check itself, and the M³ code its tests drive: of src/helpers/zoom*.ts,
+  # only what the tests load. The others (the parts presented from Zoom, the
+  # Zoom display setup, the checklist...) can't change a result here, and a run
+  # takes the one test meeting for every version. A helper the tests start to
+  # use goes in this list. The files of the Mac check, and the README, are out.
   pull_request:
     paths:
       - .github/workflows/zoom-compat.yml
@@ -54,9 +61,18 @@ on:
       - src-electron/main/zoom-helper-process.ts
       - src-electron/zoom-helper/**
       - src/constants/zoom.ts
-      - src/helpers/zoom*.ts
+      - src/helpers/zoom.ts
+      - src/helpers/zoom-check-prompt.ts
+      - src/helpers/zoom-self-test.ts
+      - src/helpers/zoom-startup-check.ts
+      - src/helpers/zoom-support.ts
       - src/stores/zoom-state.ts
       - test/zoom-live/**
+      - '!scripts/zoom-ci/zoom-act-mac.sh'
+      - '!scripts/zoom-live/mac-tool.swift'
+      - '!test/zoom-live/README.md'
+      - '!test/zoom-live/mac.ts'
+      - '!test/zoom-live/zoom-mac.live.test.ts'
 
 # A new push to a pull request replaces its run; other runs never cancel each
 # other (the test job queues for the meeting instead).
@@ -74,6 +90,7 @@ env:
 jobs:
   version:
     name: Pick the Zoom version
+    if: ${{ !startsWith(github.head_ref, 'mergify/merge-queue/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -218,10 +235,13 @@ jobs:
         zoom-version: ${{ fromJSON(needs.version.outputs.versions) }}
     runs-on: windows-latest
     timeout-minutes: 90
-    # One run at a time in the test meeting.
+    # One run at a time in the test meeting, on either system.
+    # The others wait their turn: without queue, a job that starts waiting
+    # cancels the one that was.
     concurrency:
       group: zoom-test-meeting
       cancel-in-progress: false
+      queue: max
     # For the report, which only runs for a single version.
     outputs:
       fingerprint: ${{ steps.summary.outputs.fingerprint }}
@@ -270,7 +290,7 @@ jobs:
 
       - name: Add a virtual sound card (VB-CABLE)
         id: sound
-        uses: LABSN/sound-ci-helpers@8d23f568d34e481a2ce2bc94445795476d29b53a
+        uses: LABSN/sound-ci-helpers@19599c3a177e6420c061a473b5aa63d1bc73c925
 
       - name: Add a virtual camera (UnityCapture's DirectShow filter)
         id: camera
@@ -281,7 +301,10 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'unitycapture'
           New-Item -ItemType Directory -Force $dir | Out-Null
           $dll = Join-Path $dir 'UnityCaptureFilter64.dll'
-          Invoke-WebRequest 'https://raw.githubusercontent.com/schellingb/UnityCapture/3ed54c325e0ad71afcf4f246c07e5e17b3d7f2d2/Install/UnityCaptureFilter64.dll' -OutFile $dll
+          # Windows PowerShell's Invoke-WebRequest can't retry; GitHub now and
+          # then refuses this download.
+          curl.exe -fsSL --proto '=https' --proto-redir '=https' --retry 5 --retry-all-errors --max-time 60 -o $dll 'https://raw.githubusercontent.com/schellingb/UnityCapture/3ed54c325e0ad71afcf4f246c07e5e17b3d7f2d2/Install/UnityCaptureFilter64.dll'
+          if ($LASTEXITCODE -ne 0) { throw "Couldn't download the virtual camera: curl exit code $LASTEXITCODE" }
           $hash = (Get-FileHash $dll -Algorithm SHA256).Hash
           if ($hash -ne '72812F5363D8ECB45632253F8C8C888844B1B62E27616F3C8CC21064CCDE25E5') {
             throw "Unexpected UnityCaptureFilter64.dll hash $hash"

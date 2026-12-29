@@ -4,7 +4,19 @@
 
 Die vollständige Liste der Änderungen zwischen den Versionen finden Sie in unserer CHANGELOG.md Datei auf GitHub.
 
-## KOMMENDE VERSION
+## v26.12.6
+
+### ✨ Neue Funktionen
+
+- ✨ **Zoom Meeting Manager**: Auch unter macOS das Meeting öffnen, Medien teilen, Mikrofon und Kamera ein- und ausschalten, alle stummschalten und auf erhobene Hände in Zoom reagieren, egal in welcher Sprache Zoom ist, mithilfe des Einrichtungsassistenten. Die Fensteranordnung gibt es weiterhin nur unter Windows. _(Beta)_
+- ✨ **Zusammenkunfts-Timer**: Die Programmpunkte der Zusammenkunft unter der Woche werden aus dem Arbeitsheft der Woche übernommen, mit Titeln, Anzahl und Dauer, statt zu fragen, wie viele Programmpunkte jeder Abschnitt hat. Von Hand geänderte Zeiten und Anzahlen von Programmpunkten bleiben erhalten.
+- ✨ **Medienliste**: Die Medien der Zusammenkunft unter der Woche werden unter dem Titel und der Dauer des Programmpunkts aus dem Arbeitsheft gruppiert, zu dem sie gehören. Jeder Programmpunkt, auch das Versammlungsbibelstudium, hat die Farbe seines Abschnitts, und Medien, die zu mehreren Programmpunkten gehören, werden unter jedem davon aufgeführt.
+- ✨ **Medienliste**: Die Bilder des Wachtturm-Studiums werden unter den Absätzen gruppiert, zu denen sie gehören, wie die Programmpunkte der Zusammenkunft unter der Woche. Bilder, die zu keinem Absatz gehören, zum Beispiel die eines Kastens, stehen unter **Kästen und andere Medien**.
+- ✨ **Medienliste**: Das Wachtturm-Studium erhält die Farbe des Artikels der Woche, wie in der Zeitschrift.
+- ✨ **Programmpunkte per Zoom**: Ein Programmpunkt, der per Zoom übernommen wird, lässt sich mit einer einzigen Schaltfläche neben seinem Titel in der Medienliste auf dem Bildschirm im Saal zeigen, **Zoom im Saal zeigen**, und mit derselben Schaltfläche kommt die Medienanzeige zurück. Sie ersetzt die Schritte **Medienanzeige ausblenden** und **Medienanzeige einblenden**. Sobald Zoom in M³ eingerichtet ist, hat jeder Programmpunkt diese Schaltfläche, auch ohne Medien; beim öffentlichen Vortrag und beim Wachtturm-Studium steht sie neben dem Titel des Abschnitts.
+- ✨ **Programmpunkte per Zoom**: Während der Bildschirm im Saal Zoom zeigt, nennt eine orangefarbene Leiste unten im Fenster den Programmpunkt und wie lange er schon läuft, mit einer Schaltfläche, die die Medienanzeige zurückholt.
+
+## v26.12.5
 
 ### ✨ Neue Funktionen
 

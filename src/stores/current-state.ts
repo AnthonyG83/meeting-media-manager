@@ -42,6 +42,7 @@ import {
 import { isEmpty, isUUID } from 'src/utils/general';
 import { getObsSceneField } from 'src/utils/obs-scene';
 import { useCongregationSettingsStore } from 'stores/congregation-settings';
+import { isDemoModeActive } from 'stores/demo-mode';
 import { useJwStore } from 'stores/jw';
 import { useObsStateStore } from 'stores/obs-state';
 
@@ -426,11 +427,15 @@ export const useCurrentStateStore = defineStore('current-state', {
     async syncZoomHelper() {
       // Resolved here rather than at module load: src/helpers/fs imports
       // this store, so a top-level call could run before it's initialized.
-      if (getRendererPlatform() !== 'win32' || zoomHelperSyncInProgress) {
+      if (getRendererPlatform() === 'linux' || zoomHelperSyncInProgress) {
         return;
       }
 
-      const { startZoomHelper, stopZoomHelper } = globalThis.electronApi;
+      const {
+        openKeyPressPermissionSettings,
+        startZoomHelper,
+        stopZoomHelper,
+      } = globalThis.electronApi;
 
       if (!this.currentSettings?.zoomMeetingManagerEnable) {
         stopZoomHelper();
@@ -444,6 +449,16 @@ export const useCurrentStateStore = defineStore('current-state', {
           log('Zoom helper did not start', 'zoom', 'error', result);
           const t = i18n.global.t as (key: string) => string;
           dismissHelperStartFailed = createTemporaryNotification({
+            actions:
+              result.error === 'macos-permission-missing'
+                ? [
+                    {
+                      color: 'white',
+                      handler: () => openKeyPressPermissionSettings(),
+                      label: t('open-system-settings'),
+                    },
+                  ]
+                : undefined,
             caption: t(getZoomHelperErrorMessageKey(result.error)),
             message: t('zoom-helper-start-failed'),
             timeout: 0,
@@ -649,6 +664,9 @@ export const useCurrentStateStore = defineStore('current-state', {
         return [];
       }
 
+      // The demo's placeholders aren't files, but none of them is missing.
+      if (isDemoModeActive()) return [];
+
       const allMedia: MediaItem[] = [];
       Object.values(this.selectedDateObject.mediaSections).forEach(
         (sectionMedia) => {
@@ -774,6 +792,8 @@ export const useCurrentStateStore = defineStore('current-state', {
   },
 });
 
-registerCachePathProvider(
-  () => useCurrentStateStore().currentSettings?.cacheFolder ?? undefined,
-);
+registerCachePathProvider(() => {
+  const settings = useCurrentStateStore().currentSettings;
+  if (!settings) return undefined;
+  return settings.cacheFolder || null; // NOSONAR: '' means not set
+});

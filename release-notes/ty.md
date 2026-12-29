@@ -4,7 +4,19 @@
 
 Nō te tā’āto’ara’a o te mau fa’ahopura’a i rotopū i te mau version, a hi’o i tā māua putu’ite CHANGELOG.md i ni’a i GitHub.
 
-## VERSION API TA MURI MAI
+## v26.12.6
+
+### ✨ Te mau rave’a ’āpī
+
+- ✨ **Fa’atere Putuputura’a Zoom**: ’A ’iriti i te putuputura’a, ’a ’ōpere i te media, ’a fa’atupu ’aore rā ’a tūpohe i te mīkoro ’e te mātini hōho’a, ’a tāpe’a i te reo o te ta’ata ato’a ’e ’a pāhono i te mau rima i fa’ateiteihia i roto iā Zoom i ni’a ato’a iā macOS, noa atu te reo o Zoom, ma te tauturu a te tauturu fa’anahora’a. Tei ni’a noa iā Windows te tu’ura’a ha’amāramarama. _(beta)_
+- ✨ **Fa’atere-hora nō te putuputura’a**: E ravehia te mau tuha’a o te putuputura’a Orara’a ’e tāvinira’a Kerisetiano i roto i te puta ’ohipa o te hepetoma, ’e tō rātou upo’o parau, te rahira’a ’e te maoro, ’eiaha rā e ui e hia tuha’a i roto i te tuha’a rahi tāta’itahi. E tāpe’ahia te maoro ’e te rahira’a o te mau tuha’a tei tauihia e te rima.
+- ✨ **Tāpura media**: E fa’aputuhia te mau media o te putuputura’a Orara’a ’e tāvinira’a Kerisetiano i raro a’e i te upo’o parau ’e te maoro o te tuha’a o te puta ’ohipa e tū’ati ra. Tei ni’a i te mau tuha’a ato’a, te Ha’api’ira’a Bibilia a te amuira’a ato’a, te ’ū o tō rātou tuha’a rahi, ’e e fa’a’itehia te mau media e fa’a’ohipahia e rave rahi tuha’a i raro a’e i te tuha’a tāta’itahi.
+- ✨ **Tāpura media**: E fa’aputuhia te mau hōho’a o te Ha’api’ira’a o Te Pare Tia’ira’a i raro a’e i te mau paratarafa e tū’ati ra, mai te mau tuha’a o te putuputura’a Orara’a ’e tāvinira’a Kerisetiano. Te mau hōho’a ’aita e tū’ati ra i te hō’ē paratarafa, mai te mau hōho’a o te hō’ē tumu parau tarenihia, tei raro a’e ïa i te upo’o parau **Te mau tumu parau tarenihia ’e te tahi atu mau media**.
+- ✨ **Tāpura media**: E fa’a’ohipa te Ha’api’ira’a o Te Pare Tia’ira’a i te ’ū o te tumu parau o te hepetoma, mai roto i te ve’a.
+- ✨ **Te mau tuha’a nā roto iā Zoom**: ’A fa’a’ite i ni’a i te ’āfata teata i te hō’ē tuha’a e ravehia nā roto iā Zoom nā roto i te hō’ē noa pitopito i pīha’i iho i tōna upo’o parau i roto i te tāpura media, **’A fa’a’ite iā Zoom i ni’a i te ’āfata teata**, ’e ’a fa’aho’i mai i te fa’a’itera’a media nā roto i taua ā pitopito ra. E mono te reira i nā ta’ahira’a **’A huna i te fa’a’itera’a media** ’e **’A fa’a’ite i te fa’a’itera’a media**. ’Ia oti Zoom i te fa’anahohia i roto iā M³, tei ni’a taua pitopito ra i te mau tuha’a ato’a, noa atu ’aita e media, ’e nō te ’ōrerora’a parau huira’atira ’e te Ha’api’ira’a o Te Pare Tia’ira’a, tei pīha’i iho ’oia i te upo’o parau o te tuha’a rahi.
+- ✨ **Te mau tuha’a nā roto iā Zoom**: ’A fa’a’ite ai te ’āfata teata iā Zoom, e fa’a’ite te hō’ē reni ’ū ’ānani i raro i te ha’amāramarama i te tuha’a ’e tōna maoro i teie nei, ’e te hō’ē pitopito nō te fa’aho’i mai i te fa’a’itera’a media.
+
+## v26.12.5
 
 ### ✨ Te mau rave’a ’āpī
 

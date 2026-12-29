@@ -1,28 +1,67 @@
 import { exec } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { readdirSync } from 'node:fs';
 import { promisify } from 'node:util';
-import { join } from 'upath';
+import { basename, join } from 'upath';
 import { defineConfig } from 'vitepress';
 
 const execPromise = promisify(exec);
 
 import type { LanguageValue } from '../../src/constants/locales.ts';
 
+import en from './../locales/en.json' with { type: 'json' };
 import messages, { enabled, localeOptions } from './../locales/index.ts';
+import { loadAppSettings } from './../utils/app-settings.ts';
+import { showAppTexts } from './../utils/app-text.ts';
 import { CANONICAL_URL, GH_REPO, GH_REPO_URL } from './../utils/constants.ts';
+import { writeForwardingPages } from './../utils/forwarding-pages.ts';
 import { camelToKebabCase, kebabToCamelCase } from './../utils/general.ts';
-import { mapLocales, mapSearch } from './../utils/locales.ts';
+import { link, mapLocales, mapSearch } from './../utils/locales.ts';
+import { localizeMarkdownLinks } from './../utils/localize-links.ts';
+import { describePages } from './../utils/page-description.ts';
+import { hasPage, SRC_DIR } from './../utils/pages.ts';
+import { showSettingsReference } from './../utils/settings-reference.ts';
+
+const appSettings = await loadAppSettings();
 
 const base = `/${GH_REPO}/`;
 // Pages that hold an interactive demo (docs/demos), in every language.
 const DEMO_PAGES = new Set(['zoom-display-setup-demo.md']);
-const srcExclude = localeOptions
-  .filter((l) => l.value !== 'en' && !enabled.includes(l.value))
-  .map((l) => `**/${camelToKebabCase(l.value)}/*.md`);
+// Pages that keep the site's own description: their first paragraph doesn't
+// say what they're about (the FAQ's is its first answer, the privacy policy's its date).
+const PAGES_WITHOUT_DESCRIPTION = new Set(['faq.md', 'index.md', 'privacy.md']);
+const localeIndexes = new Set(
+  localeOptions
+    .filter((l) => enabled.includes(l.value))
+    .map((l) => camelToKebabCase(l.value)),
+);
+// Every language folder that isn't published, also one of a language M³ no
+// longer offers: Crowdin's past exports of it stay in the repo.
+const srcExclude = readdirSync(SRC_DIR, { withFileTypes: true })
+  .filter((dir) => dir.isDirectory() && dir.name !== 'en')
+  .filter((dir) => !localeIndexes.has(dir.name))
+  .map((dir) => `${dir.name}/**/*.md`);
+
+// When a page's file was first committed.
+const getCreatedDate = async (filePath: string) => {
+  try {
+    const { stdout } = await execPromise(
+      `git log --follow --format=%ad --date iso-strict ${join(SRC_DIR, filePath)} | tail -1`,
+    );
+    return stdout.trim();
+  } catch {
+    return undefined;
+  }
+};
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   base,
+  buildEnd: ({ outDir }) =>
+    writeForwardingPages(
+      outDir,
+      ['en', ...localeIndexes],
+      (locale, page) => `${base.slice(0, -1)}${link(locale, page)}`,
+    ),
   cleanUrls: true,
   head: [
     // Favicon variants
@@ -109,35 +148,21 @@ export default defineConfig({
     ['meta', { content: '1442', property: 'og:image:width' }],
     ['meta', { content: '865', property: 'og:image:height' }],
     ['meta', { content: 'M³ project cover', property: 'og:image:alt' }],
-
-    // Repo preview og image
-    // [
-    //   'meta',
-    //   { content: `${CANONICAL_URL}m3-repo-preview.png`, property: 'og:image' },
-    // ],
-    // ['meta', { content: 'image/png', property: 'og:image:type' }],
-    // ['meta', { content: '1280', property: 'og:image:width' }],
-    // ['meta', { content: '640', property: 'og:image:height' }],
-    // ['meta', { content: 'M³ repo preview banner', property: 'og:image:alt' }],
-
-    // Logo og image
-    [
-      'meta',
-      {
-        content: `${CANONICAL_URL}icons/icon-512x512.png`,
-        property: 'og:image',
-      },
-    ],
-    ['meta', { content: 'image/png', property: 'og:image:type' }],
-    ['meta', { content: '512', property: 'og:image:width' }],
-    ['meta', { content: '512', property: 'og:image:height' }],
-    ['meta', { content: 'The logo of M³', property: 'og:image:alt' }],
   ],
-  ignoreDeadLinks: true,
   lastUpdated: true,
   locales: mapLocales(),
   markdown: {
     config: (md) => {
+      showSettingsReference(md, appSettings, (locale) => ({
+        ...en,
+        ...messages[kebabToCamelCase(locale) as LanguageValue],
+      }));
+      showAppTexts(md);
+      localizeMarkdownLinks(md, localeIndexes, hasPage);
+      describePages(
+        md,
+        (path) => !PAGES_WITHOUT_DESCRIPTION.has(path.split('/').at(-1) ?? ''),
+      );
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       const fence = md.renderer.rules.fence!;
       md.renderer.rules.fence = function (tokens, idx, options, env, self) {
@@ -158,6 +183,7 @@ export default defineConfig({
     image: { lazyLoad: true },
   },
   rewrites: { 'en/:rest*': ':rest*' },
+  sitemap: { hostname: CANONICAL_URL },
   srcDir: './src',
   srcExclude,
   themeConfig: {
@@ -174,6 +200,7 @@ export default defineConfig({
     const pageLang = pageData.relativePath.split('/')[0];
     const messageLocale = kebabToCamelCase(pageLang) as LanguageValue;
     const isEnglish = pageData.relativePath.split('/').length === 1;
+    const pageName = basename(pageData.relativePath, '.md');
 
     // The demo page gives the "On this page" column's room to the demo, for
     // its text to stay readable. Set here, not in the page's frontmatter,
@@ -182,21 +209,13 @@ export default defineConfig({
       pageData.frontmatter.aside = false;
     }
 
-    let createdDate: string | undefined;
-    try {
-      const { stdout } = await execPromise(
-        `git log --follow --format=%ad --date iso-strict ${fileURLToPath(
-          new URL(join('../src/', pageData.filePath), import.meta.url),
-        )} | tail -1`,
-      );
-      createdDate = stdout.trim();
-    } catch {
-      createdDate = undefined;
-    }
+    const createdDate = await getCreatedDate(pageData.filePath);
 
     const lastUpdated = (
       pageData.lastUpdated ? new Date(pageData.lastUpdated) : new Date()
     ).toISOString();
+
+    const description: string | undefined = pageData.frontmatter.description;
 
     let title = `${pageData.title} | M³ docs`;
 
@@ -205,24 +224,11 @@ export default defineConfig({
         (isEnglish ? messages?.en?.title : messages[messageLocale]?.title) ||
         '';
 
-      const locale = isEnglish ? 'en' : pageLang;
-      const prefix = isEnglish ? '' : `/${locale}`;
-
-      // Re-stamp all hero action links based on their current (possibly corrupted) link value
-      const actions = pageData.frontmatter.hero?.actions;
-      if (Array.isArray(actions)) {
-        pageData.frontmatter.hero.actions = actions.map(
-          (action: { link: string; text: string; theme: string }) => {
-            // Extract just the page slug — last non-empty segment
-            const slug =
-              action.link
-                .replace(/^\/+/, '') // strip leading slashes
-                .split('/')
-                .findLast(Boolean) ?? action.link; // take last segment as the slug
-            return { ...action, link: `${prefix}/${slug}` };
-          },
-        );
-      }
+      // The home page is a component (theme/components/HomePage.vue), its text
+      // in docs/locales: a language whose page still has the former hero and
+      // features shows neither.
+      delete pageData.frontmatter.features;
+      delete pageData.frontmatter.hero;
     }
 
     pageData.frontmatter.head ??= [];
@@ -296,9 +302,10 @@ export default defineConfig({
         },
       ],
 
-      // Available page locales
+      // The languages the page exists in
       ...localeOptions
         .filter((l) => l.value === 'en' || enabled.includes(l.value))
+        .filter((l) => hasPage(camelToKebabCase(l.value), pageName))
         .map((l): [string, Record<string, string>] => {
           const lang = camelToKebabCase(l.value);
           return [
@@ -353,6 +360,13 @@ export default defineConfig({
         `,
       ],
     );
+
+    if (description) {
+      pageData.frontmatter.head.push(
+        ['meta', { content: description, property: 'og:description' }],
+        ['meta', { content: description, name: 'twitter:description' }],
+      );
+    }
 
     if (createdDate) {
       pageData.frontmatter.head.push(

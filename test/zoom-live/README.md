@@ -24,6 +24,9 @@ desktop app on your computer:
   takes to answer once Zoom has started sharing (the "Sharing started"
   notification waits for that answer), whether Zoom really shares the media
   window and nothing else, and starting and stopping again.
+- `zoom-mac.live.test.ts` is the macOS counterpart of the two above: sharing
+  again and again, out of sight in the picker, from a minimized Zoom window,
+  the microphone and the participants while sharing, and side effects.
 - `zoom-hand.live.test.ts` covers raised hands: learning how Zoom marks one
   (with reactions on, and through Zoom's plain "Raise hand" button where
   they're turned off), learning again with the names M³ remembered, noticing
@@ -145,15 +148,20 @@ If Zoom's web client turns the test participant away on both runners, the
 run fails without an issue: everything else passed, and the next day's run
 tries again.
 
-A pull request that changes the check, these tests or M³'s Zoom code (the
-helper, `src/helpers/zoom*.ts` and the like) runs it too, but never opens
-issues. It tests more than the latest Zoom: the newest release of each of
+A pull request that changes the check, these tests or the Zoom code they load
+(the helper, `src/helpers/zoom.ts` and the few others in the workflow's `paths`)
+runs it too, but never opens issues. A helper the tests start to use goes in
+that list. It tests more than the latest Zoom: the newest release of each of
 the latest four minor versions (`ZOOM_MINOR_VERSIONS` in the workflow), such
 as 7.3.0, 7.2.5, 7.1.8 and 7.0.5, one after the other, as congregations don't
 all update Zoom at once. Zoom only says which version is the latest: the
 older ones come from the winget package index (`microsoft/winget-pkgs`),
 which has a folder for each Zoom that was the latest. It misses the rare
 release Zoom puts out beside a newer one (7.1.9.48550, next to 7.2.1.48556).
+
+The pull requests Mergify opens to test a batch in its merge queue don't run
+it: the merge doesn't wait for this check, and each batch would take the one
+test meeting for every version again.
 
 To check a version now, run the workflow from the Actions tab: leave
 "Zoom version" empty for the latest, and tick "force" to test a version
@@ -165,6 +173,38 @@ granted: `zoom-act.ps1` starts Zoom, joins and claims host, `probe.ps1`
 records the runner and Zoom's windows, `helper-requests.ps1` sends requests
 to the helper, and `summarize.mjs` and `report.mjs` turn the suites' reports
 (written by `ci-reporter.ts`) into the job summary and the issue.
+
+### On macOS
+
+`.github/workflows/zoom-compat-macos.yml` does the same on a Mac, for Zoom's
+Mac app, with an issue label of its own (`zoom-compat-macos`). What differs:
+
+- It runs `zoom-mac` (in place of `zoom-share` and `zoom-edge`, which work
+  Windows' own windows), then `zoom-startup`, `zoom` and `zoom-hand`.
+- The Mac has no camera, so the tests only pretend to switch it
+  (`ZOOM_TEST_NO_CAMERA`, `pretend-camera.ts`).
+- The microphone's and the camera's names are those in Zoom's menu bar
+  ("Mute audio"), not its toolbar's.
+- Its older versions come from Homebrew's history of the Zoom cask.
+- It runs on GitHub's Macs, and on Groundbox's only for the versions those
+  couldn't run: when no Mac picks the job up within 15 minutes, its runner dies,
+  or Zoom can't be set up on it. Tests that ran and failed aren't run again
+  there. The tests themselves are in `.github/workflows/zoom-live-macos.yml`.
+- A pull request only runs it when it changes the Mac helper or the check, as
+  Mac runners are few: run it by hand, with "all minors", for a change to what
+  both systems share.
+- `scripts/zoom-live/mac-tool.swift` is its stand-in media window and its hands
+  (`mac.ts`), and `scripts/zoom-ci/zoom-act-mac.sh` starts Zoom, joins and
+  claims host.
+- What each suite printed is only in the encrypted artifact:
+
+```sh
+openssl enc -d -aes-256-cbc -pbkdf2 -pass env:ZOOM_CI_ARTIFACT_KEY -in zoom-compat-macos-private.tgz.enc | tar xz
+```
+
+To run the tests on your own Mac, build the helper first
+(`node scripts/build-zoom-helper-mac.mjs`) and let the terminal control the
+computer (System Settings, Privacy & Security, Accessibility).
 
 ### What the check can't cover
 
